@@ -1,5 +1,7 @@
 # IMF | Engineering review and improvement plan
 
+**Where Von Neumann Stopped** · [Technical review and construction test](where-von-neumann-stopped/README.md) · [Improvement plan and acceptance criteria](where-von-neumann-stopped/improvements.md)
+
 **Skiagraphia Stoicheion** · [Paper review and action plan for Nick](Skiagraphia-Stoicheion/README.md) · [Post-paper research framework](Skiagraphia-Stoicheion/research-framework.md)
 
 **Memory and retrieval · Round 4** — [Recommendations for Nick](Exetasis-Peira.md#round-4-recommendations-for-imf) · [Independent test folder](Exetasis-Peira-tests/README.md) · [Results through 65,536 steps](Exetasis-Peira-tests/tables.md)
