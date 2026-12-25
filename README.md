@@ -1,5 +1,7 @@
 # IMF | Engineering review and improvement plan
 
+**Skiagraphia Stoicheion** · [Paper review and action plan for Nick](Skiagraphia-Stoicheion/README.md) · [Post-paper research framework](Skiagraphia-Stoicheion/research-framework.md)
+
 **Memory and retrieval · Round 4** — [Recommendations for Nick](Exetasis-Peira.md#round-4-recommendations-for-imf) · [Independent test folder](Exetasis-Peira-tests/README.md) · [Results through 65,536 steps](Exetasis-Peira-tests/tables.md)
 
 At 1,024 steps Nick recovered the signal with a fresh linear decoder even though the original decoder failed. Before the next IMF memory run, align the gate monitor with autograd at initialization, then test recall under competing writes. Keep signal sensitivity, full-state conditioning and retrieval accuracy separate.
