@@ -1,6 +1,8 @@
 # IMF | Engineering review and improvement plan
 
-Independent review of [Stratum Research Group’s IMF](https://github.com/Stratum-Research-Group/imf/tree/98212c3e74721ef71eede6bd7df7615f55dafb52) at `98212c3` · 25 December 2026
+Independent review of [Stratum Research Group’s IMF](https://github.com/Stratum-Research-Group/imf/tree/320f39a1d7af2f257fd81417b8b33f2b3ae2050b) · Initial review and branch counts at `98212c3`, follow-up at `320f39a`
+
+**[Five core systems — experiments and decision criteria](Five-core-systems.md)** covers Lie memory, geometric routing, sub-bit compression, recursive evidence and multi-model orchestration. The follow-up includes the new computational consciousness guide and a single integration exercise that tests all five systems together.
 
 **Nick, choose the next change by the work you are about to run.** Before training, check that a rotation update lowers loss and that the clutch cannot see future tokens. Before sharing proof results, distinguish an editor text scan from a Lean result. Before timing storage, fix the missing-file byte counter. Each can be tested independently.
 
