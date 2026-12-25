@@ -1,5 +1,7 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+**[Round 11 research recommendations for Nick](Exetasis-Peira-round11.md)** cover the Round 10 findings and five proposed experiments. Start with inversion calibration and quantized retrieval. The earlier review follows below.
+
 [Round 7 source](https://github.com/Stratum-Research-Group/Exetasis-Peira/tree/e206734d5f0c3ff08f3533a03ba32c31ff0b7bbf) · [Independent tests and results](Exetasis-Peira-tests/README.md) · [Original oscillator replay](#independent-replay)
 
 ## Exetasis-Peira through Round 7
