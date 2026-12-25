@@ -1,5 +1,7 @@
 # IMF | Engineering review and improvement plan
 
+**Related review for Nick** · [Lattice Gauge Bench](Lattice-gauge-bench.md) covers Gate 06 validation, Gate 07 budget enforcement, continuum fit uncertainty and independent replay.
+
 Independent review of [Stratum Research Group’s IMF](https://github.com/Stratum-Research-Group/imf/tree/320f39a1d7af2f257fd81417b8b33f2b3ae2050b) · Initial review and branch counts at `98212c3`, follow-up at `320f39a`
 
 **[Five core systems — experiments and decision criteria](Five-core-systems.md)** covers Lie memory, geometric routing, sub-bit compression, recursive evidence and multi-model orchestration. The follow-up includes the new computational consciousness guide and a single integration exercise that tests all five systems together.
