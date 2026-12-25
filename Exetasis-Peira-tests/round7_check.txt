@@ -1,0 +1,19 @@
+PyTorch 2.8.0+cpu
+0 rectangular_sv_penalty_old 146
+0 rectangular_sv_penalty_smooth 0
+1 rectangular_sv_penalty_old 146
+1 rectangular_sv_penalty_smooth 0
+2 rectangular_sv_penalty_old 146
+2 rectangular_sv_penalty_smooth 0
+gradcheck True
+update False exact 10000 MSE 0.0
+update True exact 10000 MSE 0.0
+K, eta, min MSE, fixed delta, outer, best linear rank floor 4 0.9511000000000001 0.11153749010430303 0.11381750538515933 0.15789473684210525 0
+K, eta, min MSE, fixed delta, outer, best linear rank floor 8 0.8465 0.253164867563889 0.2767456534706523 0.30434782608695654 0
+K, eta, min MSE, fixed delta, outer, best linear rank floor 16 0.6583 0.45784999385309644 0.5903076275011899 0.4838709677419355 0
+K, eta, min MSE, fixed delta, outer, best linear rank floor 32 0.4404 0.6617565535605328 1.0573942577255884 0.6595744680851063 0.5
+K, eta, min MSE, fixed delta, outer, best linear rank floor 64 0.2614 0.8100436263277555 1.4961159545143852 0.7974683544303798 0.75
+K, eta, min MSE, fixed delta, outer, best linear rank floor 128 0.1436 0.899320511099594 1.749840241358517 0.8881118881118881 0.875
+fresh check 4 predicted 0.11153749010430303 observed 0.10875091747535967 SE 0.0018517244552707626
+fresh check 16 predicted 0.45784999385309644 observed 0.45720153198445895 SE 0.004190953379480993
+fresh check 128 predicted 0.899320511099594 observed 0.904079338823742 SE 0.006329004037167524

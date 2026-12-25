@@ -1,14 +1,69 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
-[Stratum Research Group · reviewed source at 46a0445](https://github.com/Stratum-Research-Group/Exetasis-Peira/tree/46a04456cee60632421d0650d5b8d0976172cab4) · [Published results](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/46a0445/RESULTS.md) · [Independent replay](#independent-replay)
+[Round 7 source](https://github.com/Stratum-Research-Group/Exetasis-Peira/tree/e206734d5f0c3ff08f3533a03ba32c31ff0b7bbf) · [Independent tests and results](Exetasis-Peira-tests/README.md) · [Original oscillator replay](#independent-replay)
 
-## Round 4 recommendations for IMF
+## Exetasis-Peira through Round 7
+
+**Nick, the next priority is a memory test that cannot be solved from the input format.** An untrained rule recovered all 20,000 targets in our reproduction of the Round 7 relevance generator. It never saw the query. The same round also resolved the gradient failure we found in Round 6. Keep that fix and evaluate it on the redesigned task.
+
+Exetasis-Peira is the project under review. IMF is a separate project. The measurements, code references and recommendations below apply to Exetasis-Peira only.
+
+### Evidence from Rounds 5–7
+
+| Research question | What the evidence supports | What remains open |
+|---|---|---|
+| Can a final state recover the original signal? | [Round 5](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/86bef51/docs/research-round5.md) recovered the signal at 65,536 steps using recorded gates. Float64 replay used 512 KiB per sample for a 32-byte signal. Checkpoint resets made the earliest segment determine final error. | Recovery from the final state alone. Report all auxiliary bytes and segment errors separately. |
+| When does inversion fail? | [Round 6](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/bbb6ec1/docs/research-round6.md) found that all six solvers failed the 65,536-step test. [Round 7](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/e206734/docs/research-round7.md) showed error growing over intermediate delays. At 65,536 steps the two models gave MSE 0.382 and 0.684. | The QR growth estimates used one trajectory per model, while reconstruction averaged four. Positive finite-time growth supports sensitivity. The contribution of roundoff, branch choice and solver error is still uncertain. |
+| Does the signal penalty work? | [Round 5 checks](Exetasis-Peira-tests/round5_check.txt) isolated a rectangular Jacobian discrepancy. Round 6 corrected the spectrum. [Our CPU backward test](Exetasis-Peira-tests/round6_check.txt) found 146 nonfinite gradient entries at initialization with the old formula. In [Round 7 checks](Exetasis-Peira-tests/round7_check.txt) the smooth penalty gave zero across three seeds and passed finite differences. | Nick's five-seed median MSE improved from 7.54e-5 to 2.88e-5 at the trained delay of 32. At 64 it went from 1.62 to 1.63. The short-delay improvement did not carry over. |
+| What helps associative recall? | Round 6 found essentially identical delay-96 MSE of 0.307 for gated outer products and both Cayley query variants. In the separate Round 7 stream test the residual control scored 0.581, gated delta 0.619 and state-dependent Cayley 0.667. | These particular trials give no accuracy reason to keep the more complex rotation. Compare paired seeds, state bytes and latency before selecting the simplest effective implementation. |
+
+The [upstream digest log](Exetasis-Peira-tests/upstream_hashes.txt) checks eight published script/result pairs. The local CPU checks cover selected mathematics, gradients and synthetic controls. We did not rerun Nick's complete CUDA training or the full precision sweep.
+
+### Why the relevance benchmark needs a control
+
+The [Round 7 generator](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/e206734/research_round7.py#L390-L418) normalizes each relevant key and draws distractor coordinates from a Gaussian with standard deviation 0.25. A replacement repeats the same relevant key later. A rule that remembers the last value whose key length is within 1e-8 of one returned the exact target on 10,000 clean episodes and 10,000 update episodes. This establishes a shortcut in the task. It does not tell us which features the trained models used.
+
+The [associative comparison](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/e206734/research_round7.py#L572-L583) is a separate experiment. All methods now see distractors, but the genuine writes still occupy the first four positions. Remove both position and magnitude cues in the next version.
+
+### Stability and capacity calculations
+
+The squared gap between the two exceptional singular values can be computed directly. With signal components $a$ and $b$ of the correction vectors $w$ and $v$, write $w_\perp$ for the remaining coordinates. Use
+
+$$
+S=2+2a^Tb+\|w\|^2\|b\|^2,\qquad
+P=(1+a^Tb)^2+\|w_\perp\|^2\|b\|^2,\qquad
+L=S-2\sqrt{\max(P,10^{-30})}.
+$$
+
+This avoids differentiating the zero discriminant when singular values coincide. Continue testing near the cosine floor. The full-state monitor still differed from autograd by 6.65% at a projected norm of 5e-9 in Round 6. Track the derivative with respect to the original signal through the entire rollout separately from the local signal-block penalty.
+
+For independent isotropic unit keys and independent unit-variance values, the optimal scalar outer-product predictor has expected MSE $(K-1)/(d+K-1)$. We calculated the expected delta-rule error over 10,001 constant write strengths. The [independent recurrence and simulation](Exetasis-Peira-tests/round7_check.py) used 16 key dimensions and uniform query selection.
+
+| Items | Predicted best constant write strength | Expected MSE | Fresh simulation MSE, 10,240 trials |
+|---:|---:|---:|---:|
+| 4 | 0.9511 | 0.11154 | 0.10875 |
+| 16 | 0.6583 | 0.45785 | 0.45720 |
+| 128 | 0.1436 | 0.89932 | 0.90408 |
+
+The preferred write strength fell as load rose. At 128 items the scaled outer product predicts 0.88811, slightly better than the tuned constant delta rule. Round 7 chose its best rate on the evaluation batch and solved ridge in batch. Use fresh streams for model selection and count the covariance state when benchmarking online recursive least squares.
+
+### Round 8 priorities
+
+1. **Remove input shortcuts.** Give every key and value the same marginal distribution. Interleave writes and distractors, repeat several keys with updated values and choose the query last. Include unit-norm, last-write and position-only controls. Reject the benchmark if a query-blind rule reliably identifies the requested association.
+2. **Measure the inversion horizon by precision.** Keep weights, initial states and solver settings fixed. Compare float32, float64 and a higher-precision reference. Record per-trajectory reconstruction, forward residual, both extremes of the QR spectrum and the first failed delay. Test whether more precision extends recovery.
+3. **Test the write controller online.** Freeze the rate schedule before evaluation. Compare against constant delta, scaled outer products and online ridge on unseen changes in load. Include early and recent queries so recency bias is visible.
+4. **Compare memory banks at fixed storage.** Match total bytes, including routing and replay state. Vary the number of banks, key collisions and replacement policy independently. Report wrong-key retrieval and stale-value errors.
+5. **Set a deployment decision rule.** Compare gated delta, residual, Cayley and attention at equal resource budgets. Publish paired-seed uncertainty, throughput, read latency and quality at unseen delays. Keep a rotation where it improves an agreed observable or cost metric. Preserve the geometric integration benchmarks as a separate scientific use case.
+
+## Round 4 findings and original proposals
+
+The following section records the earlier review. The Round 5–7 findings above supersede its priorities.
 
 **Nick, fix the gate monitor first. Then test whether a stored item can be read after unrelated writes.** Your [Round 4 results](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/87b9b9b/docs/research-round4.md) separate an early decoder failure from the harder problem of long-delay recovery. The [independent test folder](Exetasis-Peira-tests/README.md) contains the scripts, six retrained checkpoints, raw measurements and replay instructions.
 
 ### What changed
 
-| Evidence | Implication for IMF |
+| Evidence | Implication for the experiment |
 |---|---|
 | At 1,024 clean steps, your original decoder had cosine −0.205. Mean counter-rotation reached 0.933 and a fresh ridge decoder reached 0.969 on separate test signals. | Test phase compensation before increasing model size. The early representation still carries a readable signal. |
 | At 65,536 steps, fresh ridge and MLP cosine scores were −0.013 and 0.021. With noise, both were already close to zero by 4,096. | These probes failed to recover the signal. Whether a better decoder or an inverse can do so remains open. |
@@ -36,7 +91,7 @@ The following sections preserve the initial assessment and the experiments propo
 
 I independently reconstructed the headline test in NumPy. The clutch and ordinary velocity Verlet each passed **257 of 500** trajectories at the 5% energy tolerance. The mean coefficients differed by about **0.13%**. There is a mathematical reason for the close agreement. In this configuration the clutch changes just one coefficient in Verlet.
 
-**My first three changes would be to protect the evidence ledger, publish the paired baseline and test a split that puts the stiff modes inside the Cayley solve.** For IMF, the most important separate experiment is to measure the Jacobian and causal behavior of the learned gate.
+**My first three changes would be to protect the evidence ledger, publish the paired baseline and test a split that puts the stiff modes inside the Cayley solve.** Measure the Jacobian and causal behavior of the learned gate separately.
 
 ## What the method does
 
@@ -168,7 +223,7 @@ Use $\Omega_K=\begin{pmatrix}0&-K\\I&0\end{pmatrix}$ in the middle and keep only
 
 **Decision criterion.** At the same physical duration, compare wall time to reach agreed energy **and** phase tolerances against Verlet, full implicit midpoint, a higher-order symplectic method and an exponential or exact-linear split. Report rejected and divergent runs. A larger stable step only helps if it resolves the observable of interest. [Bou-Rabee's Cayley splitting paper](https://arxiv.org/abs/1707.05603) provides relevant prior work.
 
-### 3. Establish what the learned IMF clutch preserves
+### 3. Establish what the learned Exetasis-Peira clutch preserves
 
 For a fixed real skew generator $\Omega=A-A^T$, the exact Cayley step preserves norm. With a learned gate, write $f(z)=C(z)z$. The directional derivative is
 

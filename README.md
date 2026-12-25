@@ -4,13 +4,13 @@
 
 **Skiagraphia Stoicheion** · [Paper review and action plan for Nick](Skiagraphia-Stoicheion/README.md) · [Post-paper research framework](Skiagraphia-Stoicheion/research-framework.md)
 
-**Memory and retrieval · Round 4** — [Recommendations for Nick](Exetasis-Peira.md#round-4-recommendations-for-imf) · [Independent test folder](Exetasis-Peira-tests/README.md) · [Results through 65,536 steps](Exetasis-Peira-tests/tables.md)
-
-At 1,024 steps Nick recovered the signal with a fresh linear decoder even though the original decoder failed. Before the next IMF memory run, align the gate monitor with autograd at initialization, then test recall under competing writes. Keep signal sensitivity, full-state conditioning and retrieval accuracy separate.
+**Separate project · Exetasis-Peira** — [Review through Round 7](Exetasis-Peira.md) · [Independent tests and results](Exetasis-Peira-tests/README.md). All seven research rounds belong to Exetasis-Peira.
 
 **Related review for Nick** · [Lattice Gauge Bench](Lattice-gauge-bench.md) covers Gate 06 validation, Gate 07 budget enforcement, continuum fit uncertainty and independent replay.
 
 Independent review of [Stratum Research Group’s IMF](https://github.com/Stratum-Research-Group/imf/tree/320f39a1d7af2f257fd81417b8b33f2b3ae2050b) · Initial review and branch counts at `98212c3`, follow-up at `320f39a`
+
+**IMF memory validation.** Before changing the IMF architecture, run the [IMF-specific comparison](Model-quality.md#imf-memory-validation-plan) against its current implementation. Record the IMF revision, task, state budget and retrieval quality. The separate Exetasis-Peira experiments provide ideas for controls. They do not establish IMF performance.
 
 **[Five core systems — experiments and decision criteria](Five-core-systems.md)** covers Lie memory, geometric routing, sub-bit compression, recursive evidence and multi-model orchestration. The follow-up includes the new computational consciousness guide and a single integration exercise that tests all five systems together.
 

@@ -2,7 +2,20 @@
 
 [Review index](README.md) · [Evidence and serving](Evidence-and-serving.md) · [GPU and NVMe](GPU-NVMe.md)
 
-**Follow-up on clutch training.** The [Round 4 review](Exetasis-Peira.md#round-4-recommendations-for-imf) and [reproduction files](Exetasis-Peira-tests/README.md) cover a separate Exetasis-Peira experiment. For IMF, check the cosine floor at zero initialization, compare the signal Jacobian with the full Jacobian, and measure actual decoded recall at unseen delays. Run the causality checks below with the same gate mode used in training.
+## IMF memory validation plan
+
+These are proposed checks for IMF. The [Exetasis-Peira review](Exetasis-Peira.md) covers a separate project with its own models, datasets and results. This update adds no new IMF measurements.
+
+| IMF decision | Test on the IMF implementation | Evidence to retain |
+|---|---|---|
+| Is the enabled memory path causal? | Change future tokens and swap neighboring examples independently. Repeat with the gate engaged in training and cached inference. | Prefix logits, gate mode, precision and maximum difference for each intervention |
+| Does the memory path help retrieval? | Compare the current IMF baseline, memory disabled and one candidate change on the same held-out queries. Sample keys and distractors identically, randomize write positions and reveal the query last. | Per-seed recall, stale-value errors after updates, false retrievals and accuracy at unseen delays |
+| Does a stability penalty help the task? | Check finite gradients at initialization and near normalization thresholds. Compare signal and full-state sensitivities with decoded recall. | First-step gradient diagnostics, training curves and held-out metrics with and without the penalty |
+| Is the gain worth its cost? | Match persistent bytes and report temporary memory, write cost and retrieval latency. Count any history required for replay. | IMF commit, data split, hardware, concurrency, latency distribution and peak memory |
+
+Keep the existing IMF path as the reference. Adopt a candidate only if it improves the agreed task metric across seeds within the same deployment budget. Record results in an IMF-specific run directory.
+
+## Scope of the original IMF review
 
 Independent review of [IMF 98212c3](https://github.com/Stratum-Research-Group/imf/blob/98212c3e74721ef71eede6bd7df7615f55dafb52/README.md). **Before the next expensive training run, verify the direction of one optimizer step and test causality with the clutch actually engaged.** Both tests can use tiny tensors. They protect the meaning of later training curves.
 

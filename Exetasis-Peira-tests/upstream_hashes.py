@@ -10,6 +10,9 @@ for rev, name in [
     ("1ecfdd6", "nontrivial_grad_check"),
     ("afd6a9a", "research_round3"),
     ("87b9b9b", "research_round4"),
+    ("86bef51", "research_round5"),
+    ("bbb6ec1", "research_round6"),
+    ("e206734", "research_round7"),
 ]:
     def read(path):
         return subprocess.check_output(["git", "-C", sys.argv[1], "show", rev + ":" + path])

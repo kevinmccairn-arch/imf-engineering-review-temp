@@ -1,6 +1,8 @@
 # Exetasis-Peira | Independent test archive
 
-[IMF recommendations](../Exetasis-Peira.md#round-4-recommendations-for-imf) · [Experiment report](Review.md) · [Median results](tables.md) · [72 individual measurements](all.csv)
+[Exetasis-Peira recommendations through Round 7](../Exetasis-Peira.md) · [Earlier CPU study](Review.md) · [Median results](tables.md) · [72 individual measurements](all.csv)
+
+This archive contains independent checks of Exetasis-Peira. The three new scripts use the research modules at [e206734](https://github.com/Stratum-Research-Group/Exetasis-Peira/tree/e206734d5f0c3ff08f3533a03ba32c31ff0b7bbf). The training runs and weights below predate these checks.
 
 The immediate question was whether the same decoder can recover a four-coordinate signal after the delay changes. In the clean CPU runs, median cosine fell from 0.9997 at 64 steps to −0.045 at 65,536. The fixed orthogonal control also lost recall despite perfect conditioning. These are independent retrainings with synthetic signals. Nick's per-token Round 4 study used a different configuration.
 
@@ -16,18 +18,24 @@ The immediate question was whether the same decoder can recover a four-coordinat
 | Does the sensitivity calculation match autograd? | [First clean batch, seed 0, step 64](verify.py) | [Four directional singular values](verify.txt) |
 | How are the tables assembled? | [Summary](summary.py) | [Combined rows](all.csv), [medians](tables.md) |
 | What does matched accuracy cost? | [Forward and backward benchmark](timing.py) | [CPU only](timing.txt) |
-| Do upstream results and script hashes agree with the manifests and metadata? | [Git object verification](upstream_hashes.py) | [Five revisions](upstream_hashes.txt) |
+| Round 5 · Does the signal restriction match a rectangular Jacobian? | [Monitor and associative baseline](round5_check.py) | [1,000 spectrum checks](round5_check.txt) |
+| Round 6 · Is the penalty finite in backpropagation? | [First backward step and capacity check](round6_check.py) | [Three seeds and analytical comparisons](round6_check.txt) |
+| Round 7 · Does the smooth penalty pass and can a shortcut solve the task? | [Gradient, relevance and capacity checks](round7_check.py) | [CPU results and fresh simulations](round7_check.txt) |
+| Do upstream results and script hashes agree with the manifests and metadata? | [Git object verification](upstream_hashes.py) | [Eight revisions](upstream_hashes.txt) |
 
 The original Windows test discovery at 46a0445 had 28 passes, one SVG assertion failure and two import errors because PyTorch was then unavailable. That historical count is separate from the later CPU tests. The original console log was unavailable. The reconstructed probes write only to a temporary directory for the ledger and viewer. A printed FAIL in the complex gate and mismatched Windows SVG digest document upstream behavior.
 
 ## Replay in a disposable copy
 
-Use Python 3.12, NumPy 2.3.5 and PyTorch 2.8.0 CPU. Clone [Exetasis-Peira](https://github.com/Stratum-Research-Group/Exetasis-Peira) with full history at 87b9b9bf6794fb97fd5acf0912a3dd4042858b29. The independent training report references 1ecfdd6. The clutch files were unchanged through Round 4. Use a separate copy of this folder because scripts regenerate files in the current directory. The following PowerShell example starts in that copy with the source clone beside it.
+Use Python 3.12, NumPy 2.3.5 and PyTorch 2.8.0 CPU. Clone [Exetasis-Peira](https://github.com/Stratum-Research-Group/Exetasis-Peira) with full history at e206734d5f0c3ff08f3533a03ba32c31ff0b7bbf. Keep the upstream results files, including the Round 6 capacity grid. The independent training report references 1ecfdd6. Use a separate copy of this folder because scripts regenerate files in the current directory. The following PowerShell example starts in that copy with the source clone beside it.
 
 ~~~powershell
 $env:PYTHONPATH = (Resolve-Path ../Exetasis-Peira).Path
 $env:OPENBLAS_NUM_THREADS = "1"
 python upstream_hashes.py ../Exetasis-Peira
+python round5_check.py
+python round6_check.py
+python round7_check.py
 python review_checks.py
 python math_checks.py
 python verlet_replay.py
