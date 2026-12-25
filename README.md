@@ -1,5 +1,7 @@
 # IMF | Engineering review and improvement plan
 
+**[Loadstone](Loadstone.md)** · Architecture benchmark review, CPU test results, confirmation failure reproduction and recommended fixes.
+
 **Where Von Neumann Stopped** · [Technical review and construction test](where-von-neumann-stopped/README.md) · [Improvement plan and acceptance criteria](where-von-neumann-stopped/improvements.md)
 
 **Skiagraphia Stoicheion** · [Paper review and action plan for Nick](Skiagraphia-Stoicheion/README.md) · [Post-paper research framework](Skiagraphia-Stoicheion/research-framework.md)
