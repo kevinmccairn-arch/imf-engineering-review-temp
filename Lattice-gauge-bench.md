@@ -6,6 +6,8 @@
 
 The strongest feature here is that you kept the original STOP visible while investigating it. Keep the [exploratory 2.700 run](https://github.com/Stratum-Research-Group/lattice-gauge-bench/blob/7f56e4b8bc97cd80f5040985c8556a82ba434d45/docs/beta2700-exploratory-quarantine.md) separate and give each follow-up its own result file, input manifest and link back to the original decision.
 
+**[Implementation plan and regression tests](#implementation-plan-and-regression-tests)** · Start with the verdict checks. Before scheduling a fresh run, recalculate the cost for the actual chunk plan.
+
 ## What the record says
 
 Gates 03–05 report PASS. The [committed Gate 06 result](https://github.com/Stratum-Research-Group/lattice-gauge-bench/blob/7f56e4b8bc97cd80f5040985c8556a82ba434d45/runs/su2_gate06.json) records STOP on two criteria. Its separate CPU budget decision permits proceeding. The scientific STOP currently blocks Gate 07.
@@ -127,6 +129,67 @@ Reached run request 2700_40x40
 A second mock run supplied existing Gate 06 box summaries as stand-ins to exercise the Gate 07 writer. The synthetic PASS reached the writer. The validator **rejected** the generated file for missing `git_dirty`. The [writer](https://github.com/Stratum-Research-Group/lattice-gauge-bench/blob/7f56e4b8bc97cd80f5040985c8556a82ba434d45/analysis/su2_gate07_runner.py#L272-L318) also omits `binary_sha256`, which the [validator requires](https://github.com/Stratum-Research-Group/lattice-gauge-bench/blob/7f56e4b8bc97cd80f5040985c8556a82ba434d45/tests/test_su2_prereg_lock.py#L70-L81). No Gate 07 artifact is tracked at this revision. The mock establishes a schema mismatch and carries no physics result.
 
 Use the same provenance helpers as Gate 06 and validate the emitted JSON in CI. A well-formed scientific STOP should pass schema validation while remaining ineligible for further processing.
+
+## Implementation plan and regression tests
+
+Nick, split this into three small changes. Keep the historical Gate 06 JSON intact. You can verify all three changes with committed inputs, synthetic fixtures and mocked launches.
+
+### Change 1. Share one verdict calculation between the runners and CI
+
+Create `analysis/su2_gate_validation.py`. Move the reusable checks out of `tests/test_su2_prereg_lock.py` so a production runner can call them directly. Keep the negative controls in the test file. Use explicit exceptions for malformed data so Python’s optimization flags cannot disable the checks.
+
+1. Extract the [Gate 06 check construction](https://github.com/Stratum-Research-Group/lattice-gauge-bench/blob/7f56e4b8bc97cd80f5040985c8556a82ba434d45/analysis/su2_gate06_runner.py#L249-L359) into a pure function of the verified configuration and ensemble summaries. Carry the comparison direction in each rule. For example, precision uses `<=`, minimum sample count uses `>=`, and plateau flatness has its own limit. Never infer direction from a reported pass flag.
+2. Rebuild each row from its inputs. For the 30⁴ scale check, compute `abs(measured - published) / hypot(measured_se, published_se)`. For mass precision, compare the relative error with its configured maximum. Reject nonfinite inputs, nonpositive denominators and duplicate names before indexing rows. Verify the expected set of names and both the copied and effective limits.
+3. Compare reported numbers to recomputed values with a documented serialization tolerance, for example `math.isclose(rel_tol=1e-12, abs_tol=1e-15)`. Apply the actual cutoff to the unrounded result with no tolerance added. Require a real boolean for each pass flag. Derive the failed names and status from the recomputed rows. Treat invalid input as a validation error and preserve any separately defined VOID rules.
+4. In Gate 07, load each prerequisite once, check its identity and pinned config hash, run the corresponding validator and retain the validated documents for the fit. Remove the later [second read of Gates 05 and 06](https://github.com/Stratum-Research-Group/lattice-gauge-bench/blob/7f56e4b8bc97cd80f5040985c8556a82ba434d45/analysis/su2_gate07_runner.py#L157-L163). Require every prerequisite to pass before evaluating the budget.
+
+**Regression fixture.** At this revision the original Gate 06 file should validate with 68 checks, two failures and STOP. Make a fresh deep copy for each mutation in section 1. Also delete a row, duplicate a row and change a measurement while leaving its check untouched. Each case should raise a validation error. A coherent STOP should return normally from validation and produce zero run requests.
+
+### Change 2. Price the exact work before requesting either box
+
+The stored decision is already `PROCEED_TO_GATE07` at 42.77 hours against a 48-hour cap. Ignoring a declined decision is a latent defect in that record. **The stored estimate also describes a different workload from the runner defaults.** [Gate 06](https://github.com/Stratum-Research-Group/lattice-gauge-bench/blob/7f56e4b8bc97cd80f5040985c8556a82ba434d45/analysis/su2_gate06_runner.py#L360-L388) budgets one burn-in per box. [Gate 07](https://github.com/Stratum-Research-Group/lattice-gauge-bench/blob/7f56e4b8bc97cd80f5040985c8556a82ba434d45/analysis/su2_gate07_runner.py#L55-L94) starts a separate process for each fresh chunk, and [the C executable](https://github.com/Stratum-Research-Group/lattice-gauge-bench/blob/7f56e4b8bc97cd80f5040985c8556a82ba434d45/src/su2/su2_run.c#L110-L124) performs burn-in at each start.
+
+| Fresh run across both boxes | Measurements per box | Stride | Burn-ins per box | Sweeps per box | Projected hours |
+|---|---:|---:|---:|---:|---:|
+| Stored Gate 06 model | 3,500 | 5 | 1 | 18,300 | 42.77 |
+| Same measurements in chunks of 500 | 3,500 | 5 | 7 | 23,100 | 51.29 |
+| [Gate 07 defaults](https://github.com/Stratum-Research-Group/lattice-gauge-bench/blob/7f56e4b8bc97cd80f5040985c8556a82ba434d45/analysis/su2_gate07_runner.py#L123-L130) | 5,000 | 4 | 10 | 28,000 | 64.40 |
+
+These estimates use the recorded six-core timings, linear scaling by lattice volume and no cache hits. They exclude process startup and other overhead. Actual elapsed time may differ. Run this from the benchmark root to reproduce the table.
+
+```python
+import json
+from pathlib import Path
+
+g6 = json.loads(Path("runs/su2_gate06.json").read_text())
+box = g6["measurements"]["ensembles"]["2.600_30x36^3"]["a1_0pp"]
+volume_ratio = (40**4 + 40 * 48**3) / (30 * 36**3)
+
+def hours(n, stride, chunk, burn=800):
+    starts = (n + chunk - 1) // chunk
+    sweeps = n * stride + starts * burn
+    ms = sweeps * box["median_sweep_ms"] + n * box["median_meas_ms"]
+    return volume_ratio * ms / 3_600_000
+
+for plan in [(3500, 5, 3500), (3500, 5, 500), (5000, 4, 500)]:
+    print(plan, round(hours(*plan), 2))
+```
+
+Build one list of planned chunks and pass that same list to the estimator and launcher. Include box dimensions, seed, stride, burn-in, chunk size and final partial chunk. Credit a cached chunk only after checking its provenance, parameters and content digest. Sum the remaining work per box. If a cached input changes, replan before starting more work.
+
+Require both the stored proceed decision and a fresh estimate within the approved cap. Reject missing, negative or nonfinite estimates and invalid caps. If the requested plan differs from the one approved, record a revised projection and decision before launch. Keep the scientific verdict unchanged when the budget stops a run. Preserve independent-chain burn-in while resolving the cost overrun.
+
+**Regression fixture.** Use a coherent scientific PASS and mock `ensure_run_chunked`. Assert zero requests for a declined decision even at 42.77 hours, zero for a stored proceed with a new 64.40-hour estimate, and two box requests for a matching approved plan at exactly 48 hours. Check that 48.01 hours blocks both boxes. Test a partial last chunk and a cache hit independently.
+
+### Change 3. Validate the writer before publishing a result
+
+1. In `analysis/su2_gate07_runner.py`, follow the [Gate 06 writer](https://github.com/Stratum-Research-Group/lattice-gauge-bench/blob/7f56e4b8bc97cd80f5040985c8556a82ba434d45/analysis/su2_gate06_runner.py#L412-L418). Capture `git_provenance(ROOT)` and `sha256_file(BIN_RUN)` before launching fresh work. Add the provenance fields and `binary_sha256` to the result. For reused chunks, retain the original producer hashes from their manifests. Never attribute cached measurements to a binary merely because it is on disk today.
+2. Write a temporary JSON beside the destination, close it, reload it through the same validator with the expected gate ID, then use `os.replace` only on success. Publish coherent PASS and STOP results. Leave the previous file untouched on a validation error. Keep the legacy exceptions limited to the historical artifacts.
+3. For future dirty runs, capture a patch or source snapshot alongside the base commit and digest. Use NUL-delimited Git status records and preserve leading status columns, including rename records. Test an unstaged change to `analysis/su2_spectroscopy.py` as the first entry. The missing initial letter in the historical record affects path resolution. It does not change the computed verdict.
+
+**Regression fixture.** Round-trip one passing and one stopped synthetic Gate 07 result. Remove each provenance field in turn and confirm rejection. Prepopulate the destination with a known valid result and verify its bytes survive a failed write. Add these tests to the Python CI job alongside the existing lock tests.
+
+**Ready to rerun when** the original STOP is preserved, every inconsistent edit is rejected, no blocked case reaches the runner, and both valid output states pass the same validator used by CI. Then regenerate Gate 06 from the documented follow-up inputs and publish the row-by-row comparison before scheduling Gate 07.
 
 ## 3. Quantify how much the continuum fit depends on its assumptions
 
