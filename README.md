@@ -1,5 +1,7 @@
 # IMF | Engineering review and improvement plan
 
+**[Dioptra](Dioptra.md)** · Interpretability workbench review, reproduced activation mapping issues, recommended fixes and a real-model intervention plan.
+
 **[Loadstone](Loadstone.md)** · Architecture benchmark review, CPU test results, confirmation failure reproduction and recommended fixes.
 
 **Where Von Neumann Stopped** · [Technical review and construction test](where-von-neumann-stopped/README.md) · [Improvement plan and acceptance criteria](where-von-neumann-stopped/improvements.md)
