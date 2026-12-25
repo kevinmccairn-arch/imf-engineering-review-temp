@@ -1,5 +1,7 @@
 # IMF | Engineering review and improvement plan
 
+**[Ya-Sp-ace-01](Ya-Sp-ace-01.md)** · JEPA architecture review, caption sampling and BF16 findings, recommended fixes and staged experiments.
+
 **[Dioptra](Dioptra.md)** · Interpretability workbench review, reproduced activation mapping issues, recommended fixes and a real-model intervention plan.
 
 **[Loadstone](Loadstone.md)** · Architecture benchmark review, CPU test results, confirmation failure reproduction and recommended fixes.
