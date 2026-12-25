@@ -127,6 +127,6 @@ Try constraint solving and bounded model checking on a small routing problem. Fi
 | *Where Von Neumann Stopped* | VN29 reconstruction and construction milestones | Rule interpretation, Lean artefacts, organ traces and autonomous controls |
 | *The Statistics of Highway Formation* | Onset distributions and finite-board effects | Sampling method, seeds, duplicate policy, censoring rule, chunk manifests and figure scripts |
 
-For the highway study, publish a small example that regenerates one distribution from raw records. Distinguish draws from unique boards and specify what qualifies as highway onset. Report uncertainty under the actual sampling design. Zero censored draws alone cannot settle behaviour for all possible boards.
+For the highway study, cite the [existing census release and companion audit](onset-reference-dataset.md) and link each published figure to a versioned family or sample. The [example checker](check_onset.py) rebuilds four distributions from raw census records. Distinguish draws from unique boards and report uncertainty under the actual sampling design. Zero censored draws alone cannot settle behaviour for all possible boards.
 
 The checker could also stand alone as a reusable research tool. Its most useful feature is the distinction between proof, measurement, bounded search and unresolved claims. A small example showing how each status changes under a failed control would make that distinction easy to adopt elsewhere.

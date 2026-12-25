@@ -124,7 +124,7 @@ The table result covers [domain completeness and nine printed growth rows](https
 
 ### Dataset
 
-The project reports 100 million sampled binary 6×6 boards, all 33,554,432 binary 5×5 boards, and 43,046,721 three-colour 4×4 boards per specified rule. It also reports multi-colour censuses, corridor measurements and infinite-cloud experiments. The [packed dataset](https://github.com/Stratum-Research-Group/where-von-neumann-stopped/tree/f456c428f229c00f4e993c365936d70a950e2fd3/data/k6_100M_compressed) merits a standalone release with a sampling protocol and an analysis example. I did not regenerate those data.
+The [Onset Reference Dataset](https://github.com/Stratum-Research-Group/onset-reference-dataset) already publishes the exhaustive census, including all 33,554,432 binary 5×5 boards and 43,046,721 three-colour 4×4 boards per specified rule. The 100 million binary 6×6 draws are a separate sampled experiment. See the [companion review and cross-repository checks](onset-reference-dataset.md) for the release audit, reconstructed statistics and Python verifier finding.
 
 ## 5. Scientific and engineering risks
 
