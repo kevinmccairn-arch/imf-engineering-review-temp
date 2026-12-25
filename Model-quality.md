@@ -2,6 +2,8 @@
 
 [Review index](README.md) · [Evidence and serving](Evidence-and-serving.md) · [GPU and NVMe](GPU-NVMe.md)
 
+**Follow-up on clutch training.** The [Round 4 review](Exetasis-Peira.md#round-4-recommendations-for-imf) and [reproduction files](Exetasis-Peira-tests/README.md) cover a separate Exetasis-Peira experiment. For IMF, check the cosine floor at zero initialization, compare the signal Jacobian with the full Jacobian, and measure actual decoded recall at unseen delays. Run the causality checks below with the same gate mode used in training.
+
 Independent review of [IMF 98212c3](https://github.com/Stratum-Research-Group/imf/blob/98212c3e74721ef71eede6bd7df7615f55dafb52/README.md). **Before the next expensive training run, verify the direction of one optimizer step and test causality with the clutch actually engaged.** Both tests can use tiny tensors. They protect the meaning of later training curves.
 
 ## 1. A rotation can preserve its norm while moving the wrong way

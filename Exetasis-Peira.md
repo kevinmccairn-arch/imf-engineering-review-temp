@@ -2,7 +2,37 @@
 
 [Stratum Research Group · reviewed source at 46a0445](https://github.com/Stratum-Research-Group/Exetasis-Peira/tree/46a04456cee60632421d0650d5b8d0976172cab4) · [Published results](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/46a0445/RESULTS.md) · [Independent replay](#independent-replay)
 
-**Nick, I would keep developing the validation instrument.** Its strongest result is a reproducible measurement of how energy error behaves in a particular family of stiff oscillators. The next question is whether the clutch buys more accuracy, a larger usable time step or lower computational cost than a simpler method.
+## Round 4 recommendations for IMF
+
+**Nick, fix the gate monitor first. Then test whether a stored item can be read after unrelated writes.** Your [Round 4 results](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/87b9b9b/docs/research-round4.md) separate an early decoder failure from the harder problem of long-delay recovery. The [independent test folder](Exetasis-Peira-tests/README.md) contains the scripts, six retrained checkpoints, raw measurements and replay instructions.
+
+### What changed
+
+| Evidence | Implication for IMF |
+|---|---|
+| At 1,024 clean steps, your original decoder had cosine −0.205. Mean counter-rotation reached 0.933 and a fresh ridge decoder reached 0.969 on separate test signals. | Test phase compensation before increasing model size. The early representation still carries a readable signal. |
+| At 65,536 steps, fresh ridge and MLP cosine scores were −0.013 and 0.021. With noise, both were already close to zero by 4,096. | These probes failed to recover the signal. Whether a better decoder or an inverse can do so remains open. |
+| In our [three-seed CPU study](Exetasis-Peira-tests/Review.md), the median clean MSE rose from 0.00074 at 64 to 1.245 at 256. Predicting zero gave 1.033. At 256 the restricted condition number was still just 1.04. | Good local sensitivity alone cannot certify recall. Our study used the shared gate. Your Round 4 run used a per-token gate and different training settings. Compare the trend only. |
+| Randomizing training delays over 8–256 improved cosine at 256 to about 0.95 in both seeds. The learned step size also fell. | Reserve delays above 256 for extrapolation. Compare at matched angular displacement to separate slower dynamics from better memory. |
+
+### Next experiments in order
+
+1. **Calibrate the monitor.** The [monitor](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/87b9b9b/research_round4.py#L519-L562) clamps norms at 1e-12. The cell uses PyTorch cosine similarity with a 1e-8 floor. Our [seed-42 check](Exetasis-Peira-tests/checks.txt) measured a maximum singular value of 6.36e10 versus 6.36e6 from autograd at zero high state. Both gave 1.00634 away from zero. Use the same normalization and derivative in both paths. Check zero, near-zero on either side of the floor, and random inputs. Compare the four input directions separately from the full 12-dimensional state. All four signal singular values were one at the first clean step in this check.
+2. **Repeat regularization with matched controls.** The recorded 133-fold improvement in full 32-step conditioning came from a separate autograd measurement on one sample. Recheck it over held-out batches and seeds after calibration. Log per-step penalties, the first step's share of total loss, and decoder MSE for weights 0, 0.5 and 5. Include a run excluding the first step. The final formula costs linear time once its vectors exist. The implementation also performs dense solves. For Verlet the gate term is a proxy for part of the force derivative, so check the full update separately.
+3. **Measure inverse recovery and cost.** Compare the eight-iteration numerical inverse, exact gate replay and checkpointed replay through 65,536 steps. At the known zero high-state boundary the first gate equals sigmoid(−γ/τ). Use it explicitly for the last reverse operation. Report forward residual after reversal, full-state error, signal MSE, runtime and extra bytes. Round 4 achieved signal MSE 9.72e-11 through 1,024 steps with full-state error around 0.01.
+4. **Measure decoder capacity.** Freeze each trajectory model. Fit fresh ridge, nonlinear and time-aware decoders on 256, 1,024, 4,096 and 16,384 independent examples per delay. Hold test inputs fixed. Compare with zero prediction and a fixed orthogonal baseline that uses the same gate in training and evaluation. Report several seeds, clean and noisy conditions, and both in-range and unseen delays.
+5. **Test selective writing and addressable memory.** Store several key-value pairs, present irrelevant writes, then query a randomly selected key. Compare unrestricted writes, gated writes and separate persistent and working states against matched orthogonal, GRU and attention baselines. Vary item count independently of delay. Record recall, wrong-key responses, state bytes and read latency. Count gate history and checkpoints in the memory budget.
+
+### Numerical work to carry forward
+
+- [Earlier answers](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/4fe4f75/docs/research-questions.md) explain the energy coefficient's dependence on initialization. The [paired replay](Exetasis-Peira-tests/verlet_replay.txt) and [stiff split checks](Exetasis-Peira-tests/checks.txt) confirm the energy result. Validate phase as well. At a scaled step of 100 the stiff split retained about 3.1% of the fastest frequency.
+- [Section 6](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/1ecfdd6/docs/research-followups.md) replaced the radial loss diagnostic with directional and readout probes. Keep these alongside the full Jacobian spectrum. A squared-norm loss is constant with respect to norm-preserving rotations.
+- In [Round 3](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/afd6a9a/docs/research-round3.md), the midpoint code records infinity for a nonfinite Jacobian. At zero momentum our isolated Hessian check found 0 of 36 finite entries with the original denominator and 36 with smoothing. Repeat training with smooth norms, log solver residuals and distinguish invalid derivatives from physical instability.
+- Compare the [tuned cubic](Exetasis-Peira-tests/Review.md) with Padé 3/3 at matched accuracy. Our maximum sampled relative frequency errors on the Round 3 interval were 0.00330% and 0.01404%. Measure forward and backward cost at the same endpoint, energy and gradient tolerances. Our timings are CPU-only. Nick's RTX results measure a different workload.
+
+## Original review at 46a0445
+
+The following sections preserve the initial assessment and the experiments proposed at that revision. Use the recommendations above for current priorities.
 
 I independently reconstructed the headline test in NumPy. The clutch and ordinary velocity Verlet each passed **257 of 500** trajectories at the 5% energy tolerance. The mean coefficients differed by about **0.13%**. There is a mathematical reason for the close agreement. In this configuration the clutch changes just one coefficient in Verlet.
 

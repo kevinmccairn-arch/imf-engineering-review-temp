@@ -1,0 +1,23 @@
+Upper right 1e-09 FAIL
+Upper right 2e-08 PASS
+Same invariant key True
+Complex gate FAIL transpose residual 2.220446049250313e-16
+Reverse-step failure Singular matrix
+SVG hash matches raw / normalized False True
+Broken references 8 of 16
+Ratio of means / mean fraction / median fraction 0.7736494952811733 0.6106317952754077 0.7129652470490033
+Endpoint error / lowest frequency ratio 19.791190301002988 0.9997917447568063
+Endpoint error / lowest frequency ratio 6.776106685348792 1.277626874046796
+Endpoint error / lowest frequency ratio 14.952019137979272 0.9999999913207361
+Max relative frequency error (%) 15.381994099431818
+Max relative frequency error (%) 0.014042577566952819
+Max relative frequency error (%) 0.0032975686242497915
+Stiffness-scaled step / energy error / frequency ratio 3.16 2.2390845131892156e-05 0.63704312527656
+Stiffness-scaled step / energy error / frequency ratio 10 0.00035235388442989013 0.2746801533890032
+Stiffness-scaled step / energy error / frequency ratio 100 0.01092155128413419 0.031015979856434922
+High-block scale / monitor / autograd / ratio 0 63646429613.52317 6364642.8125318065 10000.000233823821
+Signal singular values [1.0000000000000002, 1.0000000000000002, 0.9999999999999999, 0.9999999999999997]
+High-block scale / monitor / autograd / ratio 1 1.0063399409059766 1.0063399409059721 1.0000000000000044
+Signal singular values [1.0014778732233558, 0.9999999999999998, 0.9999999999999997, 0.998630268522048]
+Smoothed / finite Hessian entries False 0
+Smoothed / finite Hessian entries True 36
