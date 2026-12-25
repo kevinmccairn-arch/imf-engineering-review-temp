@@ -17,9 +17,36 @@ Gates 03–05 report PASS. The [committed Gate 06 result](https://github.com/Str
 
 If the estimator, fit window or target volume changes, version the analysis and explain the change before using it to decide whether to proceed. Keep the original rules and results available for comparison.
 
+### Why 3.51σ and 7.88σ can both be correct
+
+These are different comparisons of the string tension scale a√σ. **Keep the Gate 06 STOP attached to its original inputs.** The exploratory result warrants investigation on its own.
+
+| Source | β and volumes | Estimate and reference | Interpretation |
+|---|---|---|---|
+| [Gate 06](https://github.com/Stratum-Research-Group/lattice-gauge-bench/blob/7f56e4b8bc97cd80f5040985c8556a82ba434d45/runs/su2_gate06.json) | 2.600, 30⁴ | 0.135786 ± 0.000787 vs 0.13283 ± 0.00030 | 3.51σ with both errors in quadrature |
+| [Correlated GEVP follow-up](https://github.com/Stratum-Research-Group/lattice-gauge-bench/blob/7f56e4b8bc97cd80f5040985c8556a82ba434d45/RESULTS.md) | 2.600, 30⁴ and 30 × 36³ | 0.13394 ± 0.00114 vs 0.13283 | About 1σ combined. The updated 30⁴ estimate alone is 0.13454 ± 0.00138, about 1.21σ including reference uncertainty. |
+| [Exploratory level 1 slope](https://github.com/Stratum-Research-Group/lattice-gauge-bench/blob/7f56e4b8bc97cd80f5040985c8556a82ba434d45/docs/beta2700-exploratory-quarantine.md#L159-L181) | 2.700, L = 28, 36, 40, 48 | 0.10603 ± 0.00110 vs 0.09737 | Reported 7.88σ for a linear fit with a free constant. Using rounded values and the [reference error](https://github.com/Stratum-Research-Group/lattice-gauge-bench/blob/7f56e4b8bc97cd80f5040985c8556a82ba434d45/configs/su2.json#L117-L123) of 0.00023 gives about 7.71σ. |
+
+At β = 2.700, the level 1 analysis reduced the linear slope excess from 12.8% to 8.90%. Including the Lüscher term and a free constant gives 6.85%. Both fits need a sizable negative constant. Publish the uncertainty convention beside each significance and resolve the constant before interpreting the slope. The 2.700 diagnostic cannot clear or strengthen a 2.600 gate criterion.
+
+At β = 2.509, the 64,000-sweep follow-up clears the **precision** target by 1.15 percentage points. The **agreement** test is the close one, at 2.97σ against 3σ. Regenerate Gate 06 from a clean revision with the follow-up inputs and compare every row before deciding whether to proceed.
+
+### Provenance to preserve before rerunning
+
+The [Gate 06 header](https://github.com/Stratum-Research-Group/lattice-gauge-bench/blob/7f56e4b8bc97cd80f5040985c8556a82ba434d45/runs/su2_gate06.json#L1-L12) records base commit `6de58c8`, `git_dirty: true`, three paths and a binary SHA-256 beginning `f78afa4d`. It lists `src/su2/su2_measure.c`, `src/su2/su2_measure.h` and literally `nalysis/su2_spectroscopy.py`. Verify that truncated-looking path against the original working tree. The executable digest cannot reconstruct the local C edits or identify the Python analysis bytes. Archive the patch and script hashes if available. Preserve this result as historical evidence even if the patch is unavailable.
+
 ## 1. Derive the verdict from the evidence
 
 **Reproduced.** In a temporary copy, changing only `status` to `PASS` and clearing `failed_criteria` left two failed checks in place. The [validator](https://github.com/Stratum-Research-Group/lattice-gauge-bench/blob/7f56e4b8bc97cd80f5040985c8556a82ba434d45/tests/test_su2_prereg_lock.py#L61-L118) accepted the file. It checks field presence and the config digest, but a valid digest alone cannot establish that a verdict follows from the measurements. The published artifact accurately records its failures.
+
+Four independent edits also passed validation, each starting from the unmodified artifact. The [existing negative controls](https://github.com/Stratum-Research-Group/lattice-gauge-bench/blob/7f56e4b8bc97cd80f5040985c8556a82ba434d45/tests/test_su2_prereg_lock.py#L145-L170) exercise a changed hash, an omitted multiple and a waiver key. Add each row below as a separate regression.
+
+| Single edit accepted at this revision | Invariant to enforce |
+|---|---|
+| Change only STOP to PASS | Status follows all checks |
+| Replace the failed list with one invented name | Failed names exactly match failed checks |
+| Mark the 3.509σ upper-limit check true | Pass follows the registered comparison and 3σ limit |
+| Change 3.785 to 0.1 without changing value or sigma | Multiple agrees with value divided by sigma within numerical tolerance |
 
 Move the decision logic into a shared function used by the producer, CI and the [Gate 07 reader](https://github.com/Stratum-Research-Group/lattice-gauge-bench/blob/7f56e4b8bc97cd80f5040985c8556a82ba434d45/analysis/su2_gate07_runner.py#L133-L152).
 
@@ -95,11 +122,17 @@ Reached run request 2700_40x40
 
 </details>
 
+### Check the output as well as the launch
+
+A second mock run supplied existing Gate 06 box summaries as stand-ins to exercise the Gate 07 writer. The synthetic PASS reached the writer. The validator **rejected** the generated file for missing `git_dirty`. The [writer](https://github.com/Stratum-Research-Group/lattice-gauge-bench/blob/7f56e4b8bc97cd80f5040985c8556a82ba434d45/analysis/su2_gate07_runner.py#L272-L318) also omits `binary_sha256`, which the [validator requires](https://github.com/Stratum-Research-Group/lattice-gauge-bench/blob/7f56e4b8bc97cd80f5040985c8556a82ba434d45/tests/test_su2_prereg_lock.py#L70-L81). No Gate 07 artifact is tracked at this revision. The mock establishes a schema mismatch and carries no physics result.
+
+Use the same provenance helpers as Gate 06 and validate the emitted JSON in CI. A well-formed scientific STOP should pass schema validation while remaining ineligible for further processing.
+
 ## 3. Quantify how much the continuum fit depends on its assumptions
 
 The [fit](https://github.com/Stratum-Research-Group/lattice-gauge-bench/blob/7f56e4b8bc97cd80f5040985c8556a82ba434d45/analysis/su2_gate07_runner.py#L160-L198) uses three points and two parameters, leaving one residual degree of freedom. The scale enters both axes, through x = (a√σ)² and y = (am₀)/(a√σ). The ratio already uses a shared jackknife. The final regression holds x fixed and weights only y. It also adds the two-volume spread at 2.509 and 2.600 while using only the larger box’s statistical error at 2.700.
 
-- Preserve the registered fit. Add a sensitivity analysis that resamples paired mass and scale measurements within each ensemble using the same blocks. Recompute both coordinates and both fit windows on every replicate.
+- Preserve the registered fit. At fixed mass, a larger scale raises x and lowers y. Resample paired mass and scale measurements within each ensemble using the same blocks. Recompute both coordinates and both fit windows on every replicate. Separate x error bars would lose that dependence.
 - Report the intercept, its uncertainty and the distribution of the difference between the two nested intercepts. Compare that spread with the [current Hausman denominator](https://github.com/Stratum-Research-Group/lattice-gauge-bench/blob/7f56e4b8bc97cd80f5040985c8556a82ba434d45/analysis/su2_gate07_runner.py#L252-L267).
 - Explain the different volume treatment at 2.700 and show results under a common rule across all three couplings. Treat the two-point fit as a sensitivity check because it has zero residual degrees of freedom.
 
@@ -110,6 +143,10 @@ The [fit](https://github.com/Stratum-Research-Group/lattice-gauge-bench/blob/7f5
 - **Pin line endings.** A Windows checkout produced a different config digest. Restoring LF reproduced the pinned SHA-256. Add `configs/su2.json text eol=lf` to `.gitattributes` and check the exact bytes on Windows and Linux. Keep the digest check strict.
 - **Publish one replayable ensemble first.** No tracked `.bin` ensembles were present in the reviewed tree. Start with the 2.600, 30⁴ case. Publish chunk hashes, generator revision, build settings, seed, stride, block boundaries, fit window and one command that regenerates the failing comparison. Include a small fixture for CI.
 - **Show the theorem assumptions beside the headline.** The [Lean theorem](https://github.com/Stratum-Research-Group/lattice-gauge-bench/blob/7f56e4b8bc97cd80f5040985c8556a82ba434d45/lean/LatticeGauge/InfiniteVolumeLimit.lean#L187-L210) takes uniform cluster control, correlator domination, a distance bound and convergence as hypotheses. Identify where each is discharged for the Wilson model or mark it open. The [effective-mass bounds](https://github.com/Stratum-Research-Group/lattice-gauge-bench/blob/7f56e4b8bc97cd80f5040985c8556a82ba434d45/docs/certificate-and-chain-framing.md) are conditional upper bounds in the torelon channel. A positive lower bound on a continuum mass gap remains a separate question.
+
+The [run guide](https://github.com/Stratum-Research-Group/lattice-gauge-bench/blob/7f56e4b8bc97cd80f5040985c8556a82ba434d45/runs/README.md) and [ignore rules](https://github.com/Stratum-Research-Group/lattice-gauge-bench/blob/7f56e4b8bc97cd80f5040985c8556a82ba434d45/.gitignore) document the choice to keep bulk data outside Git. A versioned external archive can preserve that workflow. For the 2.700 campaign, inventory the `meas_v2_2700_*` files as they finish, including `meas_v2_2700_40x20_c0_n13000_s3.bin` if available. Label which files actually entered each fit. L = 20 is outside the quoted L = 28–48 fit. Verify one download against its checksum and replay it before calling the archive complete.
+
+The [strong-coupling threshold](https://github.com/Stratum-Research-Group/lattice-gauge-bench/blob/7f56e4b8bc97cd80f5040985c8556a82ba434d45/docs/strong-coupling-mass-gap-chain.md#L9-L36) is β < 1/(20 exp(a)) for a > 0. Every such threshold is strictly below 0.05, which is the limit as a approaches zero from above. The theorem assumes uniform KP control. It supplies no proof of the β = 2.700 measurement.
 
 ## Review scope
 
