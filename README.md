@@ -1,12 +1,19 @@
-# IMF | GPU, NVMe and branch integration review
+# IMF | Engineering review and improvement plan
 
 Independent review of [Stratum Research Group’s IMF](https://github.com/Stratum-Research-Group/imf/tree/98212c3e74721ef71eede6bd7df7615f55dafb52) at `98212c3` · 25 December 2026
 
-**Nick, I’d start with one small change to the weight streamer.** A missing weight file can currently produce a positive byte count. Fixing that gives you a trustworthy baseline for every storage experiment. For interactive inference, the biggest opportunity is to process the prompt once while preserving all of the model’s history.
+**Nick, choose the next change by the work you are about to run.** Before training, check that a rotation update lowers loss and that the clutch cannot see future tokens. Before sharing proof results, distinguish an editor text scan from a Lean result. Before timing storage, fix the missing-file byte counter. Each can be tested independently.
 
-[Detailed GPU and storage findings](GPU-NVMe.md) · [Branch decisions](#branch-decisions) · [Test plan](#test-plan)
+| Review | Start here | Evidence |
+|---|---|---|
+| [Evidence, cognition and serving](Evidence-and-serving.md) | Lean badges, council verification, memory promotion, Unicode streaming, domain history and MegaGym counts | Nine targeted regression functions passed. Additional probes reproduced issues beyond those tests. |
+| [Model quality and training](Model-quality.md) | Optimizer direction, clutch causality, geometry, quantization, WEFT, validation splits, restart and replay | Numerical examples, a replay probe and source-based tests to add |
+| [GPU and NVMe](GPU-NVMe.md) | Cached decoding, GPU dispatch, storage accounting and weight residency | Recalculated published measurements and performance bounds |
+| [Branch decisions](#branch-decisions) | Reconcile the two Volume IV sets and preserve divergent research | Git ancestry, file paths and tree comparisons |
 
-## Three changes worth doing first
+**One change at a time.** For the next release, pick one failing case from the relevant report, turn it into a regression test and attach a before/after result to the fix. The queue below is specifically for performance work.
+
+## Three performance changes worth doing first
 
 | Order | Small pull request | What to prove before moving on |
 |---|---|---|
