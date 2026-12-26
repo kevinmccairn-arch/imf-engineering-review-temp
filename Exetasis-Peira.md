@@ -1,5 +1,56 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 63 | Check alignment coverage before migrating memory
+
+**For the AI Manifold prototype, measure which directions the alignment examples cover before moving memory.** At a fixed budget of 96 pairs, replacing 16 redundant examples with probes along missing directions changed 100 failures in 100 trials to zero. This synthetic test assumes the destination can supply paired responses to those probes.
+
+I verified the parent, script hash, results hash and manifest at `d92bd42`. The four reruns matched the stored metrics within the audit tolerances except that I excluded the 48D case's error percentiles from the comparison. Its unobserved directions admit multiple orthogonal completions. All five failure counts matched.
+
+### What changed under independent tests
+
+**Q4 — Migration.** With 80 observed keys spanning 48 of 64 dimensions, the last 16 right singular vectors identify the missing directions. I used those vectors as the final 16 keys, keeping the same rotation and noise draws. Core error at the 95th percentile fell from 17.04 to 0.313. Adding more keys inside the same span cannot identify the map outside it.
+
+| Distribution | Pairs | Fresh failures | Core error p95 |
+|---|---:|---:|---:|
+| Isotropic | 80 | 0/500 | 0.433 |
+| Anisotropic | 96 | 0/500 | 1.577 |
+| Anisotropic | 128 | 0/500 | 1.160 |
+| Heavy-tailed noise | 80 | 0/500 | 0.889 |
+
+For each 0/500 row the one-sided 95% binomial upper bound is 0.597%. These trials vary rotation and data with one fixed source matrix. The simulation uses float64 arithmetic. The 6,144-byte estimate assumes packed float32 factors. The 0/100 probe result still allows a 2.95% failure rate at the same confidence level.
+
+**Q1 — Reversible branching.** The reported 0.6048 takes the smaller candidate or incumbent error after seeing the current target. Serving the routed incumbent until promotion gives **0.7591** against 0.5464 for immediate spawning and 1.2059 for a single operator. Using the routed incumbent for the promotion comparison also preserved three promotions, two discarded bursts and zero evictions. Immediate spawning evicted three models. The reversible policy protects existing models at a measurable prediction cost. The 4,608 B permanent and 5,760 B peak figures count only F. Including the equal-sized recursive least squares matrices P brings these to 9,216 B and 11,520 B before buffers and metadata.
+
+**Q2 — Evidence calibration.** Across 20 new paired streams the hybrid had the lowest average fact error at every audit rate, with substantial variation between streams. Every method starts with 60 fully labelled examples and verified writes. The percentages apply after that warm-up.
+
+| Later label rate | Geometry | Delayed logistic | Hybrid | Hybrid beat both | Hybrid final AUC |
+|---|---:|---:|---:|---:|---:|
+| 5% | 0.329 | 0.330 | 0.311 | 9/20 | 0.907 |
+| 10% | 0.329 | 0.326 | 0.299 | 9/20 | 0.905 |
+| 25% | 0.329 | 0.316 | 0.284 | 12/20 | 0.868 |
+| 50% | 0.329 | 0.316 | 0.277 | 13/20 | 0.838 |
+
+The threshold changes writes, which can affect future scores through memory. It cannot directly change AUC on fixed scores. Separate these effects before attributing the final AUC dip to the cutoff.
+
+**Q3 — Correlated sources.** Centering observations on their own mean forces the empirical covariance to annihilate the all-ones vector. Regularization then strongly influences the weights. A shared error can also pull the center toward the majority. I gave each observation weight proportional to the reciprocal of its number of source neighbors at cosine ≥ 0.8, including itself. This uses the simulated provenance vectors alone.
+
+| Case | Equal weights | Neighbor weighting | Neighbor weighting on fresh seed |
+|---|---:|---:|---:|
+| Biased echoes | 7.490 | 1.230 | 1.206 |
+| Correlated unbiased | 2.366 | 1.000 | 1.050 |
+| Independent, mostly accurate | 0.197 | 0.202 | 0.188 |
+
+Each entry averages squared vector distance over 100 queries. Neighbor weighting reduced the biased group's weight from 75% to 21%. It misses the accuracy advantage of independent reliable sources, where the published hybrid achieved 0.032. The simulated shared offset is redrawn per query. Persistent source bias remains untested.
+
+### Round 64 investigations for Nick
+
+1. **Critical — Select useful alignment pairs from a finite pool.** Compare random selection, maximum residual outside the current span and the synthetic probe control at 96 pairs. Vary source matrices and noise in the keys. Include a pool confined to 48D where the correct action is to defer an unsupported full migration. Record coverage, false approvals, deferrals and both error budgets over 500 held-out trials per condition using serialized FP32 factors.
+2. **Critical — Make one prediction before observing each target.** Compare incumbent-only serving, a candidate mixture weighted by previous losses and immediate spawning on identical randomized streams. Log the prediction before revealing the target. Match peak bytes including P and buffers. Report switch delay, revisit error, evictions and burst promotions alongside mean error.
+3. **High — Separate independent evidence from repeated evidence.** Combine inverse neighbor counts with reliability estimated from prior audited residuals. Test accurate correlated sources, persistent bias, unrelated sources sharing a bias and missing provenance. Freeze the similarity threshold on development data. Compare with equal weights, neighbor weighting and GLS on the same queries. Report worst-case error and weight assigned to each group.
+4. **High — Test delayed calibration without privileged initialization.** Cross 0, 10 and 60 initial labels with the four later audit rates. Compare cumulative and recent label counts in the blend. Replay fixed scores across thresholds, then rerun with live writes to isolate feedback. Report false writes, missed corrections, fact error and final AUC with paired intervals across streams.
+
+[Source](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/d92bd4265c1b02b811d69d755fd909d81d1b9112/research_round63.py) · [Report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/d92bd4265c1b02b811d69d755fd909d81d1b9112/docs/research-round63.md) · [Artifact](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/d92bd4265c1b02b811d69d755fd909d81d1b9112/runs_v3/research_round63/results.json) · [Audit and extensions](Exetasis-Peira-tests/round63_check.py) · [Output](Exetasis-Peira-tests/round63_check.txt)
+
 ## Round 62 | Migration met the synthetic reliability target
 
 **Use 80 alignment pairs and rank 12 as the prototype baseline.** Rank 11 also passed and saves 512 bytes. Rank 12 leaves more room for rare-item error. Temporary branches deserve a separate trial under a fixed memory budget. They reduced permanent model counts at a cost in prediction accuracy.
