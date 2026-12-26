@@ -1,0 +1,34 @@
+Verified parent, script and artifact 99c425bfda3a8287f84f76077c8060027d2a6b08ee5d35fa3d7ab73ed4674fbf
+R8_hierarchical_memory checked (timing and residual AUROC separate)
+R9_geometric_uncertainty checked (timing and residual AUROC separate)
+R9 residual reported and local 0.65536 0.65696
+R12_emergent_geometry checked (timing and residual AUROC separate)
+R14_memory_compression checked (timing and residual AUROC separate)
+R15_geometric_addressing checked (timing and residual AUROC separate)
+local R15 {'N_total': 16000, 'n_regions': 16, 'n_queries': 200, 'routing_recall_at_1': 1.0, 'routing_recall_at_3': 1.0, 'exhaustive_ms_per_q': 0.059186498692724854, 'routed_ms_per_q': 0.09823700209381059, 'speedup': 0.6024868168941598}
+R16_temporal_causal checked (timing and residual AUROC separate)
+R16 {'true_causal_effect': 0.5, 'observational_beta_P_Y_given_X': 1.7067356048574933, 'interventional_beta_P_Y_do_X': 0.5358328536690936, 'obs_bias': 1.2067356048574933, 'do_bias': 0.03583285366909361, 'temporal_fwd_pred_err': 0.13423111917434516}
+R18 reported vs local {'n_align': 8, 'cos_32_to_32_procrustes': 0.26330693214183337, 'cos_32_to_16_linear': 0.5135234514998946} {'n_align': 8, 'cos_32_to_32_procrustes': 0.31791418868717125, 'cos_32_to_16_linear': 0.5135234514998949}
+R18 reported vs local {'n_align': 16, 'cos_32_to_32_procrustes': 0.4895678119892476, 'cos_32_to_16_linear': 0.7023993889175979} {'n_align': 16, 'cos_32_to_32_procrustes': 0.4686400313828651, 'cos_32_to_16_linear': 0.7023993889175987}
+R18 reported vs local {'n_align': 32, 'cos_32_to_32_procrustes': 0.9992974531776937, 'cos_32_to_16_linear': 0.9612304236790952} {'n_align': 32, 'cos_32_to_32_procrustes': 0.9992974531776936, 'cos_32_to_16_linear': 0.9612304236790952}
+R18 reported vs local {'n_align': 64, 'cos_32_to_32_procrustes': 0.9997443720642271, 'cos_32_to_16_linear': 0.9991053335111727} {'n_align': 64, 'cos_32_to_32_procrustes': 0.9997443720642271, 'cos_32_to_16_linear': 0.9991053335111727}
+R20_resource_aware checked (timing and residual AUROC separate)
+R8 squared overlap 0 interference 4.718956121862058e-16
+R8 squared overlap 0.1 interference 0.5027236563973896
+R8 squared overlap 0.5 interference 1.1241242696018101
+R9 single feature D 1.0
+R9 single feature C 1.0
+R9 single feature A 1.0
+R9 single feature round(R,12) 0.7
+R12 fresh projection energy 0.925719425620533
+R14 {'ratio': '8x', 'rank_k': 4, 'svd_total_frob': 12.645735246237361, 'imp_total_frob': 17.811968830612045, 'svd_rare_err': 1.5494559876227902, 'imp_rare_err': 0.7715633419994057}
+R14 nuisance energy 0.25 {'ratio': '8x', 'rank_k': 4, 'svd_total_frob': 12.645735246237361, 'imp_total_frob': 16.883953408714895, 'svd_rare_err': 1.5494559876227902, 'imp_rare_err': 0.9465261676701604}
+R14 nuisance energy 0.5 {'ratio': '8x', 'rank_k': 4, 'svd_total_frob': 12.645735246237361, 'imp_total_frob': 15.761815514339222, 'svd_rare_err': 1.5494559876227902, 'imp_rare_err': 1.1587069644055166}
+R14 nuisance energy 1 {'ratio': '8x', 'rank_k': 4, 'svd_total_frob': 12.645735246237361, 'imp_total_frob': 12.846740268965853, 'svd_rare_err': 1.5494559876227902, 'imp_rare_err': 1.5485201530749246}
+R15 noise 0.05 source ID, exact agreement, region [1. 1. 1.]
+R15 noise 0.1 source ID, exact agreement, region [0.935 1.    1.   ]
+R15 noise 0.2 source ID, exact agreement, region [0.395 0.94  0.935]
+R16 mean observational and randomized slopes [1.70122516 0.49248999]
+R18 32 median cosines [0.99943623 0.97264808]
+R18 64 median cosines [0.99973821 0.99915899]
+R20 direct 0.985

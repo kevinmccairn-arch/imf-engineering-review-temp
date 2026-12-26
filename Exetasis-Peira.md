@@ -1,5 +1,51 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 58 | All 16 roadmap topics now have benchmarks
+
+**Move from topic coverage to testing how the components work together.** Start with alignment and rare-item compression. Keep direct lookup and exhaustive search as controls. The uncertainty score needs independent validation before it can authorize memory edits.
+
+Round 58 covers R8, R9, R12, R14, R15, R16, R18 and R20. The [source index](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/a0960a6/docs/research-round58.md) maps all R5–R20 topics. The four validation tasks proposed after Round 57 remain open under their original acceptance criteria. Round 57 was left untouched.
+
+### What the eight benchmarks establish
+
+| Topic | Source result and independent check | Implication |
+|---|---|---|
+| R8 Hierarchy | Nested bases were constructed from one orthogonal matrix. Interference was at numerical zero for disjoint domains. With 10% and 50% squared overlap, projected interference rose to 0.503 and 1.124 in the same units. | Exact containment works. Test how to learn boundaries and route shared concepts. |
+| R9 Uncertainty | Combined AUROC reproduced at 1.000. Each of disagreement, conditioning and age also scored 1.000 alone. The generator assigns all three constants by condition. | The reliable class can be identified from any one constant. Compute signals from observed behavior and calibrate on separate data before using them for decisions. |
+| R12 Geometry | The leading 12 components captured 92.9% of training energy and 92.6% on fresh draws from the same four planted three-dimensional clusters. | The model recovered planted structure. Semantic organization requires independent labels or a transfer task. |
+| R14 Compression | At rank four, weighting the known rare directions reduced rare error from 1.549 to 0.772 while total Frobenius error rose from 12.646 to 17.812. With half the priority basis energy in unrelated directions, rare error rose to 1.159. | Report common-item loss alongside rare-item protection. The nominal 8× ratio assumes two compact factors. The script constructs dense approximations. |
+| R15 Addressing | All 200 original queries routed to the correct region. Exhaustive scoring was faster locally too. The source searches only the top region and reports region hits. | Measure returned item IDs, full latency and recall separately. |
+| R16 Causality | The truncated recap resolves to slopes 1.7067 observationally and 0.5358 under randomized intervention for true effect 0.50. Across 30 fresh seeds the means were 1.7012 and 0.4925. | This demonstrates confounding in a known simulator. The separate sequence predictor scores its training transitions. Test on unseen trajectories and interventions. |
+| R18 Transfer | At 64 anchors, median held-out cosines across 30 fresh seeds were 0.99974 for 32→32 and 0.99916 for 32→16. | Promising for synthetic linear alignment. Check whether real downstream retrieval survives an encoder change. |
+| R20 Computation | Direct dot-product lookup matched 98.5% accuracy for one step, adaptive and 20 steps. The script evaluates both branches before assigning a nominal cost of 3.47 to adaptive selection. | The 5.76× ratio compares assigned step counts with 20 steps. Measure runtime with actual early exit before claiming a speedup. |
+
+### Two checks that change how to read the numbers
+
+**Uncertainty.** The residual-only AUROC was 0.65696 locally and 0.65536 upstream. Rounding squared residuals to 12 decimal places ties mathematically in-subspace examples and yields 0.700. Tiny numerical differences influence the rank ordering. The reported Brier score uses min–max scaling on the evaluation set. A held-out calibration test remains necessary.
+
+**Retrieval.** I added an actual argmax within the routed region and compared its ID with both the original source vector and exhaustive nearest neighbor. Each row uses the same 200 query identities.
+
+| Noise per coordinate | Correct region | Original item recovered | Agreement with exhaustive search |
+|---:|---:|---:|---:|
+| 0.05 | 100% | 100% | 100% |
+| 0.10 | 100% | 93.5% | 100% |
+| 0.20 | 93.5% | 39.5% | 94% |
+
+At 0.10, exhaustive search made the same mistakes. Improving routing alone cannot fix those misses.
+
+### Round 59 | Four integrated tests for Nick
+
+1. **R9 + R17 — Authorize edits from independent evidence.** Hide scenario labels and estimate disagreement, age and conditioning from actual observations. Split by source family, fit calibration on separate data, then freeze thresholds. Include copied errors, missing independent evidence, scaled inputs and legitimate corrections. Compare residual-only, each individual feature and the combined model at matched coverage. Report Brier score, false approvals and damage after accepted writes.
+2. **R14 + R18 — Preserve rare knowledge across migration.** Learn alignment from 16, 32, 64 and 128 anchors. Hold out documents and complete rare categories. Compare compression before and after alignment against an uncompressed migration. Derive priority from training data alone. Measure rare and common retrieval, peak bytes including metadata and performance after reversing the migration.
+3. **R13 + R15 + R20 — Compare retrieval at equal cost.** Use equal archive triggers and total bytes. Run direct, exhaustive, vectorized routed and genuinely early-exiting search. Test returning and novel regions at identical noise levels. Measure source-ID recall, exact agreement, false archive restores and end-to-end p50/p95 latency, including routing and selection. Compare FP16 and FP32 score margins.
+4. **R8 + R12 + R16 — Learn structure under change.** Introduce overlapping domains, randomize cluster order and intervene on an otherwise confounded stream. Fit projectors from past observations alone. Compare flat memory, online PCA and a learned hierarchy on unseen trajectories. Score interference at equal new-task accuracy, concept recovery and intervention prediction separately.
+
+### Reproduction record
+
+The audit verified the parent, script hash, result hash and manifest and reran all eight pinned functions. Timing is machine-dependent. Besides the residual AUROC, the 32→32 Procrustes cosines differed at 8 anchors (0.318 local vs 0.263 published) and 16 (0.469 vs 0.490). These sets leave some directions unconstrained, so the orthogonal completion is nonunique. At 32 and 64 anchors both transfer methods matched within tolerance. The remaining checked non-timing values matched.
+
+[Pinned source](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/a0960a6/research_round58.py) · [Artifact](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/a0960a6/runs_v3/research_round58/results.json) · [Replay and extensions](Exetasis-Peira-tests/round58_check.py) · [Audit output](Exetasis-Peira-tests/round58_check.txt)
+
 ## Round 57 | Independent evidence and fair archive timing
 
 **Keep proposed edits reversible and use independent evidence to authorize them.** The three-way gate classified all 90 designed examples correctly. In a separate stress test it accepted all 30 incorrect changes when the comparison route and the training evidence shared the same error. Agreement can reinforce a false correction.
