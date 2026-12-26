@@ -1,5 +1,62 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 53 | Routing handles noise, but consistent errors still pass
+
+**Keep the quality-based router in the Manifold prototype and use a smaller ordinary update as the protection baseline.** The local replay verified the parent, script and artifact hashes and reproduced all four numerical results within tolerance, excluding runtime. The additional comparisons below use synthetic data. The protection comparison changes the interpretation of the published result.
+
+### 1. Independent votes help, with residual false recall
+
+At 90% simulated verifier accuracy, majority voting raised rare true cosine from 0.795 for one verifier to 0.894. The reported 0.295 baseline is consistency alone. The generator samples votes independently using the known validity of each example. Accuracy settings use different streams, one per setting.
+
+I also measured how closely the response points toward the false target. At 90% accuracy, this cosine fell from 0.916 to 0.663. At 80%, it remained 0.864 after voting. Lower output magnitude can coexist with substantial directional alignment. Neither measure alone gives a false-answer rate. At 90% accuracy the independent majority still accepts 2.8% of invalid events, from three ways for exactly two votes to fail plus all three failing.
+
+### 2. Equal protection changes the winner
+
+Round 53 compares equal numerical suppression settings. At setting 1, scalar suppression freezes all learning while projection still changes unprotected directions. To compare at equal old-task MSE, I fitted the exact quadratic dependence of each scalar MSE on suppression, verified it against all five recorded points and solved for the scalar setting matching each geometric A error.
+
+| Regime | Geometric β | Matched A MSE | Scalar suppression | B MSE geometric | B MSE scalar |
+|---|---:|---:|---:|---:|---:|
+| Contradictory | 0.50 | 0.04430 | 0.386 | 0.05702 | 0.04837 |
+| Contradictory | 1.00 | 0.01991 | 0.588 | 0.15506 | 0.08371 |
+| Compatible | 0.50 | 0.02449 | 0.209 | 0.01243 | 0.00845 |
+| Compatible | 1.00 | 0.01961 | 0.292 | 0.03203 | 0.01175 |
+
+Scalar updates gave lower new-task error at all eight nonzero settings across both regimes. This is a retrospective comparison of mean errors on the original inputs at one overlap angle. It agrees with the fresh-key comparison in Round 52. An online policy still needs to select a step without knowing the regime.
+
+### 3. Effective dimension predicts capacity across families
+
+The published pooled correlation was 0.879. I trained a linear predictor on eight configurations from two families and predicted the four configurations in the remaining family. Mean absolute error is in associations. The baseline always predicts the training mean.
+
+| Held-out covariance | Effective dimension | Constant |
+|---|---:|---:|
+| Power law | 7.29 | 16.50 |
+| Two tier | 6.59 | 19.00 |
+| Exponential | 9.40 | 16.00 |
+
+The predictor improved all three folds. Loads are spaced eight apart and capped at 64. Treat the estimate as a starting point for measuring capacity at this dimension and noise level.
+
+### 4. Routing needs a shared endpoint and independent checks
+
+The source assigns independent random transformations to edges and scores each route against its own noiseless composition. Two routes between the same nodes can therefore have different correct answers. I assigned each node an orthogonal basis and built each true edge as $Q_v Q_u^T$. Intermediate bases cancel, giving every valid path the same answer. The audit checked this identity on every route.
+
+Across 30 new graph draws with the same topology and 100 queries each, I tested noisy shortcuts and a separate condition where shortcut training and validation pairs consistently taught the wrong sign at low noise.
+
+| Shortcut condition | Shortest path L2 | Quality router L2 | Quality router used a bad edge |
+|---|---:|---:|---:|
+| High noise | 0.2926 | 0.0315 | 0% |
+| Consistent wrong sign | 1.5532 | 1.5533 | 87.8% |
+
+The quality router retained a 9.3-fold advantage under noise. Local validation rewards an accurate fit to a systematically wrong relation. This is the strongest reason to combine routing with independent evidence and reversible corrections.
+
+### Round 54 | Research priorities for Nick
+
+1. **R17 and R11 — Find and repair unreliable edges.** Compare independent routes on held-out anchor vectors. Flag disagreement, fork a temporary correction and use an independent verified anchor to choose which edge to repair. Include cases where every route shares a corrupted edge. Abstain when the evidence cannot identify the culprit. Measure endpoint recovery, damage on unaffected paths and exact rollback.
+2. **R7 and R9 — Test correlated verification failures.** Hold each event stream fixed while varying copied votes, shared sources and independent errors. Compare majority voting with source deduplication at matched accepted-write budgets. Log false-target alignment, false-answer rate, rare recall and correction latency across seeds.
+3. **R6 — Learn a write policy without regime labels.** Calibrate a scalar step on separate data. Vary overlap of inputs and outputs independently and compare projection, smaller steps and context routing at equal old-task error. Freeze policies before evaluation. Report paired intervals on unseen keys for both full-output and protected-subspace error.
+4. **R13 — Turn capacity estimates into growth decisions.** Predict a load range, then probe integer loads around it using new seeds and query noise levels. Compare expansion based on effective dimension, measured error and fixed thresholds at equal storage. Record premature expansions and missed overloads.
+
+[Source](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/feee14c/research_round53.py) · [Report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/feee14c/docs/research-round53.md) · [Artifact](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/feee14c/runs_v3/research_round53/results.json) · [Audit and additional experiments](Exetasis-Peira-tests/round53_check.py) · [Output](Exetasis-Peira-tests/round53_check.txt)
+
 ## Round 52 | Adaptive composition holds up on mixed paths
 
 **Prototype the geometry selector for known paths. Keep persistent memory writes experimental.** All four pinned NumPy functions reproduced the published results within numerical tolerance, excluding timing. The tests below extend Nick's synthetic experiments. They have no bearing on whether a system can discover a valid path or verify a real claim on its own.

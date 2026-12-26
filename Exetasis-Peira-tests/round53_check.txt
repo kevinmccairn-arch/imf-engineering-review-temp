@@ -1,0 +1,30 @@
+Verified parent, script and artifact e66de4bbab34978fa78b7194151293c5269fb3ec4fb7028657f4878280701ef3
+Q1_imperfect_corroboration matched excluding runtime
+Q2_geo_vs_scalar_protection matched excluding runtime
+Q3_unfamiliar_cov_capacity matched excluding runtime
+Q4_autonomous_path_selection matched excluding runtime
+0.6 single_noisy false alignment 0.9012707024429525
+0.6 majority_2of3 false alignment 0.8998001250018366
+0.7 single_noisy false alignment 0.9642496458166894
+0.7 majority_2of3 false alignment 0.9573494487972749
+0.8 single_noisy false alignment 0.8861462108252439
+0.8 majority_2of3 false alignment 0.8636137569010102
+0.9 single_noisy false alignment 0.9162251725471569
+0.9 majority_2of3 false alignment 0.6625365835377859
+contradictory 0.00 matched A 0.11741159574038079 scalar suppression 1.1823431935478289e-16 B geometric/scalar 0.007704208512775362 0.007704208512775404
+contradictory 0.25 matched A 0.07476643223471194 scalar suppression 0.2020717780248981 B geometric/scalar 0.026273611408417323 0.02464348540783671
+contradictory 0.50 matched A 0.04430041921836282 scalar suppression 0.3858647199772283 B geometric/scalar 0.05702216479337902 0.048372074442666356
+contradictory 0.75 matched A 0.026013556691333435 scalar suppression 0.5294635670958538 B geometric/scalar 0.09994986866766045 0.07242787367367355
+contradictory 1.00 matched A 0.01990584465362377 scalar suppression 0.5884308677095278 B geometric/scalar 0.15505672303126158 0.08370771393717875
+compatible 0.00 matched A 0.03911670061542264 scalar suppression 8.872196021560309e-17 B geometric/scalar 0.002566168585284519 0.0025661685852845424
+compatible 0.25 matched A 0.030585555001010383 scalar suppression 0.11578139700487815 B geometric/scalar 0.006279645836672493 0.00540888902223303
+compatible 0.50 matched A 0.024490171565769974 scalar suppression 0.20881202820528166 B geometric/scalar 0.012428885267232318 0.008452434338235372
+compatible 0.75 matched A 0.020830550309701417 scalar suppression 0.27034100169072184 B geometric/scalar 0.021013886876964 0.01083715458092796
+compatible 1.00 matched A 0.019606691232804722 scalar suppression 0.29210945233843755 B geometric/scalar 0.03203465066586753 0.011751734391604403
+exponential held-out MAE linear vs constant 9.401870329791846 16.0
+power_law held-out MAE linear vs constant 7.294541711765085 16.5
+two_tier held-out MAE linear vs constant 6.592971688342732 19.0
+noisy shortest_path mean error and bad rate [0.29258922 0.87766667]
+noisy quality_scored_path mean error and bad rate [0.03146926 0.        ]
+wrong_sign shortest_path mean error and bad rate [1.55320432 0.87766667]
+wrong_sign quality_scored_path mean error and bad rate [1.55326926 0.87766667]
