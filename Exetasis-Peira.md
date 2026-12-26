@@ -1,5 +1,74 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Rounds 87–88 | What v2 can safely do today
+
+**Use the v2 snapshot store and compact learner in controlled Manifold experiments. Keep permanent writes disabled until delayed and duplicate resolutions are safe.** I reproduced a stale overwrite after a newer version had already committed. The research scripts and all eleven upstream tests passed their numerical or functional checks, but those tests miss this sequence.
+
+[Round 87](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/15dac86c9d7531fe5e67eee65811611032b9c8de/docs/research-round87.md) · [Round 88](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/212d991d853ca9c75e1c0ba13c3f1f5895975782/docs/research-round88.md) · [v2 module](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/212d991d853ca9c75e1c0ba13c3f1f5895975782/manifold_v2.py) · [Review harness](Exetasis-Peira-tests/round87_88_check.py) · [Captured output](Exetasis-Peira-tests/round87_88_check.txt)
+
+I checked both parent links, scripts, results, manifests and module digests. Both Q1 and Q2 replays matched. I reran Q3 locally in both rounds. R88 errors, fits and replacements matched, while allocation peaks varied by environment. I reviewed the GPU retrieval experiments from source and artifacts and ran a separate CPU concurrency test. The four v2 classes are exercised separately. An end-to-end stream connecting recall, learning, audit and retrieval remains open.
+
+### Round 89 priorities for Nick
+
+#### 1. Critical — Make version resolution safe after commit and on retry
+
+Starting with scalar memory 0, I staged version 2 and resolved it with +1. Memory became 0.30. Resolving older version 1 with −1 succeeded and changed memory to −0.09. Retrying version 1 succeeded again and produced −0.363. The check consults only the current provisional entry, which disappears on commit. The existing test exercises an older response while the newer stage still exists.
+
+Two other reproductions concern ownership of input arrays. Changing a caller's float64 proposal after staging changed the next read. Feeding the rangefinder one reusable float32 buffer left 32 distinct row IDs backed by a single array. This can silently change training data between capture and fitting.
+
+**Acceptance tests.** Persist the highest committed version per fact, reject stale staging and writes, and make repeated decisions idempotent. Track feedback IDs separately so a feedback-only call can teach Hedge once without authorizing a permanent write. Exercise all permutations of stage, accept, reject, retry and delayed feedback across two facts, including restart. Compare memory, predictions and update counts against a reference log. Copy retained vectors or require immutable owned inputs. Verify identical results with fresh and recycled buffers.
+
+#### 2. Critical — Enforce a real shared audit budget and measure successful corrections
+
+R87 found a benefit from independent random feedback. R88's comparison against the frozen 0.2125 mixture reproduced, including the gain at a nominal random share of 0.02. However, the targeted token bucket and random sampling operate separately. A random request is made only for an eligible read left over after targeting. The nominal rates sum to 25%, while the actual number of checks varies.
+
+I counted requests before resolution, successful Hedge updates and accepted writes over the same 40 streams of 360 events. The nominal allowance is 90 checks. Fixed 0.50 uses the same read-time candidates and write decisions.
+
+| Random probability | Mean checks | Range | Hedge updates | Accepted writes / harmful | Hedge loss | Fixed 0.50 |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 83.55 | 75–90 | 0 | 6.80 / 5.80 | 0.3099 | 0.2884 |
+| 0.02 | 80.55 | 70–88 | 3.48 | 5.95 / 5.18 | 0.2994 | 0.2910 |
+| 0.05 | 76.98 | 64–95 | 9.25 | 5.28 / 4.63 | 0.2919 | 0.2941 |
+| 0.10 | 73.78 | 60–92 | 21.28 | 3.98 / 3.53 | 0.2886 | 0.3010 |
+| 0.15 | 74.65 | 63–90 | 35.10 | 2.40 / 2.15 | 0.2814 | 0.3092 |
+| 0.25 | 81.95 | 67–106 | 66.10 | 0 / 0 | 0.2706 | 0.3245 |
+
+The all-random endpoint disables permanent writes. At 0.15, only 0.25 accepted writes per stream on average were clean. Even those need a separate check for whether they corrected a stale fact. The experiment cannot select a production split from harmful counts alone.
+
+**Next experiment.** Charge both kinds of request to one causal budget. Enforce the cap on every stream, report unused capacity and compare at matched realized spend. Include fixed 0.25, fixed 0.50, frozen 0.2125 and no-write controls. Track stale-fact recovery time, useful corrections, damage per accepted write and served loss. Randomize feedback quality and availability. The current independent targets are generated from simulator truth plus noise.
+
+#### 3. High — Pool background variance and test changes along the noisy axis
+
+R87's diagonal calibration failed on rotated noise. R88 showed that estimating a full covariance from 256 replicate differences often rejects genuine matches. Both studies measure acceptance on synthetic residual windows. R88 calls the whitener directly. The complete RecallGateV2 path still needs testing, and the spectral check is disabled by default unless a cutoff is supplied.
+
+I tested a covariance model with one dominant direction and a common background variance. Keep the largest empirical eigenvalue $\lambda_1$ and its unit eigenvector $u$, pool the other 63 eigenvalues into their mean $b$, and use
+
+$$
+W=b^{-1/2}I+(\lambda_1^{-1/2}-b^{-1/2})uu^\top.
+$$
+
+This matches the structure of the simulator without being given the noise axis. The table counts accepted windows out of 200 fresh paired trials per cell, K=64, noise 0.15, external change strength 0.30. Only the spectral decision is measured.
+
+| Replicate pairs | Genuine, full covariance at 0.01 shrinkage | Genuine, pooled | Wrong, random direction pooled | Wrong, aligned with noise pooled | Genuine after noise axis changes, pooled |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 128 | 0 | 184 | 0 | 120 | 0 |
+| 256 | 4 | 194 | 0 | 171 | 0 |
+| 512 | 89 | 198 | 0 | 188 | 0 |
+
+**The main risk is suppressing real change along the direction being whitened.** At 256 pairs, genuine acceptance rose from 2% to 97%, but 85.5% of aligned changes passed. More precise estimation alone did not solve that ambiguity.
+
+**Next experiment.** Sweep the angle between the change and the noise axis, introduce multiple noise directions and rotate them after calibration. Run the complete gate on learned operators. Test an additional prediction check along the dominant noise direction using disjoint future inputs. Compare pooled, full and diagonal estimates at equal observation counts. Report identity errors, abstentions and prediction loss by angle. Preserve the 90% genuine and 5% wrong-restore targets per material change family.
+
+#### 4. High — Verify concurrent snapshots against their contents and measure retained memory
+
+Both research scripts assign zero to the torn-read metric. R88's GPU readers observed only one version on each corpus. Those timings describe scoring under load, with little evidence about publication overlap. The v2 reader briefly acquires a lock to capture references and then scores outside the lock.
+
+I forced four readers to pause immediately after snapshot capture, published a new batch and resumed scoring. **All 128 reads across 32 publications matched both the expected version and the full score matrix.** This is useful CPU evidence for the copy-on-publish logic with stable calibration and migrated vectors. The module retains references to the migrator and migrated document array, so external changes to either can still alter results without incrementing the version.
+
+At d=384, R88 reported a 3.01× dense-to-v2 allocation ratio. My local replay measured 4.96× (1,840,544 versus 371,016 traced bytes). Both runs show useful savings. R88 trains on a stationary stream with zero replacements and does not report dense prediction error. Treat the ratio as workload-dependent.
+
+**Next experiment.** Publish calibration, migrated vectors, native vectors and mask under one version. Force several reader generations to overlap publication. Verify scores against an independent manifest for each version and retain a negative control that deliberately mismatches mask and vectors. Measure queue time, stale-version age, peak retained snapshots and response deadlines. For the learner, measure dense and compact accuracy at matched horizons with real replacements and recycled input buffers.
+
 ## Round 86 | Calibrate recall against the noise the system actually sees
 
 **The best new lead is a 64-observation recall check with a measured noise profile.** In a synthetic high-noise test it restored 99 of 100 genuine returns and incorrectly restored 1 of 100 changed operators. When the noise profile pointed along the wrong axis, genuine recall fell to zero. For the AI Manifold, keep this as an experiment until the profile can be estimated and monitored online.

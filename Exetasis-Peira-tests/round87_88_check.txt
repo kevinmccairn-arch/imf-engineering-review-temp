@@ -1,0 +1,46 @@
+test_auditor_single_source_guard (test_manifold_v1.TestManifoldV1.test_auditor_single_source_guard) ... ok
+test_facade_telemetry_keys (test_manifold_v1.TestManifoldV1.test_facade_telemetry_keys) ... ok
+test_gapped_match_resets_pending (test_manifold_v1.TestManifoldV1.test_gapped_match_resets_pending) ... ok
+test_migrator_small_pool_and_atomic_refit (test_manifold_v1.TestManifoldV1.test_migrator_small_pool_and_atomic_refit) ... ok
+test_scale_invariant_leverage_readiness (test_manifold_v1.TestManifoldV1.test_scale_invariant_leverage_readiness) ... ok
+test_semi_orthogonal_migrator_unequal_dims (test_manifold_v1.TestManifoldV1.test_semi_orthogonal_migrator_unequal_dims) ... ok
+test_token_bucket_budget_enforced (test_manifold_v1.TestManifoldV1.test_token_bucket_budget_enforced) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.396s
+
+OK
+test_interruptible_rangefinder_unique_rows (test_manifold_v2.TestManifoldV2.test_interruptible_rangefinder_unique_rows) ... ok
+test_recall_gate_rejects_coupling_and_accepts_clean (test_manifold_v2.TestManifoldV2.test_recall_gate_rejects_coupling_and_accepts_clean) ... ok
+test_versioned_provisional_memory (test_manifold_v2.TestManifoldV2.test_versioned_provisional_memory) ... ok
+test_whitener_shape_and_snapshot_store (test_manifold_v2.TestManifoldV2.test_whitener_shape_and_snapshot_store) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.013s
+
+OK
+87 verified parent, script, result and manifest
+Q1_noise_whitening matched
+Q2_hedge_vs_frozen matched
+local allocation replay {'by_dim': [{'d': 128, 'interruptible_unique_bytes': 136448, 'dense_rls_bytes': 265632, 'compression_ratio': 1.9467636022514072}, {'d': 256, 'interruptible_unique_bytes': 249408, 'dense_rls_bytes': 856992, 'compression_ratio': 3.4361046959199384}, {'d': 384, 'interruptible_unique_bytes': 364640, 'dense_rls_bytes': 1840544, 'compression_ratio': 5.047564721369022}]}
+88 verified parent, script, result and manifest
+Q1_whitening_sweep matched
+Q2_shared_budget_split matched
+local allocation replay {'by_dim': [{'d': 128, 'v2_last40': 0.11875207927078009, 'v2_peak_bytes': 141160, 'dense_peak_bytes': 265632, 'ratio': 1.8817795409464437, 'fits': 4, 'replacements': 0}, {'d': 256, 'v2_last40': 0.11245510969310998, 'v2_peak_bytes': 258120, 'dense_peak_bytes': 856992, 'ratio': 3.3201301720130174, 'fits': 4, 'replacements': 0}, {'d': 384, 'v2_last40': 0.11701106783002616, 'v2_peak_bytes': 371016, 'dense_peak_bytes': 1840544, 'ratio': 4.9608210966642945, 'fits': 4, 'replacements': 0}]}
+GPU experiments reviewed from code and artifacts only
+p_rand: targeted, random requests, Hedge updates, accepted writes, harmful, Hedge loss, fixed 0/.1/.25/.5, total min/max
+0.0 [83.55, 0.0, 0.0, 6.8, 5.8, 0.30991, 0.39339, 0.34695, 0.30114, 0.28838] 75.0 90.0
+0.02 [76.525, 4.025, 3.475, 5.95, 5.175, 0.29941, 0.39398, 0.34668, 0.30078, 0.29104] 70.0 88.0
+0.05 [65.975, 11.0, 9.25, 5.275, 4.625, 0.29189, 0.39256, 0.34439, 0.29884, 0.2941] 64.0 95.0
+0.1 [48.175, 25.6, 21.275, 3.975, 3.525, 0.28863, 0.39579, 0.34512, 0.29884, 0.301] 60.0 92.0
+0.15 [31.775, 42.875, 35.1, 2.4, 2.15, 0.28143, 0.39472, 0.34281, 0.29757, 0.30921] 63.0 90.0
+0.25 [0.0, 81.95, 66.1, 0.0, 0.0, 0.27055, 0.39496, 0.33952, 0.29513, 0.3245] 67.0 106.0
+resolve 2 True memory 0.3
+resolve 1 True memory -0.09
+resolve 1 True memory -0.363
+mutated proposal, read before / after [-0.0733625] [1.6266375]
+rangefinder retained unique IDs/buffers 32 1
+128 forced overlapping reads / 32 publications matched version and scores
+spectral only, n 128 accepted / 200: genuine, random change, aligned change, genuine after noise-axis change; full then pooled [[0, 0, 0, 0], [184, 0, 120, 0]]
+spectral only, n 256 accepted / 200: genuine, random change, aligned change, genuine after noise-axis change; full then pooled [[4, 0, 2, 0], [194, 0, 171, 0]]
+spectral only, n 512 accepted / 200: genuine, random change, aligned change, genuine after noise-axis change; full then pooled [[89, 0, 86, 0], [198, 0, 188, 0]]
