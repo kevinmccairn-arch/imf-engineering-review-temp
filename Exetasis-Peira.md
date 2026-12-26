@@ -1,6 +1,26 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
-## Round 37 | All eight research criteria remain open
+## Round 38 | Four active follow-ups
+
+At [1718bd3](https://github.com/Stratum-Research-Group/Exetasis-Peira/tree/1718bd3d210898b437f3fb9437a0a2176cd13d31), actual reverse reconstruction through 65,536 steps has been measured. The four priorities below supersede the Round 37 list. The memory and controller findings remain conditional.
+
+| Priority | Open item | Evidence and next test |
+|---|---|---|
+| Critical | 1. Spread online checkpoints across the full run | [Q1](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/1718bd3/research_round38.py#L144-L241) removed future information. All five models spent all 64 checkpoints by steps 1,083–2,955. Reserve capacity for later bursts or replace redundant checkpoints online. Compare measured maximum reconstruction error with fixed spacing at equal storage on fresh models. |
+| Critical | 2. Align entities and relation direction in scientific prose | The [extractor](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/1718bd3/relation_extractor.py) increased parsing from 2/40 to 10/40 SciFact pairs. All ten verdicts were insufficient. Resolve aliases and pronouns, then score subject, relation, object and direction against labelled examples. Report abstentions separately. |
+| High | 3. Validate verification on independent, deduplicated claims | The Round 37 templates yielded 72 distinct pairs. Round 38 measured parsing coverage. Obtain independently authored and labelled pairs, remove duplicates across splits and compare symbolic, neural and hybrid verdicts on the same held-out set. Report class scores and coverage. |
+| Medium | 4. Measure end-to-end retrieval on 10 million distinct documents | Round 36 used 5,183 abstracts. Round 37 expanded their embeddings with perturbations. Use distinct documents and labelled queries, then report retrieval quality, throughput, tail latency and total storage including FP32 reranking and verification. |
+
+### What changed since Round 37
+
+- **Inversion.** The solver reconstructed actual segments on five float64 models. Median maximum error was 7.436 × 10⁻⁸ for both online placement and no checkpoints, versus 4.542 × 10⁻⁹ for fixed spacing. Model 3 spent its last checkpoint at step 1,083, earlier than the report's stated lower limit of 1,376.
+- **Geometric memory and eigengap.** Geometric memory cut MSE by 12.6% relative to Hedge at shift scale 1.0. Hedge won at 0.25, 2 and 4. At 0.5 the reported interval crossed zero. The [sweep](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/1718bd3/research_round38.py#L355-L380) varied shift magnitude and seed groups. It measured the resulting eigengap, leaving its independent causal effect unresolved. Keep Hedge as the baseline.
+- **Retention.** The [recorded results](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/1718bd3/runs_v3/research_round38/results.json) correct the [report's](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/1718bd3/docs/research-round38.md) claim of a win on both metrics. `unified_v2` had the best mean overlap (0.9952). Fixed 0.70 had the best worst-regime overlap (0.9918 versus 0.9895).
+
+[CPU audit](Exetasis-Peira-tests/round38_check.py) · [Audit output](Exetasis-Peira-tests/round38_check.txt). Run `python Exetasis-Peira-tests/round38_check.py /path/to/Exetasis-Peira` from the review repository. The audit verifies the parent, both module hashes and the results manifest, then checks the saved measurements. Q3 and Q4 omit individual seed results, so the audit cannot regenerate their sampling distributions. No GPU experiments were rerun.
+
+<details>
+<summary>Historical snapshot — Round 37 and its eight original criteria</summary>
 
 **0 of 8 closed at [2391ff3](https://github.com/Stratum-Research-Group/Exetasis-Peira/tree/2391ff3a1fd17eef8b6001e7b04fc8d8a79e4d46).** Three are critical, two high priority and three medium priority. This assessment covers Exetasis-Peira only. IMF is separate.
 
@@ -20,6 +40,8 @@
 **What Round 37 established.** The two-candidate block search matched exhaustive top-16 sets on the same quantised scores for 1,024 of 1,024 queries at 1,010 queries/s for scoring and selection. On the SciFact-derived memory task, blending recovered about 80% of the geometric method's deficit relative to Hedge. Keep Hedge as the comparison baseline.
 
 **Independent audit.** The [CPU check](Exetasis-Peira-tests/round37_check.py) verifies the parent and hashes, recomputes paired bootstrap intervals and checks the reported aggregates. [Saved output](Exetasis-Peira-tests/round37_check.txt) includes the template counts. To reproduce with Python and NumPy, run `python Exetasis-Peira-tests/round37_check.py /path/to/Exetasis-Peira` from this review repository with the source commit available locally. The audit did not rerun GPU experiments.
+
+</details>
 
 ## Earlier reviews
 
