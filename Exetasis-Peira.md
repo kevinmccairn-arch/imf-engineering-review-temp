@@ -1,5 +1,33 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 42 | When geometric memory helps
+
+**Keep Hedge as the default. Test geometric memory when a signal becomes obsolete.** [Round 42](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/81f316d/docs/research-round42.md) used SciFact embeddings with synthetic target changes. The evidence supports selective suppression in the output. Whether the old information remains recoverable from internal state is unknown.
+
+| Target change | Geometric MSE relative to Hedge | Interpretation |
+|---|---:|---|
+| Erase | −13.90% | Changed-component error fell 35.42% and unchanged-component error fell 5.92%. |
+| Halve | +0.83% | The reported overall interval includes zero. |
+| Reverse | +3.78% | Hedge performed better. |
+| Rotate 90° | +1.18% | Hedge performed better overall. |
+
+### Independent checks
+
+- **Scientific evidence.** Among 209 known claim–document pairs, the top sentence included a cited rationale in 102 cases. The first three included one in 169 cases, a gain of 67. Extractability rose from 97 to 139 cases. [Q1](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/81f316d/research_round42.py#L125-L169) scores these separately. The extractable sentence could differ from the cited one. Strict verification passed six qualification tests. A simplified token-overlap comparator falsely supported all six. Alias and pronoun resolution improved from 0/6 to 4/6.
+- **Streaming memory.** Both passes avoid full state history. The [burst mask](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/81f316d/research_round42.py#L223-L228) allocates eight bytes per step before tracing starts. It grew from 32 to 512 KiB while the reported adaptive traced peak stayed around 19–20 KiB. Total constant memory remains unverified. The audit matched a three-interval replacement at every step of all three horizons. Fixed spacing used less traced memory and had smaller initial-state reconstruction error in all three comparisons.
+- **Persistence under noise.** The independent 60-seed replay reproduced v3 overlap of 0.99014 versus 0.98329 for v2 and 0.98794 for fixed 0.85. The [counter](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/81f316d/research_round42.py#L504-L535) counts stationary steps below 0.80 retention. Those fell from 45.35 to 35.35. Distinct entries below 0.80 fell only from 11.32 to 11.15. After the shift, mean time to first reach 0.98 overlap rose from 3.48 to 5.10 steps. The persistence counter decreases by one on a quiet step, so activation does not require three consecutive high readings.
+
+### Next experiments for Nick
+
+1. The [transformation runs](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/81f316d/research_round42.py#L425-L449) used different seeds and eigengaps. Replay them with matched seeds and gaps. Freeze the memory after erasure and probe for the old target on held-out queries. Compare with a zero-output control and a model that never saw the target. Track unaffected recall.
+2. Replace the mask with three intervals. Start tracing before setup and measure process peak, reverse error and elapsed time across horizons in fresh processes.
+3. Compare v3 with a counter that resets immediately. Vary noise duration and shift timing. Report distinct entries, time below threshold and sustained recovery separately.
+4. For each top-three candidate, record whether the same sentence is cited, parsed and correctly classified. Independent insufficient-evidence labels and the 10-million-document end-to-end test remain outstanding.
+
+[Source measurements](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/81f316d/runs_v3/research_round42/results.json) · [CPU replay](Exetasis-Peira-tests/round42_check.py) · [Audit output](Exetasis-Peira-tests/round42_check.txt)
+
+Run `python Exetasis-Peira-tests/round42_check.py /path/to/Exetasis-Peira` with NumPy. The audit verifies the parent and hashes, checks recorded counts and MSE differences, tests the schedule replacement and independently reproduces Q4. It does not rerun extraction, allocation tracing or GPU memory training. Q3 stores aggregate intervals without the seed measurements needed to recalculate them.
+
 ## Round 40 results | Human-labelled SciFact polarity
 
 **Keep abstention available when checking scientific claims.** [Round 40](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/9dab26a/docs/research-round40.md) was committed after Round 41. It establishes a human-labelled binary benchmark. The [loader](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/9dab26a/research_round40.py#L66-L102) deduplicates by claim and document ID and supplies the human-cited sentences directly. This tests verdicts given the evidence. Finding the evidence and recognising insufficient evidence still need separate evaluation.
@@ -14,7 +42,7 @@
 
 **Extraction remains the bottleneck.** Only 2 of 209 Qwen outputs parsed and neither produced a verdict. The hybrid used binary NLI on every pair. The [artifact](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/9dab26a/runs_v3/research_round40/results.json) retains eight examples, so the frequency of verbatim copying across all 209 cannot be verified. Compare few-shot structured extraction with the zero-shot baseline on the same evidence. Require source spans for both entities and preserve negation, units and conditions.
 
-**Next comparison.** Score the same claims with human-selected evidence, top-one retrieval and top-three retrieval under a fixed evidence-selection rule. Record rationale hits, false contradictions, missed contradictions, abstentions and coverage separately. Include independently labelled insufficient-evidence cases and hold out entire claims when tuning. Round 42 results are pending.
+**Next comparison.** Round 42 measured rationale hits. Score the same claims with human-selected evidence, top-one retrieval and top-three retrieval under a fixed evidence-selection rule. Record false contradictions, missed contradictions, abstentions and coverage separately. Include independently labelled insufficient-evidence cases and hold out entire claims when tuning.
 
 [Round 40 CPU audit](Exetasis-Peira-tests/round40_check.py) · [Output](Exetasis-Peira-tests/round40_check.txt). Run `python Exetasis-Peira-tests/round40_check.py /path/to/Exetasis-Peira`. The audit checks the parent, hashes and aggregate confusion matrices. It does not reload the dataset or rerun inference.
 

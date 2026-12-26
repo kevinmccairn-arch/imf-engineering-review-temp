@@ -1,0 +1,35 @@
+Verified parent, artifact, manifest and script 9dab26a0ebb91852b7cc63d28afe95f4e410bec5 12f5c38d3b73f490babb60f7945811d15aa3be1d4c1d56c22794ef3c985862b1 c6dad11ec4f6cca8c779e593acc836a8b1d01b4e83596fd3b1f2051b7d961d84
+rationale_hit_rate [102 169] of 209 gain 67
+extractable_rate [ 97 139] of 209 gain 42
+Qualification counts verified. Recorded resolver totals {'n': 6, 'bare_sv_ok': 0, 'resolved_ok': 4}
+H 4096 untraced schedule KiB 32.0 interval replacement matches every step
+adaptive reported peak KiB 20.1875 endpoint error 5.626329031961477e-15
+fixed reported peak KiB 18.2109375 endpoint error 4.916255299579853e-15
+H 16384 untraced schedule KiB 128.0 interval replacement matches every step
+adaptive reported peak KiB 18.9765625 endpoint error 1.20759009488111e-14
+fixed reported peak KiB 18.2109375 endpoint error 9.483610325136792e-15
+H 65536 untraced schedule KiB 512.0 interval replacement matches every step
+adaptive reported peak KiB 18.9765625 endpoint error 3.1650085690174255e-14
+fixed reported peak KiB 18.2109375 endpoint error 2.1316296190014118e-14
+erasure chg relative -35.416% reported CI -0.01867791190277785 -0.013763243661572536
+erasure sta relative -5.922% reported CI -0.008964189471056063 -0.005613851211965086
+erasure overall relative -13.898% reported CI -0.013406045430650314 -0.01007635988877155
+partial_50 chg relative 3.919% reported CI 0.00042640302019814654 0.0019198846483292676
+partial_50 sta relative 0.025% reported CI -0.0014040308073163033 0.001469499021768569
+partial_50 overall relative 0.831% reported CI -0.00026091444150855146 0.0014139962627086786
+reversal chg relative 2.657% reported CI 0.00430936040977637 0.017453085606296857
+reversal sta relative 6.852% reported CI 0.00648161828207473 0.014202317896609504
+reversal overall relative 3.783% reported CI 0.007066756423252324 0.013912879376051327
+rotation chg relative 0.217% reported CI -0.003206765229503314 0.005123560056090354
+rotation sta relative 3.438% reported CI 0.00032360151410102853 0.007344824975977341
+rotation overall relative 1.180% reported CI 0.0005809397747119268 0.0044525034415225165
+fixed_0.85 overall 0.9879406098098739 first recovery 7.7
+unified_v2 overall 0.983291194810667 first recovery 3.4833333333333334
+stationary steps under 0.80 45.35 distinct entries under 0.80 11.316666666666666
+unified_v3_persist overall 0.9901414564045352 first recovery 5.1
+stationary steps under 0.80 35.35 distinct entries under 0.80 11.15
+v3-v2 overlap paired mean 0.00685026 95% CI [0.00655707, 0.00714082]
+low steps paired mean -10.00000000 95% CI [-10.16666667, -9.81666667]
+distinct entries paired mean -0.16666667 95% CI [-0.26666667, -0.08333333]
+recovery delay paired mean 1.61666667 95% CI [1.38333333, 1.86666667]
+v3-fixed overlap paired mean 0.00220085 95% CI [0.00189325, 0.00251538]
