@@ -1,5 +1,59 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 51 | What the four memory experiments establish
+
+**All four numerical experiments reproduced. Prioritize reliable consolidation and the cost of protecting existing knowledge.** The audit checked the parent, source and result hashes, then ran the four pinned NumPy functions locally. All reported non-timing fields matched within tolerance. The additional tests below reuse Nick's seeds and are exploratory. These are separate synthetic experiments. The Round 50 question of restoring suppressed knowledge without fresh labels remains open.
+
+### R5 — Storage capacity depends on the measurement
+
+The largest clean load passing 5% normalized MSE on the published grid was d in all 20 configurations. The next tested load was 1.5d. Adding **d+1** to those same streams passed in **16 of 20** cases. A nonzero error allowance permits imperfect fits beyond rank d. The clean test evaluates stored keys themselves. At 10% query noise and d=256 the largest passing grid load fell from 192 at zero correlation to 64 at ρ=0.95. That motivates measuring noisy capacity within each dimension. The pooled clean correlation cannot separate effective dimension from ambient dimension.
+
+### R6 — Protection reduces learning as well as damage
+
+Overlap correlated with unrestricted damage at +0.866 for contradictory targets and −0.986 for compatible ones. The latter means less damage at higher overlap. It does not establish positive transfer. The audit also scored the new target B on the same inputs used for each update.
+
+| Contradictory update | Added old-task MSE | New-task MSE |
+|---|---:|---:|
+| No update | 0 | 0.1949 |
+| Unrestricted | 0.04830 | 0.0492 |
+| Projected | 0.00791 | 0.1710 |
+
+Projection cut damage 6.1-fold but kept only about 16% of the unrestricted improvement on B. The compatibility rule produced the same mean result as projection on contradictory cases. The known projector and shared inputs make this a useful controlled example. Predictive performance on fresh associations remains unmeasured.
+
+### R7 — Consistency can reinforce a stable error
+
+The script compares three alternative matrices. It supplies recurring key IDs and randomly reverses false target signs. It does not transfer memories between three coupled tiers. In a paired stress test I held false targets constant and preserved the stream's random draws. The gate accepted 1,901 true writes in every condition.
+
+| False target | Selective step size | Accepted false writes | Rare true cosine | Mean output norm on false keys |
+|---|---:|---:|---:|---:|
+| Random sign | 0.005 | 6 | 0.9285 | 0.0896 |
+| Random sign | 0.001 | 6 | 0.9284 | 0.0759 |
+| Stable | 0.005 | 40,064 | 0.0992 | 0.2133 |
+| Stable | 0.001 | 40,064 | 0.1098 | 0.2124 |
+
+Matching the step size largely preserved the original cosine. The number of accepted writes still differed. The output norm includes cross-talk, so it cannot by itself identify learned false content. A consistently wrong association needs an independent check before promotion.
+
+### R10 — Orthogonal composition works when the geometry fits
+
+The experiment supplies the ordered path and learns its individual transformations. At 16 hops with noise 0.08, Procrustes reduced mean L2 error from 0.2712 to 0.1505. I then scaled alternating axes by a and 1/a before each rotation. All maps remained invertible.
+
+| Axis factor a | Linear L2 | Orthogonal L2 |
+|---:|---:|---:|
+| 1.00 | 0.2712 | 0.1505 |
+| 1.05 | 0.2676 | 0.2449 |
+| 1.10 | 0.2811 | 0.4388 |
+
+Norm preservation alone cannot guarantee the correct answer. The singular example fails an orthogonality check. Singular maps can still compose forward, even when unique inversion is impossible. Test path validity separately from invertibility and model fit.
+
+### Round 52 | Recommended experiments for Nick
+
+1. **R7 — Test independent evidence.** Cross stable and fluctuating targets with true and false labels. Vary the number of independent sources while holding repetition constant. Include a no-evidence condition where abstention is permitted. Compare consistency alone with corroboration and verified corrections at equal accepted-write and storage budgets. Track false-target alignment, rare recall and correction latency over multiple seeds.
+2. **R6 — Compare at equal learning.** Sweep write strength and partial projection. Include a smaller unrestricted step, rejection and routing conflicting items to a separate context. Fit projectors on training data and predict harm before writing. Evaluate old-task damage at equal new-task improvement on held-out keys. Report unreachable targets.
+3. **R5 — Resolve the threshold.** Sweep integer loads near d and repeat with fresh seeds, noisy queries and correlations at fixed d. Estimate uncertainty in the maximum passing load. Test whether effective dimension improves out-of-sample capacity prediction beyond d and noise alone.
+4. **R10 — Learn when to preserve norms.** Choose linear, orthogonal or partially constrained maps on held-out one-hop examples. Freeze selection before scoring unseen paths. Include valid many-to-one relations, incompatible types and missing links. Score endpoint error and abstention separately, then remove the supplied path to measure routing.
+
+[Pinned source](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/3096e5f/research_round51.py) · [Report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/3096e5f/docs/research-round51.md) · [Artifact](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/3096e5f/runs_v3/research_round51/results.json) · [Replay and additional tests](Exetasis-Peira-tests/round51_check.py) · [Output](Exetasis-Peira-tests/round51_check.txt)
+
 ## Round 50 | Relearning works, with a measurable cost to active memory
 
 **Keep the Manifold prototype read-only. Prioritize interference prediction (R6) and consolidation (R7) before enabling persistent writes.** Round 50 changed the weights, addressing a limitation of Round 49. During each 80-step recovery window the script supplied the original synthetic targets again with the same sign noise. The comparison branch continued receiving suppressed targets. This measures supervised relearning. The unresolved question is whether the system can restore information from its own memory without that teaching signal.

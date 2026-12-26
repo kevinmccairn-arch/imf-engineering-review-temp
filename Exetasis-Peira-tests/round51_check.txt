@@ -1,0 +1,21 @@
+Verified parent, script and artifact d221012b8d7fd9c5335f42f4c3a8cd73819accb5f117723656e7e1cf35292873
+R5_geometric_capacity matched excluding runtime
+R6_collision_prediction matched excluding runtime
+R7_autonomous_consolidation matched excluding runtime
+R10_compositional_retrieval matched excluding runtime
+10% noise largest passing load by d 0 [12, 24, 48, 96, 192]
+10% noise largest passing load by d 0.5 [12, 16, 48, 96, 128]
+10% noise largest passing load by d 0.85 [12, 16, 32, 64, 128]
+10% noise largest passing load by d 0.95 [4, 8, 16, 32, 64]
+d+1 passes [(16, 0.85), (32, 0.0), (32, 0.5), (32, 0.95), (64, 0.0), (64, 0.5), (64, 0.85), (64, 0.95), (128, 0.0), (128, 0.5), (128, 0.85), (128, 0.95), (256, 0.0), (256, 0.5), (256, 0.85), (256, 0.95)]
+contradictory {'pearson_r_omega_vs_damage': 0.8660200696494497, 'mean_dmg_unrestricted': 0.048300247051115214, 'mean_dmg_protected': 0.007906115529949137, 'mean_dmg_compat_aware': 0.007906115529949137}
+compatible {'pearson_r_omega_vs_damage': -0.9857658708665196, 'mean_dmg_unrestricted': 0.01594112211766615, 'mean_dmg_protected': 0.007906115529949137, 'mean_dmg_compat_aware': 0.00790684539584429}
+stable distractors False alpha 0.005 accepted true/false [1901, 6] {'rare_true_cosine': 0.928549381230516, 'repeated_false_norm': 0.0895848006060691}
+stable distractors False alpha 0.001 accepted true/false [1901, 6] {'rare_true_cosine': 0.9283546665697427, 'repeated_false_norm': 0.07592806068775972}
+stable distractors True alpha 0.005 accepted true/false [1901, 40064] {'rare_true_cosine': 0.09915288137266472, 'repeated_false_norm': 0.2132891593644899}
+stable distractors True alpha 0.001 accepted true/false [1901, 40064] {'rare_true_cosine': 0.10981377654226286, 'repeated_false_norm': 0.2123597495157641}
+axis scale 1.0 {'lin_l2_err': 0.27116981799775597, 'orth_l2_err': 0.15052485821730355, 'lin_cos': 0.9677902047034468, 'orth_cos': 0.9883764118760004, 'lin_norm_drift': 0.07382520312382576, 'orth_norm_drift': 8.681944052568724e-16}
+axis scale 1.05 {'lin_l2_err': 0.2676212545426079, 'orth_l2_err': 0.24488806631446525, 'lin_cos': 0.969730796643166, 'orth_cos': 0.9725469494786304, 'lin_norm_drift': 0.09550754491804242, 'orth_norm_drift': 9.731104810839498e-16}
+axis scale 1.1 {'lin_l2_err': 0.2811105486954647, 'orth_l2_err': 0.43881561412355674, 'lin_cos': 0.970958999447574, 'orth_cos': 0.9260809997066681, 'lin_norm_drift': 0.181415894942622, 'orth_norm_drift': 9.636735853746358e-16}
+contradictory B MSE before/unrestricted/protected/hybrid [0.19489681 0.04919986 0.171022   0.171022  ]
+compatible B MSE before/unrestricted/protected/hybrid [0.06432839 0.01624016 0.04045358 0.04045137]
