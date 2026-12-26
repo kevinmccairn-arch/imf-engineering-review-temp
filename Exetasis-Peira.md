@@ -1,5 +1,80 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 86 | Calibrate recall against the noise the system actually sees
+
+**The best new lead is a 64-observation recall check with a measured noise profile.** In a synthetic high-noise test it restored 99 of 100 genuine returns and incorrectly restored 1 of 100 changed operators. When the noise profile pointed along the wrong axis, genuine recall fell to zero. For the AI Manifold, keep this as an experiment until the profile can be estimated and monitored online.
+
+[Nick's report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/c573a055e449b291d589c1431d1329ab1f970c2c/docs/research-round86.md) · [Source](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/c573a055e449b291d589c1431d1329ab1f970c2c/research_round86.py) · [Independent experiments](Exetasis-Peira-tests/round86_check.py) · [Captured results](Exetasis-Peira-tests/round86_check.txt)
+
+I verified the parent, script and result SHA-256 values, manifest and unchanged reference module. Q1–Q3 reproduced excluding timings and allocator peaks. I reviewed Q4 from source and saved results without rerunning the GPU encoders. The experiments below modify the pinned script in memory only.
+
+### Round 87 priorities for Nick
+
+#### 1. Critical — Separate new knowledge from a changing noise profile
+
+R86 confirmed that the original 0.18 spectral cutoff misses most high-noise changes. I retained the matrix check and the 0.009 magnitude floor. For each window length K, I simulated 2,000 independent K-by-64 standard Gaussian noise matrices and used the 99th percentile of the leading energy fraction as the cutoff. This calibrates a single-window statistic under a specific noise model. It gives no guarantee about errors across repeated attempts.
+
+Fresh paired streams 87100–87199, external rank-one strength 0.30 outside both cached spans. Each cell counts outcomes per 100 streams.
+
+| K | Cutoff | Genuine restores at noise 0.15 | Wrong restores at 0.08 | Wrong restores at 0.15 | Genuine restores at 0.15 with concentrated noise |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 32 | 0.180000 | 99 | 62 | 100 | 98 |
+| 32 | 0.097643 | 99 | 0 | 76 | 10 |
+| 64 | 0.065855 | 99 | 0 | 1 | 0 |
+| 128 | 0.047767 | 98 | 0 | 0 | 0 |
+
+For concentrated noise, 90% of expected noise energy was isotropic and 10% was assigned to one coordinate. A genuine return can then produce the same dominant residual direction as an operator change. Longer windows alone reinforce that false signal.
+
+**Second experiment.** On seeds 87300–87399, I estimated the relative noise scale of each coordinate using 256 independent synthetic noise-only observations of unit total expected energy. With $D_{jj}=\sqrt{64\,\mathrm{mean}_t(n_{tj}^2)}$, I applied the spectral test to $R D^{-1}$. The other checks used the original residual. K=64, cutoff 0.065855, noise 0.15.
+
+| Calibration | Genuine restores | Wrong restores |
+| --- | ---: | ---: |
+| No normalization | 0/100 | 0/100 |
+| Matched noisy axis | 99/100 | 1/100 |
+| Calibration axis differs from live axis | 0/100 | 0/100 |
+
+Zero wrong restores can simply mean the system refuses every return. The matched result depends on access to a representative noise-only sample and an axis-aligned covariance. It also takes twice the observations of the original K=32 check.
+
+**Run next.** Compare the matched reference with causal estimates from repeated measurements of unchanged inputs. For independent equal-noise replicates, their difference divided by $\sqrt{2}$ removes the common signal and preserves the noise covariance. Test correlated replicates, rotated noise, abrupt axis changes and simultaneous operator drift. Compare diagonal scaling with regularized covariance whitening. Freeze estimates before nomination so a real change cannot immediately be learned as noise. Report genuine restores, wrong restores, abstentions, delay, served loss and memory. Keep the 90% recall and 5% wrong-switch goals per material change family. Use separate calibration and evaluation streams.
+
+#### 2. Critical — Establish whether updating Hedge improves predictions
+
+R86 now saves the pre-update predictions. The target used for learning is the current proposal after an audit accepts it. That proposal is separate from the previous staged read, but a mistaken audit can admit a biased target. Of 239 Hedge updates across 40 streams, **232 came from simulator-labelled biased proposals**. This is the subset with a saved prediction, a resolved acceptance and no superseding version. It is not the error rate of all audits.
+
+The four initial weights average to 0.2125. Freezing Hedge at its initial distribution gives that exact constant blend. I added it as a control on the same events and writes.
+
+| Read policy | Mean squared L2 |
+| --- | ---: |
+| Fixed 0.10 | 0.32932 |
+| Frozen initial mixture 0.2125 | 0.29671 |
+| Fixed 0.25 | 0.28925 |
+| Fixed 0.50 | 0.28319 |
+| R86 Hedge | 0.29067 |
+| Hedge with a separate simulated target on the same accepted events | 0.29054 |
+
+Hedge minus the frozen mixture was −0.00604, paired 95% interval [−0.01343, +0.00068]. The benefit of updating remains uncertain. The separate target used simulator truth plus independent Gaussian noise of standard deviation 0.05 per coordinate. This diagnostic holds selection fixed. Comparing R85 directly with R86 also mixes scoring changes with different seeds and regime order.
+
+**Run next.** Cross frozen versus updated weights with targeted versus randomly sampled feedback. Keep write decisions fixed. Log every step from eligible read through resolution, rejection and supersession. Score read-time forecasts against independently generated corrections for the same version, including a random sample of rejected proposals. Report effective update count, feedback bias, stationary loss and adaptation time. Compare against the frozen mixture and a validation-selected fixed weight.
+
+#### 3. High — Remove duplicate trigger samples and measure useful interruptions
+
+The interruptible learner now fires during a cycle. It appends the current observation to recent history, copies the last 16 observations on a trigger, then appends the current observation again. I substituted the preceding 16 rows and asserted that every candidate fit used 32 distinct row addresses. Fit timing stayed fixed.
+
+| Full-stream latent L2 | Periodic | R86 interruptible | Unique rows |
+| --- | ---: | ---: | ---: |
+| Stationary 0.15 | 0.140955 | 0.140955 | 0.140955 |
+| Abrupt 0.01 | 0.168007 | 0.164506 | 0.164830 |
+| Abrupt 0.15 | 0.189670 | 0.190030 | 0.190244 |
+| Gradual 0.15 | 0.181999 | 0.181999 | 0.181999 |
+
+The small low-noise benefit survives the fix. Keep periodic as the baseline. Test a cooldown after interruption and record time to first useful promotion, discarded work and recovery loss at equal fit counts. Profile both methods at dimensions 128, 256 and 384. The reported 264,152 versus 265,744 traced bytes establish near parity on the d=128 profiling workload only. The crossover dimension remains open.
+
+#### 4. Medium — Move from serial timing to concurrent readers
+
+Both retrieval intervals span zero. Keep random ordering as the default control. All 20 measured runs finished within budget. These were sequential trials over five masks, with encoder setup reported separately. Snapshot copies occur before the per-request timer. Concurrent readers and queueing remain untested.
+
+**Run next.** Replay overlapping requests under controlled load. Start timing at arrival, log queue wait, copying, encoding, scoring and response delivery, and verify each reader sees exactly one committed version. Include stale snapshots and missed deadlines in the primary metrics. Publish per-request results, tail latency and retrieval quality at matched throughput.
+
 ## Round 85 | What the matrix check can see
 
 **Keep the matrix check for interactions within cached directions. Test for changes outside those directions before restoring an operator as the current identity.** The periodic challenger remains the useful baseline. The combined schedule never advanced a single fit.

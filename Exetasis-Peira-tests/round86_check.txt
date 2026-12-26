@@ -1,0 +1,57 @@
+Verified R86 parent, script, module, JSON and manifest
+Q1_external_dirs matched excluding timing and allocator peaks
+Q2_actual_served_blend matched excluding timing and allocator peaks
+Q3_interruptible_challenger matched excluding timing and allocator peaks
+Q4 artifact/code review only
+K 32 threshold 0.18 D0 restores / wrong switches per 100
+clean [100, 0]
+n08 [100, 0]
+n15 [99, 0]
+ext_both_0.30_0.01 [0, 0]
+ext_both_0.30_0.08 [62, 62]
+ext_both_0.30_0.15 [100, 100]
+n15_colored [98, 0]
+K 32 threshold 0.097643 D0 restores / wrong switches per 100
+clean [100, 0]
+n08 [100, 0]
+n15 [99, 0]
+ext_both_0.30_0.01 [0, 0]
+ext_both_0.30_0.08 [0, 0]
+ext_both_0.30_0.15 [76, 76]
+n15_colored [10, 0]
+K 64 threshold 0.065855 D0 restores / wrong switches per 100
+clean [100, 0]
+n08 [100, 0]
+n15 [99, 0]
+ext_both_0.30_0.01 [0, 0]
+ext_both_0.30_0.08 [0, 0]
+ext_both_0.30_0.15 [1, 1]
+n15_colored [0, 0]
+K 128 threshold 0.047767 D0 restores / wrong switches per 100
+clean [100, 0]
+n08 [99, 0]
+n15 [98, 0]
+ext_both_0.30_0.01 [0, 0]
+ext_both_0.30_0.08 [0, 0]
+ext_both_0.30_0.15 [0, 0]
+n15_colored [0, 0]
+Q2 independent simulated target False scores, biased proposals 239 232
+{'w=0.2125': 0.296709, 'w=0.00': 0.37121, 'w=0.10': 0.329321, 'w=0.25': 0.289253, 'w=0.50': 0.283185, 'hedge_served_actual': 0.290667}
+Hedge minus w=0.2125 [-0.006042, -0.013433, 0.000682]
+Hedge minus w=0.25 [0.001414, -0.004617, 0.007762]
+Hedge minus w=0.50 [0.007482, -0.00748, 0.022619]
+Q2 independent simulated target True scores, biased proposals 239 232
+{'w=0.2125': 0.296709, 'w=0.00': 0.37121, 'w=0.10': 0.329321, 'w=0.25': 0.289253, 'w=0.50': 0.283185, 'hedge_served_actual': 0.290541}
+Hedge minus w=0.2125 [-0.006168, -0.013339, 0.000119]
+Hedge minus w=0.25 [0.001288, -0.004793, 0.007376]
+Hedge minus w=0.50 [0.007356, -0.007603, 0.022875]
+Q3 periodic / interruptible / unique stationary_s=0.15 [0.140955, 0.140955, 0.140955]
+Q3 periodic / interruptible / unique abrupt_s=0.01 [0.168007, 0.164506, 0.16483]
+Q3 periodic / interruptible / unique abrupt_s=0.15 [0.18967, 0.19003, 0.190244]
+Q3 periodic / interruptible / unique gradual_s=0.15 [0.181999, 0.181999, 0.181999]
+K64 colored noise, normalize / calibration axis / regime / restores / wrong False 0 n15 [0, 0]
+K64 colored noise, normalize / calibration axis / regime / restores / wrong False 0 ext_both_0.30_0.15 [0, 0]
+K64 colored noise, normalize / calibration axis / regime / restores / wrong True 0 n15 [99, 0]
+K64 colored noise, normalize / calibration axis / regime / restores / wrong True 0 ext_both_0.30_0.15 [1, 1]
+K64 colored noise, normalize / calibration axis / regime / restores / wrong True 1 n15 [0, 0]
+K64 colored noise, normalize / calibration axis / regime / restores / wrong True 1 ext_both_0.30_0.15 [0, 0]
