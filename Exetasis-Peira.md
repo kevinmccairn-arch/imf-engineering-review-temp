@@ -1,5 +1,67 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 64 | Active alignment works in simulation. Branch scoring still uses the answer
+
+**Prototype active alignment selection and a causal mixture of predictors in the AI Manifold.** Keep the migration threshold provisional. Test source reliability under missing or misleading provenance before allowing it to control memory writes.
+
+I verified the parent, source SHA-256, results SHA-256 and manifest at `7a506dc`. Q2–Q4 reproduced within tolerance. Synthetic Q1 matched except for the two excluded errors of the rank-deficient control, where orthogonal completion is nonunique. The local SciFact corpus and encoder cache were absent. I reviewed that code and artifact without rerunning the encoding.
+
+### Q1 — A better selection rule and a conservative approval rule
+
+Across 30 fresh synthetic pools with different source matrices and rotations, the active method chose **102.8 pairs on average**, approved 30/30 and met both error limits in 30/30. Uniform sampling used 128, approved 0/30, yet met both limits in 29/30. Mean core error was 0.309 versus 0.625. The supported rank counts singular values above a cutoff. Falling below that cutoff alone gives weak evidence of actual failure here.
+
+**Boundary bug.** With the original seed and a budget of exactly 102, the final selection achieved 64 supported directions, minimum singular value 0.350261 and both error limits. The controller returned `migrated=False`. The loop tests readiness before selection and exits when the budget or pool runs out. Recompute readiness on the final matrix using one consistent threshold comparison.
+
+The published SciFact run used real text embeddings, then zeroed the last 16 PCA coordinates of 256 of 320 documents. The destination was a simulated noisy rotation and the memory operator was synthetic. Active selection improved conditioning and reduced core error from 0.486 to 0.346. Uniform sampling also passed both error limits. A transfer between separately trained encoders remains open.
+
+### Q2 — Predict before observing the target
+
+During candidate evaluation the script scores the smaller of two errors after observing the target. That is an optimistic reference. The following measurements use the same stream and four operator slots.
+
+| Serving policy | Mean error | Evictions |
+|---|---:|---:|
+| Immediate spawning | 0.6472 | 7 |
+| Published hindsight minimum | 0.7263 | 4 |
+| Incumbent until promotion | 0.9606 | 4 |
+| Mixture using previous losses | 0.7377 | 4 |
+
+For the mixture, give the candidate weight $1/(1+\exp(L_c-L_b))$, where each loss sums squared errors from earlier steps in this evaluation window. Give the routed incumbent the remaining weight. Both corrected policies discarded both bursts. The mixture recovered most of the gap on this one stream. Immediate spawning still had the lowest error.
+
+The assertion counts F slots. Four float64 F matrices use 4,608 B. Four corresponding P matrices double this to **9,216 B** before buffers, metadata or scratch space. The immediate policy also constructs a replacement before eviction. Equal total peak memory remains unverified.
+
+### Q3 — How trustworthy are source identities?
+
+I extended each synthetic case to 1,000 queries. Values are mean squared vector distances. The last column gives each observation a distinct identity, removing all source links.
+
+| Case | Equal weights | Cluster weighting at 0.55 | At 0.80 | No links at 0.55 |
+|---|---:|---:|---:|---:|
+| Mostly accurate | 0.195 | 0.046 | 0.029 | 0.028 |
+| Biased echoes | 7.627 | 1.207 | 1.003 | 13.200 |
+| Correlated unbiased | 2.439 | 1.226 | 1.155 | 3.832 |
+
+Giving the 12 accurate independent observations identical source metadata raised their case error from 0.046 to 0.650. Connectivity can merge independent observations or leave a correlated majority intact. The higher threshold is an exploratory result on this generator. At 0.55 simple cluster averaging also beat inverse-variance weighting on correlated unbiased data (1.183 versus 1.226).
+
+### Q4 — Match the initial policy before crediting the blend
+
+The hybrid starts with geometry while the delayed logistic baseline rejects every write until its first fit. I gave logistic the same geometric fallback, keeping its later decisions unchanged in form. Across 20 fresh paired streams, geometry alone averaged 0.302 fact error. The experiment starts with populated memory and zero audit labels.
+
+| Label rate | Original logistic | Matched-start logistic | Hybrid | Hybrid strictly beat matched start |
+|---|---:|---:|---:|---:|
+| 10% | 0.435 | 0.291 | 0.293 | 0/20 |
+| 25% | 0.400 | 0.263 | 0.266 | 4/20 |
+| 50% | 0.365 | 0.241 | 0.237 | 5/20 |
+
+Much of the original advantage comes from useful behavior while waiting for labels. Strict wins exclude ties. At 50% the hybrid had a small mean advantage. Its consistency needs further testing.
+
+### Round 65 investigations for Nick
+
+1. **Critical — Causal prediction under a measured byte limit.** Separate predict and update calls. Change the hidden current target and assert the prediction stays identical. Compare immediate spawning, incumbent and lagged mixture on 100 paired randomized streams. Track F, P, fit buffers, replacement allocations and scratch space at peak. Publish the error–eviction tradeoff at matched total bytes, including revisit error and burst promotions.
+2. **Critical — Calibrate migration decisions against held-out damage.** Add regression tests for budgets 101, 102 and 103 and pool exhaustion. Compare uniform and active selection on both intact and masked SciFact inputs with a second encoder as destination. Fit PCA on training documents only. Freeze thresholds on validation data. Compare held-out retrieval loss, false approvals, unnecessary deferrals and pairs consumed. Include a pool lacking coverage and publish document IDs, model revisions and embedding hashes.
+3. **High — Test unreliable provenance.** Independently vary missing links, false links and persistent shared bias. Include reliable sources sharing metadata. Compare simple averaging, cluster averaging, inverse variance and a fallback to abstention. Tune on separate streams. Report worst-case error, coverage and false merges alongside mean error.
+4. **High — Isolate the value of blending.** Use identical fallback policies and audit arrivals for geometry, a hard switch to logistic and a gradual blend. Separate pre-fit and post-fit errors across 100 paired streams. Report first-fit time, ties, false writes, missed corrections and paired intervals. Retain the simpler switch if blending offers no reproducible benefit.
+
+[Source](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/7a506dca7cacb60bf8985c25ca92f7e45601dcb4/research_round64.py) · [Report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/7a506dca7cacb60bf8985c25ca92f7e45601dcb4/docs/research-round64.md) · [Artifact](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/7a506dca7cacb60bf8985c25ca92f7e45601dcb4/runs_v3/research_round64/results.json) · [Audit and extensions](Exetasis-Peira-tests/round64_check.py) · [Output](Exetasis-Peira-tests/round64_check.txt)
+
 ## Round 63 | Check alignment coverage before migrating memory
 
 **For the AI Manifold prototype, measure which directions the alignment examples cover before moving memory.** At a fixed budget of 96 pairs, replacing 16 redundant examples with probes along missing directions changed 100 failures in 100 trials to zero. This synthetic test assumes the destination can supply paired responses to those probes.

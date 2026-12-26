@@ -1,0 +1,27 @@
+Verified parent, script and artifact 60e1c25c12bab7ab4f3630287990032befc8b5cb958713b8c32ac0d4cd647fe9
+Q1 synthetic only. Rank-48 errors depend on null-space completion {'n_selected': 128, 'ready_at': None, 'deferred_steps': 80, 'migrated': False, 'final_rank_supported': 48, 'final_sigma_min': 2.974827629521054e-16, 'core_err': 13.40225220873234, 'rare_err': 1.2575783632460245, 'dual_budget_ok': False}
+Q1_autonomous_migration_controller matched within stated scope
+Q2_equal_peak_reversible_branching matched within stated scope
+Q3_cluster_dedup_gls matched within stated scope
+Q4_delayed_cal_no_privileged_init matched within stated scope
+Q1 boundary {'n_selected': 102, 'ready_at': None, 'deferred_steps': 54, 'migrated': False, 'final_rank_supported': 64, 'final_sigma_min': 0.35026072288045446, 'core_err': 0.3148578989607109, 'rare_err': 0.3564464253997601, 'dual_budget_ok': True}
+Q2 incumbent {'hard_peak_bytes': 4608, 'static_single_F': {'peak_domains': 1, 'peak_bytes': 1152, 'mean_pred_err': 1.1666803110953472}, 'naive_spawn_peak4': {'peak_domains': 4, 'peak_bytes': 4608, 'spawns': 10, 'evictions': 7, 'mean_pred_err': 0.6471752632665315}, 'cusum_reversible_peak4': {'perm_domains': 3, 'peak_domains': 4, 'peak_bytes': 4608, 'promoted': 6, 'discarded': 3, 'bursts_discarded': 2, 'evictions': 4, 'mean_pred_err': 0.9606287132301133}, 'cusum_reversible_ref_peak5': {'perm_domains': 4, 'peak_domains': 5, 'peak_bytes': 5760, 'promoted': 6, 'discarded': 3, 'bursts_discarded': 2, 'evictions': 3, 'mean_pred_err': 0.9495064101171306}}
+Q2 incumbent and routed comparator {'hard_peak_bytes': 4608, 'static_single_F': {'peak_domains': 1, 'peak_bytes': 1152, 'mean_pred_err': 1.1666803110953472}, 'naive_spawn_peak4': {'peak_domains': 4, 'peak_bytes': 4608, 'spawns': 10, 'evictions': 7, 'mean_pred_err': 0.6471752632665315}, 'cusum_reversible_peak4': {'perm_domains': 3, 'peak_domains': 4, 'peak_bytes': 4608, 'promoted': 6, 'discarded': 3, 'bursts_discarded': 2, 'evictions': 4, 'mean_pred_err': 0.9606287132301133}, 'cusum_reversible_ref_peak5': {'perm_domains': 4, 'peak_domains': 5, 'peak_bytes': 5760, 'promoted': 6, 'discarded': 3, 'bursts_discarded': 2, 'evictions': 3, 'mean_pred_err': 0.9495064101171306}}
+Q2 lagged exponential mixture {'hard_peak_bytes': 4608, 'static_single_F': {'peak_domains': 1, 'peak_bytes': 1152, 'mean_pred_err': 1.1666803110953472}, 'naive_spawn_peak4': {'peak_domains': 4, 'peak_bytes': 4608, 'spawns': 10, 'evictions': 7, 'mean_pred_err': 0.6471752632665315}, 'cusum_reversible_peak4': {'perm_domains': 3, 'peak_domains': 4, 'peak_bytes': 4608, 'promoted': 6, 'discarded': 3, 'bursts_discarded': 2, 'evictions': 4, 'mean_pred_err': 0.7377022307788317}, 'cusum_reversible_ref_peak5': {'perm_domains': 4, 'peak_domains': 5, 'peak_bytes': 5760, 'promoted': 6, 'discarded': 3, 'bursts_discarded': 2, 'evictions': 3, 'mean_pred_err': 0.7347350203850593}}
+Q3 original repeated_accurate clusters, equal, dedup, robust 9.155 0.19457 0.271 0.04572
+Q3 original repeated_misinfo_echo clusters, equal, dedup, robust 4.173 7.62712 1.47975 1.20748
+Q3 original unbiased_corr_hetero clusters, equal, dedup, robust 4.016 2.43938 1.18339 1.22572
+Q3 hidden provenance repeated_accurate clusters, equal, dedup, robust 16.0 0.19457 0.19457 0.02822
+Q3 hidden provenance repeated_misinfo_echo clusters, equal, dedup, robust 16.0 7.62712 7.62712 13.20018
+Q3 hidden provenance unbiased_corr_hetero clusters, equal, dedup, robust 16.0 2.43938 2.43938 3.83235
+Q3 accurate shared provenance repeated_accurate clusters, equal, dedup, robust 4.363 0.19457 1.9013 0.65021
+Q3 accurate shared provenance repeated_misinfo_echo clusters, equal, dedup, robust 4.173 7.62712 1.47975 1.20748
+Q3 accurate shared provenance unbiased_corr_hetero clusters, equal, dedup, robust 4.016 2.43938 1.18339 1.22572
+Q3 higher threshold repeated_accurate clusters, equal, dedup, robust 15.402 0.19457 0.19887 0.02887
+Q3 higher threshold repeated_misinfo_echo clusters, equal, dedup, robust 4.92 7.62712 1.18917 1.0032
+Q3 higher threshold unbiased_corr_hetero clusters, equal, dedup, robust 5.03 2.43938 1.03382 1.15518
+Q4 0.1 mean geometry,dyn,matched start dyn,hybrid,hybrid final AUC [0.30244775 0.43488192 0.29095447 0.29328962 0.88392593] hybrid beats geometry /20 11 beats matched /20 0
+Q4 0.25 mean geometry,dyn,matched start dyn,hybrid,hybrid final AUC [0.30244775 0.39972214 0.26342306 0.26590908 0.98214815] hybrid beats geometry /20 19 beats matched /20 4
+Q4 0.5 mean geometry,dyn,matched start dyn,hybrid,hybrid final AUC [0.30244775 0.36482697 0.24123965 0.23701643 0.97977778] hybrid beats geometry /20 19 beats matched /20 5
+Q1 uniform 30 pools mean selected, approved, dual pass, core, rare [128.           0.           0.96666667   0.62454022   0.32064766] deferred passing 29
+Q1 active 30 pools mean selected, approved, dual pass, core, rare [102.76666667   1.           1.           0.30930662   0.31575   ] deferred passing 0
