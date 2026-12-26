@@ -1,5 +1,69 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 68 | Let temporary predictors contribute before promotion
+
+**The strongest Manifold prototype candidate is temporary prediction.** Across 100 new paired synthetic schedules, allowing a fitted candidate to contribute during evaluation reduced mean error from 1.0046 to 0.7660 (23.7%). It won every comparison. Keep the decision to promote a predictor separate from the decision to use its prediction.
+
+I verified the parent, script digest, artifact digest and manifest at `2c7662e`. Q1 and Q2 reproduced within numerical tolerances. I reran Q4 on CPU, checked representation sizes and tested numerical agreement. For Q3 I checked the code and stored hit counts. The SciFact and encoder caches were absent locally, so I could not independently regenerate the embeddings.
+
+### 1. Temporary prediction works across schedules. The byte cap remains open
+
+The original 20 seeds share one schedule. My extension kept the initial domain, shuffled the remaining segments and drew new domain lengths of 35–229 steps and burst lengths of 4–25 steps. Candidate minus baseline error averaged −0.2385 with a paired bootstrap 95% interval of [−0.2506, −0.2270]. Even the smallest improvement was 0.1334. Promotion and discard counts matched in every pair. These experiments still use synthetic linear domains.
+
+The reported 9,840 B counter runs before the fit transition. Clearing the lists leaves the materialized Xb and Yb arrays alive. At the point where the candidate covariance is allocated I measured this lower bound.
+
+| Simultaneously live arrays | Bytes |
+|---|---:|
+| Three permanent operators and covariances plus their error vector | 6,936 |
+| Candidate operator and covariance | 2,304 |
+| Two 16 × 12 float64 fit arrays | 3,072 |
+| **Total before scratch arrays or metadata** | **12,312** |
+
+The result supports candidate use under the same model structure. An enforced peak limit and a matched immediate-replacement comparison remain open.
+
+### 2. Agreement can come from shared error or independent accuracy
+
+At echo noise 0.60 the coherence rule achieved 0.819 squared error with clean provenance. The full JSON also records **7.759 with missing provenance, 7.718 with random identities and 8.276 with swapped provenance**. The code computes the same estimator twice under `union_or_fallback` and `robust_adaptive`. A conflict increments a counter but still produces an estimate for every query.
+
+I tested a simple content rule on fresh draws. Keep the original cosine links above 0.82. Also connect observations that each have at least six similarities above 0.40, counting themselves. This groups a large set of noisy copies even when individual pairs miss the original cutoff.
+
+| Missing source information, 100 queries per condition | Original | Additional grouping |
+|---|---:|---:|
+| Shared bias 0.65, noise 0.40 | 5.423 | 0.857 |
+| Shared bias 0.65, noise 0.60 | 8.289 | 0.776 |
+| No shared bias, noise 0.08 | 0.161 | 0.436 |
+
+The last row is the reason to keep this experimental. Group density can indicate dependence, but cannot decide truth. Avoid using it alone to suppress a write.
+
+### 3. Document migration is implemented. Mixed indexes need a separate test
+
+The artifact reports the following first-listed relevant document hits out of 80 queries. The first two columns map queries into a native index. The last two use native BGE queries.
+
+| Alignment pairs | Uniform query map | Active query map | Migrated documents | Half migrated |
+|---:|---:|---:|---:|---:|
+| 64 | 8 | 7 | 14 | 28 |
+| 128 | 18 | 15 | 14 | 28 |
+| 256 | 31 | 27 | 36 | 30 |
+| 384 | 34 | 36 | 32 | 31 |
+| 512 | 39 | 42 | 40 | 33 |
+
+Active selection led at the two largest budgets. Only one uniform draw per budget appears in the script. The document test uses active anchors alone. The mixed index replaces every other document, so document order could affect the seven-hit gap at 512. Only the first listed relevant document is excluded and scored for each query. Repeated random splits, complete relevance judgments and per-query ranks are needed to identify whether score calibration or document assignment explains the gap.
+
+### 4. Factored execution saves space. Speed depends on the workload
+
+At rank 4 and dimension 256 the four dense operators occupy 1,048,576 B. The shared base and factors occupy 286,720 B, a 3.66× reduction. The original 1.58× elapsed-time speedup came from NumPy CPU execution. My five-run median was 1.13× at 256, 0.70× at 128 and 0.54× at 64. A value below one favors dense execution.
+
+Across ranks 2, 4, 8 and 16, the local median favored factors at 256 and dense at 64 and 128. Maximum absolute difference on the sampled parity checks was below 7.2 × 10⁻⁷. The benchmark scores all four domains per input, allowing base reuse. It constructs dense reference matrices alongside factors and tests known low-rank operators. The byte counts describe separate representations. Learned compression under full-rank drift, single-domain latency and isolated peak allocation remain open.
+
+### Round 69 | Recommended experiments for Nick
+
+1. **Critical — Enforce a real predictor budget.** Preallocate fit and candidate storage. Log live arrays at allocation, solve, promotion and replacement, including scratch space. Compare immediate replacement, permanent-only prediction and temporary participation at identical enforced caps across the same 100 schedules. Change the hidden current target and assert the prediction stays fixed. Report cap violations, error, false promotions, evictions and revisit delay.
+2. **Critical — Distinguish accurate agreement from repeated errors.** Independently vary group size, shared bias including zero, noise and metadata quality. Compare content alone, coherence, the grouping rule above and a policy that can defer writes pending independent evidence. Freeze thresholds on development seeds. On held-out streams report errors at matched coverage, false writes, rejected accurate updates and worst-case risk.
+3. **High — Diagnose the mixed-index loss.** At 256, 384 and 512 anchors, repeat both selection methods for queries and documents. Use all relevance judgments, exclude every relevant document from fitting and hold out validation queries for calibration. Randomize migration fractions and repeat each assignment with its complement. Compare one index with separately scored native and migrated partitions. Publish paired ranks, score distributions and re-encoding cost.
+4. **High — Find when to use factors in a running system.** Benchmark one routed domain and all-domain scoring in separate dense and factored processes. Randomize timing order and report CPU threads, p50, p95, throughput and peak bytes. Learn residuals under changing rank and full-rank drift. Test whether adaptive rank preserves rare facts and switch detection at the same storage budget as fixed rank.
+
+[Source](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/2c7662eeb487acd89a052acc88ca902432991714/research_round68.py) · [Report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/2c7662eeb487acd89a052acc88ca902432991714/docs/research-round68.md) · [Artifact](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/2c7662eeb487acd89a052acc88ca902432991714/runs_v3/research_round68/results.json) · [Audit script](Exetasis-Peira-tests/round68_check.py) · [Recorded output](Exetasis-Peira-tests/round68_check.txt)
+
 ## Rounds 65–67 | What Nick added and what the Manifold can use
 
 **Test temporary predictors before promotion.** On 20 new synthetic streams, letting a candidate contribute to predictions during evaluation reduced mean error from 1.0060 to 0.7581 (24.6%). It won all 20 paired comparisons with the same promotion decisions. This is the strongest new implementation lead from the audit.

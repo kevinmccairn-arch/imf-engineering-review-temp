@@ -1,0 +1,34 @@
+Verified parent, source, manifest and results d330875061648736928c5e9dd9baa78cf1803daf1e895784c943d7f9bd9a328a
+Q1 local {'n_seeds': 20, 'modes': {'static_single': {'err_mean': 1.1684917431462785, 'err_std': 0.025905323378664157, 'peak_bytes_max': 2312, 'mean_bursts_discarded': 0.0}, 'cusum_no_cand_serving': {'err_mean': 1.014713989772495, 'err_std': 0.16878575416164904, 'peak_bytes_max': 9840, 'mean_bursts_discarded': 2.0}, 'cusum_cand_serving': {'err_mean': 0.7558657878997352, 'err_std': 0.11371074099595506, 'peak_bytes_max': 9840, 'mean_bursts_discarded': 2.0}}, 'paired_cand_minus_nocand': {'mean_diff': -0.2588482018727598, 'ci95': [-0.2866297463933293, -0.2378765234529538], 'cand_wins': 20}}
+Q1 matched {'n_seeds': 20, 'modes': {'static_single': {'err_mean': 1.1684917431462785, 'err_std': 0.025905323378664157, 'peak_bytes_max': 2312, 'mean_bursts_discarded': 0.0}, 'cusum_no_cand_serving': {'err_mean': 1.014713989772495, 'err_std': 0.16878575416164904, 'peak_bytes_max': 9840, 'mean_bursts_discarded': 2.0}, 'cusum_cand_serving': {'err_mean': 0.7558657878997352, 'err_std': 0.11371074099595506, 'peak_bytes_max': 9840, 'mean_bursts_discarded': 2.0}}, 'paired_cand_minus_nocand': {'mean_diff': -0.2588482018727598, 'ci95': [-0.2866297463933293, -0.2378765234529538], 'cand_wins': 20}} simultaneous array lower bound 12312
+Q2 matched. High noise, sigma=.60
+clean_provenance {'src_only': 0.8194209012095139, 'content_only': 7.41487177237688, 'r67_gated': 7.41487177237688, 'union_or_fallback': 0.8186881538794837, 'robust_adaptive': 0.8186881538794837, 'conflict_rate': 1.0}
+missing_provenance {'src_only': 7.902858763651012, 'content_only': 7.759123174793891, 'r67_gated': 7.759123174793891, 'union_or_fallback': 7.759123174793891, 'robust_adaptive': 7.759123174793891, 'conflict_rate': 1.0}
+random_sybil {'src_only': 8.14779528005914, 'content_only': 7.949853187312751, 'r67_gated': 8.099425554763501, 'union_or_fallback': 7.717816308711651, 'robust_adaptive': 7.717816308711651, 'conflict_rate': 0.07}
+misleading_swapped {'src_only': 11.850160890563048, 'content_only': 7.684041500059768, 'r67_gated': 9.592694487640921, 'union_or_fallback': 8.276283240946874, 'robust_adaptive': 8.276283240946874, 'conflict_rate': 0.55}
+Q3 artifact only, no encoder rerun
+64 {'proc_uniform_q2d': 8, 'proc_active_q2d': 7, 'actual_doc_migration_active': 14, 'mixed_50_50_corpus': 28}
+128 {'proc_uniform_q2d': 18, 'proc_active_q2d': 15, 'actual_doc_migration_active': 14, 'mixed_50_50_corpus': 28}
+256 {'proc_uniform_q2d': 31, 'proc_active_q2d': 27, 'actual_doc_migration_active': 36, 'mixed_50_50_corpus': 30}
+384 {'proc_uniform_q2d': 34, 'proc_active_q2d': 36, 'actual_doc_migration_active': 32, 'mixed_50_50_corpus': 31}
+512 {'proc_uniform_q2d': 39, 'proc_active_q2d': 42, 'actual_doc_migration_active': 40, 'mixed_50_50_corpus': 33}
+Q4 local {'d': 16, 'rank': 4, 'n_domains': 4, 'dense_bytes': 4096, 'factored_bytes': 2560, 'compression_ratio': 1.6, 'max_abs_parity_diff': 2.980232238769531e-07, 'dense_p50_us': 3.0000228881835938, 'factored_p50_us': 6.0999884605407715, 'speedup_factored_vs_dense': 0.5374664400688833}
+Q4 local {'d': 64, 'rank': 4, 'n_domains': 4, 'dense_bytes': 65536, 'factored_bytes': 22528, 'compression_ratio': 2.909090909090909, 'max_abs_parity_diff': 4.76837158203125e-07, 'dense_p50_us': 3.5999691486358643, 'factored_p50_us': 6.399990558624268, 'speedup_factored_vs_dense': 0.5390439364199743}
+Q4 local {'d': 256, 'rank': 4, 'n_domains': 4, 'dense_bytes': 1048576, 'factored_bytes': 286720, 'compression_ratio': 3.657142857142857, 'max_abs_parity_diff': 5.364418029785156e-07, 'dense_p50_us': 11.000025749206543, 'factored_p50_us': 8.700008392333984, 'speedup_factored_vs_dense': 1.239362296550374}
+Q1 randomized n=100 baseline, candidate, wins, delta, bootstrap 95%, worst delta 1.0045504029401786 0.7660039388981537 100 -0.23854646404202487 [-0.25062954002901283, -0.22696907696500007] -0.1334259413942388
+Q2 fresh missing source bias 0.65 original content error by noise [0.7571, 0.7571, 5.4225, 8.2888]
+Q2 fresh missing source bias 0.65 density content error by noise [0.8079, 0.7976, 0.857, 0.7764]
+Q2 fresh missing source bias 0.0 original content error by noise [0.1614, 0.1485, 0.2889, 0.441]
+Q2 fresh missing source bias 0.0 density content error by noise [0.4362, 0.1589, 0.2889, 0.441]
+Q4 rank,d,compression,median speed ratio,max error 2 64 3.368 0.582 3.5762786865234375e-07
+Q4 rank,d,compression,median speed ratio,max error 2 128 3.657 0.784 4.76837158203125e-07
+Q4 rank,d,compression,median speed ratio,max error 2 256 3.821 1.338 5.960464477539062e-07
+Q4 rank,d,compression,median speed ratio,max error 4 64 2.909 0.54 4.76837158203125e-07
+Q4 rank,d,compression,median speed ratio,max error 4 128 3.368 0.7 4.76837158203125e-07
+Q4 rank,d,compression,median speed ratio,max error 4 256 3.657 1.127 5.960464477539062e-07
+Q4 rank,d,compression,median speed ratio,max error 8 64 2.286 0.546 7.152557373046875e-07
+Q4 rank,d,compression,median speed ratio,max error 8 128 2.909 0.749 5.960464477539062e-07
+Q4 rank,d,compression,median speed ratio,max error 8 256 3.368 1.304 5.960464477539062e-07
+Q4 rank,d,compression,median speed ratio,max error 16 64 1.6 0.555 4.76837158203125e-07
+Q4 rank,d,compression,median speed ratio,max error 16 128 2.286 0.669 4.172325134277344e-07
+Q4 rank,d,compression,median speed ratio,max error 16 256 2.909 1.128 5.960464477539062e-07
