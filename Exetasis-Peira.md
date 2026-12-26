@@ -1,8 +1,31 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
-## Round 40 | Research can proceed
+## Round 41 | Switching, memory and subspace recovery
 
-**[Round 40 recommendations for Nick](Exetasis-Peira-round40.md)** are ready to run offline. Start with entity alignment and abstention tests while the external datasets are being prepared. The three validation items below remain open and do not block local experiments.
+**Prioritise a trial of `unified_v2` on changing streams.** The [Round 41 commit](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/82e7e10ac9040b1fb7c2d09fdef7a4a4ac6beeda) follows Round 39 directly. Round 40 below is the experimental brief. Three of its questions received results in [Round 41](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/82e7e10/docs/research-round41.md).
+
+| Question | Evidence | Decision |
+|---|---|---|
+| Q1. Evidence alignment | The model download paused after a storage failure. No new alignment measurements were recorded. | Keep the three external validations below open. Sentence-selection and condition-preservation regression tests can continue offline. |
+| Q2. Streaming memory | At 65,536 steps with 16 checkpoints, stored state shrank by 4,096×. Recorded peak allocations tracked by Python fell by 289–454× across dimensions 8, 16 and 32. | Forward storage savings demonstrated. The [experiment](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/82e7e10/research_round41.py#L75-L134) used different initial states per run. Process peak memory, reverse-pass cost and matched fixed streaming remain unmeasured. |
+| Q3. Eigengap | Replaying 240 trials at fixed covariance trace yielded mean subspace overlap from 0.5087 at eigenvalue ratio 1 to 0.9633 at ratio 5. | Better subspace recovery is supported. The [error formula](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/82e7e10/research_round41.py#L178-L190) converts overlap to an illustrative score. Neither Hedge prediction error nor selective forgetting was measured. |
+| Q4. Switching | Across 60 paired trajectories, unified beat the strongest overall fixed setting (0.85) in 60/60. Mean overlap gain was +0.001082, with 95% bootstrap interval [+0.001004, +0.001161]. | The average advantage was small and consistent for this phase order. The largest gain came after abrupt change (+0.003071). Reversing motion favoured fixed 0.85 by 0.000169. |
+
+**Zero-gap control.** At chance overlap of 0.5, the illustrative formula gives 0.225. Using that reference instead of 0.250 yields a zero-gap difference of −0.00304 with a 95% interval of [−0.01379, +0.00738]. The interval includes zero, as expected when the target subspace is unidentifiable.
+
+### Next experiments for Nick
+
+1. **Separate selective forgetting from tracking.** On identical seeds cross erasure, sign reversal and a norm-preserving 90° rotation with the six eigenvalue ratios. Compare actual geometric, Hedge and blend predictions on held-out queries. Record changed and unchanged MSE separately. An erasure-only gain warrants a selective-forgetting test. Gains on rotations would support broader adaptation.
+2. **Stress the reversal weakness.** Randomise phase order and duration, include noise-only bursts and keep state across boundaries. Compare fixed 0.70, fixed 0.85 and unified with and without a persistence requirement. Report false switches, time to recovery, worst-phase overlap and runtime on held-out seeds.
+3. **Measure the full memory trade-off.** Use identical inputs in isolated runs for full history, fixed streaming and online streaming. Vary horizon at fixed K. Include reverse reconstruction, peak resident bytes, replay buffers, elapsed time and maximum error. Compare policies at equal memory.
+
+[CPU replay](Exetasis-Peira-tests/round41_check.py) · [Audit output](Exetasis-Peira-tests/round41_check.txt) · [Source measurements](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/82e7e10/runs_v3/research_round41/results.json)
+
+Run `python Exetasis-Peira-tests/round41_check.py /path/to/Exetasis-Peira` with NumPy installed. The audit checks the parent, hashes and Q2 arithmetic, independently simulates Q3 and Q4, and adds paired intervals by phase. It does not remeasure allocations or run Q1.
+
+## Round 40 | Original research brief
+
+[Round 40 recommendations for Nick](Exetasis-Peira-round40.md) include offline controls for the experiments above. The three validation items below remain open and do not block local experiments.
 
 ## Round 39 | Three open validation items
 
