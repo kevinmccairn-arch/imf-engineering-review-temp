@@ -1,5 +1,65 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 85 | What the matrix check can see
+
+**Keep the matrix check for interactions within cached directions. Test for changes outside those directions before restoring an operator as the current identity.** The periodic challenger remains the useful baseline. The combined schedule never advanced a single fit.
+
+[Nick's report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/82ab7567879ff70b609bacfaac5bef4b4b3c3585/docs/research-round85.md) · [Source](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/82ab7567879ff70b609bacfaac5bef4b4b3c3585/research_round85.py) · [Review code](Exetasis-Peira-tests/round85_check.py) · [Captured output](Exetasis-Peira-tests/round85_check.txt)
+
+Verified the parent, unchanged reference module, script and result SHA-256 values and manifest. Q1–Q3 reproduced excluding timings and allocator peaks. Q4 is a source and artifact review. I did not rerun the GPU encoders. The extra experiments use synthetic streams and run only in the review harness.
+
+### Round 86 priorities for Nick
+
+#### 1. Critical — Detect new directions and measure the cost of reuse
+
+R85 reproduced 300/300 genuine restores and zero wrong switches across four families of 100 streams each. These families share seed IDs. The separate 0.10 coupling case still gave 100/100 wrong switches. I added a rank-one change $D=a u v^\top$ while retaining both original components. I placed the new input direction outside the cached input span, the output outside the output span, or both.
+
+Under isotropic inputs, the projected regression sees $U^\top D V$ up to transpose. This is zero if either direction is orthogonal to its cached span. The other global statistic has ideal mean $a^2=0.09$ at strength 0.30, below the 0.15 cutoff. Improving the conditioning of the projected fit alone cannot recover the missing information.
+
+**Exploratory check.** For the 32-row candidate residual matrix $R$, I rejected a match if the leading singular direction carried over 18% of residual energy. On seeds 86000–86099 this caught every low-noise external change at strength 0.30 but rejected 38/100 genuine clean returns. A small approximation error can dominate a very small residual. I added the condition $\sigma_1(R)/\sqrt{32}>0.009$ and tested on different seeds 86200–86299. Both thresholds are experimental.
+
+| Outcome per 100 paired streams | R85 | With both conditions |
+| --- | ---: | ---: |
+| Genuine restores at noise 0.01 / 0.08 / 0.15 | 100 / 100 / 100 | 100 / 100 / 100 |
+| Wrong restores, original 0.10 coupling | 100 | 0 |
+| Wrong restores, strength 0.30 outside input / output / both, noise 0.01 | 100 / 100 / 100 | 0 / 0 / 0 |
+| Wrong restores, strength 0.10 outside both, noise 0.01 | 100 | 8 |
+| Wrong restores, strength 0.30 outside both, noise 0.08 | 100 | 76 |
+| Wrong restores, strength 0.30 outside both, noise 0.15 | 98 | 98 |
+
+**Next experiment.** Separate identity from service quality. Require a declared excess-loss tolerance for temporary reuse. For permanent restoration, test whether the dominant residual direction predicts future residuals from inputs. Estimate the direction on a first block, freeze it, and score a regularized predictor on a disjoint block against a noise-only control. Compare K=32, 64 and 128 with equal decision delays. Include colored noise, genuine rank growth, and multiple weak directions. Keep the 90% moderate-noise recall and 5% wrong-switch goals per material change family. Record abstention, delay and cumulative loss. This check remains unsuitable as the sole authority for permanent restoration.
+
+#### 2. Critical — Score the read that was actually served
+
+The R85 Hedge implementation assigns the audited proposal as target when accepted and the current permanent vector when rejected. It scores mixtures of those same two vectors at resolution. The earlier prediction used a previously staged vector. The resulting loss is a proxy for acceptance of the new proposal. It cannot establish the value of learning from independent corrected vectors.
+
+I instrumented the same 40 paired streams. Lower mean squared L2 is better. The last phase retains changes from the middle phase.
+
+| Policy | Stationary | Drift | Higher bias | Overall |
+| --- | ---: | ---: | ---: | ---: |
+| Permanent only | 0.0017 | 0.5187 | 0.6126 | 0.3777 |
+| Fixed 0.10 | 0.0037 | 0.4753 | 0.5262 | 0.3351 |
+| Fixed 0.25 | 0.0145 | 0.4289 | 0.4333 | 0.2922 |
+| Fixed 0.50 | 0.0536 | 0.4011 | 0.3758 | 0.2768 |
+| R84 adaptive | 0.0061 | 0.4823 | 0.5434 | 0.3439 |
+| R85 Hedge | 0.0069 | 0.4739 | 0.5342 | 0.3383 |
+
+Hedge minus fixed 0.50 was +0.0615 (paired 95% interval +0.0497 to +0.0733). The stationary cost of 0.50 argues against making it a universal default.
+
+**Next experiment.** Save the exact pre-update permanent and provisional vectors, fact version and each candidate prediction at read time. Score those predictions only when an independent correction for that version arrives. Keep binary-only feedback as a separate condition. Randomize regime order and duration, include recurring shifts, and reserve random audits to quantify selection bias. Choose a fixed comparator on validation streams. Report paired test loss, stationary regression and time to adapt. Keep the write path identical.
+
+#### 3. High — Give the early trigger an opportunity to act
+
+I logged all 80 schedules per policy. Combined recorded **zero early flags**, while early-only recorded 33. Every combined run fitted at zero-based steps 63, 127, 191, 255, 319, 383, 447 and 511. The periodic loop immediately begins another 32-fit / 32-score cycle. The surprise check runs only at phase zero, and starting a candidate there cannot advance the next fit. The identical errors follow from that scheduling logic. The fit on the final observation also has no opportunity to affect the measured stream.
+
+**Next experiment.** Monitor surprise on every observation. Permit a sustained change to interrupt one candidate and restart fitting from a bounded recent buffer. Compare periodic, early-only and interruptible schedules with a matched fit budget. Log trigger times, displaced fits, useful promotions, latency to first improved prediction and wasted work. Require a deterministic test where a mid-cycle change advances a fit. Benchmark dense RLS under the same allocation profiler before claiming a memory advantage. Measure latency again with tracing disabled.
+
+#### 4. Medium — Keep random migration as the control
+
+The saved results support zero observed deadline misses in 12 runs. Maximum measured responses were 1,880 ms on SciFact and 2,748 ms on NFCorpus. Both paired MRR intervals include zero. Random ordering is the simpler default for these two settings. The experiment stages copies locally. It does not test concurrent readers or sustained request queues.
+
+**Next experiment.** Replay concurrent requests with variable document lengths and GPU contention. Include initial snapshot construction in timing or explicitly report it as setup. Log each request's end-to-end latency, committed version and document count, including rejected work. Rotate ordering across more masks and compare p95, p99 and missed deadlines. Retain uncertainty ordering only where a repeatable gain justifies its selection cost.
+
 ## Round 84 | Recall under rotation and the value of adaptive blending
 
 **Keep the all-direction check for detecting missing components. Add a test for changes in how those components interact before treating a cache hit as proof of identity.** For the AI Manifold prototype, keep periodic challenger evaluation and include a fixed 10% provisional read as a low-cost control. The evidence for letting the current audit rule choose the read weight is weak.

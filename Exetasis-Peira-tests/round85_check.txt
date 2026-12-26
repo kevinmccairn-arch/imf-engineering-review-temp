@@ -1,0 +1,38 @@
+Verified R85 parent, script, module, JSON and manifest
+Q1_matrix_recall matched excluding timing and allocator peaks
+Q2_regime_switching_blend matched excluding timing and allocator peaks
+Q3_combined_challenger matched excluding timing and allocator peaks
+Q4 artifact/code review only
+Per 100 streams, (D0 restores, wrong switches, abstentions), R85 / spectral screen
+clean [[100, 0, 0], [62, 0, 0]]
+n08 [[100, 0, 0], [100, 0, 0]]
+n15 [[100, 0, 0], [100, 0, 0]]
+coupling_0.10 [[100, 100, 0], [0, 0, 0]]
+outside_input_0.30 [[100, 100, 0], [0, 0, 0]]
+outside_output_0.30 [[100, 100, 0], [0, 0, 0]]
+outside_both_0.30 [[100, 100, 0], [0, 0, 0]]
+outside_both_0.10 [[100, 100, 0], [0, 0, 0]]
+outside_noisy_0.30 [[98, 98, 0], [98, 98, 0]]
+periodic_64 80 runs, early flags 0 fit schedules 1
+early_only 80 runs, early flags 33 fit schedules 32
+combined 80 runs, early flags 0 fit schedules 1
+All combined fit times [63, 127, 191, 255, 319, 383, 447, 511]
+Q2 mean served squared L2, stationary / drift / higher bias with prior shifts retained
+w=0.00 [0.00174, 0.5187, 0.61256]
+w=0.10 [0.0037, 0.47533, 0.52622]
+w=0.25 [0.01453, 0.42888, 0.43326]
+w=0.50 [0.05363, 0.40107, 0.37584]
+r84_causal_auto [0.0061, 0.48231, 0.54343]
+hedge_corrected [0.00687, 0.47387, 0.5342]
+Hedge minus fixed .50 paired 95% interval (0.06146635947432153, 0.04972313896619971, 0.07330525722475802)
+Per 100 streams, (D0 restores, wrong switches, abstentions), Fresh 86200-86299 R85 / spectral screen with .009 magnitude floor
+clean [[100, 0, 0], [100, 0, 0]]
+n08 [[100, 0, 0], [100, 0, 0]]
+n15 [[100, 0, 0], [100, 0, 0]]
+coupling_0.10 [[100, 100, 0], [0, 0, 0]]
+outside_input_0.30 [[100, 100, 0], [0, 0, 0]]
+outside_output_0.30 [[100, 100, 0], [0, 0, 0]]
+outside_both_0.30 [[100, 100, 0], [0, 0, 0]]
+outside_both_0.10 [[100, 100, 0], [8, 8, 0]]
+outside_medium_0.30 [[100, 100, 0], [76, 76, 0]]
+outside_noisy_0.30 [[98, 98, 0], [98, 98, 0]]
