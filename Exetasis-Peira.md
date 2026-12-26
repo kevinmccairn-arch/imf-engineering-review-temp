@@ -1,5 +1,69 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 72 | Give the streaming predictor longer to learn before promotion
+
+**The strongest next Manifold experiment is window-free recursive least squares (RLS) with a longer fit.** I changed the promotion threshold from 64 to 96, the forgetting factor from 0.96 to 1 and the starting inverse covariance from 10I to 100I. At 240 steps per domain, error fell from 0.1187 to 0.0587 on fresh shuffled streams. Late error fell to 0.0138. This revises the Round 71 recommendation for synthetic domains that remain stable long enough to learn.
+
+I verified the parent, script hash, result hash and manifest at `627381a`. The combined predictor and fixed-budget audit experiments reproduced within numerical tolerance. I reviewed the SciFact source and results and replayed the document assignments. The local corpus and model caches were absent, so I did not regenerate the embeddings.
+
+### 1. When to promote
+
+Nick reproduced the benefit of serving a temporary predictor until a window refit. His window-free alternative recovered faster after switches but had higher late error. In my initial 12-seed sweep, the published window-free policy won at 120 and 144 steps per domain. The two policies were close at 168 steps, and window refitting won at 192–320.
+
+I then froze the revised settings above and used 20 fresh paired seeds at each length. All three policies see the same shuffled order and observations within each comparison. Lower mean prediction error is better.
+
+| Steps per domain | Window with temporary predictions | Original window-free | Revised window-free |
+|---:|---:|---:|---:|
+| 120 | 0.1733 | 0.1496 | **0.1041** |
+| 144 | 0.1447 | 0.1307 | **0.0889** |
+| 168 | 0.1261 | 0.1314 | **0.0781** |
+| 192 | 0.1174 | 0.1313 | **0.0698** |
+| 240 | 0.0923 | 0.1187 | **0.0587** |
+| 320 | 0.0726 | 0.1151 | **0.0475** |
+
+The revision beat each comparator on 20/20 seeds at every length. The six lengths reuse the same seed set. At 240 steps the paired 95% bootstrap interval for revised minus original was [−0.0627, −0.0575]. The gain combines three changes. On the exploratory seeds, changing only the threshold already reduced error from 0.1200 to 0.0625.
+
+The first update occurs on the trigger step, so threshold 96 means 97 observations including that step. A longer fit provides more observations than the 64 input dimensions before compression. With no forgetting, 100I corresponds to the window fit's ridge penalty of 0.01. This explanation needs testing under changing noise, correlated inputs and shorter domains. Round 72 measures the first 64 steps after a switch and late error from offset 100. Earlier transition metrics used different intervals.
+
+### 2. Memory accounting still misses overlapping allocations
+
+The revised implementation correctly counts the window and provisional matrices together at refit. The published 90,368 B for window-free promotion counts one set of singular value decomposition (SVD) outputs. Python still holds the previous outputs while computing the replacement. I instrumented that assignment and reproduced the original results for all 20 original-order seeds.
+
+| Arrays simultaneously present at a window-free promotion | Bytes |
+|---|---:|
+| Base and current rank-16 factors | 24,576 |
+| Temporary predictor and covariance | 32,768 |
+| Previous and replacement SVD outputs | 66,048 |
+| **Observed lower bound** | **123,392** |
+
+This excludes native solver workspace and other temporaries. The other policies can also retain prior arrays. None of the three reported totals establishes a hard ceiling or an exact percentage saving. Release obsolete decomposition outputs after copying the factors and measure all policies on the same basis.
+
+### 3. Audit selection depends on how noisy honest observations are
+
+The reported 89/100 counts biased items among 100 selected for audit. Selection ranks all 200 queries together. I repeated the benchmark on 20 new batches and increased only the clean observation noise. At a 50% budget the mean results were as follows.
+
+| Clean noise | Random error | Polarization error | Dispersion error | Biased items selected by dispersion |
+|---:|---:|---:|---:|---:|
+| 0.25 | 2.705 | 1.266 | **1.204** | 84.95/100 |
+| 0.60 | 2.926 | **1.528** | 3.297 | 39.40/100 |
+
+Dispersion can spend the audit budget on honest disagreement. Polarization held up better in this stress test. Both experiments assume an immediate, unbiased audit centered on the true answer. A sequential policy must also decide before seeing the rest of the batch.
+
+### 4. Calibration transfers to new queries. The migration path remains open
+
+The 80 B queries are distinct from the 80 A queries. With 1,103 documents, fixed calibration improved first-listed relevant hits from 51 to 55 at 25%, 42 to 48 at 50%, and 21 to 42 at 75%. The query split is useful. The fit uses 512 document pairs, and all 40 calibration probes are drawn from those pairs. The evaluation index also contains the fit documents. Only the first relevant document per query is explicitly excluded from fitting and counted for scoring.
+
+I replayed the seeded selection. Moving from 25% to 50% removed 141 previously migrated documents from the migrated set. Moving from 50% to 75% removed another 131. The script draws a new subset at each fraction. A cumulative migration should draw one permutation and use successively longer prefixes. Assert that no previously migrated ID leaves the set.
+
+### Round 73 | Four experiments for Nick
+
+1. **Critical — Identify when the longer fit fails.** Cross thresholds 64, 96 and 112 with forgetting 0.96 and 1, and initialization 10I and 100I. Test mixed domain lengths of 32–320 within a stream, no-change periods, gradual drift and true A→B→A returns using saved operators. Compare with serving until refit. Report all-step loss, premature promotions, first-64 recovery and return error before relearning. Investigate promotion based on observed input coverage if short domains break the fixed rule.
+2. **Critical — Demonstrate an enforced memory limit.** Release old SVD outputs and stale window arrays immediately after use. Run each policy in isolation with preallocated storage and include native workspace. Try 96, 128 and 160 KiB budgets. Report peak live allocations, cap violations, p95 refit time and accuracy together. Retain the old implementation as a numerical control.
+3. **High — Allocate audits under changing noise.** Compare polarization, dispersion normalized by historical source noise, random selection and a policy reserving 20% of audits for low-scoring cases. Vary honest noise and biased prevalence independently. Use delayed and imperfect audits, score online at 10% and 25% budgets, and publish clean harm and missed biased updates separately.
+4. **High — Complete the rolling migration test.** Partition alignment documents, calibration probes and evaluation documents by ID. Use all relevance judgments. Run at least 30 nested orders and their reversals, save per-query ranks and assert set inclusion at every step. Compare fixed calibration with raw scores on worst intermediate loss, endpoint accuracy and end-to-end latency.
+
+[Source](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/627381aa262cc4d4703078cba38a6e98ffa203d4/research_round72.py) · [Report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/627381aa262cc4d4703078cba38a6e98ffa203d4/docs/research-round72.md) · [Artifact](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/627381aa262cc4d4703078cba38a6e98ffa203d4/runs_v3/research_round72/results.json) · [Audit script](Exetasis-Peira-tests/round72_check.py) · [Recorded output](Exetasis-Peira-tests/round72_check.txt)
+
 ## Round 71 | Use the temporary predictor until the next refit
 
 **For the Manifold prototype, let provisional recursive least squares (RLS) predict during a change and let the regular window fit update permanent memory.** In the 20 published synthetic streams, disabling automatic promotion retained the transition benefit and brought late error back close to the rank-only baseline. This is a recommendation for the next experiment. Retention of previously learned domains still needs a direct test.

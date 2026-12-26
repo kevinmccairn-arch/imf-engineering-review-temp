@@ -1,0 +1,45 @@
+Verified parent, source, manifest and results 381810a39f2f4d7c02520b130d24cc54367e5e67bedd4a532a8a3dc138d5eb7e
+Q12_promotion_and_e2e_bytes matched
+Q3_fixed_budget_audit matched
+Q4 artifact only. No encoder rerun. Reconstructed document assignments.
+0.0 size 0 previously migrated removed 0 raw/calibrated hits 61 61
+0.25 size 276 previously migrated removed 0 raw/calibrated hits 51 55
+0.5 size 552 previously migrated removed 141 raw/calibrated hits 42 48
+0.75 size 827 previously migrated removed 131 raw/calibrated hits 21 42
+1.0 size 1103 previously migrated removed 0 raw/calibrated hits 35 35
+Q12 dwell 120 window vs zero, zero wins, paired delta CI 0.17295574077450307 0.14672935022325773 12 [-0.03164193541667515, -0.020929445498888134]
+Q12 dwell 144 window vs zero, zero wins, paired delta CI 0.1454773288583965 0.12970181106259893 12 [-0.019565858233331204, -0.010899227316215364]
+Q12 dwell 168 window vs zero, zero wins, paired delta CI 0.1266337483337829 0.13148261457118057 4 [-0.0006679423643107063, 0.010347421960066721]
+Q12 dwell 192 window vs zero, zero wins, paired delta CI 0.11726461633932357 0.12848815494273572 0 [0.006979259465063778, 0.015318266194469993]
+Q12 dwell 240 window vs zero, zero wins, paired delta CI 0.0928986475594704 0.11998165963062396 0 [0.02332823552116719, 0.03087281783569133]
+Q12 dwell 320 window vs zero, zero wins, paired delta CI 0.07293527799784594 0.11361646652493314 0 [0.03788787551513329, 0.04346312527431473]
+Q12 exploratory (64, 0.96, 10) all/switch/late [0.11998166 0.18692854 0.09409599]
+Q12 exploratory (96, 0.96, 10) all/switch/late [0.06248971 0.17314441 0.01733656]
+Q12 exploratory (96, 1.0, 10) all/switch/late [0.08245276 0.1756856  0.04449972]
+Q12 exploratory (96, 1.0, 100) all/switch/late [0.05838016 0.17083017 0.01378238]
+Q12 exploratory (112, 1.0, 100) all/switch/late [0.05779449 0.17098119 0.01267659]
+Q3 clean sigma 0.25 budget 0.1 mean random/pol/disp errors [4.2826, 3.6501, 3.7459] mean biased selected by dispersion 20.0
+Q3 clean sigma 0.25 budget 0.25 mean random/pol/disp errors [3.6908, 2.56, 2.6326] mean biased selected by dispersion 50.0
+Q3 clean sigma 0.25 budget 0.5 mean random/pol/disp errors [2.7045, 1.2658, 1.2044] mean biased selected by dispersion 84.95
+Q3 clean sigma 0.6 budget 0.1 mean random/pol/disp errors [4.5655, 3.9483, 4.3756] mean biased selected by dispersion 12.35
+Q3 clean sigma 0.6 budget 0.25 mean random/pol/disp errors [3.9508, 2.8573, 3.8497] mean biased selected by dispersion 24.75
+Q3 clean sigma 0.6 budget 0.5 mean random/pol/disp errors [2.9263, 1.5284, 3.2968] mean biased selected by dispersion 39.4
+Q12 fresh 120 window/original/candidate 0.17328409531852232 0.14957831130502744 0.1041339108934626 switch,late,model peak 0.16559667600413377 0.014964073618408295 90368.0
+window wins 20 CI [-0.07236105858973654, -0.06587634332549837]
+original wins 20 CI [-0.04917217317888668, -0.04166886002033328]
+Q12 fresh 144 window/original/candidate 0.14472565178630048 0.13065103448319457 0.08890288532038944 switch,late,model peak 0.16526964234544722 0.01410857397046956 90368.0
+window wins 20 CI [-0.05803237753397682, -0.05354204646720287]
+original wins 20 CI [-0.04518155070938359, -0.038862311077014766]
+Q12 fresh 168 window/original/candidate 0.12614148139759587 0.13137849545627386 0.07806316569785675 switch,late,model peak 0.16498043130304724 0.013942663946243768 90368.0
+window wins 20 CI [-0.04992642499224166, -0.04608022212678389]
+original wins 20 CI [-0.056529151419805475, -0.050049859345948786]
+Q12 fresh 192 window/original/candidate 0.11740122667111186 0.13126703851371227 0.06981673018892857 switch,late,model peak 0.1639811725308391 0.01398301518780341 90368.0
+window wins 20 CI [-0.04936090148731637, -0.0456931023107815]
+original wins 20 CI [-0.063645584248452, -0.059471853915695344]
+Q12 fresh 240 window/original/candidate 0.09229464006284252 0.11867561592751494 0.058694424203383576 switch,late,model peak 0.16466547911168164 0.013779760539831062 90368.0
+window wins 20 CI [-0.03494624823029394, -0.03232602556555842]
+original wins 20 CI [-0.0627082237974988, -0.0574904515179495]
+Q12 fresh 320 window/original/candidate 0.07255237233838123 0.11507604520503081 0.04751066157959576 switch,late,model peak 0.16484738783292413 0.013772053209027616 90368.0
+window wins 20 CI [-0.026026279552126653, -0.024010306347296863]
+original wins 20 CI [-0.06998460605955041, -0.06518289891118548]
+Zero-window simultaneous old/new SVD array lower bound 123392
