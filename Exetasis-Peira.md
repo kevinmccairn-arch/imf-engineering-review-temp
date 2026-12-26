@@ -1,5 +1,56 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Rounds 65–67 | What Nick added and what the Manifold can use
+
+**Test temporary predictors before promotion.** On 20 new synthetic streams, letting a candidate contribute to predictions during evaluation reduced mean error from 1.0060 to 0.7581 (24.6%). It won all 20 paired comparisons with the same promotion decisions. This is the strongest new implementation lead from the audit.
+
+The two Round 65 notices describe one commit. Nick ran five additional investigations in Round 65 and a sixth in Round 66. **Round 67** addresses the four recommendations originally labelled Round 65 below. The older heading records the proposal date in the research sequence.
+
+I checked all three parent links, script digests, result digests and manifests. Seven NumPy experiments reproduced their deterministic outputs within tolerance. The embedding experiments (65 Q4, 66 and 67 Q1) were reviewed from code and results. The local environment lacked the SciFact and model caches for an independent encoding run.
+
+### Six additional investigations
+
+| Direction | Finding | Interpretation |
+|---|---|---|
+| 65 Q1 · Content deduplication | Error fell from 12.321 to 0.729 for clustered repetitions with independent-looking source IDs. | Useful for near copies. Content diversity changes the result, as tested below. |
+| 65 Q2 · Low-rank domains | Rank 4 used an estimated 22,528 B versus 65,536 B dense at error 0.0333 versus 0.0331. | The generator itself uses rank-4 changes. Test unknown and varying ranks before choosing a storage format. |
+| 65 Q3 · Streaming median and MAD | Abstention achieved 0.147 fact error at 84.3% coverage. Fixed-prior error was 0.168 at full coverage. | The code uses a fixed score margin of 0.20. No conformal error guarantee was established. |
+| 65 Q4 · Multiple SciFact observations | Reported first-hit rate rose from 0.46 to 0.74 for one versus eight noisy observations. | The observations add artificial noise to a single query vector. Independently phrased queries remain untested. |
+| 65 Q5 · 100,000 steps | Local replay reached 42,225 steps/s with squared error 0.01679, zero NaNs and zero alerts. | Prediction uses known dense operators. The 2,560 B figure describes hypothetical FP32 factors. Local process peak was unavailable. |
+| 66 · MiniLM to NLI | Native retrieval gave 59/80 first hits for MiniLM and 1/80 for the mean-pooled NLI backbone. | Even a close match to that destination has limited retrieval value. Screen the destination before fitting a map. |
+
+### Round 67 | Four follow-ups
+
+**1. Cross-model retrieval.** On 80 queries over 670 documents, the MiniLM-to-BGE orthogonal map at 512 pairs gave 43 first hits versus 60 for native BGE and 59 for native MiniLM. That leaves a 17-hit gap to BGE. The experiment maps queries into an existing BGE document index. It does not demonstrate migration of a stored document collection. Only the first listed relevant document per query counts, and exclusion from the alignment pool uses those same IDs.
+
+Active ridge beat uniform ridge at four budgets, including 23 versus 16 hits at 256 pairs. **Both scored 27/80 at 512.** Procrustes used uniform pairs, so active selection with the best mapping remains open. For fewer than 384 rows, the smallest returned singular value measures the sampled span and cannot certify coverage of all 384 directions.
+
+**2. Causal branching.** Round 67 fixes the earlier prediction leakage. Its mixture uses prior losses of permanent operators. The memory formula counts the candidate and fit buffer in mutually exclusive phases. Instrumentation found **12,312 B simultaneously live** in F, P, E, candidate F and P, and the two fit arrays, versus 10,008 B reported. This is a lower bound before scratch arrays and metadata.
+
+The audit adds the temporary predictor with weight $1/(1+\exp(L_c-L_b))$. Each loss uses only earlier evaluation steps, comparing the candidate to the permanent mixture. The initial weight is one half. The experiment changes serving alone and retains Nick's promotion rule. The 20 streams varied operators and noise with the original schedule. A schedule change could alter the benefit.
+
+**3. Provenance.** In the published cases content alone matched the gate on all three corrupted modes and beat it on clean provenance. I held the clean source generator fixed and increased the independent noise on each of 12 biased copies, with 500 queries per setting.
+
+| Copy noise | Clean sources flagged | Source-only error | Gated error |
+|---:|---:|---:|---:|
+| 0.08 | 6.2% | 0.932 | 0.867 |
+| 0.25 | 31.0% | 0.934 | 0.834 |
+| 0.40 | 100% | 0.937 | 5.371 |
+| 0.60 | 100% | 0.943 | 7.950 |
+
+Disagreement between the two graphs tells us they conflict. It cannot establish which one is wrong. Keep this gate out of automatic memory writes until it can defer a decision.
+
+**4. Calibration.** The published delayed logistic model blocks writes until fitted. I gave it the same geometric fallback as both blends. Across 50 fresh paired streams, mean fact error was 0.3345 for geometry, 0.2836 for switching to logistic, 0.2811 for equal blending and 0.2804 for adaptive blending. Adaptive minus equal was −0.00078 with a paired bootstrap 95% interval of [−0.00416, +0.00341]. Use equal blending as the prototype baseline. The extra complexity has no clear mean-error benefit here.
+
+### Round 68 | Recommended experiments for Nick
+
+1. **Critical — Test candidate serving under a real byte cap.** Cross permanent-only and candidate-inclusive serving with immediate replacement and reversible promotion. Randomize dwell times, bursts and revisits over 100 paired schedules. Assert identical predictions when only the hidden current target changes. Instrument simultaneous live arrays during fitting and promotion. Compare error, evictions and recovery delay at matched peak bytes.
+2. **Critical — Identify which evidence is unreliable.** Vary content noise and source corruption independently. Include accurate repeated observations and conflicting independent sources. Compare both single signals, the current gate and a rule that defers when neither has reliable historical support. Report false writes, coverage and worst-case error at matched coverage. Require improvement over content alone on held-out conditions before integration.
+3. **High — Test active Procrustes and document migration.** Cross active and random anchors with ridge and Procrustes at 256, 384 and 512 pairs. Use repeated draws, exclude every relevant document from the fit pool and score all relevance judgments. Test mapped queries against native documents and native queries against mapped documents separately. Publish per-query ranks and the cost versus re-encoding.
+4. **High — Run the compact representation end to end.** Execute the shared base plus FP32 factors directly, with no dense domain copies in the predictor. Vary true update rank from 2 to 16 and include full-rank drift. Compare fixed and adaptive ranks against dense prediction, with equal versus adaptive evidence blending as a separate control. Measure live bytes, throughput, p95 latency, rare-fact error and missed switches.
+
+[Round 65](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/d2f8318e57b1be1e6fec715eb1331104b23ae706/docs/research-round65.md) · [Round 66](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/cc49735b8e3372835f802e6ebde52a9eefc60632/docs/research-round66.md) · [Round 67](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/c10020543b94699add6f0b2ea440d990ff9e5ebf/docs/research-round67.md) · [Audit script](Exetasis-Peira-tests/round65_67_check.py) · [Recorded output](Exetasis-Peira-tests/round65_67_check.txt)
+
 ## Round 64 | Active alignment works in simulation. Branch scoring still uses the answer
 
 **Prototype active alignment selection and a causal mixture of predictors in the AI Manifold.** Keep the migration threshold provisional. Test source reliability under missing or misleading provenance before allowing it to control memory writes.

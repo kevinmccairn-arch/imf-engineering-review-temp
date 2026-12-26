@@ -1,0 +1,26 @@
+65 verified parent, script, result and manifest 45c9d7d4d40731c17d8be0dd24624ded4f57444265552d1d4a168d49b7c8768e
+65 Q1_sybil_suppression matched deterministic fields
+65 Q2_lowrank_temporal_domains matched deterministic fields
+65 Q3_streaming_mad_abstention matched deterministic fields
+local stream {'n_steps': 100000, 'elapsed_s': 2.3682867000461556, 'throughput_steps_per_s': 42224.61748320045, 'latency_p50_us': 16.20000648498535, 'latency_p95_us': 26.20002555847168, 'mean_pred_err_sq': 0.01678771711885929, 'cusum_alerts': 0, 'nans': 0, 'low_rank_state_bytes_f32': 2560, 'peak_rss_vmhwm_mib': -1.0}
+65 Q5_integrated_100k_stream matched deterministic fields
+66 verified parent, script, result and manifest 81f484df3c6e01516fb3c726e04dc9535486d007e1c7706bc7c9c358ff67c8e5
+67 verified parent, script, result and manifest 9d28a077daf27d2f3fda27d828d9afc9d86ea5d83c951ac999e00c7982748d21
+67 Q2_causal_mixture_total_memory matched deterministic fields
+67 Q3_corrupted_provenance matched deterministic fields
+67 Q4_hybrid_blend_ablation_10seeds matched deterministic fields
+Embedding runs reviewed from artifacts only
+R67 64 first-gold hits [('procrustes_384d', 6), ('affine_ridge_uniform', 3), ('affine_ridge_active', 5)]
+R67 128 first-gold hits [('procrustes_384d', 10), ('affine_ridge_uniform', 9), ('affine_ridge_active', 11)]
+R67 256 first-gold hits [('procrustes_384d', 28), ('affine_ridge_uniform', 16), ('affine_ridge_active', 23)]
+R67 384 first-gold hits [('procrustes_384d', 36), ('affine_ridge_uniform', 22), ('affine_ridge_active', 26)]
+R67 512 first-gold hits [('procrustes_384d', 43), ('affine_ridge_uniform', 27), ('affine_ridge_active', 27)]
+Q2 simultaneous F,P,E,Fc,Pc,Xb,Yb bytes 12312
+Q2 20 new seeds original vs candidate serving only (same promotions) [1.00604868 0.75806418] wins 20
+Q3 noise 0.08 {'src_only_gls': 0.9320463197421606, 'content_only_gls': 0.7372294774425402, 'uncertainty_gated_gls': 0.8674396665058973, 'prov_unreliable_flag_rate': 0.062}
+Q3 noise 0.25 {'src_only_gls': 0.9339023814332253, 'content_only_gls': 0.7513439047557054, 'uncertainty_gated_gls': 0.8343596343570135, 'prov_unreliable_flag_rate': 0.31}
+Q3 noise 0.4 {'src_only_gls': 0.9368307166532213, 'content_only_gls': 5.371495234072132, 'uncertainty_gated_gls': 5.371495234072132, 'prov_unreliable_flag_rate': 1.0}
+Q3 noise 0.6 {'src_only_gls': 0.942869541890765, 'content_only_gls': 7.950131811361406, 'uncertainty_gated_gls': 7.950131811361406, 'prov_unreliable_flag_rate': 1.0}
+Q4 matched startup {'n_seeds': 50, 'modes': {'pure_unsup': {'auc_mean': 0.9326592592592591, 'auc_std': 0.015271817468106063, 'err_mean': 0.3344544486471509, 'err_std': 0.06853800955508603}, 'pure_delayed_lr': {'auc_mean': 0.953437037037037, 'auc_std': 0.03895707267826739, 'err_mean': 0.2835737477419309, 'err_std': 0.05839916835521271}, 'fixed_50_50': {'auc_mean': 0.9655759259259259, 'auc_std': 0.023106542535743083, 'err_mean': 0.2811402109137709, 'err_std': 0.060419725092900015}, 'adaptive_alpha': {'auc_mean': 0.9663444444444446, 'auc_std': 0.02548310476095657, 'err_mean': 0.28035622771809876, 'err_std': 0.05866065132677415}}, 'paired_adaptive_minus_fixed5050': {'d_auc': 0.0007685185185185172, 'd_err': -0.0007839831956721471}}
+Adaptive minus fixed_50_50 error -0.0007839831956721471 paired bootstrap 95% [-0.00415692  0.00341472] wins 37
+Adaptive minus pure_delayed_lr error -0.003217520023832114 paired bootstrap 95% [-0.00843674  0.00070874] wins 17
