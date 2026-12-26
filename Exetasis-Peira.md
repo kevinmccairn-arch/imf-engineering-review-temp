@@ -1,5 +1,7 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+**[Overnight experiments for Nick](Exetasis-Peira-tests/overnight.md)** · Six runnable diagnostics, a 100-seed pilot and four additional investigations complement the Round 93 plan below.
+
 ## Rounds 91–92 | Recall holds up on fresh synthetic windows. Permanent writes remain gated.
 
 **For the AI Manifold**, use the input-dependent statistic as a diagnostic alongside the existing gate. Keep the default rejection cleanup, use provisional reads with permanent writes disabled as the comparison policy, and serialize checkpoint saves to each destination. The next milestone should show that a recall decision actually changes what a reader receives.
