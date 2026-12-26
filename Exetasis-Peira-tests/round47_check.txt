@@ -1,0 +1,64 @@
+Verified parent, artifact, manifest and script aa5487a1c129a280171a7e2d712d262b04ba5129 1a9ccc01df5f848e8fca3c0f4075031307cf72a16f5d557c07a1a67463c825a5 2a4e1f4a93b439dbb6a161a24d480e1027106cee48f6296ab365c73643d7fe9f
+dt=8 Q0 gain 0.020504 retained 100.00% Q1 change -0.009498 (-7.79%)
+Q1 change reported CI -0.011228003970657787 -0.00790947426110506
+Equal-weight MSE naive/orth 0.1272345 0.1272345
+Probe reduction vs random 86.44%
+dt=64 Q0 gain 0.117300 retained 58.30% Q1 change -0.023977 (-15.28%)
+Q1 change reported CI -0.03308546859150131 -0.015969230203578873
+Excess Q1 error removed 127.89%
+Equal-weight MSE naive/orth 0.2911884 0.2781726
+Probe reduction vs random 81.63%
+dt=256 Q0 gain 0.122293 retained 41.49% Q1 change 0.020926 (18.37%)
+Q1 change reported CI 0.015275628784050544 0.026516659654056026
+Excess Q1 error removed 88.43%
+Equal-weight MSE naive/orth 0.3931687 0.3994319
+Probe reduction vs random 70.00%
+dt=640 Q0 gain 0.088206 retained 33.27% Q1 change 0.017188 (16.89%)
+Q1 change reported CI 0.013343371199443937 0.02130829421803355
+Excess Q1 error removed 91.29%
+Equal-weight MSE naive/orth 0.4579251 0.4563463
+Probe reduction vs random 51.34%
+empty_evidence contradictions 9 marker 5 / 48 other 4 / 161
+generic_neutral contradictions 93 marker 24 / 48 other 69 / 161
+unrelated_scifact contradictions 23 marker 8 / 48 other 15 / 161
+lex_matched_unrelated contradictions 21 marker 6 / 48 other 15 / 161
+Period 30 source replay
+fixed_0.70 overlap 0.9874968 lag 2.0000
+fixed_0.85 overlap 0.9795268 lag 4.0000
+v3_delay4 overlap 0.9796754 lag 3.1333
+v3_fast_periodic overlap 0.9844560 lag 2.0333
+fast minus fixed_0.70 -0.0030409 [-0.0031147, -0.0029657]
+fast minus fixed_0.85 0.0049292 [0.0044522, 0.0054120]
+fast minus v3_delay4 0.0047806 [0.0045598, 0.0049980]
+Period 45 additional test
+fixed_0.70 overlap 0.9904550 lag 2.0000
+fixed_0.85 overlap 0.9853709 lag 4.3167
+v3_delay4 overlap 0.9860832 lag 3.7000
+v3_fast_periodic overlap 0.9882383 lag 2.1333
+fast minus fixed_0.70 -0.0022167 [-0.0022955, -0.0021222]
+fast minus fixed_0.85 0.0028674 [0.0024741, 0.0032540]
+fast minus v3_delay4 0.0021551 [0.0020172, 0.0022842]
+Period 60 source replay
+fixed_0.70 overlap 0.9917716 lag 2.0000
+fixed_0.85 overlap 0.9887702 lag 5.0000
+v3_delay4 overlap 0.9890624 lag 3.8667
+v3_fast_periodic overlap 0.9901352 lag 2.1333
+fast minus fixed_0.70 -0.0016364 [-0.0016975, -0.0015696]
+fast minus fixed_0.85 0.0013651 [0.0010894, 0.0016363]
+fast minus v3_delay4 0.0010728 [0.0009545, 0.0011924]
+Period 90 additional test
+fixed_0.70 overlap 0.9930280 lag 2.1667
+fixed_0.85 overlap 0.9930998 lag 5.1000
+v3_delay4 overlap 0.9912988 lag 5.1833
+v3_fast_periodic overlap 0.9920901 lag 2.9333
+fast minus fixed_0.70 -0.0009379 [-0.0010339, -0.0008369]
+fast minus fixed_0.85 -0.0010098 [-0.0011194, -0.0008962]
+fast minus v3_delay4 0.0007913 [0.0006763, 0.0009079]
+Period 120 source replay
+fixed_0.70 overlap 0.9933124 lag 2.2000
+fixed_0.85 overlap 0.9944462 lag 5.3500
+v3_delay4 overlap 0.9927765 lag 5.8167
+v3_fast_periodic overlap 0.9930762 lag 3.2833
+fast minus fixed_0.70 -0.0002362 [-0.0003430, -0.0001247]
+fast minus fixed_0.85 -0.0013700 [-0.0014380, -0.0013054]
+fast minus v3_delay4 0.0002997 [0.0002167, 0.0003824]

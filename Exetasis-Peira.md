@@ -1,5 +1,53 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 47 | Less interference at the cost of weaker recall
+
+**Complementary projectors reduced interference substantially. Clean recall remains open.** At 640 updates they removed 91.3% of the extra error introduced by naive restoration, while keeping only 33.3% of its improvement in old-target recall. The priority is to compare methods at equal recall.
+
+[Source report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/c26239d/docs/research-round47.md) · [Measurements](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/c26239d/runs_v3/research_round47/results.json) · [Independent CPU audit](Exetasis-Peira-tests/round47_check.py) · [Results](Exetasis-Peira-tests/round47_check.txt)
+
+### Recovery and controls
+
+Q0 denotes the old target and Q1 the output that should remain unchanged. Recovery gain is the decrease in Q0 MSE from the active model. The percentage retained divides the complementary method's gain by the naive method's gain. A positive Q1 change means worse preservation.
+
+| Updates | Q0 gain retained | Q1 MSE change versus active | Reported 95% interval |
+|---:|---:|---:|---:|
+| 8 | 100.0% | −0.00950 | [−0.01123, −0.00791] |
+| 64 | 58.3% | −0.02398 | [−0.03309, −0.01597] |
+| 256 | 41.5% | +0.02093 | [+0.01528, +0.02652] |
+| 640 | 33.3% | +0.01719 | [+0.01334, +0.02131] |
+
+Both late intervals exclude zero. At 640 updates, Q1 error rose from 0.1017 to 0.1189, a 16.9% increase. With equal weight on both targets, naive and complementary MSE were 0.4579 and 0.4563. The choice depends on the cost of disturbing active knowledge.
+
+The label-trained reader scored 0.2859 MSE versus 0.5875 on the independent mapping after 640 updates, a 51.3% reduction. That strengthens the evidence for mapping-specific information. The [control](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/c26239d/research_round47.py#L137-L166) draws weights from the same distribution without measuring or matching realised variance per seed. Probe fitting and stream updates share a document pool, and SVD uses the whole corpus. The result concerns a synthetic mapping over SciFact embeddings.
+
+### Periodic tracking
+
+The independent replay matched all reported mean overlaps and lags across 60 seeds per period. I added periods 45 and 90 using the same simulation design. The fast controller beat delay four throughout. Fixed 0.70 beat the fast controller on mean overlap at all five periods, including when 0.85 led overall.
+
+| Period | Delay four | Fast periodic | Fixed 0.70 | Fixed 0.85 |
+|---:|---:|---:|---:|---:|
+| 30 | 0.97968 | 0.98446 | **0.98750** | 0.97953 |
+| 45 (added) | 0.98608 | 0.98824 | **0.99046** | 0.98537 |
+| 60 | 0.98906 | 0.99014 | **0.99177** | 0.98877 |
+| 90 (added) | 0.99130 | 0.99209 | 0.99303 | **0.99310** |
+| 120 | 0.99278 | 0.99308 | 0.99331 | **0.99445** |
+
+At period 90 the two fixed means are nearly tied. At period 120 fixed 0.70 had lower lag (2.20 versus 5.35 steps). Choose the baseline by whether the application values prompt response or average overlap. Keep delay four for mixed-stream comparisons.
+
+### Contradictions with irrelevant evidence
+
+The model returned 93 contradictions for 209 pairs given one repeated generic sentence, versus nine with empty evidence. This is strong sensitivity to the chosen text. The [distractor construction](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/c26239d/research_round47.py#L297-L320) cannot isolate domain mismatch from wording. It excludes only the paired document, so another annotated document for the claim can enter the lexical condition. Treat its 21 contradiction predictions as unadjudicated.
+
+### Round 48 | Experiments for Nick
+
+1. **Match recovery before comparing interference.** Freeze the same snapshots at all four delays. For each restore method interpolate from the active output to its restored output at strengths 0, 0.1, …, 1. Fit strengths on validation queries to reach common Q0 gains. Evaluate on held-out queries and publish achieved Q0 gain, Q1 error change and the squared norm of the Q1 output displacement. Compare naive, complementary, weights-only and projected corrections against an oracle using the true Q0 projector. Report unreachable gains explicitly. Predefine an acceptable Q1 margin and require its upper confidence bound to pass.
+2. **Strengthen the memory control.** Match empirical Q0 target variance on training examples and log the achieved ratio per seed. Split stream, reader-fit and test documents before SVD. Add input-only and shuffled-label readers. Preserve paired errors so the difference can be independently resampled.
+3. **Test changing frequencies.** Sweep periods in both directions inside one stream with random phase and noise bursts. Compare fixed 0.70 and 0.85, delay four and fast periodic. Any adaptive selector must use past observations only. Report lag and worst-window overlap separately.
+4. **Isolate wording from domain.** Cross multiple generic and scientific passages with affirmative and negative wording, matched on length. Exclude every annotated document for each claim and independently check irrelevance. Save the text, logits and verdicts, and resample by unique claim and passage. Empty evidence should trigger abstention before inference.
+
+Run `python Exetasis-Peira-tests/round47_check.py /path/to/Exetasis-Peira` with NumPy. The audit verifies the parent and hashes, checks aggregate recovery differences and verdict counts, and replays periodic motion with 10,000 paired bootstrap draws. GPU training and NLI inference were not rerun. The source omits individual memory seed results, so its memory intervals could not be regenerated.
+
 ## Round 46 | Recovery has a cost
 
 **Prior exposure helped readers recover the old mapping. Restoring one routing slot also disturbed the output meant to stay unchanged.** Keep reactivation experimental. Prefer four-count retention for mixed streams and fixed checkpoint spacing for the tested burst workloads.
