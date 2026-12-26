@@ -1,0 +1,31 @@
+Verified parent, script and artifact 32184ac7a0574e9104c29b5dd1da0137eb47e04d1ff633b67caac3c4d7bf8ccb
+Q1_R9_R17_verified_correction matched
+Q2 local {'compression_ratio': '8x (k=4)', 'svd_plus_procrustes': {'rare_err': 1.453643206648603, 'core_err': 16.27964730567119}, 'imp_weighted_plus_procrustes': {'rare_err': 1.1991149365847396, 'core_err': 18.78214311061971}} published {'compression_ratio': '8x (k=4)', 'svd_plus_procrustes': {'rare_err': 1.4659989564457367, 'core_err': 17.585661915904712}, 'imp_weighted_plus_procrustes': {'rare_err': 1.243817685653112, 'core_err': 19.091471263186694}}
+Q3_R13_R15_R20_dynamic_routed_retrieval matched
+Q4_R8_R12_R16_hierarchical_temporal matched
+D alone matches every Q1 metric
+verified last within key {'verified_accepted': '20/20', 'bad_rejected': '20/40', 'bad_rejection_rate': 0.5, 'target_err': 1.9642814849919789e-07, 'collateral_err': 0.08484306360071152}
+48 mean [rare, core] for uncompressed, SVD, weighted [[ 1.02959085 15.44849371]
+ [ 1.46860496 17.90688873]
+ [ 1.18258552 19.80115311]] rare wins 30
+64 mean [rare, core] for uncompressed, SVD, weighted [[ 0.06968132  1.10368805]
+ [ 1.46771697 12.34141312]
+ [ 0.80418024 17.37865767]] rare wins 30
+96 mean [rare, core] for uncompressed, SVD, weighted [[ 0.02198971  0.32417491]
+ [ 1.46752997 12.25660629]
+ [ 0.80041835 17.36123807]] rare wins 30
+128 mean [rare, core] for uncompressed, SVD, weighted [[1.72198249e-02 2.52997561e-01]
+ [1.46758679e+00 1.22553880e+01]
+ [8.00600841e-01 1.73588010e+01]] rare wins 30
+all 200 source hits exhaustive/fixed/adaptive, exact agreement fixed/adaptive [137 137 137 193 197]
+easy 140 source hits exhaustive/fixed/adaptive, exact agreement fixed/adaptive [137 137 137 140 140]
+hard 60 source hits exhaustive/fixed/adaptive, exact agreement fixed/adaptive [ 0  0  0 53 57]
+shared axes 0 fresh global and known-domain errors [0.11520551 0.11520551]
+shared axes 2 fresh global and known-domain errors [0.28971559 0.11520551]
+shared axes 4 fresh global and known-domain errors [0.38980243 0.11520551]
+shared axes 6 fresh global and known-domain errors [0.46040287 0.11520551]
+anchor rank, difference on anchors, matrix difference (np.int64(48), np.float64(8.66872659772135e-15), np.float64(8.0))
+shared axes 0 noise 0.1 routing accuracy, global, known-domain, routed error [1.         0.14965518 0.12703409 0.12703409]
+shared axes 4 noise 0.1 routing accuracy, global, known-domain, routed error [0.99814815 0.39955035 0.1271553  0.12760731]
+shared axes 6 noise 0.1 routing accuracy, global, known-domain, routed error [0.97622222 0.46101595 0.12696331 0.13511461]
+shared axes 8 noise 0.1 routing accuracy, global, known-domain, routed error [0.33896296 0.50499472 0.1269399  0.55344825]

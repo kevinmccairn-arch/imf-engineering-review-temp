@@ -1,5 +1,62 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 59 | When separate domain models improve prediction
+
+**Prioritize a router that uses recent observations when domains overlap. Keep automatic memory edits disabled.** I verified the parent commit, script SHA-256 and artifact SHA-256 against the supplied values and manifest. Q1, Q3 and Q4 reproduced within tolerance. Q2 reproduced the direction of the trade-off, with numerical differences detailed below. All extensions use synthetic data.
+
+### Q4 — Overlap exposes the value and limit of routing
+
+The published 0.1078 parity is training error. The script supplies orthogonal bases and groups trajectories by domain. I repeated the comparison on fresh trajectories across 30 seeds. With clean inputs and disjoint domains, both errors were 0.1152. I then made the three domains share some of their eight axes, estimated each basis by SVD on its own training sequence and added input noise of expected squared norm 0.01. The router chooses the largest projection norm without a test-time label. Lower prediction error is better.
+
+| Shared axes | Correct domain | Global error | Known-domain error | Routed error |
+|---:|---:|---:|---:|---:|
+| 0/8 | 100.0% | 0.1497 | 0.1270 | 0.1270 |
+| 4/8 | 99.8% | 0.3996 | 0.1272 | 0.1276 |
+| 6/8 | 97.6% | 0.4610 | 0.1270 | 0.1351 |
+| 8/8 | 33.9% | 0.5050 | 0.1269 | 0.5534 |
+
+At full overlap all three projectors describe the same space. Their projection scores tie in exact arithmetic. The gap between known-domain and routed error makes recent transition history worth testing. The training sequences were still grouped, so discovering domains from a mixed stream remains open.
+
+### Q3 — Region coverage and item retrieval diverge
+
+Nick's code supplies the eight bases, increments a region count and estimates candidate volume. Its 5.88× figure is the ratio of candidate counts. I scored all 32,000 vectors per query and selected the highest score inside each candidate set. This tests result quality without measuring a routed implementation's latency.
+
+| Search | Correct region included | Original item recovered | Same top item as exhaustive |
+|---|---:|---:|---:|
+| Fixed top 1 | 179/200 | 137/200 | 193/200 |
+| Adaptive top 1 or 3 | 190/200 | 137/200 | 197/200 |
+| Exhaustive | 200/200 | 137/200 | 200/200 |
+
+All three recovered 137/140 easy items and 0/60 hard items. Expanding the search improves agreement with exhaustive ranking, but even the full search misses every hard source. Test a better query representation or additional evidence before spending more on breadth.
+
+### Q1 — The gate and the final memory need separate tests
+
+The integrated gate accepted 20/20 good proposals and rejected 40/40 bad ones. The same key and verified value recur 20 times. Disagreement alone at the same threshold reproduced every metric because its assigned values separate the classes. Reversing only the good and stale updates within each triplet left residual-only rejection at 20/40 but moved final target error from 2.000 to about 0.00000020. Score the full trajectory, including time spent wrong, on independent keys. Terminal error is sensitive to which repeated write comes last.
+
+### Q2 — Separate migration loss from compression loss
+
+For the original seed, local standard → weighted errors were 1.454 → 1.199 on rare keys and 16.280 → 18.782 on core keys. Nick reported 1.466 → 1.244 and 17.586 → 19.091. With 48 anchors in 64 dimensions, the alignment leaves 16 directions unconstrained. Two orthogonal completions differed by 8.0 in Frobenius norm while their predictions on the anchors differed by less than 1e−14. This is a plausible source of variation.
+
+Across 30 fresh seeds per anchor count, weighting reduced rare error in every paired comparison. Entries are mean rare / core Frobenius errors. The uncompressed column isolates alignment error.
+
+| Anchors | Uncompressed | Rank-four SVD | Rank-four weighted |
+|---:|---:|---:|---:|
+| 48 | 1.030 / 15.448 | 1.469 / 17.907 | 1.183 / 19.801 |
+| 64 | 0.070 / 1.104 | 1.468 / 12.341 | 0.804 / 17.379 |
+| 96 | 0.022 / 0.324 | 1.468 / 12.257 | 0.800 / 17.361 |
+| 128 | 0.017 / 0.253 | 1.468 / 12.255 | 0.801 / 17.359 |
+
+The priority directions are known in advance and used for evaluation. An 8× storage reduction assumes two compact rank-four factors. The benchmark materializes dense matrices. Validate priority selection and actual storage separately.
+
+### Round 60 | Four decisions for Nick
+
+1. **Can history recover domain identity?** Score each candidate operator on the last 1, 4, 16 or 64 observed transitions, predicting the next step before seeing it. Randomize switches, include fully shared spaces and hide boundaries. Compare global, projection-only, history-only, combined and known-domain models. Measure unseen trajectory error, switch delay and false switches. Then remove training groups and repeat.
+2. **Can verification survive realistic evidence?** Use distinct keys and randomized orders, shared-source errors and valid reversals. Compute disagreement from predictions and age from timestamps. Freeze thresholds on separate source families. Compare each feature alone, the combined gate and abstention at equal coverage. Track harmful accepted writes, time to correction and damage to unrelated keys.
+3. **Can hard queries recover their source?** Sweep noise between the two current levels. Compare a single query, averaged independent views and a trained reranker against exact cosine search. Execute the actual candidate scans. Report source recall, exact-search agreement, abstention, bytes and p95 latency separately by difficulty.
+4. **Can migration protect rare items within a core-error limit?** Use full-rank anchors, report the smallest singular value, and keep an uncompressed control. Choose priorities on training data, hold out rare categories and sweep ranks and weights. Store factors explicitly. Select the lowest rare error satisfying a predeclared core-error budget and report infeasible budgets.
+
+[Pinned source](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/e720278/research_round59.py) · [Report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/e720278/docs/research-round59.md) · [Artifact](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/e720278/runs_v3/research_round59/results.json) · [Replay and extensions](Exetasis-Peira-tests/round59_check.py) · [Audit output](Exetasis-Peira-tests/round59_check.txt)
+
 ## Round 58 | All 16 roadmap topics now have benchmarks
 
 **Move from topic coverage to testing how the components work together.** Start with alignment and rare-item compression. Keep direct lookup and exhaustive search as controls. The uncertainty score needs independent validation before it can authorize memory edits.
