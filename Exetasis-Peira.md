@@ -1,5 +1,9 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 44 | Proposed experiments
+
+[Five research leads for Nick](Exetasis-Peira-round44.md) expand the Round 43 findings into testable questions. Start by checking whether restoring the old router recovers suppressed knowledge. In parallel, save the evidence behind each SciFact verdict so the retrieval and reranking experiments can share one evaluation.
+
 ## Round 43 | What changes the engineering decision
 
 **Trial V4 on streams with sustained noise bursts. Keep V3 as the short-burst comparison.** The [Round 43 report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/6b510d3/docs/research-round43.md) also resolves the hidden memory allocation from Round 42. Two questions remain particularly important for the Manifold. Can an independent reader recover suppressed information? Does the retrieved evidence justify the verdict?
