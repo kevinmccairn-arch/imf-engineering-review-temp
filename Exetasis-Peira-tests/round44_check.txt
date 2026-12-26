@@ -1,0 +1,32 @@
+Verified parent, artifact, manifest and script 6b510d37ee06eeca0172cf4dfe5a84160b18b012 5f933511e027d6bfb8ccafe3074e1b47eb27cf6a0e6412f8cbbe66f407919eb5 88daecbe75e730f8e9d0076eb134ea28621204e8cbf4a9c47357a983ae9fae43
+Pre-erasure MSE 0.09529226596156756
+dt=8 active/restored/probe 0.14694921895861626 0.12464316959182421 0.05457689265410105 restoration vs active % 15.179426964544717 probe vs zero % 94.88544433677492
+dt=64 active/restored/probe 0.5524508535861969 0.42428862353165947 0.09692612687746684 restoration vs active % 23.198847322360194 probe vs zero % 90.91677728379486
+dt=256 active/restored/probe 0.8221949388583502 0.7124504983425141 0.17716782291730246 restoration vs active % 13.347739730461072 probe vs zero % 83.39709998174736
+dt=640 active/restored/probe 0.9243047624826431 0.8477609554926554 0.26421301513910295 restoration vs active % 8.281230401149763 probe vs zero % 75.23984772379801
+Hybrid binary correct (paired, other) [94, 39] 133 of 209
+Replacement neutral 191 unchanged 135 possible transitions to neutral 56 74
+dense_top10 hits at 1/5/10 118 176 188
+lexical_bm25lite hits at 1/5/10 139 175 188
+hybrid_dense_lex hits at 1/5/10 128 178 188
+nli_relevance_rerank hits at 1/5/10 98 146 188
+uniform 8 adaptive/fixed forward 2.066 total 1.109
+uniform 16 adaptive/fixed forward 2.412 total 1.267
+uniform 32 adaptive/fixed forward 2.132 total 1.161
+clustered 8 adaptive/fixed forward 2.106 total 1.147
+clustered 16 adaptive/fixed forward 2.099 total 1.105
+clustered 32 adaptive/fixed forward 2.085 total 1.149
+fixed_0.85 overlap/events/steps/first recovery/5-step recovery 0.985956 0.0 0.0 7.625 7.625
+v2_no_delay overlap/events/steps/first recovery/5-step recovery 0.981715 7.9875 57.9625 3.3625 3.3875
+v3_delay_only overlap/events/steps/first recovery/5-step recovery 0.986048 7.7125 50.1125 4.875 4.875
+v4_hyst_fixed overlap/events/steps/first recovery/5-step recovery 0.987414 7.4 46.3625 5.675 5.7
+v5_auto_hyst overlap/events/steps/first recovery/5-step recovery 0.986286 7.65 49.45 5.1 5.1
+delay4 overlap/events/steps/first recovery/5-step recovery 0.987452 7.325 46.2125 5.675 5.7
+hyst3 overlap/events/steps/first recovery/5-step recovery 0.986004 7.725 50.2125 4.875 4.875
+v4_hyst_fixed - fixed_0.85 paired mean 0.00145793 95% CI [0.00095478, 0.00196165]
+v4_hyst_fixed - v5_auto_hyst paired mean 0.00112838 95% CI [0.00094203, 0.00132241]
+v4_hyst_fixed - v3_delay_only paired mean 0.00136589 95% CI [0.00115512, 0.00157445]
+v4_hyst_fixed - delay4 paired mean -0.00003743 95% CI [-0.00011236, 0.00000643]
+hyst3 - v3_delay_only paired mean -0.00004424 95% CI [-0.00011552, 0.00000397]
+delay4 - v3_delay_only paired mean 0.00140333 95% CI [0.00119724, 0.00161314]
+v4_hyst_fixed - hyst3 paired mean 0.00141014 95% CI [0.00120769, 0.00161643]

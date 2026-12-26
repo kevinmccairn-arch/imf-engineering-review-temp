@@ -1,6 +1,41 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
-## Round 44 | Proposed experiments
+## Round 44 | Router recovery, evidence quality and controller timing
+
+**Test a four-count delay before adopting V4's separate exit rule.** The independent replay matched the five published controllers and added two missing comparisons. Restoring the old router recovered part of the old mapping. The fraction of information retained remains unknown.
+
+[Source report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/6078c6e/docs/research-round44.md) · [Source measurements](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/6078c6e/runs_v3/research_round44/results.json) · [Independent audit](Exetasis-Peira-tests/round44_check.py) · [Replay results](Exetasis-Peira-tests/round44_check.txt)
+
+### Independent controller experiment
+
+The [source experiment](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/6078c6e/research_round44.py#L421-L507) changed both entry and exit rules between V3 and V4. I crossed the two settings on the same 80 randomised streams. The persistence count falls by one on a quiet step. Recovery below measures time to the start of five consecutive steps at or above 0.98 overlap.
+
+| Entry count | Exit rule | Mean overlap | Mean recovery steps |
+|---:|---|---:|---:|
+| 3 | Below entry count (V3) | 0.986048 | 4.875 |
+| 3 | Gap below 0.18 (added) | 0.986004 | 4.875 |
+| 4 | Below entry count (added) | 0.987452 | 5.700 |
+| 4 | Gap below 0.18 (V4) | 0.987414 | 5.700 |
+
+Increasing the delay alone improved overlap by 0.001403 (paired 95% bootstrap interval 0.001197 to 0.001613). Adding the V4 exit rule at count four changed overlap by −0.000037 (−0.000112 to +0.000006). There is no clear extra benefit from the exit rule in these streams. Confirm on fresh seeds with rapid reversals and bursts longer than eight steps before deploying.
+
+### Findings against the 15 proposed tests
+
+| Leads | What the measurements support | Remaining test |
+|---|---|---|
+| 1A–1C · Recovery | After 640 updates, restoring the pre-change router lowered old-target MSE from 0.9243 to 0.8478 without fitting new weights. Pre-change MSE was 0.0953. The label-trained ridge reader reached 0.2642 versus 1.0671 for zero output. | The 75.2% figure measures MSE reduction against zero. The [probe draws](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/6078c6e/research_round44.py#L126-L139) do not enforce disjoint document IDs. Separate stream, fit and test IDs. Add input-only and never-exposed readers, plus the original experts with the new router. |
+| 2A–2C · Evidence | With hybrid retrieval, binary NLI got 94/128 paired-document cases and 39/81 alternate-document cases right. The artifact saves 15 example trails. | Save all 209 with sentence spans and logits. Review alternate evidence and measure complete rationale coverage by claim. Use verified irrelevant replacements matched for topic and length. |
+| 3A–3C · Retention | The independent comparison above completes the entry-by-exit experiment and measures sustained recovery. | Report worst-regime behaviour and time each implementation without unused controller calculations. |
+| 4A–4C · Checkpoint cost | At 65,536 steps the adaptive forward pass cost 2.07–2.41× fixed. Including reversal, adaptive took 10.5–26.7% longer across six matched comparisons. No solver failures occurred. | Keep fixed spacing as default for these trajectories. Repeat across models, horizons, isolated bursts and memory limits. Compare maximum trajectory error as well as initial-state error at a common tolerance. |
+| 5A–5C · Reranking | Lexical reranking placed the reference document first on 139/209 pairs versus 118 dense, 128 hybrid and 98 NLI. All had 188 top-ten hits. | The [verdict experiment](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/6078c6e/research_round44.py#L337-L379) used hybrid retrieval. Run the same verification on lexical and dense results at matched coverage, reporting evidence-backed decisions and latency. |
+
+**Correction to the evidence replacement claim.** The replacement was a document 500 positions away in corpus order. After replacement 191/209 predictions were neutral (91.4%). Across all classes, 135 predictions stayed unchanged. Thus only 74 labels changed at all, and between 56 and 74 could have changed to neutral. The exact transition count requires the full paired predictions.
+
+**Next priority.** First run the disjoint-reader controls and the lexical retrieval-to-verdict comparison. Both can use existing cached data. Keep the independent insufficient-evidence and ten-million-distinct-document validations separate.
+
+Run `python Exetasis-Peira-tests/round44_check.py /path/to/Exetasis-Peira` with NumPy. The audit checks the parent and hashes, recomputes aggregate differences and counts, and simulates the controllers with 10,000 paired bootstrap draws. It does not rerun GPU training, inference or checkpoint timing. The source artifact omits individual probe seed results.
+
+## Round 44 | Original experimental brief
 
 [Five research leads for Nick](Exetasis-Peira-round44.md) expand the Round 43 findings into testable questions. Start by checking whether restoring the old router recovers suppressed knowledge. In parallel, save the evidence behind each SciFact verdict so the retrieval and reranking experiments can share one evaluation.
 
