@@ -1,5 +1,70 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 90 | A better test for recall and a remaining version conflict
+
+**Manifold recommendation.** Continue testing immutable snapshots and provisional reads. Keep autonomous permanent writes gated. The strongest new lead is to ask whether the input predicts the residual along the noisiest direction. This separated genuine recall from an aligned change even with one observation per input in a synthetic test.
+
+[Report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/c3922236c6a3c2849ec3d7ca7db06fbbfb8163d9/docs/research-round90.md) · [Module](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/c3922236c6a3c2849ec3d7ca7db06fbbfb8163d9/manifold_v2.py) · [Script](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/c3922236c6a3c2849ec3d7ca7db06fbbfb8163d9/research_round90.py) · [Results](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/c3922236c6a3c2849ec3d7ca7db06fbbfb8163d9/runs_v3/research_round90/results.json) · [Independent checks](Exetasis-Peira-tests/round90_check.py) · [Output](Exetasis-Peira-tests/round90_check.txt)
+
+I verified the parent, module and script hashes, result digest and manifest at c392223. All 16 tests passed. All four result sections reproduced locally within the harness tolerances. The additional tests below use synthetic inputs. Run the linked Python script with NumPy and the path to a Git checkout containing that commit.
+
+### Round 91 investigations for Nick
+
+#### 1. Critical — Give superseded proposals a defined lifetime
+
+The default accept path clears older stages. Invalid vectors no longer consume retry IDs. A JSON round trip preserved learned weights, pending state and duplicate protection. One policy question remains after rejection.
+
+Start with a zero vector, stage version 1 with both coordinates +1, directly reject version 2, then save and reload. I read **[0.2125, 0.2125]**. Accepting version 1 now returns false because the resolved watermark has reached 2. A proposal barred from commitment can still influence predictions.
+
+**Experiment.** Compare clearing all stages through the resolved version with retaining an older proposal only after explicit revalidation under a new ID. Exercise both resolution orders, equal versions, the optional cleanup override, missing feedback and reload between every pair of actions. Include a newer pending stage while older feedback arrives.
+
+**Pass condition.** No superseded value contributes to a read without recorded revalidation. Preserve newer stages and make duplicate or invalid calls leave the complete state unchanged. Compare every read and watermark against a small reference state machine.
+
+#### 2. Critical — Measure the cost of small harmful writes
+
+At random audit probability 0.15, **23 of 100 writes helped and 77 hurt** across 40 streams. A helpful write reduced squared error by 0.928 on average. A harmful one added 0.132. This explains how average error can improve while most writes damage their target.
+
+Served error was 0.2700 versus 0.2755 at 0.25 with no permanent writes. The paired 95% bootstrap interval for the difference was [−0.00979, −0.00148]. The policies averaged 74.05 and 77.93 checks under the same cap of 90. The split changes both feedback and writes, so this comparison cannot isolate the effect of writing. The upstream classification uses proposal-time truth. Tracking truth at resolution found one intervening change at 0.02 and no classification flips across all splits.
+
+**Experiment.** Replay identical audit IDs, delays and evidence with writes disabled, current writes, and writes requiring independent confirmation. Charge confirmation to the same budget and report actual checks. Freeze the policy before running fresh streams. Record live truth at resolution for evaluation only. Measure cumulative damage per fact, worst 5% of facts, recovery time and served error.
+
+**Pass condition.** Advance only if paired intervals favor lower permanent error and lower damage in the worst 5% versus current writes, with served error no worse than the matched no-write control. Report abstentions and missed genuine corrections.
+
+#### 3. High — Detect input-dependent residuals at equal observation cost
+
+Round 90's four independent repeats yielded 19/400 wrong restores. The approximate 95% Wilson interval spans 3.1–7.3%, so a sub-5% rate remains uncertain. Eight repeats gave 0/400 independent and 88/400 correlated wrong restores. The 512-input threshold of 0.025 rejected every genuine window too.
+
+I estimated the leading noise direction $\hat u$ from separate replicate differences. For residual matrix $R$, set $e=R\hat u$. With unit input rows $x_i$ of $X$, compute
+
+$$
+T=\frac{\|X^\top e\|^2}{\|e\|^2}-1
+=\frac{\sum_{i\ne j} e_i e_j x_i^\top x_j}{\sum_i e_i^2}.
+$$
+
+Under independent, centered input rows independent of the residuals, the cross terms have conditional mean zero. An aligned change proportional to $Xv$ makes the projected errors predictable. Large $T$ is evidence against restoration. The test never receives the true change direction.
+
+I fitted separate 97.5th percentile thresholds on 600 genuine windows per input count with independent noise, then froze them for 400 new paired windows per condition. Each cell uses 512 observations plus 256 separate calibration pairs per window. Entries give **genuine accepted / wrong accepted**, each out of 400.
+
+| Inputs × repeats | Repeat correlation | Recalibrated spectrum | Input statistic alone | Require both |
+|---|---:|---:|---:|---:|
+| 64 × 8 | 0 | 387 / 0 | 398 / 19 | 385 / 0 |
+| 64 × 8 | 0.25 | 387 / 62 | 398 / 90 | 385 / 24 |
+| 128 × 4 | 0.25 | 393 / 21 | 385 / 1 | 378 / 0 |
+| 256 × 2 | 0.25 | 393 / 14 | **392 / 0** | 385 / 0 |
+| 512 × 1 | independent | 391 / 44 | **385 / 0** | 376 / 0 |
+
+**Experiment.** Replicate the 256 × 2 and 512 × 1 results through the public recall gate. Include real clustered embeddings, shifted noise axes, input-dependent noise without a change, off-axis changes and zero residuals. Compare against an input permutation control and spectral thresholds at matched genuine acceptance. Count calibration samples and latency. The table tests one synthetic aligned alternative and does not establish general recall safety.
+
+**Pass condition.** Predeclare fresh evaluation cells. Seek a lower confidence bound above 95% genuine acceptance and an upper bound below 5% wrong acceptance per cell. Report failures separately. Combining both tests already costs genuine recall at 512 × 1.
+
+#### 4. High — Verify publication under failed writes and long-lived readers
+
+Nick's barrier test passed. I independently paused four readers inside the public snapshot_and_score call before the first matrix multiply, published a new version, then resumed them. All **128/128** outputs matched the captured version across 32 publications. This covers successful in-process overlap.
+
+**Experiment.** Hold a reader across multiple publications. Inject a failure before publication, race two writers on overlapping document IDs and retry a batch. Record version, immutable reference scores, live snapshot count, peak bytes and reader latency. If only one writer is supported, enforce and test that contract.
+
+**Pass condition.** Every score matches one complete published version. Failed batches leave the prior version intact. Successful disjoint changes survive, conflicting updates follow the documented order, and retained storage returns to baseline after readers release their references. Test restart recovery separately before making durability claims.
+
 ## Round 89 | The original replay bug is fixed. Older proposals can still affect reads.
 
 **Keep permanent writes experimental.** Nick fixed the stale overwrite, duplicate commit and recycled-buffer failures from Round 88. I found a separate read-path issue after a newer direct commit, and a failed write can consume its retry ID. The snapshot store passed a stronger overlap test. The most promising mathematical lead is to repeat observations selectively when an apparent change points along a noisy direction.

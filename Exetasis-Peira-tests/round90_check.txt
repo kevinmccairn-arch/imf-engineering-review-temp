@@ -1,0 +1,49 @@
+test_auditor_single_source_guard (test_manifold_v1.TestManifoldV1.test_auditor_single_source_guard) ... ok
+test_facade_telemetry_keys (test_manifold_v1.TestManifoldV1.test_facade_telemetry_keys) ... ok
+test_gapped_match_resets_pending (test_manifold_v1.TestManifoldV1.test_gapped_match_resets_pending) ... ok
+test_migrator_small_pool_and_atomic_refit (test_manifold_v1.TestManifoldV1.test_migrator_small_pool_and_atomic_refit) ... ok
+test_scale_invariant_leverage_readiness (test_manifold_v1.TestManifoldV1.test_scale_invariant_leverage_readiness) ... ok
+test_semi_orthogonal_migrator_unequal_dims (test_manifold_v1.TestManifoldV1.test_semi_orthogonal_migrator_unequal_dims) ... ok
+test_token_bucket_budget_enforced (test_manifold_v1.TestManifoldV1.test_token_bucket_budget_enforced) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.402s
+
+OK
+test_direct_accept_clears_older_stage (test_manifold_v2.TestManifoldV2.test_direct_accept_clears_older_stage) ... ok
+test_interruptible_rangefinder_unique_rows (test_manifold_v2.TestManifoldV2.test_interruptible_rangefinder_unique_rows) ... ok
+test_invalid_shape_does_not_consume_retry_id (test_manifold_v2.TestManifoldV2.test_invalid_shape_does_not_consume_retry_id) ... ok
+test_post_commit_stale_retry_and_mutation_isolation (test_manifold_v2.TestManifoldV2.test_post_commit_stale_retry_and_mutation_isolation) ... ok
+test_rangefinder_recycled_buffer_isolation (test_manifold_v2.TestManifoldV2.test_rangefinder_recycled_buffer_isolation) ... ok
+test_recall_gate_rejects_coupling_and_accepts_clean (test_manifold_v2.TestManifoldV2.test_recall_gate_rejects_coupling_and_accepts_clean) ... ok
+test_save_reload_preserves_version_guards (test_manifold_v2.TestManifoldV2.test_save_reload_preserves_version_guards) ... ok
+test_versioned_provisional_memory (test_manifold_v2.TestManifoldV2.test_versioned_provisional_memory) ... ok
+test_whitener_shape_and_snapshot_store (test_manifold_v2.TestManifoldV2.test_whitener_shape_and_snapshot_store) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.023s
+
+OK
+Verified R90 parent, modules, script, result and manifest
+Q1_atomic_and_reload matched
+Q2_permanent_quality matched
+Q3_repeated_observations matched
+Q4_mid_score_interleaving matched
+128/128 reads matched, publication after capture but before first multiply
+roundtrip with learned weights, pending stage and duplicate feedback passed
+p, mean checks, served minus .25 CI, perm CI 0.02 81.3 [-0.001974, 0.015109] [-0.021524, -0.004451]
+writes, truth changed, classifications flipped, improved, worsened, mean benefit, mean cost 262 1 0 56 206 0.83599 0.13097
+p, mean checks, served minus .25 CI, perm CI 0.1 74.45 [-0.011178, 0.001905] [-0.016997, -0.002732]
+writes, truth changed, classifications flipped, improved, worsened, mean benefit, mean cost 162 0 0 37 125 0.86007 0.13599
+p, mean checks, served minus .25 CI, perm CI 0.15 74.05 [-0.009794, -0.001478] [-0.01209, -0.00258]
+writes, truth changed, classifications flipped, improved, worsened, mean benefit, mean cost 100 0 0 23 77 0.92813 0.13184
+p, mean checks, served minus .25 CI, perm CI 0.25 77.925 [0.0, 0.0] [-0.0, 0.0]
+after v2 rejection and reload, read [0.2125 0.2125] v1 accepted False
+K m rho thresholds, accepted [genuine,wrong] of 400 each for spectral, axis, joint
+64 8 0 [0.065306 0.410348] [387   0] [398  19] [385   0]
+64 8 0.25 [0.065306 0.410348] [387  62] [398  90] [385  24]
+128 4 0 [0.04864  0.388851] [393   0] [385   0] [378   0]
+128 4 0.25 [0.04864  0.388851] [393  21] [385   1] [378   0]
+256 2 0 [0.03895  0.393893] [393   0] [392   0] [385   0]
+256 2 0.25 [0.03895  0.393893] [393  14] [392   0] [385   0]
+512 1 0 [0.034022 0.363239] [391  44] [385   0] [376   0]
