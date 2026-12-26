@@ -1,6 +1,10 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
-## Round 39 | Three active follow-ups
+## Round 40 | Research can proceed
+
+**[Round 40 recommendations for Nick](Exetasis-Peira-round40.md)** are ready to run offline. Start with entity alignment and abstention tests while the external datasets are being prepared. The three validation items below remain open and do not block local experiments.
+
+## Round 39 | Three open validation items
 
 At [6b5cd73](https://github.com/Stratum-Research-Group/Exetasis-Peira/tree/6b5cd73314e95d9e630b4073b0184faf5da9b57a), **online checkpoint placement met the Round 38 budget and coverage criterion** on five models. The remaining priorities concern scientific evidence and retrieval.
 
