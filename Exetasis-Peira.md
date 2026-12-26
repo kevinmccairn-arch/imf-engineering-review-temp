@@ -1,5 +1,49 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 45 | What survived erasure?
+
+**Prior exposure improved recovery on held-out documents.** The control also had fewer updates and different learning rules, so the size of the benefit attributable to the old mapping remains uncertain. For integration trials, use lexical reranking and the four-count delay. Keep fixed checkpoint spacing as the default while testing harder trajectories.
+
+[Round 45 report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/9adfd16/docs/research-round45.md) · [Measurements](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/9adfd16/runs_v3/research_round45/results.json) · [Independent CPU audit](Exetasis-Peira-tests/round45_check.py) · [Output](Exetasis-Peira-tests/round45_check.txt)
+
+### 1–2. Recovery and probe controls
+
+At 640 updates, restoring the old router without training reduced old-target MSE from 0.7876 to 0.7181 (8.8%). A separate ridge reader fitted with old labels scored 0.2204 on exposed experts versus 0.5022 on the control (56.1% lower). The source reports a paired difference of −0.2818 with a 95% interval of [−0.3297, −0.2386]. This is a synthetic mapping over SciFact embeddings. The experiment does not measure recovery of scientific facts.
+
+The [data split](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/9adfd16/research_round45.py#L137-L160) separates evaluation documents from stream and probe training. The latter two share a pool, and the SVD uses the whole corpus. The control starts at update 961. Its [learning-rate clock and expert update branches](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/9adfd16/research_round45.py#L81-L113) differ from the exposed model's. A probe can still learn from its labels.
+
+**Decisive follow-up.** Give both banks all 1,600 updates with identical inputs, noise, optimiser schedules and expert rules. Before step 961 teach the control an independent mapping of matched variance in the changed subspace. Keep the unaffected mapping identical. Fit SVD on stream documents only. Use disjoint probe-fit and evaluation IDs. Compare both banks with input-only and shuffled-label readers at all four delays. Save paired seed errors, including unchanged-target recall. A persistent advantage over the matched control would isolate the contribution of prior exposure.
+
+### 3 and 5. Retrieval and evidence replacement
+
+| Pipeline | Paired document first | Binary correct | Three-way correct / decided |
+|---|---:|---:|---:|
+| Dense | 118/209 | 134/209 | 67/81 |
+| Hybrid | 128/209 | 133/209 | 65/82 |
+| Lexical BM25-lite | 139/209 | 148/209 | 75/89 |
+
+The lexical records contain **188 distinct claims**. Repeated claims agree on the label, retrieved document and verdict. Counting each claim once gives 131/188 binary correct (69.7%) and 68/82 correct when decided (82.9%), with 106 abstentions. Of 16 correct three-way decisions on nonmatching document rows, two match another annotated document for the same claim. The other rows need evidence review.
+
+All 40 support predictions became neutral after [document replacement](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/9adfd16/research_round45.py#L258-L283). Fourteen contradictions persisted and eight neutral predictions became contradictions. Moving 500 positions in corpus order does not guarantee irrelevant evidence. All 209 lexical records include decisions and IDs, but omit sentence spans and logits. Preserve these for every ranker, adjudicate replacements and compare evidence-backed decisions at matched coverage on held-out claims. Independent insufficient-evidence validation and retrieval on ten million distinct documents remain open.
+
+### 4. Four-count delay versus hysteresis
+
+The CPU replay matched all four controllers and both paired bootstrap intervals across 80 seeds per scenario. The four-count delay beat V4 on 57/80 spike runs and 71/80 reversal runs. Average overlap gains were small (+0.000038 and +0.000137), with identical mean first-recovery times. Prefer the simpler rule here. The counter decreases by one after a quiet step, so four counts can accumulate nonconsecutively.
+
+### 6. Checkpoint accuracy across the trajectory
+
+The [source solver](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/9adfd16/research_round45.py#L369-L420) resets at stored checkpoints. The initial-state error therefore reflects the first segment. I replayed the six saved placements on CPU and compared every reconstructed state with a reference trajectory before each reset.
+
+| Slots | Fixed maximum error | Adaptive maximum error | Lower maximum |
+|---:|---:|---:|---|
+| 4 | 6.28 × 10⁻¹³ | 2.98 × 10⁻¹³ | Adaptive |
+| 8 | 1.54 × 10⁻¹³ | 1.73 × 10⁻¹³ | Fixed |
+| 16 | 7.25 × 10⁻¹⁴ | 9.52 × 10⁻¹⁴ | Fixed |
+
+Local endpoint errors differ from the source at floating-point scale but preserve the winner at each budget. With 16 slots adaptive wins on endpoint error and loses on maximum error. Repeat across seeds and burst placements with runtime at matched tolerances before choosing a policy. The reference history is for scoring only.
+
+Run `python Exetasis-Peira-tests/round45_check.py /path/to/Exetasis-Peira` with NumPy. The audit checks parent and hashes, recalculates the probe comparisons, reconstructs the lexical transition matrix and replays the controller and checkpoint tests. It does not rerun GPU training or NLI inference. Individual probe seed errors were unavailable.
+
 ## Round 44 | Router recovery, evidence quality and controller timing
 
 **Test a four-count delay before adopting V4's separate exit rule.** The independent replay matched the five published controllers and added two missing comparisons. Restoring the old router recovered part of the old mapping. The fraction of information retained remains unknown.

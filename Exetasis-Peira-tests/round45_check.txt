@@ -1,0 +1,42 @@
+Verified parent, artifact, manifest and script 6078c6ef5f55089bac02c28aa7d3c9c70a97813b cd648691a9407e803421c73f967823c45c103af976cdc97b349d7de8c55b1b43 a01c0de11342bde9a62295e7e6d6bc285627d61ff746d9dd5d4e67efe47f3d30
+dt=8 probe ratio 7.7570 reduction 87.108% router reduction 12.567%
+dt=64 probe ratio 5.0404 reduction 80.160% router reduction 22.870%
+dt=256 probe ratio 3.4218 reduction 70.775% router reduction 14.595%
+dt=640 probe ratio 2.2787 reduction 56.116% router reduction 8.822%
+unique claims 188
+dense_top1 doc hits, binary correct, decided, correct 118 134 81 67
+hybrid_dense_lex doc hits, binary correct, decided, correct 128 133 82 65
+lexical_bm25lite doc hits, binary correct, decided, correct 139 148 89 75
+gold inconsistent claims 0
+retrieved_doc_id inconsistent claims 0
+orig_3way inconsistent claims 0
+orig_bin inconsistent claims 0
+Unique claim verdicts if consistent [(('contradicted', 'contradicted'), 31), (('contradicted', 'neutral'), 33), (('supported', 'contradicted'), 14), (('supported', 'neutral'), 73), (('supported', 'supported'), 37)]
+Unique binary correct 131
+Correct three-way on nonpaired rows with another matching annotated doc 2
+supported {'supported': 0, 'contradicted': 0, 'neutral': 40}
+contradicted {'supported': 0, 'contradicted': 14, 'neutral': 35}
+neutral {'supported': 0, 'contradicted': 8, 'neutral': 112}
+paired document True n 139 binary correct 98 decided 72 correct 59
+paired document False n 70 binary correct 50 decided 17 correct 16
+paired document None n 209 binary correct 148 decided 89 correct 75
+claim-level paired doc match 139
+gold to predicted [(('contradicted', 'contradicted'), 35), (('contradicted', 'neutral'), 36), (('supported', 'contradicted'), 14), (('supported', 'neutral'), 84), (('supported', 'supported'), 40)]
+fresh_rand_spikes
+fixed_0.85 overlap/events/steps/recovery 0.978975 0.0 0.0 7.6625
+v3_delay3 overlap/events/steps/recovery 0.9780083 8.5875 77.6375 5.1125
+v3_delay4 overlap/events/steps/recovery 0.9797594 8.425 73.6375 5.925
+v4_hyst_fixed overlap/events/steps/recovery 0.9797209 8.45 73.7375 5.925
+V4-delay4 CI [-9.51028511e-05 -5.19243624e-06] delay4 wins,ties,losses 57 0 23
+rapid_reversals
+fixed_0.85 overlap/events/steps/recovery 0.9781663 0.0 0.0 7.65
+v3_delay3 overlap/events/steps/recovery 0.9773346 8.6125 74.7375 4.875
+v3_delay4 overlap/events/steps/recovery 0.978668 8.325 70.9 5.9375
+v4_hyst_fixed overlap/events/steps/recovery 0.9785312 8.3875 71.1375 5.9375
+V4-delay4 CI [-2.47534633e-04 -4.91288025e-05] delay4 wins,ties,losses 71 0 9
+4 fixed source endpoint 5.018e-13 local endpoint 4.576e-13 max trajectory 6.28e-13 at t=492
+4 adaptive source endpoint 9.844e-14 local endpoint 2.025e-13 max trajectory 2.98e-13 at t=6741
+8 fixed source endpoint 1.237e-14 local endpoint 1.019e-14 max trajectory 1.542e-13 at t=9101
+8 adaptive source endpoint 1.446e-14 local endpoint 1.541e-14 max trajectory 1.726e-13 at t=7563
+16 fixed source endpoint 4.333e-14 local endpoint 3.155e-14 max trajectory 7.249e-14 at t=4101
+16 adaptive source endpoint 1.865e-14 local endpoint 1.319e-14 max trajectory 9.522e-14 at t=2399
