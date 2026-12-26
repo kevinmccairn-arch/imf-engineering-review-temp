@@ -1,5 +1,49 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Rounds 54 and 55 | Detecting a conflict and repairing it safely
+
+**Prototype reversible candidate edits. Keep automatic commits disabled.** All eight numerical experiments reproduced locally within tolerance, excluding timing. The audit verified both parent commits, script hashes, manifests and result hashes. The main open decision is when an edit is safer than leaving the memory alone.
+
+### Path repair and rollback
+
+Round 55 detects all three injected conflicts and identifies T2 from independent one-hop examples. Two implementation details limit the remaining claims in the [repair loop](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/7adb19a/research_round55.py).
+
+* The code replaces the Procrustes estimate with `true_edges[localized].copy()`. The final discrepancy measures restoration from a known correct matrix. Eight examples cannot identify a general 16-dimensional orthogonal map.
+* The right factor V stays zero, so the candidate update is zero. Round 54 separately tests nonzero low-rank subtraction. Its 8× saving at rank four covers branch factors versus full copies, excluding the shared parent and working storage.
+
+**Independent extension.** I assumed one unknown rotation in a two-dimensional plane, as in Nick's fault model. From eight input-output pairs, take the first two right singular vectors of the output residual as columns of U. Fit a two-dimensional orthogonal transformation R between projected predictions and targets. For the selected edge M, apply the rank-two update $U(R-I)U^T M$. The repair uses the current matrix and observations only.
+
+For each setting I randomized the faulty edge among five and the rotation plane over 100 seeds. I evaluated disagreement between the two routes on 200 fresh vectors per seed. The table shows mean endpoint L2 distance, distinct from the source's normalized matrix discrepancy.
+
+| Evidence noise σ | Rotation (radians) | Correct localization | Before | After |
+|---:|---:|---:|---:|---:|
+| 0 | 0.20 | 100/100 | 0.0634 | < 1e−14 |
+| 0.02 | 0.20 | 100/100 | 0.0634 | 0.0158 |
+| 0.10 | 0.20 | 94/100 | 0.0634 | 0.0614 |
+| 0.10 | 0.50 | 100/100 | 0.1571 | 0.0764 |
+| 0.10 | 1.00 | 100/100 | 0.3043 | 0.0787 |
+
+Across 900 trials every edit was nonzero and maximum relative rollback error was below 6.1e−17. Every trial contained a fault and the procedure always attempted repair. The small fault under heavy noise shows why correct localization alone is insufficient. Shared faults and incorrect evidence can also produce agreement on a wrong answer.
+
+### What the other tests establish
+
+| Experiment | Finding and limitation |
+|---|---|
+| R54 R17 — Targeted correction | Covariance weighting reduced mean error on the other 19 items from 0.5435 for the naive edit to 0.2127. Their pre-edit error was 0.1267. Mean movement fell from 0.5275 to 0.1886. The script sets `misinfo_blocked = True` directly. Re-exposure was never tested. The three dependencies are recomputed orthogonal transforms. |
+| R54 R19 — Attractors | Direct nearest-cosine lookup matched all five recovery rates without iterations. At 90% noise mixture, 46.7% reached the correct item. The remaining 53.3% reached another stored item, which the spurious-state metric excludes. The Jacobian estimate is local to one prototype. |
+| R54 R13 and R55 Q4 — Growth | The mean residual fell 8.4× and 10.7× against fixed rank four. Across 30 new seeds per protocol, each reached final rank 16 only 9 times. Round 54 ended at 15 twenty times and 17 once. Round 55 ended at 15 twenty-one times. Both append orthogonal directions inside dimension 32, preserving the initial basis by construction. Neither uses the earlier capacity predictor. |
+| R55 Q2 — Copied votes | In 30 matched streams at copy probability 0.80, adjusted voting raised true cosine from 0.543 to 0.626, winning 30/30. Cosine with the false target remained 0.884 versus 0.892 for majority. At 0.95 it was 0.892 for both to two decimals. The policy receives the copy probability and changes both step size and voting rule. |
+| R55 Q3 — Write policy | A half-step scored 0.0321 joint MSE versus 0.0532 for the binary policy. Keep the half-step baseline. The 100 cases are independent fits evaluated on their training keys. Long-term effects remain open. |
+
+### Round 56 | Experiments for Nick
+
+1. **Decide when to repair.** Include clean graphs, random single faults, shared faults and two simultaneous faults. Separate localization, fitting, acceptance and test anchors. Compare no edit, unconstrained Procrustes and a rank-two edit. Accept only on independent evidence of improvement within a declared unaffected-path budget. Report false edits, abstentions, true endpoint error, rollback and the fraction of individual cases harmed.
+2. **Test correction durability.** After an R17 edit replay the false association at 1, 10, 100 and 1,000 exposures. Include copied sources and legitimate later corrections. Estimate source dependence from provenance. Separate step-size and unanimity effects at matched write budgets. Log false-answer rate, rare recall and time to relapse.
+3. **Find when iteration earns its cost.** Vary prototype overlap, load and missing coordinates. Compare direct lookup and iterative retrieval on identical queries. Score recovered-vector error, wrong stored memories, off-memory states, abstention and latency separately. For orthogonal prototypes, each update preserves score ordering because both the old scores and their softmax have the same ordering.
+4. **Test growth under a storage ceiling.** Compare fixed, residual-triggered and capacity-guided rank at equal peak bytes. Add rotating and shrinking subspaces, burst noise and prolonged drift. Measure missed directions, unnecessary growth, eviction damage and held-out retrieval after contraction. Compare scalar and projected updates on the same stream.
+
+[Round 54 report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/14b76e1/docs/research-round54.md) · [Round 54 source](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/14b76e1/research_round54.py) · [Round 55 report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/7adb19a/docs/research-round55.md) · [Replay and extensions](Exetasis-Peira-tests/round54_55_check.py) · [Output](Exetasis-Peira-tests/round54_55_check.txt)
+
 ## Round 53 | Routing handles noise, but consistent errors still pass
 
 **Keep the quality-based router in the Manifold prototype and use a smaller ordinary update as the protection baseline.** The local replay verified the parent, script and artifact hashes and reproduced all four numerical results within tolerance, excluding runtime. The additional comparisons below use synthetic data. The protection comparison changes the interpretation of the published result.

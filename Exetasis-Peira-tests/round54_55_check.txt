@@ -1,0 +1,29 @@
+54 verified parent, script, manifest and artifact 59fba5265f2335d3751f9170b1da1bc2ea215e5255fd00b23e0bf7641b2170bf
+R13_dynamic_expansion matched
+R17_self_correcting_memory matched
+R19_attractor_dynamics matched
+R11_reversible_branching matched
+55 verified parent, script, manifest and artifact 087607056a285cdee2b35a391d4458c7d6630287f63c6e1661c31aafdd32bbcb
+Q1_path_consistency_repair matched
+Q2_correlated_evidence matched
+Q3_auto_write_policy matched
+Q4_capacity_driven_expansion matched
+direct top-1 [1.0, 1.0, 1.0, 0.7833333333333333, 0.4666666666666667]
+54 rank counts {15: 20, 16: 9, 17: 1}
+55 rank counts {15: 21, 16: 9}
+noise 0 angle 0.2 localization, pre/post L2 [1.00000000e+00 6.33757585e-02 8.85206408e-16] max rollback 4.685183907286368e-17
+noise 0 angle 0.5 localization, pre/post L2 [1.00000000e+00 1.57055765e-01 1.01022046e-15] max rollback 5.4037690230990986e-17
+noise 0 angle 1.0 localization, pre/post L2 [1.00000000e+00 3.04346562e-01 1.32807422e-15] max rollback 5.572348276322538e-17
+noise 0.02 angle 0.2 localization, pre/post L2 [1.         0.06337576 0.01579147] max rollback 4.282550546774894e-17
+noise 0.02 angle 0.5 localization, pre/post L2 [1.         0.15705576 0.01585594] max rollback 4.883350161011171e-17
+noise 0.02 angle 1.0 localization, pre/post L2 [1.         0.30434656 0.01584212] max rollback 5.905579332292363e-17
+noise 0.1 angle 0.2 localization, pre/post L2 [0.94       0.06337576 0.06138111] max rollback 4.112130649638102e-17
+noise 0.1 angle 0.5 localization, pre/post L2 [1.         0.15705576 0.07644294] max rollback 5.311973831094925e-17
+noise 0.1 angle 1.0 localization, pre/post L2 [1.         0.30434656 0.07867559] max rollback 6.059415369493685e-17
+R17 baseline/naive/cov target and other error, other movement ((1.8742375788116923, 0.12670572345122685), (1.874235704050122e-06, 0.5434969064032871), (1.6437205781773125e-07, 0.21269247830999974), [np.float64(0.5275329211502102), np.float64(0.18862593241002892)])
+copy probability 0.5 mean true and false cosine majority vs adjusted [[0.5872795  0.88755226]
+ [0.5912769  0.88858521]] true wins 19
+copy probability 0.8 mean true and false cosine majority vs adjusted [[0.54349527 0.89207952]
+ [0.62552925 0.88448342]] true wins 30
+copy probability 0.95 mean true and false cosine majority vs adjusted [[0.53571478 0.89264683]
+ [0.56147026 0.89209073]] true wins 28
