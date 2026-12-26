@@ -1,5 +1,44 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 49 | Read-only recall remains useful after 480 updates
+
+**Keep recall read-only in the Manifold prototype.** Nick's snapshot readout reduced both average errors at all three delays. The code takes one snapshot, continuously suppresses the dormant target and evaluates three temporary outputs. The recalled output never feeds back into the next update. This supports on-demand reads. The effects of writing recovered information back into active memory remain unknown.
+
+| Updates after suppression | Dormant MSE reduction | Protected MSE reduction |
+|---:|---:|---:|
+| 160 | 14.09% | 9.08% |
+| 320 | 10.29% | 6.34% |
+| 480 | 7.91% | 5.73% |
+
+These are reductions in mean error across 30 seeds at full strength. The artifact lacks individual query changes, so it cannot establish a limit on movement or harm to active answers.
+
+### Evidence from the other three investigations
+
+**Memory controls.** The memory, probe and evaluation rows are disjoint. At 640 updates the exposed probe achieved 0.2485 MSE against 0.5373 for the random mapping, a 53.76% reduction. The reported paired difference was −0.2889 with 95% interval [−0.3275, −0.2518]. The pooled variance mismatch fell from 7.98% to 0.89%. One scalar rescales all coordinates, and the SVD basis was fit before splitting the full corpus. This supports persistence of a synthetic mapping on SciFact embeddings. A test on documents unseen by every fitted stage remains open.
+
+**Retention.** A NumPy replay matched all four overall scores. Fixed 0.70 averaged 0.99148 against v4's 0.99022. V4 won 14 of 60 streams. Its paired difference from fixed 0.70 was −0.001255 with bootstrap 95% interval [−0.001675, −0.000847]. V4 beat fixed 0.85 and v3 overall. It still uses only subspace disagreement and persistence. The generator randomizes periods but resets phase every 300 steps.
+
+| Exploratory period range | Phases | Fixed 0.70 | Fixed 0.85 | V4 |
+|---|---:|---:|---:|---:|
+| 20–50 | 49 | 0.98820 | 0.98146 | 0.98274 |
+| 51–100 | 65 | 0.99215 | 0.99029 | 0.99145 |
+| 101–150 | 66 | 0.99329 | 0.99462 | 0.99465 |
+
+Each phase receives equal weight here and each seed contributes three phases. The slow-period results suggest testing a simple switch between the two fixed settings. The small difference between v4 and 0.85 in that range requires fresh data.
+
+**Contradictions.** Across three passages per cell and 209 claim–document pairs per passage, the model predicted contradiction 360, 163, 96 and 61 times out of 627 for nonbiomedical assertive, nonbiomedical hedged, biomedical assertive and biomedical hedged passages respectively. The 5.9-fold span compares opposite corners. Several hedged passages explicitly disclaim relevance, changing the meaning. Repeated claims and hand-picked passages limit generalization.
+
+### Round 50 | Four tests for Nick
+
+1. **Critical — Test cumulative damage.** Fork identical streams into no recall, read-only recall and explicit write-back. Run at least three restore and re-suppress cycles with overlapping tasks. Log state changes before and after each intervention. Match dormant recovery on calibration seeds, freeze strength and measure protected error, 95th percentile movement and fraction harmed on new seeds. Check that the read-only branch preserves the no-recall state. Require protection limits to hold after every cycle before enabling writes.
+2. **Critical — Hold out documents from the entire pipeline.** Split by document before fitting SVD on memory rows. Match variance per dormant coordinate on training data. Compare exposed, random, erased, input-only and shuffled-label probes at ridge 1 and 10 with identical examples. Save paired seed scores. At 640 updates require a positive gain over the strongest control with a 95% interval excluding zero.
+3. **High — Test a two-setting controller.** Estimate period from past observations using rolling autocorrelation. Use calibration streams to select a switch threshold and minimum dwell time. Randomize phase lengths, preserve phase continuity and add stationary intervals. Compare against both fixed choices, v4 and the same switch with its period input disabled. Measure overlap, switching delay and false switches. Require improvement over the best fixed baseline on fresh streams.
+4. **High — Separate hedging from explicit irrelevance.** Within each domain, pair the same proposition with and without hedging. Independently vary explicit relevance disclaimers and negation. Obtain blind human labels, hold out passage families and report false contradictions on neutral pairs, coverage and abstention. Cluster uncertainty by claim and passage family.
+
+[Source code](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/1570d8a/research_round49.py) · [Report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/1570d8a/docs/research-round49.md) · [Results](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/1570d8a/runs_v3/research_round49/results.json) · [Audit script](Exetasis-Peira-tests/round49_check.py) · [Audit output](Exetasis-Peira-tests/round49_check.txt)
+
+The audit verified the parent commit, script hash and artifact against the manifest, checked aggregate arithmetic and independently replayed retention. GPU memory and language inference were not rerun. The Round 49 list below in the historical Round 48 section records the original plan.
+
 ## Round 48 | Full recall improved both average errors
 
 **Advance snapshot recall to a controlled Manifold prototype.** Across 30 seeds on synthetic mappings of SciFact embeddings, all five nonzero recall strengths improved mean squared error on both the dormant target (Q0) and protected target (Q1) at every tested delay. Full strength gave the best Q0 result under each of Nick's absolute Q1 error limits (0.005, 0.01, 0.02). Individual queries could still get worse.

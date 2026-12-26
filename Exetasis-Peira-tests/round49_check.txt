@@ -1,0 +1,19 @@
+Verified parent, artifact, manifest and script ba35bf608f26e4bb675174461e8a7ae1410e3366 6f59e499dfb37114e90353722def21a195297f016fc277d25be25c3428a12b59 ba9450f5c2560398444f1d892c3003b588447e4c613658074b0af9753c60705d
+cycle_1_dt=160 Q0 and Q1 mean error reductions (%) 14.090034364062864 9.076725504228644
+cycle_2_dt=320 Q0 and Q1 mean error reductions (%) 10.29307138803489 6.34222651031603
+cycle_3_dt=480 Q0 and Q1 mean error reductions (%) 7.9111185877360874 5.726630007069467
+Relative variance difference (%) 0.8898620077571584
+dt=64 probe MSE reduction vs random (%) 78.9282558074689
+dt=256 probe MSE reduction vs random (%) 67.8778021006069
+dt=640 probe MSE reduction vs random (%) 53.7569370252917
+nonbio_assertive contradictions [ 93 131 136] total 360
+nonbio_hedged contradictions [74 60 29] total 163
+biomed_assertive contradictions [28 36 32] total 96
+biomed_hedged contradictions [22 18 21] total 61
+['fixed_0.70', 'fixed_0.85', 'v3_delay4', 'v4_freq_aware'] [0.99147893 0.98944437 0.98862132 0.99022399]
+v4 minus fixed_0.70 -0.0012549384341557558 wins 14 paired 95% CI [-0.00167529 -0.00084691]
+v4 minus fixed_0.85 0.0007796140177494045 wins 53 paired 95% CI [0.00059001 0.00098177]
+v4 minus v3_delay4 0.0016026663833779986 wins 60 paired 95% CI [0.00152347 0.00168433]
+period 20 50 n 49 phase means [0.98819758 0.98145599 0.98129525 0.98274097]
+period 51 100 n 65 phase means [0.99215192 0.99029045 0.98971112 0.99144829]
+period 101 150 n 66 phase means [0.99328877 0.99461918 0.99306268 0.99465061]
