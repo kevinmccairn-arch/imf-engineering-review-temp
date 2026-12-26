@@ -1,5 +1,63 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 52 | Adaptive composition holds up on mixed paths
+
+**Prototype the geometry selector for known paths. Keep persistent memory writes experimental.** All four pinned NumPy functions reproduced the published results within numerical tolerance, excluding timing. The tests below extend Nick's synthetic experiments. They have no bearing on whether a system can discover a valid path or verify a real claim on its own.
+
+### 1. Consolidation depends on the reliability of the evidence signal
+
+The generator sets `ev_ok = False` whenever it generates persistent misinformation. This gives the gate perfect knowledge of that category. The policies share a step size of 0.002 but accept different numbers of writes. They are separate matrices. The experiment does not yet simulate transfers between memory tiers.
+
+In the audit I preserved the 100,000-event stream and independently allowed a fraction of otherwise blocked writes. Higher cosine with the false target means stronger alignment with the wrong answer.
+
+| False acceptance probability | Accepted writes | Rare true cosine | False-target cosine |
+|---:|---:|---:|---:|
+| 0% | 2,016 | 0.881 | −0.042 |
+| 1% | 2,236 | 0.874 | 0.278 |
+| 5% | 3,047 | 0.819 | 0.808 |
+| 10% | 4,000 | 0.713 | 0.920 |
+| 100% | 21,990 | 0.072 | 0.969 |
+
+At 5%, rare recall still looks good while false associations are strongly aligned. Track both metrics. This single-stream sensitivity test gives no universal error threshold.
+
+### 2. Smaller updates protected the old task better at similar new-task error
+
+I scaled the ordinary update by a single number. Along this line the mean squared error on new task B is quadratic in step size. I solved for the step matching each projected method's mean B error on Nick's data, separately for compatible and contradictory cases. I froze these values and tested 60 fresh pairs per regime with 128 fresh evaluation keys per pair.
+
+| Contradictory tasks | Old A MSE, projection | Old A MSE, smaller step | New B MSE, projection | New B MSE, smaller step |
+|---|---:|---:|---:|---:|
+| β = 0.50 | 0.04500 | 0.03744 | 0.05942 | 0.05940 |
+| β = 0.75 | 0.02622 | 0.01327 | 0.10375 | 0.10371 |
+| β = 1.00 | 0.01994 | 0.00134 | 0.16058 | 0.16049 |
+
+The smaller step reduced A error at all four nonzero protection settings in both regimes. At full protection on contradictory tasks the difference was about 14.9-fold. The two tasks share inputs and the benchmark scores the full output. A correction outside the protected subspace can still increase full-output error. The scalar calibration uses the known regime, so an online controller still needs testing.
+
+### 3. Effective dimension predicts the ordering on this capacity grid
+
+I repeated the noisy capacity sweep with 30 new seeds. At noise 0.15 and normalized MSE limit 0.15, median correlations were 0.963 at d=64 and 0.971 at d=128. Each correlation uses four correlation settings from one covariance family. The load increments are d/8. These results support a useful trend, with prediction on unfamiliar covariance structures still open.
+
+### 4. One-hop model selection transferred to mixed compositions
+
+Nick's selector chose the expected family for 46 of 48 relations using a single 32/8 fit-validation split. I alternated orthogonal, scaled-orthogonal and anisotropic relations within each supplied 16-hop path over 30 fresh seeds. To account for shrinking targets I divided mean endpoint L2 error by mean target norm within each run.
+
+| Model | Mean relative endpoint error |
+|---|---:|
+| Orthogonal | 1.2615 |
+| Scaled orthogonal | 0.4910 |
+| Linear | 0.1666 |
+| Adaptive | **0.1219** |
+
+Adaptive selection beat linear on 30 of 30 paths, reducing mean relative error by 26.8%. Every path used the same family order. This tests execution of a supplied sequence on unseen vectors.
+
+### Round 53 | Research priorities for Nick
+
+1. **Test imperfect corroboration.** Hide generator flags from the policy. Vary independent sources, copied reports, false acceptance and rejection, and delayed corrections. Equalize accepted writes and storage. Report rare recall, false alignment, abstention and correction time over multiple seeds. Require improvement over consistency alone on both recall and false alignment.
+2. **Find where projection earns its cost.** Compare a single calibrated scalar, partial projection and separate context routing without regime labels. Vary input overlap independently of output overlap. Score full-output and protected-subspace error separately. Require a paired advantage over the scalar at matched new-task error on held-out tasks.
+3. **Test capacity prediction outside the fitted family.** Fit on the current correlation model and predict on block and low-rank-plus-noise covariances with matched effective dimension. Refine loads to single increments near the boundary. Compare held-out prediction error with dimension and noise alone.
+4. **Move from path execution to path selection.** Randomize family order, introduce competing routes, missing edges and valid many-to-one maps. Freeze the selector before evaluation. Score route choice, endpoint accuracy given a correct route and abstention on impossible queries separately.
+
+[Pinned source](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/6d9e2cb/research_round52.py) · [Report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/6d9e2cb/docs/research-round52.md) · [Results](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/6d9e2cb/runs_v3/research_round52/results.json) · [Audit and extensions](Exetasis-Peira-tests/round52_check.py) · [Output](Exetasis-Peira-tests/round52_check.txt)
+
 ## Round 51 | What the four memory experiments establish
 
 **All four numerical experiments reproduced. Prioritize reliable consolidation and the cost of protecting existing knowledge.** The audit checked the parent, source and result hashes, then ran the four pinned NumPy functions locally. All reported non-timing fields matched within tolerance. The additional tests below reuse Nick's seeds and are exploratory. These are separate synthetic experiments. The Round 50 question of restoring suppressed knowledge without fresh labels remains open.

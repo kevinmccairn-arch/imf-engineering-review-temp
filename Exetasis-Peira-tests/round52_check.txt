@@ -1,0 +1,37 @@
+Verified parent, script and artifact 7ffb98b1583fac34e0dc7c509e12bfde586eaab699fb4b043cb485209d1ca8ba
+Q1_evidence_consolidation matched excluding runtime
+Q2_stability_plasticity_pareto matched excluding runtime
+Q3_noisy_capacity_boundaries matched excluding runtime
+Q4_adaptive_compositional_geometry matched excluding runtime
+false acceptance 0 writes 2016 rare cosine 0.8811317952509402 false alignment -0.04247792498299621
+false acceptance 0.01 writes 2236 rare cosine 0.8744385021880706 false alignment 0.2781227564006341
+false acceptance 0.05 writes 3047 rare cosine 0.819179649944585 false alignment 0.8082987068107236
+false acceptance 0.1 writes 4000 rare cosine 0.7133173534308858 false alignment 0.920485475591773
+false acceptance 1.0 writes 21990 rare cosine 0.07206410545082137 false alignment 0.9688513909338685
+contradictory beta=0.00 B 0.007737222545523193 step 0.9999999999999988 A projected vs scalar 0.11785320744204199 0.11785320744204178
+contradictory beta=0.25 B 0.026432807882297262 step 0.7825351426667642 A projected vs scalar 0.07492477450623926 0.0721813106872472
+contradictory beta=0.50 B 0.057388387222417556 step 0.558223781027816 A projected vs scalar 0.04425633557378273 0.036742909269798
+contradictory beta=0.75 B 0.10060396056588407 step 0.3320376896597443 A projected vs scalar 0.02584789064467245 0.013009600094805117
+contradictory beta=1.00 B 0.15607952791269683 step 0.10508141833950815 A projected vs scalar 0.019699439718908387 0.0013083191502691728
+compatible beta=0.00 B 0.0026209166569550343 step 1.0000000000000009 A projected vs scalar 0.039941141109608246 0.03994114110960834
+compatible beta=0.25 B 0.006466083044278213 step 0.8537340342487336 A projected vs scalar 0.031108271048694562 0.029114774464815297
+compatible beta=0.50 B 0.01283309966915283 step 0.6891903730002901 A projected vs scalar 0.024797251225332335 0.0189768731558953
+compatible beta=0.75 B 0.02172196653157888 step 0.5185002093223179 A projected vs scalar 0.021008081639521527 0.010744283486749537
+compatible beta=1.00 B 0.03313268363155638 step 0.3451117160401496 A projected vs scalar 0.019740762291262166 0.004762882102347829
+d 64 correlation 30 seeds min median max [0.89664723 0.9633647  0.99749592]
+d 128 correlation 30 seeds min median max [0.94216552 0.97099322 0.98948434]
+mixed 16-hop mean relative L2 orth 1.2615265116425625
+mixed 16-hop mean relative L2 sorth 0.49097001783409866
+mixed 16-hop mean relative L2 lin 0.16661043232774062
+mixed 16-hop mean relative L2 adapt 0.12194411272388116
+adaptive wins vs linear 30 /30
+fresh contradictory beta=0.00 projected {'mse_a': 0.1200453909656203, 'mse_b': 0.008247004329259571} scalar {'mse_a': 0.12004539096562, 'mse_b': 0.00824700432925965}
+fresh contradictory beta=0.25 projected {'mse_a': 0.07627492253422317, 'mse_b': 0.027587254485735728} scalar {'mse_a': 0.0735358926740668, 'mse_b': 0.027578533374371113}
+fresh contradictory beta=0.50 projected {'mse_a': 0.044999935276821196, 'mse_b': 0.05942298581620701} scalar {'mse_a': 0.03744367762653898, 'mse_b': 0.05940023634883982}
+fresh contradictory beta=0.75 projected {'mse_a': 0.02622042919341434, 'mse_b': 0.10375419832067344} scalar {'mse_a': 0.013267188690365113, 'mse_b': 0.10370527039326474}
+fresh contradictory beta=1.00 projected {'mse_a': 0.01993640428400263, 'mse_b': 0.160580891999135} scalar {'mse_a': 0.0013393260623253992, 'mse_b': 0.16049211527001067}
+fresh compatible beta=0.00 projected {'mse_a': 0.03838130002084631, 'mse_b': 0.00264144672464745} scalar {'mse_a': 0.038381300020846394, 'mse_b': 0.0026414467246474323}
+fresh compatible beta=0.25 projected {'mse_a': 0.02991322621996815, 'mse_b': 0.006383775915342941} scalar {'mse_a': 0.02798063932144816, 'mse_b': 0.006401927069644841}
+fresh compatible beta=0.50 projected {'mse_a': 0.023861202597991054, 'mse_b': 0.01254215528493951} scalar {'mse_a': 0.018240737532226166, 'mse_b': 0.012592771595412928}
+fresh compatible beta=0.75 projected {'mse_a': 0.02022522915491503, 'mse_b': 0.02111658483343715} scalar {'mse_a': 0.010330493851126348, 'mse_b': 0.021208364737113426}
+fresh compatible beta=1.00 projected {'mse_a': 0.019005305890740086, 'mse_b': 0.032107064560835875} scalar {'mse_a': 0.004582156427810077, 'mse_b': 0.03224711032543588}
