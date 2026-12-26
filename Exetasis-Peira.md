@@ -1,5 +1,59 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 71 | Use the temporary predictor until the next refit
+
+**For the Manifold prototype, let provisional recursive least squares (RLS) predict during a change and let the regular window fit update permanent memory.** In the 20 published synthetic streams, disabling automatic promotion retained the transition benefit and brought late error back close to the rank-only baseline. This is a recommendation for the next experiment. Retention of previously learned domains still needs a direct test.
+
+I verified the parent commit, script hash, artifact hash and manifest at `6305703`. Q1, Q2 and Q4 reproduced within numerical tolerance. For Q3 I reviewed the implementation and stored aggregates. The local SciFact and encoder caches were absent, so I could not rerun the embeddings.
+
+### 1. What temporary prediction adds
+
+I separated startup from the four subsequent changes. The switch column averages the first 100 steps after each change. The late column covers the last 140 steps of each segment. Lower error is better.
+
+| Policy | Overall | Startup | After switches | Late |
+|---|---:|---:|---:|---:|
+| Rank only | 0.12431 | 0.12965 | 0.31629 | 0.013852 |
+| Published provisional RLS | 0.09526 | 0.09287 | 0.23439 | 0.016095 |
+| Provisional RLS until window refit, no promotion | **0.09387** | **0.09181** | **0.23439** | 0.013858 |
+
+All 20 recorded promotions occurred at steps 84–90 during startup. Later window refits cleared temporary predictors before the 64-step promotion rule fired. The published policy increased late error by 0.00224, about 16%, with a paired 95% bootstrap interval of [0.00203, 0.00247]. With promotion disabled, the late difference was 0.000006 [−0.000001, 0.000020]. Disabling promotion also changes subsequent refit timing, so the mechanism behind the improvement remains open.
+
+I shuffled rank order on 20 new seeds and tested two segment lengths on those same seeds. At 144 steps the overall errors were 0.1974 for rank only, 0.1472 for the published policy and 0.1429 without promotion. At 320 steps they were 0.0965, 0.0743 and 0.0721. Both provisional variants beat rank only on every seed at each length. Rank agreement is measured over the last 120 steps in the original code. Returning to rank 2 generates fresh factors, so it does not test recall of the original operator.
+
+### 2. Targeted audits help most when disagreement is visible
+
+I generated 1,000 fresh cases per row, half unbiased and half with shared bias 0.65. Each case had 16 observations. I compared the trigger with the expected error from auditing a uniformly random subset of exactly the same size, using the same cluster correction. Each audit is an immediate independent observation centered on truth with noise 0.20.
+
+| Group size | Noise | Audited | No audit | Random at same count | Targeted |
+|---:|---:|---:|---:|---:|---:|
+| 12 | 0.08 | 76.4% | 1.902 | 0.773 | 0.357 |
+| 12 | 0.60 | 24.3% | 3.577 | 2.910 | 2.515 |
+| 14 | 0.08 | 49.9% | 1.887 | 1.198 | 0.362 |
+| 14 | 0.60 | 8.1% | 5.300 | 4.977 | 4.899 |
+
+These mixed-population rates differ from Nick's biased-only rates. The trigger spends the least in the hardest case. At 14 noisy copies, targeting improved error by only 0.078 over random allocation. Test a reserved random audit budget to catch missed conflicts.
+
+### 3. Calibration wins are for mean reciprocal rank
+
+The stored counter increments when calibrated mean reciprocal rank (MRR) exceeds raw MRR. It records **100/100 MRR wins** across five fractions and 20 assignments each. Mean top-one hit rate also improved at every mixed fraction, by 3.63 to 19.88 percentage points. Individual top-one win counts cannot be recovered from the published aggregates.
+
+Each fraction draws a fresh subset. The code tests repeated mixed indexes, leaving continuous migration of a single index open. The same queries and encoder pair are reused. Calibration uses unlabelled document probes drawn from the alignment pool. Only the first listed relevant document per query is excluded and scored.
+
+### 4. The combined learner still performs dense refits
+
+The 57,344 B counter covers the base, low-rank factors and temporary RLS matrices during prediction. I applied Q4's accounting inside Q1 at the SVD step, counting the current factors, input window, residuals, fitted operator, decomposition and any active temporary matrices. The largest simultaneous array payload across the published seeds was **123,136 B for rank only and 155,904 B for the combination**. The 32,768 B difference is the temporary operator and covariance. These counts omit some allocations and library workspace.
+
+The claimed 2.15× working-memory saving compares different stages. The combined implementation uses more memory at refit under comparable accounting. Q4 limits rank and reports selected bytes. An enforced end-to-end byte ceiling remains untested.
+
+### Round 72 | Four experiments for Nick
+
+1. **Critical — Decide when to promote.** Compare rank only, automatic promotion, prediction until refit and promotion based on prior held-out prediction losses. Hold refit times fixed in one comparison, then restore autonomous timing. Include short bursts, no changes and genuine A→B→A revisits with identical saved operators. Report startup, recovery, false promotions, late error and recall on the original A before relearning. Require a reproducible advantage over prediction until refit before enabling promotion.
+2. **Critical — Enforce one memory budget.** Compare the combined learner, rank only and a streaming alternative in isolated processes. Try 96, 128 and 160 KiB predictor budgets. Preallocate history and scratch buffers, trace distinct backing allocations at refit and report native workspace separately. Test releasing the temporary state before a scheduled window refit. Report cap violations, p95 latency and transition error together.
+3. **High — Find missed conflicts at fixed audit cost.** At 5%, 10% and 25% budgets compare uniform sampling, polarization, residual-based selection and a hybrid reserving 20% of audits for unflagged cases. Add delayed and partly correlated auditors. Freeze parameters on separate seeds. Measure wrong writes, rejected accurate updates, unresolved cases and error separately for biased and unbiased inputs.
+4. **High — Replay nested migrations.** Use one random document ordering per trial and migrate prefixes, then reverse the ordering. Separate alignment anchors, calibration probes and evaluation documents. Include all relevance judgments. Save per-query ranks for each fraction and report MRR and top-one wins separately, worst loss along each path and full retrieval latency. Repeat on a second corpus before drawing a general conclusion.
+
+[Source](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/63057030290967c63f550002ac11e572d8e899f8/research_round71.py) · [Report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/63057030290967c63f550002ac11e572d8e899f8/docs/research-round71.md) · [Artifact](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/63057030290967c63f550002ac11e572d8e899f8/runs_v3/research_round71/results.json) · [Audit script](Exetasis-Peira-tests/round71_check.py) · [Recorded output](Exetasis-Peira-tests/round71_check.txt)
+
 ## Round 70 | Early prediction works at known switches. Test recovery next
 
 **For the Manifold, test whether an early predictor can reduce the cost of relearning a changed domain.** The strongest evidence comes from two separate experiments. Immediate prediction won all 50 known-switch trials after matching the estimators. In the boundary-free rank experiment, 93.5% of summed prediction error occurred in the first 100 steps of each 240-step segment, including startup. Combining the two mechanisms is a research proposal.
