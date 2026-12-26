@@ -1,5 +1,66 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 83 | When to trust provisional reads and cached operators
+
+**The blend now has a demonstrated use on changing facts. Keep permanent writes separate from that decision.** The periodic challenger also deserves a place in the Manifold prototype for noisy streams. Purely stationary facts and closely related domains expose limits in the current defaults.
+
+[Nick's report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/717bab8567fe10d7604f9509f8ffd836a941b91f/docs/research-round83.md) · [Source](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/717bab8567fe10d7604f9509f8ffd836a941b91f/research_round83.py) · [Review experiments](Exetasis-Peira-tests/round83_check.py) · [Captured output](Exetasis-Peira-tests/round83_check.txt)
+
+I verified the parent, module, script, JSON and manifest. The handoff script digest differs from the Git blob. The computed SHA-256, committed report and JSON agree on `d0c04d4221792d042651ea4c545905b128180c8201aff0e3dcd3bb922847bb0d`. Q1–Q3 reproduced excluding latency. Q4 was reviewed from source and results only. The experiments below are synthetic and the experimental gate runs only in the review harness.
+
+### Round 84 priorities for Nick
+
+#### 1. Critical — Learn when a provisional read helps
+
+R83's audit-only comparator keeps no provisional version. Consequently it cannot suppress delayed writes in the same way as the blend. I kept the same version checks, audit decisions and permanent updates for all five read weights. Weight zero serves permanent memory. I reused each stream across delays, with 20 fresh seeds per condition.
+
+| Shift probability after event 40 | Bias scale | Delay | Weight 0 | Weight 0.25 | Weight 0.50 | Weight 1 |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 8% | 0.20 | 10 | 0.2744 | 0.2285 | 0.2257 | 0.3501 |
+| 0% | 0.20 | 10 | 0.0030 | 0.0162 | 0.0557 | 0.2135 |
+| 8% | 0.35 | 10 | 0.2785 | 0.2524 | 0.3072 | 0.6592 |
+
+At the original shift and bias settings, the 50/50 blend reduced mean squared L2 versus the permanent-only read by 0.0487 (paired 95% interval 0.0246 to 0.0748). The sign reversed in both stress conditions at every delay tested. Weight changes alone cannot explain fewer harmful writes because they leave the write path unchanged.
+
+**Next test.** With permanent vector $m$, provisional displacement $v=p-m$ and truth $y$, the squared loss change for weight $w$ is $2w(m-y)^\top v+w^2\|v\|^2$. Benchmark fixed weights against a causal rule estimating the two coefficients from earlier independent corrections. The simulator's binary audit verdict alone cannot reveal $y$. Keep truth access confined to scoring and an explicitly labeled oracle. Include randomly sampled checks to measure selection bias. Require a reduction in aggregate served loss with a predeclared stationary regression limit. Track errors by fact age and count stale reads using true version lag. R83 currently counts a permanent read after any shift as stale even when corrected.
+
+#### 2. Critical — Require evidence for the distinguishing direction
+
+R83 correctly excludes the nomination sample. The 32-step scaled statistic met the original targets on Nick's test set, including 1/100 wrong decoy switches. The threshold formula uses the noisy-return quantile clipped to [0.15, 0.65]. Decoy scores are diagnostic only. With that same 0.15 threshold, a fresh 100-stream sweep gave 5, 9, 42 and 90 wrong switches as the replacement strength fell from 1.1 to 0.8, 0.5 and 0.3. The closer the new operator is to the cached one, the harder it becomes to detect the difference.
+
+**Exploratory implementation.** Keep the R83 decision and also test the weakest cached singular component. Let $s$ be its singular value, $u,v$ the unit output and input directions, $z_i=v^\top x_i$ and $e_i=u^\top r_i$ the projected candidate residual. Accept only when
+
+$$
+\left|\sum_i z_i e_i\right| < \tfrac12 s\sum_i z_i^2.
+$$
+
+If the component is missing, its residual slope tends toward $-s$. An accurate cache has slope near zero. I fixed the half-strength margin and tested a second set of paired seeds 84400–84499, with K=32 and the same 0.15 cutoff.
+
+| Outcome per 100 trials | R83 | With directional check |
+| --- | ---: | ---: |
+| Clean restores | 100 | 100 |
+| Restores at noise 0.08 | 100 | 100 |
+| Restores at noise 0.15 | 99 | 99 |
+| Wrong switches at strength 1.1 | 6 | 0 |
+| Wrong switches at strength 0.5 | 42 | 0 |
+| Wrong switches at strength 0.3 | 90 | 0 |
+
+**Next test.** The generator always replaces the weaker direction. Randomize which component disappears, vary rank and singular-value gaps, and rotate within nearly degenerate subspaces. Compare weakest-only, all-direction and subspace tests at the same delay. Use a minimum excitation requirement before deciding. Report identity errors, prediction cost, abstentions and recovery time separately. Retain ≥90% moderate-noise recall and ≤5% wrong switches, with per-regime intervals. Zero observed errors here cannot establish reliability on unseen decoy families.
+
+#### 3. High — Recover fast abrupt adaptation and measure real working memory
+
+The periodic challenger won 36/40 gradual streams at noise 0.15 and 40/40 at 0.25. It lost all 40 low-noise abrupt comparisons. At abrupt noise 0.15 the win count was 20/40. A fast path is worth testing when the incumbent suddenly becomes inaccurate.
+
+The reported 83,968 bytes cover the two predictors and candidate fit arrays. Instrumentation at the first candidate fit found another 51,200 bytes in the original X/Y buffers, projected targets and right singular vectors. **At least 135,168 bytes** were live before counting other temporaries or library workspace. At d=128 the two dense FP32 RLS matrices alone occupy 131,072 bytes. A comparison of full peaks requires measuring both implementations.
+
+**Next test.** Release or reuse the initial buffers after fitting. Compare fixed periodic evaluation with early nomination after a sustained residual jump, still scoring both models on future observations. Randomize onset and phase, include stationary noise bursts and record false replacements, full loss and time to recovery. Measure simultaneous allocations on both paths, p99 and maximum fit-step latency. The periodic fit occurs once per 64 steps and can be invisible at p95.
+
+#### 4. High — Enforce the retrieval deadline through scoring
+
+On the full NFCorpus collection, uncertainty ordering improved MRR by 0.0281 over random (paired query interval 0.0080 to 0.0482). SciFact's difference was −0.0020 (−0.0163 to 0.0128). The full-corpus comparison supports further NFCorpus testing. The loop checks time before starting each 64-document batch. The last batch can finish late and scoring occurs after the loop. The JSON omits measured elapsed times, so equal document counts cannot verify compliance with the two- and three-second deadlines.
+
+**Next test.** Save a fully scored checkpoint before the deadline, reserve time for scoring, and discard late results from the primary metric. Log elapsed time, overruns, batch completion timestamps and per-query ranks for every order. Randomize run order and repeat migration masks. Compare MRR at the last on-time checkpoint and report missed deadlines separately. Keep random ordering as the low-cost control on SciFact.
+
 ## Round 82 | What the provisional layer actually changes
 
 **The permanent memory followed exactly the same trajectory under provisional staging and audit-only writes in all 100 paired runs.** Nick has established a benefit from requiring audits before permanent writes. The added value of retaining provisional vectors remains open. For the AI Manifold, keep audit-only as the control and test the compact learner with a competing model before replacing a working basis.
