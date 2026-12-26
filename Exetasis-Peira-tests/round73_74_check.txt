@@ -1,0 +1,54 @@
+73 verified parent, script, result and manifest ae06987b4809344595d65beca7988c1b41335ae96464ddb3100ddbc074002ddd
+73 Q12_autonomous_promotion_and_memory matched deterministic fields
+73 Q3_noise_aware_audit matched deterministic fields
+Migration artifact only, no encoder rerun
+0.0 0 0 [61, 61]
+0.25 276 0 [49, 56]
+0.5 552 0 [37, 53]
+0.75 827 0 [18, 40]
+1.0 1103 0 [35, 35]
+74 verified parent, script, result and manifest e5ce5ad203f6d0e7f98977e77e23cbec1cbbadabe2e5b2b5fff3e77968b68f2f
+74 Q12_adaptive_forgetting_and_lru_cache matched deterministic fields
+Local scaling {'d': 64, 'dense_bytes': 32768, 'diag_bytes': 16640, 'bytes_ratio_dense_over_diag': 1.9692307692307693, 'dense_err': 0.10637822390417569, 'diag_err': 0.19767543440684676, 'dense_us_per_step': 18.77687500382308, 'diag_us_per_step': 15.95937501406297, 'speedup_diag_vs_dense': 1.1765420003776716}
+Local scaling {'d': 128, 'dense_bytes': 131072, 'diag_bytes': 66048, 'bytes_ratio_dense_over_diag': 1.9844961240310077, 'dense_err': 0.14078109683468937, 'diag_err': 0.18172203325666486, 'dense_us_per_step': 26.087500009452924, 'diag_us_per_step': 19.393749971641228, 'speedup_diag_vs_dense': 1.3451498574334373}
+Local scaling {'d': 256, 'dense_bytes': 524288, 'diag_bytes': 263168, 'bytes_ratio_dense_over_diag': 1.9922178988326849, 'dense_err': 0.1415359888225794, 'diag_err': 0.14826378570869564, 'dense_us_per_step': 58.294375048717484, 'diag_us_per_step': 40.20999986096285, 'speedup_diag_vs_dense': 1.4497482031904088}
+Local scaling {'d': 384, 'dense_bytes': 1179648, 'diag_bytes': 591360, 'bytes_ratio_dense_over_diag': 1.9948051948051948, 'dense_err': 0.124897436844185, 'diag_err': 0.12732247775420547, 'dense_us_per_step': 119.22249977942556, 'diag_us_per_step': 67.23437509208452, 'speedup_diag_vs_dense': 1.7732372706095336}
+74 Q3_scaling_provisional_d64_to_384 matched deterministic fields
+74 Q4_causal_online_audit_queue matched deterministic fields
+R73 extra named arrays included 84032
+short_domains False False overall/final segment 0.11718084374054645 0.06632083054437923 runs with hit 0 hits 0 trace<.35 / total 0 99
+short_domains True False overall/final segment 0.11583813133323564 0.06615032939356752 runs with hit 0 hits 0 trace<.35 / total 0 99
+short_domains True True overall/final segment 0.11595117539959028 0.06671554972534068 runs with hit 2 hits 2 trace<.35 / total 0 99
+Adaptive wins vs fixed 19
+long_domains False False overall/final segment 0.057102056293767724 0.03729379715950927 runs with hit 0 hits 0 trace<.35 / total 0 100
+long_domains True False overall/final segment 0.05616032006609021 0.03709871406453506 runs with hit 0 hits 0 trace<.35 / total 0 100
+long_domains True True overall/final segment 0.05631114094442455 0.037852818456206784 runs with hit 5 hits 5 trace<.35 / total 0 100
+Adaptive wins vs fixed 20
+gradual_drift False False overall/final segment 0.1217936285394244 0.14165789705212228 runs with hit 0 hits 0 trace<.35 / total 0 120
+gradual_drift True False overall/final segment 0.12025637387668248 0.12484818177646957 runs with hit 0 hits 0 trace<.35 / total 0 120
+gradual_drift True True overall/final segment 0.12025637387668248 0.12484818177646957 runs with hit 0 hits 0 trace<.35 / total 0 120
+Adaptive wins vs fixed 15
+historical_recall False False overall/final segment 0.05695138835906982 0.03654045748601978 runs with hit 0 hits 0 trace<.35 / total 0 100
+historical_recall True False overall/final segment 0.05602782303737088 0.036436228920938445 runs with hit 0 hits 0 trace<.35 / total 0 100
+historical_recall True True overall/final segment 0.05140165567357326 0.013305392101950322 runs with hit 20 hits 20 trace<.35 / total 0 80
+hit offsets [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 0, 1, 0] first return error 0.4529383711516857 next 15 0.024761408334597945
+Adaptive wins vs fixed 20
+No cache first return and next 15 0.4529383711516857 0.13248367770885427
+Cache delta CI [-0.02348034 -0.02275331]
+shuffle False 0.25 used/caught/precision, random/online/offline, gain fraction 47.3 47.3 1.0 3.733089235579293 2.626940728228438 2.5648649294173596 0.9468631165405031
+shuffle False 0.6 used/caught/precision, random/online/offline, gain fraction 48.0 47.13333333333333 0.9819444444444444 4.006283855954368 2.9286109315874023 2.8588411479292963 0.939195409783735
+shuffle True 0.25 used/caught/precision, random/online/offline, gain fraction 46.2 44.666666666666664 0.9668109668109667 3.733089235579293 2.787262236094064 2.56486492941736 0.8096279066411785
+shuffle True 0.6 used/caught/precision, random/online/offline, gain fraction 46.36666666666667 43.86666666666667 0.9460819554277499 4.006283855954368 3.0983131875167995 2.8588411479292963 0.7912993494902486
+Scaling steps 160 64 mean dense/diag, last 40 dense/diag 0.10637822390417569 0.19767543440684676 0.014041452948004008 0.11468397062271833
+Scaling steps 160 128 mean dense/diag, last 40 dense/diag 0.14078109683468937 0.18172203325666486 0.04452216094359755 0.1452803099527955
+Scaling steps 160 256 mean dense/diag, last 40 dense/diag 0.1415359888225794 0.14826378570869564 0.11252209991216659 0.1278398315422237
+Scaling steps 160 384 mean dense/diag, last 40 dense/diag 0.124897436844185 0.12732247775420547 0.10505044469609856 0.11263234931975603
+Scaling steps 4*d 64 mean dense/diag, last 40 dense/diag 0.07088969175310922 0.14990800972736906 0.01152136386372149 0.057509313151240346
+Scaling steps 4*d 128 mean dense/diag, last 40 dense/diag 0.05353308944722812 0.10596589713168214 0.011683051963336766 0.036475655157119036
+Scaling steps 4*d 256 mean dense/diag, last 40 dense/diag 0.04068624245610408 0.07669644011366472 0.011578424600884318 0.02981916693970561
+Scaling steps 4*d 384 mean dense/diag, last 40 dense/diag 0.0353477383741847 0.06260326079791412 0.011735331546515227 0.024498472176492214
+R73 short_domains count, trigger times, trace/d min, median, max 100 [112.] [1.14334846 1.26542592 1.40852046]
+R73 long_domains count, trigger times, trace/d min, median, max 100 [112.] [1.18535209 1.26984775 1.40870881]
+R73 gradual_drift count, trigger times, trace/d min, median, max 121 [112.] [1.18535209 1.2708807  1.4204874 ]
+R73 historical_recall count, trigger times, trace/d min, median, max 100 [112.] [1.18535209 1.26984775 1.40870881]
+Unit-norm bound at cap 0.5631819781766984

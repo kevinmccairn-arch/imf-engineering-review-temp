@@ -1,5 +1,76 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Rounds 73–74 | The promotion threshold cannot fire before the timeout
+
+**Keep the historical cache in the Manifold prototype, and treat promotion as a fixed-time policy until the trigger is repaired.** In a causal replay the cache reduced mean error on the returning domain from 0.03644 to 0.01331. Its benefit starts after observing the first evidence of a return.
+
+I verified both parent links, scripts, result digests and manifests. The NumPy experiments reproduced within tolerance, excluding machine-dependent timing. I reviewed the Round 73 SciFact source and artifact without regenerating embeddings because the local model and corpus caches were absent. Round 74 covered directions 1, 2, 3 and 5. **Direction 4, external validation on a second corpus and third encoder, remains open.**
+
+### 1. What the trace actually measures
+
+For the trace policy, $P_0=100I$ and each input has unit norm. Write $A_n=P_n^{-1}$. With forgetting $0<\lambda_t\le1$, the RLS update gives $A_t=\lambda_t A_{t-1}+x_t x_t^T$. Therefore $\mathrm{tr}(A_n)\le0.01d+n$. Applying the arithmetic–harmonic mean inequality to its eigenvalues gives
+
+$$
+\frac{\mathrm{tr}(P_n)}d \ge \frac{d}{\mathrm{tr}(A_n)} \ge \frac{1}{0.01+n/d}.
+$$
+
+At $d=64$ the trigger step and 112 further updates give at most 113 samples. Even ideally distributed inputs give a lower bound of **0.563**, above the required 0.35. At least 183 samples would be necessary with unit inputs. Forgetting cannot improve that bound. The 68-step minimum and 112-step maximum still control eligibility.
+
+All 421 Round 73 trace-policy promotions occurred at the 112-step cap. The smallest observed trace per dimension was 1.143. Round 74's adaptive uncached policy also had zero threshold crossings in 419 promotions. Its gradual-drift mean improved from 0.12179 to 0.12026, winning 15/20 seeds and remaining above the proposed 0.06 target. The generator interpolates for 100 steps and then holds steady for 100. Test uninterrupted drift separately.
+
+### 2. Recall survives causal scoring
+
+The original code computes a prediction, observes the target, selects a cache entry using that target and then replaces the error at the same step. I kept the original error and allowed the selection to affect future steps only. Both comparisons use adaptive forgetting.
+
+| Return interval | No cache | Causally scored cache |
+|---|---:|---:|
+| First prediction | 0.45294 | 0.45294 |
+| Next 15 predictions | 0.13248 | 0.02476 |
+| Entire 240-step return | 0.03644 | 0.01331 |
+
+All 20 return runs selected a cached predictor at offset 0 or 1. The paired 95% bootstrap interval for the return-segment error difference was [−0.02348, −0.02275]. The corrected improvement is **2.74×**. A cache selection also occurred in 2/20 short and 5/20 long runs without true revisits. Those are counts per run. The stored mean for long runs is 0.25. Track entry identity, incorrect recalls and recovery cost before treating hits as successful identification.
+
+### 3. Memory and convergence
+
+The block iteration reproduces the fixed-96 result efficiently. Its Round 73 counter omits the live Z, W and last QR triangular output. Including those arrays raised the observed lower bound from 74,816 to **84,032 B** on long domains. This still excludes solver workspace. Measure the full SVD path with the same accounting before claiming a percentage saving.
+
+At dimension 384, diagonal covariance reduces the two model arrays from 1,179,648 to 591,360 B. The predictor F remains dense, giving quadratic storage. The diagonal method also uses a different initialization, damping and floor. I extended the single synthetic draw at each dimension from 160 to four times the dimension in observations.
+
+| Dimension 384 | Dense error | Diagonal error |
+|---|---:|---:|
+| Mean over 160 steps | 0.12490 | 0.12732 |
+| Mean over 1,536 steps | 0.03535 | 0.06260 |
+| Last 40 of 1,536 | 0.01174 | 0.02450 |
+
+The short run obscures a later accuracy gap. This benchmark uses synthetic rank-8 operators with the same dimension as the encoders. Real embedding transfer is a separate task.
+
+### 4. The audit queue is causal and sensitive to order
+
+Round 73 combines normalized ranks with weights 0.65 and 0.35. Round 74 uses raw polarization and dispersion with weights 0.65 and 0.08. Its offline reference ranks that same raw score. It has access to the whole batch but does not optimize the actual reduction in error.
+
+I replayed 30 fresh 200-item batches per noise setting in their original alternating order and after shuffling identical items. The gain fraction is (random error − online error) / (random error − offline error), using mean errors at the published nominal budget. Online spending averaged 46–48 of the 50 available audits.
+
+| Clean noise | Alternating precision | Shuffled precision | Alternating gain fraction | Shuffled gain fraction |
+|---|---:|---:|---:|---:|
+| 0.25 | 100.0% | 96.7% | 94.7% | 81.0% |
+| 0.60 | 98.2% | 94.6% | 93.9% | 79.1% |
+
+The initial zero threshold and one token every four arrivals favor the alternating sequence. Precision measures the share of audited cases that are biased. It does not measure the share of all biased cases detected.
+
+### 5. Cumulative migration is implemented
+
+Round 73 uses one permutation and increasing prefixes. All five snapshots report zero reversions. At 75% migration the stored first-hit count improved from 18 to 40 of 80 queries. The 40 probes still come from the 512 fit documents, the search index contains fit documents, and scoring uses the first listed relevant document. One SciFact ordering leaves corpus and model transfer open.
+
+### Round 75 | Priorities for Nick
+
+1. **Critical — Establish genuine adaptive promotion.** Add a feasibility assertion for the trace threshold and counters for threshold, timeout and cancellation. Compare fixed 96, fixed 112, a dimension-normalized coverage measure and a rule requiring improvement on prior predictions. Freeze parameters on development streams. Test short and long segments, anisotropic inputs and continuous drift. Report time to promotion, timeout share, transition and late error. Require an advantage over the best fixed rule on held-out schedules.
+2. **Critical — Confirm historical recall before switching.** Log each prediction before revealing the target. Compare single-observation selection with two- and four-observation confirmation. Randomize return order and include near matches, absent entries and evictions. Report correct identity, false switches per 1,000 steps, first-step loss and cumulative loss through steps 4, 16 and 64. Include the cache in the byte budget.
+3. **High — Complete outstanding direction 4.** Repeat the nested migration on NFCorpus with the same encoder pair, then add a third encoder such as E5-small-v2 on both corpora. Separate fit, calibration and evaluation documents. Compare frozen SciFact calibration with fresh unlabelled probes. Use all relevance judgments and at least 30 nested orders with reverse paths. Report paired MRR, top-one accuracy, worst intermediate loss and end-to-end latency.
+4. **High — Test genuinely factored online learning.** Factor the provisional predictor as well as compressing its uncertainty estimate. Compare matched initialization controls with dense and diagonal variants at 64–384 dimensions and horizons of 0.5d, d, 2d and 4d. Include noisy and correlated data, repeated seeds, final-window accuracy and peak workspace. Track the shared base separately.
+5. **Medium — Stress online audits.** Use unseen arrival orders, long clean stretches, bursts, changing prevalence and delayed noisy auditors. Match actual expenditure for random and offline controls. Compare the current score with rolling percentile ranks. Report precision, recall, unused tokens and harm to clean items at 10% and 25% budgets.
+
+[Round 73 report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/18f0523da631b22da682f367c3b5270b5fac98e3/docs/research-round73.md) · [Round 74 report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/9b45cd2f22a5d31e84a2541a57b14fd4235e4607/docs/research-round74.md) · [Audit script](Exetasis-Peira-tests/round73_74_check.py) · [Recorded output](Exetasis-Peira-tests/round73_74_check.txt)
+
 ## Round 72 | Give the streaming predictor longer to learn before promotion
 
 **The strongest next Manifold experiment is window-free recursive least squares (RLS) with a longer fit.** I changed the promotion threshold from 64 to 96, the forgetting factor from 0.96 to 1 and the starting inverse covariance from 10I to 100I. At 240 steps per domain, error fell from 0.1187 to 0.0587 on fresh shuffled streams. Late error fell to 0.0138. This revises the Round 71 recommendation for synthetic domains that remain stable long enough to learn.
