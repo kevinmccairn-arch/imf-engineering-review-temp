@@ -1,5 +1,53 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 56 | Learn a repair, then decide whether to apply it
+
+**Use the fitted transformation as a reversible candidate. Require independent validation before a persistent write.** All four pinned NumPy functions reproduced within tolerance, excluding timing. The audit verified the parent commit, script hash and artifact against the manifest. The extensions below are synthetic review experiments.
+
+### 1. Repair now uses observations
+
+Nick removed the Round 55 replacement with the known correct matrix. At a fixed 0.5-radian fault on T2, localization succeeded in 90/90 runs. With 32 probes, mean normalized path disagreement fell from 0.0875 to 0.0084. The routine always edits the highest-error edge. With the fault removed, the same routine raised disagreement from numerical zero to 0.00846 at 32 probes. Round 56 did not test rollback.
+
+I randomized the faulty edge and rotation plane across 300 seeds per angle. Each trial used 32 noisy fitting examples, 16 separate noisy validation examples and 200 fresh test vectors. The first rule accepts any reduction in validation squared error. The stricter rule requires more than 20% reduction. Harm means increased mean distance between the two routes on test vectors. Each count is out of 300 trials.
+
+| Fault angle | Accepted, any gain | Harmful, any gain | Accepted, stricter | Harmful, stricter |
+|---:|---:|---:|---:|---:|
+| Clean | 0 | 0 | 0 | 0 |
+| 0.03 | 5 | 5 | 0 | 0 |
+| 0.05 | 172 | 83 | 9 | 3 |
+| 0.10 | 300 | 0 | 296 | 0 |
+| 0.50 | 300 | 0 | 300 | 0 |
+
+I chose the 20% margin after inspecting the first run. It reduced harm partly by declining almost every small correction. At 0.05 radians, three of the nine accepted edits still worsened results. Validate a frozen rule on new seeds before adoption. Shared faults could make two wrong routes agree.
+
+### 2. An evidence lock can drift
+
+The source rejects all 80,000 repetitions of the exact opposite target. Its rule accepts any proposed vector with a nonnegative dot product against the verified anchor. On the single unit key, after n accepted writes toward y, the response is $z_n=(1-α)^n z_0+[1-(1-α)^n]y$. With α = 0.003 and 80,000 repetitions, an accepted target with cosine 0.01 leaves final cosine 0.01. This calculation uses the source recurrence. Separate authorization to replace the anchor from permission to update ordinary memory.
+
+### 3. Memory geometry explains the apparent retrieval collapse
+
+The original shared component is not constrained to be orthogonal to the six individual directions. The parameter ρ therefore does not set every pairwise cosine exactly. I compared all methods by top-1 accuracy without the extra 0.90 threshold used only for iteration. Each row covers 30 seeds × 60 queries at ρ = 0.8.
+
+| Construction | Direct cosine | One softmax step | Iterative |
+|---|---:|---:|---:|
+| Original random shared direction | 99.94% | 99.89% | 19.89% |
+| Exact equal pairwise overlap | 99.94% | 99.94% | 99.94% |
+
+For equal overlap the Gram matrix is $G=(1-ρ)I+ρ\mathbf{1}\mathbf{1}^T$. Multiplying softmax weights by G adds a common offset and scales the differences by a positive factor for ρ < 1. The damped update preserves score order in exact arithmetic. Test sensitivity to unequal overlaps and the score margin before inferring a universal phase boundary or an improvement in reconstruction.
+
+### 4. Tracking under a rank cap can erase the past
+
+The implementation slides an eight-dimensional source by six basis directions every 200 steps. The stored rank stays at 12. Across 30 fresh streams, adaptive replacement reduced mean squared residual from 0.56294 to 0.05477 with 15.13 swaps on average. Before any relearning, the final projector left essentially 100% of the initial eight directions' energy unexplained in every run. This tests current-stream tracking. The initial and final source spaces are disjoint, so exact simultaneous coverage would require rank 16.
+
+### Round 57 | Research priorities for Nick
+
+1. **Calibrate when to abstain from repair.** Split fitting, threshold calibration and final evaluation by graph. Include clean, single, shared and multiple faults. Compare rank-two and full Procrustes fits under equal evidence budgets. Measure endpoint error against independent targets, harm among accepted edits, missed beneficial repairs and rollback after a nonzero edit.
+2. **Bound cumulative drift.** Test near-orthogonal repeats, gradual drift, copied sources and legitimate reversals. Compare the sign rule with a bound on the proposed post-write response relative to the anchor. Permit verified anchor replacement. Report worst drift, correction latency and collateral damage on other keys.
+3. **Measure the value of iteration.** Hold mean overlap fixed while varying its dispersion. Use identical scoring and abstention thresholds. Track vector error, top-two margin, incorrect stored answers and runtime against direct lookup.
+4. **Revisit evicted knowledge.** Return to the initial stream without warning. Compare energy eviction, reserved directions and compressed snapshots under equal total bytes. Measure first-query loss, updates to recover, and current-stream cost. Use rank 16 as a separate reference for covering both endpoints.
+
+[Pinned source](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/cb119e2/research_round56.py) · [Report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/cb119e2/docs/research-round56.md) · [Artifact](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/cb119e2/runs_v3/research_round56/results.json) · [Replay and extensions](Exetasis-Peira-tests/round56_check.py) · [Output](Exetasis-Peira-tests/round56_check.txt)
+
 ## Rounds 54 and 55 | Detecting a conflict and repairing it safely
 
 **Prototype reversible candidate edits. Keep automatic commits disabled.** All eight numerical experiments reproduced locally within tolerance, excluding timing. The audit verified both parent commits, script hashes, manifests and result hashes. The main open decision is when an edit is safer than leaving the memory alone.
