@@ -1,5 +1,9 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 48 | Proposed research specification
+
+[Controlled recall and three companion investigations](Exetasis-Peira-round48.md) gives Nick the recovery curve, a closed-form choice of recall strength under two protection limits, matched controls and held-out decision criteria. The numerical checks cover the formula. The experiments remain pending.
+
 ## Round 47 | Less interference at the cost of weaker recall
 
 **Complementary projectors reduced interference substantially. Clean recall remains open.** At 640 updates they removed 91.3% of the extra error introduced by naive restoration, while keeping only 33.3% of its improvement in old-target recall. The priority is to compare methods at equal recall.

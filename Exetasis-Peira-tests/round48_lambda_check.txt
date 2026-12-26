@@ -1,0 +1,6 @@
+Passed 8 boundary cases and 1000 randomized comparisons against a 1001-point grid.
+lambda 0.0  Q0 gain 0.0000  Q1 excess MSE and displacement 0.0000
+lambda 0.1  Q0 gain 0.1900  Q1 excess MSE and displacement 0.0025
+lambda 0.2  Q0 gain 0.3600  Q1 excess MSE and displacement 0.0100
+lambda 0.4  Q0 gain 0.6400  Q1 excess MSE and displacement 0.0400
+lambda 1.0  Q0 gain 1.0000  Q1 excess MSE and displacement 0.2500
