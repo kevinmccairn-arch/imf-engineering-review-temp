@@ -1,5 +1,7 @@
 # Exetasis-Peira | Round 48 research recommendations
 
+Round 48 has run. See the [audit and Round 49 priorities](Exetasis-Peira.md) for measured outcomes. The displacement limits below are proposed review criteria evaluated retrospectively.
+
 **Can a frozen memory recover an old answer on demand while keeping the current answer within a declared tolerance?** Start with this question. Round 47's complementary projector removed 91.3% of excess static error at 640 updates but retained only 33.3% of the original recovery gain. Comparing both methods at full strength leaves the trade-off unresolved.
 
 [Round 47 source results](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/c26239d/runs_v3/research_round47/results.json) · [Independent review](Exetasis-Peira.md) · [Numerical check](Exetasis-Peira-tests/round48_lambda_check.py) · [Check output](Exetasis-Peira-tests/round48_lambda_check.txt)

@@ -1,0 +1,32 @@
+Verified parent, artifact, manifest and script c26239d123dac954f401e7f23c6c5782be97a65b df4fdee31f1f4db3bf54461a1f8de820f410138e14ae8c7c024c6bbd4fce3a99 e655e016d61ac052fc6705f432720b0257a61c2ee9b02136b76e7e7863f0017c
+dt=64 max fit residual 7.436389393156162e-09 full-strength MSE reductions % [18.9439364  22.33528827]
+Q1 displacement at full strength 0.00798951 or 5.4233% of baseline Q1 MSE
+illustrative cap 1% lambda 0.429405 Q0 gain 0.0403329 Q1 error change -0.0160866
+illustrative cap 5% lambda 0.960178 Q0 gain 0.0851249 Q1 error change -0.0318990
+illustrative cap 10% lambda 1.000000 Q0 gain 0.0882597 Q1 error change -0.0329037
+dt=256 max fit residual 4.66903093965243e-09 full-strength MSE reductions % [10.98889778  7.55038051]
+Q1 displacement at full strength 0.00171413 or 1.5671% of baseline Q1 MSE
+illustrative cap 1% lambda 0.798834 Q0 gain 0.0637878 Q1 error change -0.0068730
+illustrative cap 5% lambda 1.000000 Q0 gain 0.0786851 Q1 error change -0.0082590
+illustrative cap 10% lambda 1.000000 Q0 gain 0.0786851 Q1 error change -0.0082590
+dt=640 max fit residual 1.282209405317758e-08 full-strength MSE reductions % [5.77069141 5.78033612]
+Q1 displacement at full strength 0.00066701 or 0.6775% of baseline Q1 MSE
+illustrative cap 1% lambda 1.000000 Q0 gain 0.0471701 Q1 error change -0.0056910
+illustrative cap 5% lambda 1.000000 Q0 gain 0.0471701 Q1 error change -0.0056910
+illustrative cap 10% lambda 1.000000 Q0 gain 0.0471701 Q1 error change -0.0056910
+Q0 random variance relative difference % 7.980720253626572
+dt=64 probe reduction % vs random r1/r10 80.74282158041143 73.06608890253676
+dt=256 probe reduction % vs random r1/r10 70.25698572704565 53.042123335559175
+dt=640 probe reduction % vs random r1/r10 52.69288577118658 30.68851077936594
+nonbio_assertive contradictions 93 of 209
+nonbio_hedged contradictions 74 of 209
+biomed_assertive contradictions 28 of 209
+biomed_hedged contradictions 22 of 209
+overall ['fixed_0.70', 'fixed_0.85', 'v3_delay4', 'v4_freq_aware'] [0.99047062 0.98777925 0.98751836 0.98832457]
+v4 minus fixed_0.70 -0.002146049304431761 wins 0 paired 95% CI [-0.00230041 -0.00198523]
+v4 minus fixed_0.85 0.0005453207354478814 wins 51 paired 95% CI [0.0004054  0.00069591]
+v4 minus v3_delay4 0.0008062094856626401 wins 60 paired 95% CI [0.00075127 0.0008628 ]
+P30_a ['fixed_0.70', 'fixed_0.85', 'v3_delay4', 'v4_freq_aware'] [0.98748786 0.97955663 0.97953264 0.98091294]
+P120 ['fixed_0.70', 'fixed_0.85', 'v3_delay4', 'v4_freq_aware'] [0.99315639 0.99453025 0.99280491 0.99445479]
+P30_b ['fixed_0.70', 'fixed_0.85', 'v3_delay4', 'v4_freq_aware'] [0.9875107  0.97981384 0.98009976 0.98147601]
+stat ['fixed_0.70', 'fixed_0.85', 'v3_delay4', 'v4_freq_aware'] [0.99349746 0.99685995 0.99784573 0.99602803]

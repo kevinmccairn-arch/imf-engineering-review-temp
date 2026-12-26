@@ -1,8 +1,33 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
-## Round 48 | Proposed research specification
+## Round 48 | Full recall improved both average errors
 
-[Controlled recall and three companion investigations](Exetasis-Peira-round48.md) gives Nick the recovery curve, a closed-form choice of recall strength under two protection limits, matched controls and held-out decision criteria. The numerical checks cover the formula. The experiments remain pending.
+**Advance snapshot recall to a controlled Manifold prototype.** Across 30 seeds on synthetic mappings of SciFact embeddings, all five nonzero recall strengths improved mean squared error on both the dormant target (Q0) and protected target (Q1) at every tested delay. Full strength gave the best Q0 result under each of Nick's absolute Q1 error limits (0.005, 0.01, 0.02). Individual queries could still get worse.
+
+| Updates since erasure | Dormant MSE reduction at full recall | Protected MSE reduction | Protected squared movement as % of baseline protected MSE | Estimated λ under 1% limit |
+|---:|---:|---:|---:|---:|
+| 64 | 18.94% | 22.34% | 5.42% | 0.429 |
+| 256 | 10.99% | 7.55% | 1.57% | 0.799 |
+| 640 | 5.77% | 5.78% | 0.68% | 1.000 |
+
+**Why the limit matters.** A prediction can move toward the correct answer and still change what a downstream reader sees. For a fixed projected correction $d$ and initial protected residual $e$, the error is $E(λ)=\mathrm{mean}[(e+λd)^2]$. Its quadratic coefficient is the mean squared movement at full recall. Fitting all six points at each delay gave maximum absolute residual below 1.3 × 10⁻⁸. The last column applies an illustrative retrospective limit of 1% of baseline protected MSE to both average squared movement and error increase. Only movement binds. These estimates need validation on fresh streams.
+
+### What the other three tests establish
+
+* **Memory controls.** At 640 updates the exposed probe beat the random mapping by 52.7% at ridge 1 and 30.7% at ridge 10. The random Q0 variance was 7.98% higher. Q1 was shared by construction. The artifact reports shuffled labels only at ridge 1. This supports persistence of information about the learned mapping. It gives no estimate of the fraction of scientific facts retained.
+* **Retention.** Independent replay matched all four overall and phase scores across 60 seeds. Fixed 0.70 beat v4 on every stream (0.99047 vs 0.98832 overall). The paired bootstrap 95% interval for v4 minus fixed was [−0.00230, −0.00199]. V4 beat fixed 0.85 and v3. Its decision uses the gap between fast and slow subspace estimates and a persistence counter. Removing the unused reversal statistic reproduced the results. The schedule was always 30 → 120 → 30 → stationary.
+* **Contradiction diagnosis.** Across 209 claim–document pairs, assertive and hedged sentences drew 93 and 74 contradiction labels outside biomedicine and 28 and 22 within it. Each cell used a single sentence. Negation markers split existing claims into groups of 48 and 161. Sentence choice, domain and negation effects remain entangled.
+
+### Round 49 | Experiments for Nick, in priority order
+
+1. **Protect active answers during repeated recall.** Compare snapshot, complementary and unprojected corrections at equal dormant recovery. Select λ and limits on calibration streams, then freeze them. On fresh seeds alternate erase and restore cycles with overlapping tasks. Log per-query movement, its 95th percentile, fraction harmed and paired seed intervals. Require a positive recovery gain within both declared limits. Report unreachable recovery levels.
+2. **Separate retained information from probe learning.** Fit SVD and match random Q0 coordinate variances using training data alone. Give exposed, random, input-only and shuffled-label probes identical examples and both ridge values. Test on unseen documents. Require improvement over the strongest control with a paired interval excluding zero at 640 updates.
+3. **Test whether period estimation adds value.** Estimate period using past observations only. Randomize phase order and duration, keep phase continuous across switches and include unseen periods and stationary noise. Compare against the identical controller with period input disabled and both fixed baselines. Report tracking error by phase, adaptation delay and false switches.
+4. **Isolate contradiction triggers.** Use multiple independent passages per domain, pair assertive and hedged versions and explicitly cross negation with wording. Have reviewers label each pair, including neutral cases. Hold out passage families and report false contradictions, abstentions and coverage with intervals clustered by claim and passage.
+
+[Source report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/ba35bf6/docs/research-round48.md) · [Artifact](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/ba35bf6/runs_v3/research_round48/results.json) · [Proposed criteria](Exetasis-Peira-round48.md) · [Audit script](Exetasis-Peira-tests/round48_check.py) · [Output](Exetasis-Peira-tests/round48_check.txt)
+
+The audit verified the parent, script hash and artifact against the manifest, checked aggregate arithmetic and replayed retention in NumPy. It did not rerun GPU inference or reconstruct individual recall trials.
 
 ## Round 47 | Less interference at the cost of weaker recall
 
