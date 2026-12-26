@@ -1,5 +1,63 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 62 | Migration met the synthetic reliability target
+
+**Use 80 alignment pairs and rank 12 as the prototype baseline.** Rank 11 also passed and saves 512 bytes. Rank 12 leaves more room for rare-item error. Temporary branches deserve a separate trial under a fixed memory budget. They reduced permanent model counts at a cost in prediction accuracy.
+
+### Q4 — A fresh test of the 1% failure target
+
+The published 60 trials varied the rotation and alignment data for one source matrix. I fixed 80 anchors and tested 500 fresh draws, regenerating the source matrix, rare and core directions, rotation and noisy alignment pairs each time. I evaluated actual FP32 factors with the original joint limits of core error ≤ 2.0 and rare error ≤ 0.8. The two ranks share the same 500 draws.
+
+| Rank | Factor bytes | Core error p95 | Rare error p95 | Joint failures |
+|---:|---:|---:|---:|---:|
+| 12 | 6,144 | 0.435 | 0.352 | 0/500 |
+| 11 | 5,632 | 0.435 | 0.662 | 0/500 |
+
+With zero failures, the exact one-sided 95% upper bound for each configuration is $1-0.05^{1/500}≈0.005974$ (0.5974%). Even allowing for two comparisons, $1-0.025^{1/500}$ is about 0.735 percent. Both are below 1% under this sampling model. These bounds apply to the synthetic generator at noise 0.02. They do not cover real encoder changes, shifts in the spectrum or arbitrary rare categories. Bytes count factor arrays only.
+
+### Q1 — Separate prediction accuracy from model growth
+
+The source scores each evaluation step using the smaller of the candidate and incumbent errors after observing the answer. That is an optimistic score. The promotion test also compares the candidate with the best incumbent on each observed target. I first kept promotion decisions unchanged and selected predictions by cumulative losses from earlier validation steps, defaulting to the incumbent on ties. Source-seed error rose from 0.6603 to 0.6756. The five permanent models and two discarded bursts were unchanged.
+
+Across 20 fresh seeds on the original schedule, the single online model averaged 1.1945 error. I also tested a 16-step baseline alongside a branch variant using the incumbent selected before observing the target for the promotion comparison.
+
+| Policy | Mean prediction error | Mean permanent models | Branch wins on prediction |
+|---|---:|---:|---:|
+| Immediate creation after 10 samples | 0.5647 | 7.60 | 0/20 versus this baseline |
+| Immediate creation after 16 samples | 0.6045 | 7.05 | 3/20 versus this baseline |
+| Temporary branch, 16 fit + 16 evaluation | 0.6274 | 4.25 | — |
+
+Both branch variants gave the same aggregate results. The branch ended with four models on 15/20 streams. Counting models cannot establish which operator handled each revisit. The source logs candidate decisions, without an assignment trace. Compare at equal peak storage including the temporary model, fitting buffer and recursive least-squares state.
+
+### Q2 — Delayed feedback helps after warm-up
+
+Every policy receives a fully labelled initial epoch of 60 examples and writes only verified items during that epoch. The geometric rule needs no further audit labels. For the dynamic rule I sampled 25% of subsequent labels with a 30-step delay. Across 20 new paired streams the geometric rule ranked examples best on average, while recalibration had the strongest final F1.
+
+| Policy | Mean AUROC | Final AUROC | Final F1 | Mean fact error |
+|---|---:|---:|---:|---:|
+| Frozen | 0.685 | 0.689 | 0.442 | 0.351 |
+| Geometric | 0.926 | 0.865 | 0.647 | 0.334 |
+| Recalibrated | 0.841 | 0.979 | 0.836 | 0.324 |
+
+The frozen classifier's collapse on the original stream was not typical. Measure time spent wrong between changes and label arrivals before trusting the final epoch alone.
+
+### Q3 — Similar observations can also be the reliable ones
+
+With 12 biased copies and four independent observations, downweighting similar vectors raised source recall from 1.88% to 24.75% across ten new databases. Mean squared vector distance fell from 1.273 to 0.286. When the shared bias scale fell from 0.65 to 0.05 and independent noise rose from 0.35 to 0.65, equal averaging achieved 99.0% versus 98.13% for downweighting. This second condition changes both noise sources. It tests a reversal of reliability, without isolating either parameter. Similarity alone cannot identify source quality.
+
+### Round 63 | Four decisions for Nick
+
+1. **Can branching win under an equal storage limit?** Freeze each prediction before observing the target. Compare immediate creation, temporary branches and a bounded pool with merge or eviction. Randomize dwell times and include streams without switches. Score revisit identity, duplicate models, first-five-step error, peak bytes and latency. Test whether updating the initial model during a short warm-up removes the extra promotion without missing early changes.
+2. **When does recalibration justify its labels?** Separate fully labelled from unlabelled initialization. Randomize change times independently of retraining. Compare geometric, dynamic and hybrid decisions with identical audit masks. Report harmful accepted writes and time to recovery per label.
+3. **Can retrieval distinguish redundancy from reliability?** Vary shared bias and independent noise separately. Include reliable repeated sources, stale independent observations and known source groups. Compare uniform, similarity-weighted and reliability-weighted retrieval at equal observation cost.
+4. **Where does migration fail?** Freeze ranks 11 and 12 at 80 anchors. Vary noise, conditioning and rare-category strength on separate stress sets. Then validate on real encoder pairs and unseen documents. Report simultaneous core and rare failures, payload and peak working memory separately.
+
+### Reproduction record
+
+The parent, script SHA-256 and artifact SHA-256 matched the supplied identifiers and manifest. Q1–Q3 reproduced within tolerance (relative 1e−5, absolute 1e−8). The migration grids matched from 64 anchors upward. At 48 anchors, rank 12 failed every trial in both runs. Local core p95 was 17.09 versus 17.57 published. The 48-pair orthogonal fit leaves 16 directions unconstrained.
+
+[Source](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/552ad53/research_round62.py) · [Report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/552ad53/docs/research-round62.md) · [Artifact](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/552ad53/runs_v3/research_round62/results.json) · [Replay and additional experiments](Exetasis-Peira-tests/round62_check.py) · [Output](Exetasis-Peira-tests/round62_check.txt)
+
 ## Round 61 | Temporal discovery depends on how long a context lasts
 
 **Prototype temporal routing for sustained contexts. Keep a fallback for brief visits.** The strongest result is reliable reuse of learned dynamics on long visits, even when the four domains occupy the same space. Short visits exposed failures that a count of four models can hide.

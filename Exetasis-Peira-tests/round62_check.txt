@@ -1,0 +1,24 @@
+Verified parent, script and artifact b1c492a1a24a1dc064dcd9f82c623412907aa02fc61a49c062c9bd2831bb8474
+Q1_cusum_reversible_branch matched
+Q2_delayed_incomplete_recal matched
+Q3_correlation_aware_reconstruction matched
+migration difference 48 rank 12 local/published {'storage_bytes': 6144, 'p_fail': 1.0, 'core_p50': 15.215221006453994, 'core_p95': 17.091166579888437, 'rare_p50': 1.068525689116334, 'rare_p95': 1.2701953170448668} {'storage_bytes': 6144, 'p_fail': 1.0, 'core_p50': 15.289350031756413, 'core_p95': 17.568119432481293, 'rare_p50': 1.0646542739501914, 'rare_p95': 1.2271649311761859}
+matched migration 64
+matched migration 80
+matched migration 96
+matched migration 128
+matched migration 192
+single/naive/causal errors, naive/branch counts, burst discards [1.1790649268773523, 0.5910533322012301, 0.675578137081815, 9, 5, 2]
+Q1 20 fresh means [1.19453796 0.56473075 0.62735375 7.6        4.25       2.        ] branch beats naive 0 four models 15
+16-transition baseline and causal promotion: means [1.19453796 0.60448554 0.62735375 7.05       4.25       2.        ] branch wins 3 count four naive/branch 0 15
+Q2 static_R9_frozen mean AUC, last AUC, last F1, mean fact error [0.68503704 0.68888889 0.44161045 0.35069594]
+Q2 unsupervised_U_geom_live mean AUC, last AUC, last F1, mean fact error [0.92644444 0.86548148 0.64661485 0.33352263]
+Q2 dynamic mean AUC, last AUC, last F1, mean fact error [0.84101235 0.97866667 0.83587297 0.32446384]
+Q3 shared bias, independent noise 0.65 0.35 rows equal/weighted, columns recall/squared L2 [[0.01875    1.27326778]
+ [0.2475     0.28614479]]
+Q3 shared bias, independent noise 0.05 0.65 rows equal/weighted, columns recall/squared L2 [[9.90000000e-01 9.29618757e-04]
+ [9.81250000e-01 2.41067474e-03]]
+Q4 rank 12 failures 0 of 500 p95 core/rare [0.43451536 0.35245555]
+individual one-sided 95% upper 0.005973551516349596
+Q4 rank 11 failures 0 of 500 p95 core/rare [0.43466866 0.66218905]
+individual one-sided 95% upper 0.005973551516349596
