@@ -1,12 +1,30 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 40 results | Human-labelled SciFact polarity
+
+**Keep abstention available when checking scientific claims.** [Round 40](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/9dab26a/docs/research-round40.md) was committed after Round 41. It establishes a human-labelled binary benchmark. The [loader](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/9dab26a/research_round40.py#L66-L102) deduplicates by claim and document ID and supplies the human-cited sentences directly. This tests verdicts given the evidence. Finding the evidence and recognising insufficient evidence still need separate evaluation.
+
+| Method | Correct | Wrong | Abstained | Coverage | Accuracy on decisions | Macro-F1 on decisions |
+|---|---:|---:|---:|---:|---:|---:|
+| Three-way NLI | 66 | 14 | 129 | 38.3% | 82.5% | 0.825 |
+| Forced binary NLI | 147 | 62 | 0 | 100% | 70.3% | 0.702 |
+| Qwen plus symbolic verifier | 0 | 0 | 209 | 0% | Undefined | Undefined |
+
+**The cost of forcing a verdict.** Of 125 binary contradiction calls, 67 were correct and 58 were false alarms (53.6% precision). Comparing the two confusion matrices suggests that forcing the 129 neutral cases produced 81 correct and 48 wrong decisions. Of those errors, 47 were supported claims called contradictions. This inference assumes no tied top polarity scores because the [two decision rules](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/9dab26a/research_round40.py#L196-L204) break ties differently. Save predictions and logits by pair to verify the breakdown.
+
+**Extraction remains the bottleneck.** Only 2 of 209 Qwen outputs parsed and neither produced a verdict. The hybrid used binary NLI on every pair. The [artifact](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/9dab26a/runs_v3/research_round40/results.json) retains eight examples, so the frequency of verbatim copying across all 209 cannot be verified. Compare few-shot structured extraction with the zero-shot baseline on the same evidence. Require source spans for both entities and preserve negation, units and conditions.
+
+**Next comparison.** Score the same claims with human-selected evidence, top-one retrieval and top-three retrieval under a fixed evidence-selection rule. Record rationale hits, false contradictions, missed contradictions, abstentions and coverage separately. Include independently labelled insufficient-evidence cases and hold out entire claims when tuning. Round 42 results are pending.
+
+[Round 40 CPU audit](Exetasis-Peira-tests/round40_check.py) · [Output](Exetasis-Peira-tests/round40_check.txt). Run `python Exetasis-Peira-tests/round40_check.py /path/to/Exetasis-Peira`. The audit checks the parent, hashes and aggregate confusion matrices. It does not reload the dataset or rerun inference.
+
 ## Round 41 | Switching, memory and subspace recovery
 
 **Prioritise a trial of `unified_v2` on changing streams.** The [Round 41 commit](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/82e7e10ac9040b1fb7c2d09fdef7a4a4ac6beeda) follows Round 39 directly. Round 40 below is the experimental brief. Three of its questions received results in [Round 41](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/82e7e10/docs/research-round41.md).
 
 | Question | Evidence | Decision |
 |---|---|---|
-| Q1. Evidence alignment | The model download paused after a storage failure. No new alignment measurements were recorded. | Keep the three external validations below open. Sentence-selection and condition-preservation regression tests can continue offline. |
+| Q1. Evidence alignment | A storage failure delayed this test. The subsequent Round 40 commit supplied the polarity results above. | Continue testing sentence selection, entity alignment and condition preservation. |
 | Q2. Streaming memory | At 65,536 steps with 16 checkpoints, stored state shrank by 4,096×. Recorded peak allocations tracked by Python fell by 289–454× across dimensions 8, 16 and 32. | Forward storage savings demonstrated. The [experiment](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/82e7e10/research_round41.py#L75-L134) used different initial states per run. Process peak memory, reverse-pass cost and matched fixed streaming remain unmeasured. |
 | Q3. Eigengap | Replaying 240 trials at fixed covariance trace yielded mean subspace overlap from 0.5087 at eigenvalue ratio 1 to 0.9633 at ratio 5. | Better subspace recovery is supported. The [error formula](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/82e7e10/research_round41.py#L178-L190) converts overlap to an illustrative score. Neither Hedge prediction error nor selective forgetting was measured. |
 | Q4. Switching | Across 60 paired trajectories, unified beat the strongest overall fixed setting (0.85) in 60/60. Mean overlap gain was +0.001082, with 95% bootstrap interval [+0.001004, +0.001161]. | The average advantage was small and consistent for this phase order. The largest gain came after abrupt change (+0.003071). Reversing motion favoured fixed 0.85 by 0.000169. |
@@ -27,14 +45,14 @@ Run `python Exetasis-Peira-tests/round41_check.py /path/to/Exetasis-Peira` with 
 
 [Round 40 recommendations for Nick](Exetasis-Peira-round40.md) include offline controls for the experiments above. The three validation items below remain open and do not block local experiments.
 
-## Round 39 | Three open validation items
+## Round 39 | Three validation items tracked through Round 40 results
 
 At [6b5cd73](https://github.com/Stratum-Research-Group/Exetasis-Peira/tree/6b5cd73314e95d9e630b4073b0184faf5da9b57a), **online checkpoint placement met the Round 38 budget and coverage criterion** on five models. The remaining priorities concern scientific evidence and retrieval.
 
 | Priority | Open item | Evidence and next test |
 |---|---|---|
 | Critical | 1. Align entities and relation direction in scientific prose | [Q2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/6b5cd73/research_round39.py#L295-L369) parsed 3 of 100 SciFact pairs directly and 25 after extraction. All 25 exact checks returned insufficient. Token overlap aligned both entities in only two pairs. Test alias and pronoun resolution against labelled subject, relation, object and direction. |
-| High | 2. Validate verification on independent, deduplicated claims | The 100 SciFact pairs have relevance labels. They cannot establish whether the one aligned contradiction was correct. Obtain independent support, contradiction and insufficient-evidence labels, deduplicate across splits and report class scores, coverage and abstentions. |
+| High | 2. Complete independent three-class verification | Round 40 established the support and contradiction benchmark on 209 distinct claim–document pairs. Add labelled insufficient evidence, check for leakage across splits and measure abstention separately. |
 | Medium | 3. Measure end-to-end retrieval on 10 million distinct documents | Round 39 added no corpus-scale retrieval test. The earlier 10 million vectors came from 5,183 abstracts. Measure labelled retrieval quality, throughput, tail latency and storage together on distinct documents through reranking and verification. |
 
 ### What the experiments establish

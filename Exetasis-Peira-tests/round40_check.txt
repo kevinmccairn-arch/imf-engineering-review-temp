@@ -1,0 +1,24 @@
+Verified parent, artifact, manifest and script 82e7e10ac9040b1fb7c2d09fdef7a4a4ac6beeda 4fb95b3d243b6349a1eb50fba8b172d1dac40dc49ff16428cb2a914f87a9f0b4 fa4f33423eb88bfb3351749fc43a28a913d63d28f6aa0403fda5a2f6760e2849
+Parsed 2 saved examples 8
+bare_sv correct 0 wrong 0 abstained 209
+rule_extractor_sv correct 0 wrong 0 abstained 209
+qwen15b_sv correct 0 wrong 0 abstained 209
+nli_3way correct 66 wrong 14 abstained 129
+  accuracy_when_decided 0.825
+  macro_f1_when_decided 0.824561
+  support_f1_decided 0.833333
+  contradict_f1_decided 0.815789
+nli_binary correct 147 wrong 62 abstained 0
+  accuracy_when_decided 0.703349
+  macro_f1_when_decided 0.702197
+  support_f1_decided 0.720721
+  contradict_f1_decided 0.683673
+hybrid_qwen_sv_then_nli correct 147 wrong 62 abstained 0
+  accuracy_when_decided 0.703349
+  macro_f1_when_decided 0.702197
+  support_f1_decided 0.720721
+  contradict_f1_decided 0.683673
+Previously neutral subset assuming no polarity ties 45 47 1 36
+Accuracy 0.627906976744186 support recall 0.4891304347826087 contradiction recall 0.972972972972973
+Binary contradiction precision 0.536
+Always-support accuracy 0.6602870813397129
