@@ -1,0 +1,56 @@
+test_auditor_single_source_guard (test_manifold_v1.TestManifoldV1.test_auditor_single_source_guard) ... ok
+test_facade_telemetry_keys (test_manifold_v1.TestManifoldV1.test_facade_telemetry_keys) ... ok
+test_gapped_match_resets_pending (test_manifold_v1.TestManifoldV1.test_gapped_match_resets_pending) ... ok
+test_migrator_small_pool_and_atomic_refit (test_manifold_v1.TestManifoldV1.test_migrator_small_pool_and_atomic_refit) ... ok
+test_scale_invariant_leverage_readiness (test_manifold_v1.TestManifoldV1.test_scale_invariant_leverage_readiness) ... ok
+test_semi_orthogonal_migrator_unequal_dims (test_manifold_v1.TestManifoldV1.test_semi_orthogonal_migrator_unequal_dims) ... ok
+test_token_bucket_budget_enforced (test_manifold_v1.TestManifoldV1.test_token_bucket_budget_enforced) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.399s
+
+OK
+test_interruptible_rangefinder_unique_rows (test_manifold_v2.TestManifoldV2.test_interruptible_rangefinder_unique_rows) ... ok
+test_post_commit_stale_retry_and_mutation_isolation (test_manifold_v2.TestManifoldV2.test_post_commit_stale_retry_and_mutation_isolation) ... ok
+test_rangefinder_recycled_buffer_isolation (test_manifold_v2.TestManifoldV2.test_rangefinder_recycled_buffer_isolation) ... ok
+test_recall_gate_rejects_coupling_and_accepts_clean (test_manifold_v2.TestManifoldV2.test_recall_gate_rejects_coupling_and_accepts_clean) ... ok
+test_versioned_provisional_memory (test_manifold_v2.TestManifoldV2.test_versioned_provisional_memory) ... ok
+test_whitener_shape_and_snapshot_store (test_manifold_v2.TestManifoldV2.test_whitener_shape_and_snapshot_store) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.023s
+
+OK
+Verified R89 parent, modules, script, result and manifest
+Q1_version_stress matched
+Q2_enforced_shared_budget matched
+Q3_pooled_whitening matched
+Q4_forced_overlap_manifest matched
+committed version, staged version, permanent, served 2 1 -0.3 -0.023749999999999993
+retry after invalid shape accepted False
+128/128 reads matched, publication after capture but before first multiply
+clear older stage after accepted write False
+p_rand, reads behind resolution / 14400, mean served, paired served minus fixed .50 CI, final permanent minus unchanged CI
+0.0 2069 0.321703 [0.037583, 0.016868, 0.059493] [-0.01406, -0.025012, -0.00432]
+0.02 1902 0.307198 [0.019663, 0.003702, 0.037063] [-0.01469, -0.026657, -0.004486]
+0.05 1657 0.302191 [0.008162, -0.006137, 0.023465] [-0.010561, -0.021741, -0.000997]
+0.1 1201 0.293354 [-0.009807, -0.02358, 0.004296] [-0.012994, -0.021721, -0.004943]
+0.15 779 0.294061 [-0.020145, -0.033988, -0.005904] [-0.006805, -0.014515, -1.5e-05]
+0.25 0 0.292224 [-0.042057, -0.058482, -0.025485] [-0.0, -0.0, 0.0]
+clear older stage after accepted write True
+p_rand, reads behind resolution / 14400, mean served, paired served minus fixed .50 CI, final permanent minus unchanged CI
+0.0 1812 0.323233 [0.037737, 0.017395, 0.059626] [-0.01406, -0.025012, -0.00432]
+0.02 1672 0.308238 [0.019443, 0.003492, 0.037] [-0.01469, -0.026657, -0.004486]
+0.05 1465 0.303439 [0.008651, -0.005578, 0.023804] [-0.010561, -0.021741, -0.000997]
+0.1 1071 0.294441 [-0.009484, -0.023011, 0.004551] [-0.012994, -0.021721, -0.004943]
+0.15 702 0.294633 [-0.01978, -0.033584, -0.00554] [-0.006805, -0.014515, -1.5e-05]
+0.25 0 0.292224 [-0.042057, -0.058482, -0.025485] [-0.0, -0.0, 0.0]
+spectral only, 400 paired windows; rho, repeats, genuine accepts, wrong at 0/30/90 degrees
+0 1 [393, 340, 196, 1]
+0 2 [390, 186, 5, 0]
+0 4 [394, 19, 0, 0]
+0 8 [390, 0, 0, 0]
+0.25 1 [395, 342, 202, 0]
+0.25 2 [391, 250, 38, 0]
+0.25 4 [388, 141, 2, 0]
+0.25 8 [387, 69, 0, 0]

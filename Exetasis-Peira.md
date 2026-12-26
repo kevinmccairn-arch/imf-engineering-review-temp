@@ -1,5 +1,65 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 89 | The original replay bug is fixed. Older proposals can still affect reads.
+
+**Keep permanent writes experimental.** Nick fixed the stale overwrite, duplicate commit and recycled-buffer failures from Round 88. I found a separate read-path issue after a newer direct commit, and a failed write can consume its retry ID. The snapshot store passed a stronger overlap test. The most promising mathematical lead is to repeat observations selectively when an apparent change points along a noisy direction.
+
+[Report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/41143f63ec477c93bc91c2e62846e2f9bcc020e9/docs/research-round89.md) · [Patched module](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/41143f63ec477c93bc91c2e62846e2f9bcc020e9/manifold_v2.py) · [Research script](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/41143f63ec477c93bc91c2e62846e2f9bcc020e9/research_round89.py) · [Independent checks](Exetasis-Peira-tests/round89_check.py) · [Output](Exetasis-Peira-tests/round89_check.txt)
+
+I verified the parent, module, script and artifact hashes and manifest. All 13 upstream tests passed. All four result sections reproduced locally. The extra experiments below use synthetic data and leave Nick's source untouched.
+
+### Round 90 investigations for Nick
+
+#### 1. Critical — Keep reads consistent after resolution and retries
+
+R89 rejects old writes after a commit. Its cleanup removes a staged entry only when its version equals the resolved version. Direct audits can resolve a newer proposal without staging it first.
+
+| Reproduction on one fact | Observed state |
+| --- | --- |
+| Start at 0 and stage version 1 with value +1 | Version 1 available for blending |
+| Directly accept version 2 with value −1 | Permanent value −0.30, version 1 still staged |
+| Read at the initial 0.2125 weight | −0.02375, because the old +1 still participates |
+
+A separate test submitted three coordinates for a two-coordinate fact. NumPy raised a shape error after the commit ID had entered the seen set. Retrying that ID with the correct shape returned false. The in-memory version sets also need a restart policy.
+
+**Acceptance tests.** Validate dimensions and finite values before recording IDs or updating Hedge. Apply the write, version and deduplication state together. After acceptance, invalidate older stages or explicitly revalidate them against the new permanent vector. Separate the last accepted version from the last resolved decision, since rejection currently advances the same counter. Specify whether an older provisional value can remain after rejection. Exercise both resolution orders, duplicates, interrupted updates and save/reload. A failed call should leave the full state unchanged and permit a valid retry.
+
+#### 2. Critical — Compare actual permanent benefit and served accuracy
+
+The shared counter kept every replay within 90 checks. I compared Hedge with fixed 0.50 on the same 40 streams per split and measured the final permanent matrix against leaving the initial matrix unchanged. Both are mean squared L2 differences. Negative favors the tested policy. Intervals are paired 95% bootstrap estimates per split.
+
+| Random probability | Hedge minus fixed 0.50 | Final permanent minus unchanged | Reads with a stage older than the resolution counter, out of 14,400 |
+| ---: | ---: | ---: | ---: |
+| 0.02 | +0.0197 [0.0037, 0.0371] | −0.0147 | 1,902 |
+| 0.10 | −0.0098 [−0.0236, 0.0043] | −0.0130 | 1,201 |
+| 0.15 | −0.0201 [−0.0340, −0.0059] | −0.0068 | 779 |
+| 0.25 | −0.0421 [−0.0585, −0.0255] | 0 | 0 |
+
+At 0.10 the lower average loss is inconclusive against fixed 0.50. At 0.15 the interval excludes zero. At 0.25 permanent writes are disabled. The last column includes rejected resolutions. Clearing older stages on acceptance alone reduced that count at 0.10 from 1,201 to 1,071 and slightly worsened served loss from 0.29335 to 0.29444. A cleanup rule alone cannot determine the quality of the older information.
+
+**Next experiment.** Compare discard, keep-after-rejection and explicit revalidation at equal realized spend. Log pre/post write loss against truth at resolution, time to recover each shifted fact, damage on unchanged facts and final permanent error. Compare fixed 0.25 and 0.50, frozen 0.2125 and no writes. Freeze one split on validation, then evaluate it on new streams. Count a correction as useful only when it improves the fact.
+
+#### 3. High — Repeat uncertain measurements along the noise axis
+
+R89's split predictor still accepted 68.5% of aligned changes. I kept the pooled whitener, 256 calibration pairs, K=64 inputs, noise 0.15, strength 0.30 and the original spectral thresholds. I averaged repeated noisy outputs for each fixed input before scoring. Counts below are from 400 fresh paired windows per condition. The test measures only the spectral decision.
+
+| Repeats per input | Genuine accepts, independent | Wrong aligned accepts, independent | Genuine accepts, correlation 0.25 | Wrong aligned accepts, correlation 0.25 |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 393 | 340 | 395 | 342 |
+| 2 | 390 | 186 | 391 | 250 |
+| 4 | 394 | 19 | 388 | 141 |
+| 8 | 390 | 0 | 387 | 69 |
+
+A persistent operator change survives averaging. For equal-variance observations with common pairwise noise correlation $\rho$, the variance of their mean is $\sigma^2[\rho+(1-\rho)/m]$. Eight repeats at correlation 0.25 provide only about 2.91 independent observations per input. Four independent repeats gave 4.75% wrong accepts, close enough to the 5% target to warrant a larger validation set. Eight independent repeats required 512 output observations for 64 inputs, excluding calibration.
+
+**Next experiment.** Compare one pass, fixed repeats and sequential confirmation at equal observation cost. Include 512 distinct inputs as a control. Estimate correlation from independent calibration data and freeze the decision boundary before testing. Evaluate the full RecallGateV2 on learned operators, including genuine returns, weak changes, rotating noise axes and shared-source noise. Report confidence intervals, abstention, latency and observations per decision. Where independent repeats are unavailable, measure the cost of deferring permanent restoration.
+
+#### 4. High — Preserve a real overlap test and add restart coverage
+
+In R89 Q4, readers reach the first barrier after snapshot_and_score returns. The writer therefore publishes after scoring finishes. I moved the synchronization point into the first matrix multiplication, after capture and before computation. Four readers paused, the writer published the next version, then scoring resumed. **All 128 reads across 32 publications matched both the expected version and the complete score matrix.** This supports the current copy-on-publish implementation under the tested CPU schedule.
+
+**Next experiment.** Keep both the interleaving and deliberate mismatch control in the unit suite. Hold multiple generations concurrently while changing masks, calibration and migrated vectors. Restart between publication and acknowledgement. Verify version identity and scores against independent manifests after recovery. Report peak retained bytes, queueing and end-to-end latency with slow readers.
+
 ## Rounds 87–88 | What v2 can safely do today
 
 **Use the v2 snapshot store and compact learner in controlled Manifold experiments. Keep permanent writes disabled until delayed and duplicate resolutions are safe.** I reproduced a stale overwrite after a newer version had already committed. The research scripts and all eleven upstream tests passed their numerical or functional checks, but those tests miss this sequence.
