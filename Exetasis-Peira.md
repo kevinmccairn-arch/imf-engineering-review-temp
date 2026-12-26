@@ -1,6 +1,34 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
-## Round 38 | Four active follow-ups
+## Round 39 | Three active follow-ups
+
+At [6b5cd73](https://github.com/Stratum-Research-Group/Exetasis-Peira/tree/6b5cd73314e95d9e630b4073b0184faf5da9b57a), **online checkpoint placement met the Round 38 budget and coverage criterion** on five models. The remaining priorities concern scientific evidence and retrieval.
+
+| Priority | Open item | Evidence and next test |
+|---|---|---|
+| Critical | 1. Align entities and relation direction in scientific prose | [Q2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/6b5cd73/research_round39.py#L295-L369) parsed 3 of 100 SciFact pairs directly and 25 after extraction. All 25 exact checks returned insufficient. Token overlap aligned both entities in only two pairs. Test alias and pronoun resolution against labelled subject, relation, object and direction. |
+| High | 2. Validate verification on independent, deduplicated claims | The 100 SciFact pairs have relevance labels. They cannot establish whether the one aligned contradiction was correct. Obtain independent support, contradiction and insufficient-evidence labels, deduplicate across splits and report class scores, coverage and abstentions. |
+| Medium | 3. Measure end-to-end retrieval on 10 million distinct documents | Round 39 added no corpus-scale retrieval test. The earlier 10 million vectors came from 5,183 abstracts. Measure labelled retrieval quality, throughput, tail latency and storage together on distinct documents through reranking and verification. |
+
+### What the experiments establish
+
+**Checkpoint placement.** The [online policy](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/6b5cd73/research_round39.py#L134-L155) replaces earlier checkpoints as the run progresses. With 16 slots, the last retained checkpoint fell between steps 61,327 and 64,013 of 65,536. In Round 38 all 64 slots filled by step 2,955.
+
+| Slots | Fixed median maximum error | Online median maximum error | Online wins | Median per-model gain |
+|---|---:|---:|---:|---:|
+| 16 | 6.823 × 10⁻¹² | 1.326 × 10⁻¹² | 4/5 | 1.172× |
+| 32 | 3.374 × 10⁻¹² | 2.900 × 10⁻¹² | 2/5 | 0.999× |
+
+One of the four wins at 16 slots was effectively a tie (1.000005×). Keep fixed spacing as a comparator. The [evaluation](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/6b5cd73/research_round39.py#L221-L237) retains the full reference trajectory to score reconstruction. The checkpoint count alone cannot establish peak memory savings.
+
+**Controller comparison.** An independent CPU replay of 80 seeds in each of five regimes reproduced the mean overlap gain of +0.000737 for `unified_v2` over fixed 0.85 (pooled paired bootstrap 95% interval +0.000642 to +0.000833). It improved stationary, abrupt and periodic tracking and slightly reduced gradual and reversing performance. Round 39 did not repeat the comparison with fixed 0.70, the Round 38 worst-regime leader.
+
+[Source report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/6b5cd73/docs/research-round39.md) · [Measurements](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/6b5cd73/runs_v3/research_round39/results.json) · [CPU audit](Exetasis-Peira-tests/round39_check.py) · [Output](Exetasis-Peira-tests/round39_check.txt)
+
+Run `python Exetasis-Peira-tests/round39_check.py /path/to/Exetasis-Peira` with NumPy installed. The audit verifies the parent, script and results hashes, checks saved Q1 and Q2 measurements, and independently simulates Q3 including all six bootstrap intervals. It does not retrain the models or rerun extraction.
+
+<details>
+<summary>Historical snapshot — Round 38 and its four priorities</summary>
 
 At [1718bd3](https://github.com/Stratum-Research-Group/Exetasis-Peira/tree/1718bd3d210898b437f3fb9437a0a2176cd13d31), actual reverse reconstruction through 65,536 steps has been measured. The four priorities below supersede the Round 37 list. The memory and controller findings remain conditional.
 
@@ -18,6 +46,8 @@ At [1718bd3](https://github.com/Stratum-Research-Group/Exetasis-Peira/tree/1718b
 - **Retention.** The [recorded results](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/1718bd3/runs_v3/research_round38/results.json) correct the [report's](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/1718bd3/docs/research-round38.md) claim of a win on both metrics. `unified_v2` had the best mean overlap (0.9952). Fixed 0.70 had the best worst-regime overlap (0.9918 versus 0.9895).
 
 [CPU audit](Exetasis-Peira-tests/round38_check.py) · [Audit output](Exetasis-Peira-tests/round38_check.txt). Run `python Exetasis-Peira-tests/round38_check.py /path/to/Exetasis-Peira` from the review repository. The audit verifies the parent, both module hashes and the results manifest, then checks the saved measurements. Q3 and Q4 omit individual seed results, so the audit cannot regenerate their sampling distributions. No GPU experiments were rerun.
+
+</details>
 
 <details>
 <summary>Historical snapshot — Round 37 and its eight original criteria</summary>
