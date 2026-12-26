@@ -1,5 +1,7 @@
 # Exetasis-Peira overnight experiments for Nick
 
+**Round 93 update.** Add `--round93 --out overnight-r93` in place of `--out overnight-nick` to test the normalized learner. The default preserves the Round 92 baseline. To resume an existing Round 92 run made with the original file, keep using the [original script](https://github.com/kevinmccairn-arch/imf-engineering-review-temp/blob/9a2f375/Exetasis-Peira-tests/overnight.py) because resume checks the script digest. The ledger test covers rejected commits only. See the [Round 93 checks](round93_check.txt) for the additional feedback test.
+
 These six diagnostics supplement [Round 93](../Exetasis-Peira.md). They use the Round 92 code at 1cdaf3c, CPU NumPy and generated inputs. No downloads or changes to the source checkout are needed. The [runner](overnight.py) executes the pinned module files from Git. Use a trusted checkout containing that commit, Python 3.10+ and NumPy.
 
 From the review repository root, with both repositories in the same parent directory, run

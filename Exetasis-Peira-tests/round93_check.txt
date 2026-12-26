@@ -1,0 +1,43 @@
+93 verified parent, manifest, script, module and result
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.405s
+
+OK
+manifold_v1 suite passed True
+.F.............
+======================================================================
+FAIL: test_concurrent_save_checkpoint_no_race (test_manifold_v2.TestManifoldV2.test_concurrent_save_checkpoint_no_race)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<string>", line 262, in test_concurrent_save_checkpoint_no_race
+AssertionError: Lists differ: [PermissionError(13, 'Access is denied'), [76 chars]ed')] != []
+
+First list contains 3 additional elements.
+First extra element 0:
+PermissionError(13, 'Access is denied')
+
++ []
+- [PermissionError(13, 'Access is denied'),
+-  PermissionError(13, 'Access is denied'),
+-  PermissionError(13, 'Access is denied')]
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.150s
+
+FAILED (failures=1)
+manifold_v2 suite passed False
+Q1_disjoint_real_T Wilson intervals only, encoding not rerun
+Q2_scale_stability matched
+Q3_bounded_history matched
+first Q4 {'threads': 8, 'total_saves': 160, 'errors': 75, 'stray_tmp_files': 0, 'exact_reload': True} matches False
+save_checkpoint errors per 160 [63, 69, 68, 61, 67] reloads 5 types ["PermissionError(13, 'Access is denied')"]
+serial errors per 160 [0, 0, 0, 0, 0] reloads 5 types []
+SciFact distinct rows per 512 draws, min mean max 378 401.285 424
+NFCorpus distinct rows per 512 draws, min mean max 377 400.7775 424
+scale, median peak, median late 0.5 0.9256127178668976 0.10318762951646931
+scale, median peak, median late 1.0 0.9256128668785095 0.10318764725525398
+scale, median peak, median late 2.0 0.9256129562854767 0.10318764740077313
+feedback, serialized bytes, feedback IDs False 372 0
+feedback, serialized bytes, feedback IDs True 989314 100000
+after verified v1 and delayed v0 save, live, disk, max score difference 1 0 4.4067254

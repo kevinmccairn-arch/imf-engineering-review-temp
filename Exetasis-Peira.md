@@ -1,5 +1,54 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 93 | Normalization works. Checkpoint ordering and feedback history remain open.
+
+**Manifold decision.** Adopt the normalized fit in the research branch. Use one checkpoint writer per destination and keep autonomous permanent writes gated. Continue testing the recall statistic as a diagnostic. No real-embedding cell yet clears both confidence bounds.
+
+[Report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/890fad41f5c454c74de702a169a20fdb4be116b2/docs/research-round93.md) · [Script](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/890fad41f5c454c74de702a169a20fdb4be116b2/research_round93.py) · [Module](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/890fad41f5c454c74de702a169a20fdb4be116b2/manifold_v2.py) · [Artifact](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/890fad41f5c454c74de702a169a20fdb4be116b2/runs_v3/research_round93/results.json) · [Independent checks](Exetasis-Peira-tests/round93_check.py) · [Windows output](Exetasis-Peira-tests/round93_check.txt)
+
+I verified commit 890fad4's parent, module and script hashes, result digest and manifest. **21 of 22 tests passed locally on Windows.** The concurrent save test failed on two runs. Q2 and Q3 reproduced. Q4 diverged. For Q1 I checked the split logic, replayed the document index draws and recomputed Wilson intervals from reported counts. I lacked the local MiniLM and dataset caches for an embedding rerun. Run the review script alongside overnight.py with Python, NumPy and a checkout path. It records unit failures and continues diagnostics, so check the output even if the process completes.
+
+### What closed
+
+Both the initial and challenger fits now divide their step by squared input norm plus a small regularizer. I repeated the original 100-seed reversal pilot. Median normalized late error was **0.10319** at scales 0.5, 1 and 2. At scale 2 the earlier median was 44,766. This closes the observed instability for those inputs. The commit watermark also bounds history for the rejection-only workload. Unique temporary names remove the previous shared-path collision.
+
+### Round 94 investigations for Nick
+
+#### 1. Critical — Prevent checkpoint rollback and simultaneous replacement failures
+
+The upstream Q4 workers all save the same version. On this Windows host the direct replay returned 75 errors in 160 attempts. Five further runs gave **328 access-denied errors in 800 attempts**. Serializing the entire save within one process gave **0/800**. All ten final files reloaded, illustrating why a reload check alone misses failed saves.
+
+I also forced a deterministic order. Save A captured version 0 and paused before replacement. Save B published and persisted version 1, which I loaded successfully. A then completed. Disk returned to 0 while the live store remained at 1. Maximum absolute score difference was 4.407.
+
+**Test.** Serialize each destination from capture through replacement, or reject stale versions at publication. Test multiple instances targeting one path, both completion orders, concurrent readers and an interrupted writer on Windows and Linux. Use barriers outside any new lock. Define the supported process model. Require zero unexplained failed calls, monotonic durable versions and scores matching a reference snapshot after restart.
+
+#### 2. Critical — Bound feedback deduplication without losing delayed evidence
+
+With four facts and 100,000 rejections I measured 372 serialized bytes. Supplying saved candidates and independent targets on the same number of rejections retained **100,000 feedback IDs and 989,314 bytes**. Commit watermarks leave the separate feedback history unbounded.
+
+**Test.** Compare the full set against a per-fact contiguous feedback watermark plus a bounded out-of-order window. Include gaps, duplicate feedback, late first arrivals, feedback-only calls and restarts. Define a maximum lateness or explicit expiration policy before claiming bounded storage. Check every in-window weight update against the full-set reference, count late events separately and plot bytes through one million decisions. Require a plateau at fixed fact count and lateness, with no double updates or missing valid feedback.
+
+#### 3. High — Verify distinct-input recall and repeated decisions
+
+Round 93 separates seeds and document pools and fits PCA on calibration documents. Each dataset has its own threshold. Sampling with replacement produced about 401 distinct rows per 512 draws in both datasets. These are real inputs with simulated residuals and aligned changes.
+
+| 512 draws | Genuine accepted | Genuine lower 95% Wilson bound | Wrong accepted |
+|---|---:|---:|---:|
+| SciFact | 381/400 | 92.7% | 0/400 |
+| NFCorpus | 382/400 | 93.0% | 0/400 |
+
+**Test.** Compare 400 and 512 unique documents against the existing replacement sampler. Freeze thresholds before unseen splits. Compare one attempt with repeated overlapping windows and fresh confirmation. Include off-axis changes and the public matrix gate. Estimate per-episode bounds across independent trajectories and report variation across document splits. Require genuine lower bound above 95% and wrong upper bound below 5% per claimed regime. Additional trials alone cannot fix a biased threshold.
+
+#### 4. High — Complete the write-policy and retrieval experiments
+
+Round 93 Q2–Q4 addressed other questions. The Round 92 cleanup comparison and causal pipeline still need completion. Cross acceptance and rejection cleanup independently with zero and 0.30 write weights, keeping version checks, audits and feedback eligibility identical. Include feedback-only and fresh-ID revalidation controls. Measure served error, permanent error, worst-5% damage and stale reads.
+
+Then stage and resolve the same IDs, run the learned gate before publication and trace decisions to retrieval scores. Compare gate enabled, disabled and forced rejection across a restart. Require nonzero feedback, no superseded reads and exact reference scores. Keep writes gated unless served quality matches feedback-only and permanent error improves without greater tail damage.
+
+### Overnight coverage
+
+The original [overnight plan](Exetasis-Peira-tests/overnight.md) remains available. Item 1's observed failure is fixed. Item 5 is partial. Round 93 does not report items 2–4 or 6–10. The runner now accepts **--round93** with a fresh output directory. I smoke-tested this option and reused the 100-seed learner generator separately. No full overnight run was launched.
+
 **[Overnight experiments for Nick](Exetasis-Peira-tests/overnight.md)** · Six runnable diagnostics, a 100-seed pilot and four additional investigations complement the Round 93 plan below.
 
 ## Rounds 91–92 | Recall holds up on fresh synthetic windows. Permanent writes remain gated.

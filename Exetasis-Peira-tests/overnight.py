@@ -1,4 +1,4 @@
-"""Standalone CPU experiments against the Round 92 Git objects. See overnight.md."""
+"""Standalone CPU experiments against pinned Git objects. See overnight.md."""
 import argparse, hashlib, json, os, subprocess, sys, time, types
 from pathlib import Path
 
@@ -9,10 +9,13 @@ import numpy as np
 REV = "1cdaf3c20de42785fb95e3a39a3c87d93b0a0daa"
 p = argparse.ArgumentParser()
 p.add_argument("checkout", type=Path)
+p.add_argument("--round93", action="store_true", help="test Nick's Round 93 patch instead of the Round 92 baseline")
 p.add_argument("--out", type=Path, default=Path("exetasis-overnight"))
 p.add_argument("--seeds", type=int, default=1000)
 p.add_argument("--hours", type=float, default=8)
 args = p.parse_args()
+if args.round93:
+    REV = "890fad41f5c454c74de702a169a20fdb4be116b2"
 if args.hours <= 0 or args.seeds < 1:
     p.error("positive hours and seeds required")
 start = time.monotonic()
