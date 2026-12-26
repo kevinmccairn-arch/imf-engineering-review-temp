@@ -1,0 +1,63 @@
+Verified parent, source, manifest and results ec260d22a8e590e184f708ea31bdf469043899157ec058eaa7a82c12dda06174
+run_q1_matched_rls_vs_batch matched
+run_q2_consensus_vs_misinfo matched
+run_q4_autonomous_rank_learning matched
+Q1 corrected {'woodbury_fro_diff': 1.1633095240559583e-14, 'modes': {'matched_batch_after16': {'err_mean': 1.7937221325287342, 'err_std': 0.0574054174963742, 'peak_bytes': 7688}, 'matched_rls_after16': {'err_mean': 1.7937221325287342, 'err_std': 0.05740541749637423, 'peak_bytes': 4616}, 'matched_rls_immediate': {'err_mean': 0.8659206727034642, 'err_std': 0.02922966563013292, 'peak_bytes': 4616}, 'rls_forget099_immediate': {'err_mean': 0.8645185134427926, 'err_std': 0.029338777951707248, 'peak_bytes': 4616}}, 'after16_diff': 9.325873406851315e-17, 'paired_immediate_minus_batch': {'mean_diff': -0.9278014598252702, 'ci95': [-0.9457354698476678, -0.9099563306734882], 'wins': 50}, 'paired_forget099_minus_forget1': {'mean_diff': -0.0014021592606716005, 'ci95': [-0.001508483843447857, -0.001292752838098454], 'wins': 50}}
+Maximum schedule discrepancy 4.440892098500626e-16
+Q1 zero until 16 1.380959074853343 early minus zero -0.5150384021498787 [-0.5237830502236818, -0.506000644670083] wins 50
+Reported gap attributable to timing within RLS 0.9446539917400311
+Q2 bias=0.00 sigma=0.08 flag, equal, published gate, amended gate, grouping 0.53 0.0535 0.0759 0.2021 0.4128
+Q2 bias=0.00 sigma=0.25 flag, equal, published gate, amended gate, grouping 0.02 0.1401 0.1481 0.1433 0.1693
+Q2 bias=0.00 sigma=0.40 flag, equal, published gate, amended gate, grouping 0.02 0.2731 0.2766 0.2725 0.2716
+Q2 bias=0.00 sigma=0.60 flag, equal, published gate, amended gate, grouping 0.05 0.5934 0.4568 0.44 0.4394
+Q2 bias=0.35 sigma=0.08 flag, equal, published gate, amended gate, grouping 0.91 2.2153 1.2731 0.8783 0.7466
+Q2 bias=0.35 sigma=0.25 flag, equal, published gate, amended gate, grouping 0.99 2.275 1.4866 0.7222 0.7107
+Q2 bias=0.35 sigma=0.40 flag, equal, published gate, amended gate, grouping 0.17 2.4611 2.2096 2.0486 0.7496
+Q2 bias=0.35 sigma=0.60 flag, equal, published gate, amended gate, grouping 0.03 2.8069 1.775 1.7949 1.3142
+Q2 bias=0.65 sigma=0.08 flag, equal, published gate, amended gate, grouping 1.0 7.6807 1.4851 0.8105 0.8105
+Q2 bias=0.65 sigma=0.25 flag, equal, published gate, amended gate, grouping 1.0 7.5034 2.6646 0.7936 0.7936
+Q2 bias=0.65 sigma=0.40 flag, equal, published gate, amended gate, grouping 0.99 7.9173 2.3965 0.7757 0.7456
+Q2 bias=0.65 sigma=0.60 flag, equal, published gate, amended gate, grouping 0.34 8.4049 5.6962 4.7893 0.786
+Q2 fresh 4 bias=0.00 sigma=0.08 flag, equal, gate 0.05 0.1359 0.0501
+Q2 fresh 4 bias=0.00 sigma=0.60 flag, equal, gate 0.2 0.3114 0.3969
+Q2 fresh 4 bias=0.65 sigma=0.08 flag, equal, gate 1.0 1.008 1.1769
+Q2 fresh 4 bias=0.65 sigma=0.60 flag, equal, gate 0.9 1.164 1.3268
+Q2 fresh 8 bias=0.00 sigma=0.08 flag, equal, gate 0.25 0.096 0.064
+Q2 fresh 8 bias=0.00 sigma=0.60 flag, equal, gate 0.13 0.4485 0.377
+Q2 fresh 8 bias=0.65 sigma=0.08 flag, equal, gate 1.0 3.5173 1.7297
+Q2 fresh 8 bias=0.65 sigma=0.60 flag, equal, gate 0.92 3.8409 2.2261
+Q2 fresh 11 bias=0.00 sigma=0.08 flag, equal, gate 0.56 0.0629 0.0937
+Q2 fresh 11 bias=0.00 sigma=0.60 flag, equal, gate 0.04 0.5566 0.4077
+Q2 fresh 11 bias=0.65 sigma=0.08 flag, equal, gate 1.0 6.5095 1.827
+Q2 fresh 11 bias=0.65 sigma=0.60 flag, equal, gate 0.5 6.9789 3.7912
+Q2 fresh 12 bias=0.00 sigma=0.08 flag, equal, gate 0.55 0.0539 0.0843
+Q2 fresh 12 bias=0.00 sigma=0.60 flag, equal, gate 0.03 0.59 0.4476
+Q2 fresh 12 bias=0.65 sigma=0.08 flag, equal, gate 1.0 7.7153 1.8096
+Q2 fresh 12 bias=0.65 sigma=0.60 flag, equal, gate 0.36 8.2437 5.6609
+Q2 fresh 14 bias=0.00 sigma=0.08 flag, equal, gate 0.0 0.0339 0.0149
+Q2 fresh 14 bias=0.00 sigma=0.60 flag, equal, gate 0.03 0.6592 0.5572
+Q2 fresh 14 bias=0.65 sigma=0.08 flag, equal, gate 1.0 10.4497 2.8986
+Q2 fresh 14 bias=0.65 sigma=0.60 flag, equal, gate 0.12 11.1161 10.5662
+Q3 artifact only, 80 queries, no embedding rerun
+0.0 {'uncalibrated': 60, 'per_query_zscore': 60, 'global_fixed_zscore': 60}
+0.1 {'uncalibrated': 55, 'per_query_zscore': 57, 'global_fixed_zscore': 61}
+0.25 {'uncalibrated': 44, 'per_query_zscore': 55, 'global_fixed_zscore': 55}
+0.5 {'uncalibrated': 47, 'per_query_zscore': 55, 'global_fixed_zscore': 55}
+0.75 {'uncalibrated': 27, 'per_query_zscore': 45, 'global_fixed_zscore': 44}
+0.9 {'uncalibrated': 22, 'per_query_zscore': 38, 'global_fixed_zscore': 39}
+1.0 {'uncalibrated': 38, 'per_query_zscore': 38, 'global_fixed_zscore': 38}
+Calibration overhead {'per_query_zscore': 29.997874999025953, 'global_fixed_zscore': 6.819576250336468}
+Q4 None mean, first 100 per segment, final 140, mean bytes, steady rank agreement 0.12433921347691729 0.2790877316537624 0.013804557636313672 20093.439999999995 1.0
+Q4 2 mean, first 100 per segment, final 140, mean bytes, steady rank agreement 0.18365543476259336 0.25682357860642174 0.13139247487414452 17408.0 0.4
+adaptive minus fixed 2 -0.059316221285676075 [-0.059979687120341504, -0.05864916102605252]
+Q4 4 mean, first 100 per segment, final 140, mean bytes, steady rank agreement 0.16550228920581544 0.26835032267924397 0.09203940815336648 18432.0 0.2
+adaptive minus fixed 4 -0.04116307572889815 [-0.04153597738037869, -0.04080135881954016]
+Q4 8 mean, first 100 per segment, final 140, mean bytes, steady rank agreement 0.1444988838221826 0.2757622118419657 0.050739363808051816 20480.0 0.2
+adaptive minus fixed 8 -0.020159670345265317 [-0.020366637685174802, -0.019943814233142062]
+Q4 16 mean, first 100 per segment, final 140, mean bytes, steady rank agreement 0.12608077814155777 0.27884784559700637 0.01696144424480874 24576.0 0.2
+adaptive minus fixed 16 -0.0017415646646404645 [-0.001803256944592187, -0.0016722162146541686]
+Q4 window, mean, min, max, mean factor bytes 64 0.13923653677268885 0.13280513705685734 0.14462694662079836 19952.01422222222
+Q4 window, mean, min, max, mean factor bytes 72 0.12958792358691185 0.1260389811382629 0.13327756124238174 19983.53066666667
+Q4 window, mean, min, max, mean factor bytes 80 0.12843510765189098 0.12506217857589946 0.13404189043523124 20013.824
+Q4 window, mean, min, max, mean factor bytes 96 0.12433921347691729 0.12062229684709261 0.12777018120589975 20093.439999999995
+Q4 window, mean, min, max, mean factor bytes 128 0.14692530714543278 0.14235150077496656 0.15097002086384842 20303.72977777778

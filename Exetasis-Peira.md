@@ -1,5 +1,80 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 70 | Early prediction works at known switches. Test recovery next
+
+**For the Manifold, test whether an early predictor can reduce the cost of relearning a changed domain.** The strongest evidence comes from two separate experiments. Immediate prediction won all 50 known-switch trials after matching the estimators. In the boundary-free rank experiment, 93.5% of summed prediction error occurred in the first 100 steps of each 240-step segment, including startup. Combining the two mechanisms is a research proposal.
+
+I verified the parent, script hash, artifact hash and manifest at `41af56d`. Q1, Q2 and Q4 reproduced within tolerance. I checked Q3 from source and the stored metrics. The local SciFact and model caches were absent, so I could not independently regenerate the embeddings.
+
+### 1. Match the covariance before attributing the gain
+
+After 16 samples the batch fit resets its inverse information matrix to $5I$. I carried forward $(X^T X + 0.20 I)^{-1}$ instead. The largest difference in schedule-level mean error between delayed batch and delayed recursive least squares (RLS) was then 4.44 × 10⁻¹⁶.
+
+| Prediction during the first 16 steps | Mean error over 48 steps per switch |
+|---|---:|
+| Original domain predictor, published batch reset | 1.8481 |
+| Original domain predictor, matched batch or RLS | 1.7937 |
+| Zero prediction while RLS learns | 1.3810 |
+| Immediate RLS, forgetting factor 1 | 0.8659 |
+| Immediate RLS, forgetting factor 0.99 | 0.8645 |
+
+At forgetting factor 1, earlier use explains **94.5%** of the original 0.9822 batch-to-immediate gap. The remaining 0.0544 comes from the covariance reset. Immediate RLS also beat the zero control on 50/50 schedules by 0.5150 on average (paired bootstrap 95% interval 0.5060–0.5238). The first immediate prediction is zero before any new observation arrives.
+
+The code supplies three switch times, always uses the original domain operator for delayed fallback and scores only 48 steps after each switch. Round 69 measured a different task. The 4,616 B and 7,688 B figures are selected array counts. Batch slices share backing storage and RLS creates update temporaries. A measured working-memory cap remains open.
+
+### 2. A two-cluster flag cannot identify which group is right
+
+At zero bias and noise 0.08 the published gate flagged 53% of trials. Error was 0.0759 versus 0.0535 for equal averaging. On fresh draws with bias 0.65 and noise 0.60, changing the number of biased observations produced the following results (100 trials per cell).
+
+| Biased out of 16 | Flag rate | Equal error | Gated error |
+|---:|---:|---:|---:|
+| 4 | 90% | 1.164 | 1.327 |
+| 8 | 92% | 3.841 | 2.226 |
+| 11 | 50% | 6.979 | 3.791 |
+| 12 | 36% | 8.244 | 5.661 |
+| 14 | 12% | 11.116 | 10.566 |
+
+The implementation named for Round 68 connects all pairs above cosine 0.35. Restoring the earlier audit's six-neighbor grouping inside the gate reduced error from 2.665 to 0.794 at bias 0.65 and noise 0.25, but raised unbiased low-noise error from 0.076 to 0.202. Keep the flag diagnostic until independent evidence can resolve competing groups.
+
+### 3. Fixed calibration improved every sampled mixed index
+
+Top-one hits out of 80 queries, counting the first listed relevant document per query.
+
+| Migrated | Raw | Per query | Fixed |
+|---:|---:|---:|---:|
+| 0% | 60 | 60 | 60 |
+| 10% | 55 | 57 | 61 |
+| 25% | 44 | 55 | 55 |
+| 50% | 47 | 55 | 55 |
+| 75% | 27 | 45 | 44 |
+| 90% | 22 | 38 | 39 |
+| 100% | 38 | 38 | 38 |
+
+Fixed calibration uses 40 document vectors as probes without evaluation query scores. The alignment pool excludes only the first listed relevant document per query and also supplies the probes. Each fraction uses one independently drawn assignment. These samples stayed above the fully migrated baseline at intermediate fractions. A rolling migration path with nested assignments remains untested. The 4.40× ratio covers normalization of precomputed scores on a separate alternating 50/50 split. It excludes encoding, search and ranking.
+
+### 4. Rank recovery is reliable on the tested stream. Transition loss dominates
+
+I ran 30 fresh paired streams using the same rank sequence and segment lengths. Fixed controls learn the same residuals with the same refit rule and retain a fixed number of directions. The base operator is supplied. No switch labels enter the learner.
+
+| Policy | Overall error | First 100 per segment | Final 140 | Mean model bytes |
+|---|---:|---:|---:|---:|
+| Fixed 2 | 0.1837 | 0.2568 | 0.1314 | 17,408 |
+| Fixed 4 | 0.1655 | 0.2684 | 0.0920 | 18,432 |
+| Fixed 8 | 0.1445 | 0.2758 | 0.0507 | 20,480 |
+| Fixed 16 | 0.1261 | 0.2788 | 0.0170 | 24,576 |
+| Adaptive | 0.1243 | 0.2791 | 0.0138 | 20,093 |
+
+Adaptive rank matched the true rank at every scored step in the final 140. Its mean error advantage over fixed 16 was small (0.00174), with about 18% fewer model bytes. Of windows 64, 72, 80, 96 and 128, 96 gave the lowest mean error on this generator. The 96 input/output pairs alone require 49,152 B if retained in FP32. Dense fitting and SVD also require workspace. The published compression ratio applies to the predictor representation.
+
+### Round 71 | Four experiments for Nick
+
+1. **Critical — Combine early prediction with autonomous change detection.** Compare the current adaptive learner, immediate RLS after a causal alarm, a gradual mixture and an oracle-switch reference. Randomize dwell times, order, revisits, brief bursts and no-change streams. Score every step before revealing the target. Report startup separately, then loss over steps 1–16, 17–48 and 49–100 after each real switch, alarm delay, false promotions and stable-period damage. Require improvement over the adaptive learner on paired held-out schedules.
+2. **Critical — Test whether an independent audit can resolve disagreement.** Vary biased group size, unequal noise and correlated honest observations. Compare equal averaging, both grouping rules and a policy that defers ambiguous writes for a delayed independent observation. At equal audit budgets report harmful writes, missed valid corrections, coverage and error. Freeze thresholds before evaluating unseen group sizes.
+3. **High — Replay genuine rolling migrations.** Randomly order documents once per trial and migrate nested prefixes, also testing the reverse order. Use separate fit, calibration and evaluation sets with all relevant documents excluded from fitting and counted at scoring. Repeat at least 30 orders. Compare fixed, per-query and sampled-score calibration with paired query ranks, worst intermediate loss, calibration drift and full retrieval latency.
+4. **High — Measure the cost of adaptation.** Run fixed 8, fixed 16 and adaptive rank with the same memory ceiling in isolated processes. Include distinct backing allocations, rolling histories, old and new states, solve and SVD workspace. Compare a preallocated ring buffer with streaming sufficient statistics. Vary the input spectrum and include gradual and full-rank changes. Report peak bytes, p95 refit latency, prediction error and missed transitions.
+
+[Source](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/41af56d391c204bf1459367783999be1076a6ce5/research_round70.py) · [Report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/41af56d391c204bf1459367783999be1076a6ce5/docs/research-round70.md) · [Artifact](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/41af56d391c204bf1459367783999be1076a6ce5/runs_v3/research_round70/results.json) · [Audit script](Exetasis-Peira-tests/round70_check.py) · [Recorded output](Exetasis-Peira-tests/round70_check.txt)
+
 ## Round 69 | Streaming candidates and partial migration
 
 **Prototype streaming recursive least squares (RLS) for temporary predictors.** It beat batch fitting on 49 of the 50 published schedules and 48 of 50 fresh schedules with shuffled domain order. For a partially migrated index, test per-query score standardization before merging the two result lists. Keep automatic suppression of repeated claims experimental.
