@@ -1,0 +1,36 @@
+Verified parent, script and artifact 0579067d91b8325b024346a132ac8a62a5618067cb909b70900bd28fafc1dbaa
+Q1_dynamic_evidence_calibration matched excluding runtime
+Q2_continuous_temporal_domain_discovery matched excluding runtime
+Q3_multi_observation_reconstruction matched excluding runtime
+minimum standard configuration {'n_align': 64, 'k': 12, 'storage_bytes': 6144, 'core_err': 0.5166959965378171, 'rare_err': 0.33789375736150173}
+Q4 mismatch across rank grid 48 core_err full rank local/published 14.062212900232275 14.870524888578347
+Q4 mismatch across rank grid 48 rare_err full rank local/published 1.0231734667311279 0.9964368270911448
+Q4 mismatch across rank grid 48 core_anchored_core_err full rank local/published 0.969827617564917 0.9474405972173799
+Q4 mismatch across rank grid 48 core_anchored_rare_err full rank local/published 1.517534915420523 1.543515854467969
+Q4 mismatch across rank grid 64 core_anchored_core_err full rank local/published 0.7950965553106021 0.786650574447702
+Q4 mismatch across rank grid 64 core_anchored_rare_err full rank local/published 1.1858353583388872 1.1479166274305967
+Q4 mismatch across rank grid 96 core_anchored_core_err full rank local/published 0.5066645543259315 0.48314348562289083
+Q4 mismatch across rank grid 96 core_anchored_rare_err full rank local/published 0.7030077098747307 0.8008840655295505
+Q4 mismatch across rank grid 96 core_anchored_feasible full rank local/published True False
+blind_R17 mean AUC, F1, fact error across 20 seeds [0.5        0.4        0.59873742]
+unsupervised_U_geom_live mean AUC, F1, fact error across 20 seeds [0.92106173 0.68749088 0.29709575]
+static_R9_frozen mean AUC, F1, fact error across 20 seeds [0.69558025 0.4373535  0.32038847]
+dynamic_recal_R9 mean AUC, F1, fact error across 20 seeds [0.86975309 0.67302416 0.2938669 ]
+lambda 0.5 veto True mean error 0.46943122660258696 count histogram (array([4]), array([20])) four + both revisits 20
+lambda 0.5 veto False mean error 0.46943122660258696 count histogram (array([4]), array([20])) four + both revisits 20
+lambda 0.8 veto True mean error 0.49373133821215553 count histogram (array([6]), array([20])) four + both revisits 0
+lambda 0.8 veto False mean error 0.49373133821215553 count histogram (array([6]), array([20])) four + both revisits 0
+K16 sigma .5 rho 0 mean source recall 0.5825
+K16 sigma .5 rho 0.1 mean source recall 0.20750000000000002
+K16 sigma .5 rho 0.25 mean source recall 0.07125000000000001
+K16 sigma .5 rho 0.5 mean source recall 0.026250000000000002
+first feasible rank, bytes, core, rare on original [None, (11, 5632, np.float64(0.5162316449622115), np.float64(0.6119893978286934)), (11, 5632, np.float64(0.29370019821504045), np.float64(0.611696294106909)), (11, 5632, np.float64(0.2369399843130397), np.float64(0.6113329635131282)), (11, 5632, np.float64(0.16924670422889806), np.float64(0.6114344835045267)), (11, 5632, np.float64(0.11317125332528068), np.float64(0.6117996892101035))]
+48 minimum feasible ranks [None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None]
+64 minimum feasible ranks [11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, None, 11, 11, 11, 11, 11]
+96 minimum feasible ranks [11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11]
+128 minimum feasible ranks [11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11]
+256 minimum feasible ranks [11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11]
+512 minimum feasible ranks [11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11]
+dwell 100 300 count=4 20 four and correct late assignments 20 adaptive/single [0.4740422  1.08830866]
+dwell 40 80 count=4 16 four and correct late assignments 16 adaptive/single [0.95890161 2.01663515]
+dwell 16 35 count=4 9 four and correct late assignments 0 adaptive/single [2.19610893 2.51092231]

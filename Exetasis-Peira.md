@@ -1,5 +1,67 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 61 | Temporal discovery depends on how long a context lasts
+
+**Prototype temporal routing for sustained contexts. Keep a fallback for brief visits.** The strongest result is reliable reuse of learned dynamics on long visits, even when the four domains occupy the same space. Short visits exposed failures that a count of four models can hide.
+
+### Q2 — What triggers a new model?
+
+The router predicts before observing the next state. It starts with one model trained on 25 transitions from domain 0. After observing a transition, it adds a model when the lowest smoothed squared error exceeds the threshold for 16 consecutive eligible steps. A 20-step cooldown follows. Entropy can suppress an update to an existing model. The source still predicts on steps counted as abstentions.
+
+The source's primary run uses λ = 0.80. The four-model result comes from the λ = 0.50 sweep. At β = 4 on 20 new seeds with the original schedule, λ = 0.50 recovered four models and both revisits in 20/20 streams, with mean error 0.4694. At λ = 0.80 all 20 produced six models. Removing the entropy veto left these counts and mean errors unchanged. The first new model necessarily appears when entropy is zero because only one model exists.
+
+I shuffled the three new domains after the initial one, sampled two revisits and varied each visit length. The stricter check requires exactly four models, distinct assignments for the first four visits, and reuse of the correct model on both returns. I used the most frequent assignment over the last five transitions of each visit. Each row covers 20 streams at λ = 0.50 and β = 4.
+
+| Steps per visit | Four models | Passed full check | Adaptive error | Single online model |
+|---|---:|---:|---:|---:|
+| 100–300 | 20/20 | 20/20 | 0.474 | 1.088 |
+| 40–80 | 16/20 | 16/20 | 0.959 | 2.017 |
+| 16–35 | 9/20 | 0/20 | 2.196 | 2.511 |
+
+Short visits still showed lower average prediction error. They provide little time to collect 16 transitions, fit a new model and exit cooldown. These figures describe this synthetic generator and scoring rule.
+
+### Q1 — Calibration after a change
+
+All policies begin with a labelled epoch that accepts verified writes. Dynamic recalibration uses up to 90 recently labelled examples at epoch boundaries. The fixed geometric rule omits the memory-disagreement feature. The static classifier freezes its calibration while its inputs are recomputed. Across 20 fresh streams, the best ranking score and lowest average fact error belonged to different methods.
+
+| Policy | Mean AUROC | Mean F1 | Mean fact error |
+|---|---:|---:|---:|
+| Blind | 0.500 | 0.400 | 0.599 |
+| Frozen classifier | 0.696 | 0.437 | 0.320 |
+| Fixed geometric score | 0.921 | 0.687 | 0.297 |
+| Dynamic recalibration | 0.870 | 0.673 | 0.294 |
+
+The 0.003 fact-error gap is small. The original frozen classifier's zero F1 did not generalize across seeds. Compare delayed and incomplete feedback before relying on recalibration for persistent writes.
+
+### Q3 — Repeated observations need independent information
+
+The published K = 16 result at σ = 0.50 reproduced at 43/80 source hits. I added a shared Gaussian noise component before normalizing observations, keeping marginal noise fixed. Mean adaptive source recall across ten new databases fell sharply.
+
+| Pairwise noise correlation | 0 | 0.10 | 0.25 | 0.50 |
+|---|---:|---:|---:|---:|
+| Source recall | 58.25% | 20.75% | 7.13% | 2.63% |
+
+Before normalization, the effective independent count for averaging is $K/[1+(K-1)ρ]$. At ρ = 0.25, 16 views provide about 3.37 independent observations by this variance measure. For any fixed candidate set, averaging dot products and scoring the mean query give the same ordering. The routing rules choose different candidate sets. Report actual latency alongside scanned rows because consensus evaluates multiple dot products per row.
+
+### Q4 — A smaller feasible migration
+
+The published standard alignment result at 64 anchors and rank 12 reproduced. The grid jumps from rank 8 to 12. I checked every rank from 1 through 24 and stored the two migrated factors in FP32. At 64 anchors on Nick's seed, **rank 11** met both limits with core error 0.5162 and rare error 0.6120. Its factors use **5,632 bytes**, 512 fewer than rank 12 and 2.91× smaller than a dense FP32 matrix. This counts factor payload only.
+
+Across 20 new seeds, rank 11 was the first feasible rank in 19/20 runs with 64 anchors and 20/20 with 96. No tested rank passed at 48 anchors. Rank 12 retains more headroom on rare error (0.338 on the source seed). Select according to the tolerated error and storage budget.
+
+### Round 62 | Four decisions for Nick
+
+1. **Can a short visit be recognized before another model is created?** Cross persistence lengths 4, 8 and 16 with cooldowns 0, 8 and 20. Compare immediate spawning with a temporary candidate validated on later transitions. Include similar operators and a no-change control. Freeze settings before testing. Report duplicate and missed models, revisit identity, switch delay, first-five-step loss and peak model count.
+2. **When does feedback justify recalibration?** Randomize changes independently of recalibration times. Delay labels by 0, 30 or 90 events and reveal 10%, 50% or 100%. Compare paired fact error, harmful writes and correction delay at matched coverage against the fixed geometric score.
+3. **When should retrieval request another view?** Vary source count independently of repeats per source. Compare ordinary averaging, one vote per source and correlation-weighted averaging. Measure actual compute, source recall and abstention under a fixed observation budget.
+4. **How much migration headroom is needed?** Compare ranks 10–12 with 64 and 96 anchors on held-out key groups. Select rank on calibration data. Report joint failure rate, worst rare-item error, serialized bytes and peak working memory.
+
+### Reproduction record
+
+The parent commit, script SHA-256 and result SHA-256 matched the supplied values and manifest. Q1–Q3 matched within numerical tolerance. Standard Q4 matched from 64 anchors upward. Some errors differed for 48 standard anchors and 48, 64 and 96 core-biased anchors. At 96 core-biased anchors, the full-matrix rare error was 0.703 locally versus 0.801 published, changing feasibility. Half of those anchors lie in eight dimensions, so the design rank is at most 56. A 64-dimensional orthogonal completion is nonunique there.
+
+[Source](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/96f2a42/research_round61.py) · [Report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/96f2a42/docs/research-round61.md) · [Artifact](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/96f2a42/runs_v3/research_round61/results.json) · [Replay and extensions](Exetasis-Peira-tests/round61_check.py) · [Output](Exetasis-Peira-tests/round61_check.txt)
+
 ## Round 60 | Temporal routing works under complete overlap
 
 **Prototype temporal routing on changing streams. Keep automatic edits disabled until the verifier is calibrated on changing memory.** The full-overlap result held across 20 new synthetic seeds. The largest deployment risk surfaced when I recalculated verifier inputs after each accepted edit.
