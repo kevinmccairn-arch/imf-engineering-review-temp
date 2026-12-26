@@ -1,5 +1,65 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 69 | Streaming candidates and partial migration
+
+**Prototype streaming recursive least squares (RLS) for temporary predictors.** It beat batch fitting on 49 of the 50 published schedules and 48 of 50 fresh schedules with shuffled domain order. For a partially migrated index, test per-query score standardization before merging the two result lists. Keep automatic suppression of repeated claims experimental.
+
+I verified the parent, script hash, result hash and manifest at `3e78b57`. Q1, Q2 and Q4 reproduced within numerical tolerance. For Q3 I reviewed the source and checked stored hit counts against rates. The local SciFact and encoder caches were absent, so I could not independently regenerate the embeddings.
+
+### 1. Streaming improves prediction. The working-memory limit remains open
+
+Nick's 50/50 comparison uses the policy that withholds the candidate. The closer comparison lets both candidates predict during evaluation. I paired each policy on the same input streams and bootstrapped the differences across schedules.
+
+| Schedules | Withheld | Batch | Streaming | Streaming minus batch, 95% interval |
+|---|---:|---:|---:|---:|
+| Published 50, randomized lengths | 1.0691 | 0.7837 | 0.7509 | −0.0328 [−0.0439, −0.0227] |
+| Fresh 50, shuffled after the initial domain | 0.9331 | 0.7078 | 0.6746 | −0.0332 [−0.0456, −0.0215] |
+
+The online fit removes the batch buffer. It also changes regularization, forgetting, initial error estimates and the covariance inherited at promotion. The comparisons establish an advantage for the combined policy. An ablation is needed to identify its cause.
+
+**9,504 B is a sampled state count.** The RLS update returns two new arrays while the old arrays remain live. Instrumenting that transition on seed 69100 reproduced the original outcome and found 6,936 B of permanent matrices and errors plus 4,608 B of old and new candidate matrices. That is **at least 11,544 B** before scratch space. Batch accounting also charges overlapping input views. The reported 38.3% reduction applies to the script's counter. A total peak reduction of that size remains unverified.
+
+### 2. Two different ways to discount repeated evidence
+
+Round 69 weights observations using a distance bandwidth. The Round 68 audit grouped observations with at least six cosine similarities above 0.40 including self, retaining the original 0.82 links. I compared both on the same Round 69 observations. Lower squared vector error is better.
+
+| Shared bias | Noise | Equal mean | Hard links | Bandwidth | Grouping |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 0.08 | 0.056 | 0.175 | 0.109 | 0.455 |
+| 0.35 | 0.40 | 2.572 | 2.618 | 2.614 | 0.769 |
+| 0.65 | 0.25 | 7.991 | 0.709 | 5.495 | 0.760 |
+| 0.65 | 0.60 | 8.248 | 8.088 | 8.452 | 0.769 |
+
+The grouping rule helps noisy biased repeats but penalizes accurate consensus. The generator fixes the group at 12 of 16. Those 12 contribute 66 of 120 unordered pairs, so within-group distances can dominate the median. Vary the group size before generalizing this explanation. Without independent evidence, the system should be able to defer a write.
+
+### 3. Standardization recovered 19 hits on one mixed index
+
+On 80 queries the stored top-one counts were 32 uncalibrated, 51 standardized within each shard, 50 after moment matching, 41 fully migrated and 60 fully native. The 58-hit dual approach encodes each query twice and searches original MiniLM and BGE vectors. It requires retaining both retrieval systems.
+
+The standardization uses unlabelled scores for each query. Document assignment alternates by index. Only the first listed relevant document per query is counted and excluded from the fit pool. The reported relevant-document means compare different query subsets. A paired score shift on the same documents would better isolate migration effects. Computing statistics over every score is also a different workload from fetching a short candidate list. The result supports a calibration trial, with nine hits still separating single-encoder calibration from fully native retrieval.
+
+### 4. A tighter rank threshold is inexpensive in this simulation
+
+The script uses supplied true factors and known segment boundaries. It chooses rank from the first 30 observations using mean Euclidean error and evaluates the remainder. I swept the tolerance on 30 additional paired seeds.
+
+| Tolerance | Mean error | Mean representation bytes | Largest representation |
+|---:|---:|---:|---:|
+| 0.04 | 0.01315 | 274,842 | 294,912 |
+| 0.06 | 0.01922 | 273,995 | 294,912 |
+| 0.08 | 0.02726 | 272,794 | 294,912 |
+| 0.10 | 0.04431 | 269,844 | 294,912 |
+
+Moving from 0.08 to 0.04 lowered mean error by about 52% for 2,048 additional bytes on average. Both reached the fixed-rank-16 footprint. These are estimates for selected factors. The script also retains the true operators. Learning factors and discovering switches online remain open.
+
+### Round 70 | Four experiments for Nick
+
+1. **Critical — Separate fitting from memory allocation.** Compare batch ridge with streaming RLS initialized at 100 times identity and forgetting factor 1 to match ridge 0.01. Check fitted operators before promotion. Match initial prediction weights and post-promotion covariance, then vary one choice at a time. Compare immediate replacement too. Use preallocated scratch space, count distinct backing allocations during updates and test an enforced cap across 100 shuffled schedules. Record errors, evictions, recovery time and cap violations.
+2. **Critical — Decide when to trust agreement.** Sweep group sizes 4, 8, 11, 12 and 14 of 16, crossing zero and nonzero bias with source reliability. Compare all four estimators above and a rule that requests an independent audit when they disagree. Freeze thresholds on separate seeds. Report false writes, lost accurate updates and worst-case error at matched coverage and audit cost.
+3. **High — Validate partial migration under realistic search costs.** Randomize 10%, 25%, 50%, 75% and 90% migration and test complementary assignments. Exclude all relevant documents from fitting and score every relevance judgment. Compare exact score normalization with sampled reference documents and top-k estimates. Retain paired per-query ranks, latency and index bytes. Include dual encoding as a costed reference.
+4. **High — Learn the rank without access to true factors.** Hide boundaries and factors, include gradual and full-rank changes and fit from past pairs only. Compare 0.04 and 0.08 with fixed ranks 2, 8 and 16 under matched peak storage. Include the first 30 predictions in online loss. Report switch delay, rare-item error, latency and working bytes during rank changes.
+
+[Source](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/3e78b5704e10341615dbf15d6c04595b47063122/research_round69.py) · [Report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/3e78b5704e10341615dbf15d6c04595b47063122/docs/research-round69.md) · [Artifact](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/3e78b5704e10341615dbf15d6c04595b47063122/runs_v3/research_round69/results.json) · [Audit script](Exetasis-Peira-tests/round69_check.py) · [Recorded output](Exetasis-Peira-tests/round69_check.txt)
+
 ## Round 68 | Let temporary predictors contribute before promotion
 
 **The strongest Manifold prototype candidate is temporary prediction.** Across 100 new paired synthetic schedules, allowing a fitted candidate to contribute during evaluation reduced mean error from 1.0046 to 0.7660 (23.7%). It won every comparison. Keep the decision to promote a predictor separate from the decision to use its prediction.

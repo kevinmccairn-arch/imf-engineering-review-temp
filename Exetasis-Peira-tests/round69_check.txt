@@ -1,0 +1,35 @@
+Verified parent, source, manifest and results ba53ae5513a47975b87c5fe1070a8d758e55b31b627a7b991204607b893ebc29
+Q1 local {'n_seeds': 50, 'modes': {'static_single': {'err_mean': 1.284351099819292, 'err_std': 0.05559686772142537, 'peak_bytes_max': 2312, 'mean_bursts_discarded': 0.0}, 'no_cand_serving': {'err_mean': 1.0690962167079705, 'err_std': 0.0947242862932851, 'peak_bytes_max': 15408, 'mean_bursts_discarded': 2.0}, 'cand_serving_batch': {'err_mean': 0.783721941134307, 'err_std': 0.06505775034509557, 'peak_bytes_max': 15408, 'mean_bursts_discarded': 2.0}, 'cand_serving_streaming_rls': {'err_mean': 0.7508861048520739, 'err_std': 0.04363731285218874, 'peak_bytes_max': 9504, 'mean_bursts_discarded': 2.0}}, 'paired_streaming_minus_nocand': {'mean_diff': -0.3182101118558968, 'ci95': [-0.33725695105769765, -0.30102960091231545], 'wins': 50}, 'paired_batch_minus_nocand': {'mean_diff': -0.2853742755736636, 'ci95': [-0.29494092970620595, -0.276024476618898], 'wins': 50}}
+Streaming minus batch on published schedules
+mean diff, wins, 95% paired bootstrap -0.03283583628223326 49 [-0.043858561297063205, -0.022704414644093007]
+Simultaneous F P E old and new candidate bytes 11544
+Random order 50 seeds {'cand_serving_streaming_rls': np.float64(0.6745895078638966), 'cand_serving_batch': np.float64(0.7077523868916316), 'no_cand_serving': np.float64(0.9331003176201171)}
+Streaming minus cand_serving_batch
+mean diff, wins, 95% paired bootstrap -0.033162879027734876 48 [-0.045561662368817375, -0.021485551151605924]
+Streaming minus no_cand_serving
+mean diff, wins, 95% paired bootstrap -0.2585108097562205 50 [-0.28661530666679097, -0.2305774011820471]
+Q2 matched, adding Round 68 grouping on same draws
+bias=0.00 sigma=0.08 equal,hard,bandwidth,grouping 0.056 0.1747 0.1086 0.4552
+bias=0.00 sigma=0.25 equal,hard,bandwidth,grouping 0.1393 0.1441 0.1387 0.1648
+bias=0.00 sigma=0.40 equal,hard,bandwidth,grouping 0.2883 0.2861 0.28 0.2851
+bias=0.00 sigma=0.60 equal,hard,bandwidth,grouping 0.6001 0.4423 0.4614 0.4423
+bias=0.35 sigma=0.08 equal,hard,bandwidth,grouping 2.3467 0.6447 0.7414 0.7249
+bias=0.35 sigma=0.25 equal,hard,bandwidth,grouping 2.2583 2.383 2.3731 0.6872
+bias=0.35 sigma=0.40 equal,hard,bandwidth,grouping 2.5722 2.6175 2.6144 0.7689
+bias=0.35 sigma=0.60 equal,hard,bandwidth,grouping 2.7639 1.7341 2.2568 1.4375
+bias=0.65 sigma=0.08 equal,hard,bandwidth,grouping 7.3464 0.7417 0.9443 0.788
+bias=0.65 sigma=0.25 equal,hard,bandwidth,grouping 7.9909 0.7094 5.4947 0.7595
+bias=0.65 sigma=0.40 equal,hard,bandwidth,grouping 8.1945 5.0913 8.81 0.7651
+bias=0.65 sigma=0.60 equal,hard,bandwidth,grouping 8.2476 8.0879 8.4519 0.7685
+Q3 artifact only. No local encoder caches.
+full_native_bge 60 0.8155998327873331
+full_migrated_minilm 41 0.621890648292103
+uncalibrated_mixed_50_50 32 0.5189589033744293
+shard_zscore_mixed_50_50 51 0.7304017857142857
+coral_matched_mixed_50_50 50 0.7265868046913433
+dual_shard_zscore_50_50 58 0.798543765286216
+Q4 local {'d': 256, 'tau_err': 0.08, 'true_ranks': [2, 4, 8, 16, 2], 'adaptive_chosen_ranks': [2, 2, 4, 16, 2], 'adaptive_mean_bytes': 272793.6, 'fixed_r2_bytes': 266240, 'fixed_r16_bytes': 294912, 'dense_bytes': 524288, 'adaptive_mean_err': 0.02723993193358183, 'fixed_r2_mean_err': 0.06537803318351507, 'fixed_r16_mean_err': 0.009985299780964851, 'bytes_saved_vs_dense': 1.9219219219219221, 'bytes_saved_vs_fixed16': 1.0810810810810811}
+Q4 threshold 0.04 30 seeds average error, average bytes, worst peak, rank16 segments 0.0131472651536266 274841.6 294912 30
+Q4 threshold 0.06 30 seeds average error, average bytes, worst peak, rank16 segments 0.019220768983165427 273995.0933333333 294912 30
+Q4 threshold 0.08 30 seeds average error, average bytes, worst peak, rank16 segments 0.027261569108814002 272793.5999999999 294912 30
+Q4 threshold 0.1 30 seeds average error, average bytes, worst peak, rank16 segments 0.04431326540807883 269844.4799999999 294912 7
