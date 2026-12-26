@@ -1,5 +1,55 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 57 | Independent evidence and fair archive timing
+
+**Keep proposed edits reversible and use independent evidence to authorize them.** The three-way gate classified all 90 designed examples correctly. In a separate stress test it accepted all 30 incorrect changes when the comparison route and the training evidence shared the same error. Agreement can reinforce a false correction.
+
+The audit verified the parent commit, script hash and result against the manifest, then reproduced all four pinned NumPy functions within numerical tolerance. The experiments below extend the synthetic benchmark. They do not estimate deployment error rates.
+
+### 1. When should the gate abstain?
+
+The gate receives a proposed replacement for T2. It abstains automatically below 16 probes. Otherwise it accepts an approximately orthogonal candidate if route disagreement falls by more than 30%, and rejects an increase. The original classes use 32 noisy probes for a genuine repair, a deliberately worsening rotation for rejection and six probes for abstention.
+
+On clean graphs, 30/30 noisy replacements were rejected. At 0.05 radians, the gate abstained 26 times and rejected four proposals. At 0.10 radians it accepted all 30. In the shared-error test I kept T2 correct and applied the same 0.5-radian error to the comparison route and the evidence generating the proposed replacement. All 30 edits passed. The gate needs a source independent of both routes to distinguish these cases.
+
+### 2. The angular lock depends on input scale
+
+Round 57 blocks every repeated unit target at cosine 0.25. The implementation compares a raw dot product to 0.85. For a unit anchor, a target of norm four and cosine 0.25 scores 1.0 and passes. The exact single-key recurrence gives final cosine 0.25 after 80,000 repetitions. An accepted unit target at 0.86 converges to 0.86. Normalize both vectors, handle zero norms explicitly, and check the proposed response on protected keys before committing. Test authorized changes to the anchor separately.
+
+### 3. Correct retrieval can hide a shrinking score gap
+
+At twin overlap 0.90 I compared direct cosine lookup and iteration on the same 600 twin queries from 30 fresh seeds. For a fair comparison both use top-1 identity without the source's extra 0.90 similarity threshold.
+
+| Noise mixture | Direct accuracy | Iterative accuracy | Median twin score gap before → after |
+|---:|---:|---:|---:|
+| 0.35 | 99.17% | 99.17% | 0.08691 → 0.00288 |
+| 0.60 | 78.83% | 78.83% | 0.06019 → 0.00222 |
+
+For the twin pair the difference in scores after a damped step is half the old difference plus half of (1 − ρ) times the difference in softmax weights. Both terms have the same sign. The pair keeps its ordering in exact arithmetic while its margin can shrink. Direct lookup remains the baseline.
+
+### 4. The archive works in FP16. Its recovery advantage depends on timing
+
+The original archive stores eight 32-component float64 vectors, or 2,048 bytes of array data. It reports the estimated FP16 size. Storing the vectors in FP16 on every insertion used 512 bytes at the end and changed the original return residual only from 0.0354429 to 0.0354433. These figures exclude container overhead and active state.
+
+The archived method can restore a vector after two consecutive high residuals. Eviction alone must wait for three. I repeated the experiment on 30 paired streams using FP16 and equalized those delays. Lower return residual is better. Intervals are paired bootstrap estimates for archive minus eviction.
+
+| Trigger rule | Eviction | Archive | Archive wins | 95% interval |
+|---|---:|---:|---:|---:|
+| Original timing | 0.07089 | 0.04160 | 28/30 | [−0.03750, −0.02119] |
+| Both after two | 0.04349 | 0.04155 | 17/30 | [−0.00589, +0.00185] |
+| Both after three | 0.07089 | 0.07801 | 13/30 | [−0.00465, +0.01976] |
+
+The original advantage reproduced. Neither matched comparison resolved a benefit from archive content alone. All methods had active rank 12, while the archive used additional storage. The fixed basis already contains the returning directions, explaining its near-zero return residual despite poor overall performance.
+
+### Round 58 | Recommended experiments for Nick
+
+1. **Independent repair authorization.** Randomize which edge is wrong and include clean, shared-fault and conflicting-source graphs. Track source ancestry so copied evidence cannot count twice. Withhold independent anchors on some trials and allow abstention. Freeze thresholds on separate graphs. Score harmful edits per accepted change, missed repairs and endpoint error against independent targets.
+2. **Scale-invariant write protection.** Sweep target magnitude and angle independently, including zero vectors. Compare normalized input checks with post-write response checks on correlated keys. Measure worst drift, rejected legitimate updates and time to replace a stale verified anchor.
+3. **Archive value at equal cost.** Compare actual FP16 archives with faster eviction and extra active capacity under one total byte budget. Match trigger delays. Randomize return times and add partial returns and unseen subspaces. Report first-query loss, recovery steps, archive peak bytes and latency.
+4. **Retrieval under finite precision.** Compare FP16 and FP32 with direct lookup and early stopping on identical queries. Track score gaps, ties, wrong stored items, reconstruction error and runtime. Require a measurable gain before adding iteration to the Manifold.
+
+[Source](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/bb41352/research_round57.py) · [Report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/bb41352/docs/research-round57.md) · [Artifact](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/bb41352/runs_v3/research_round57/results.json) · [Replay and extensions](Exetasis-Peira-tests/round57_check.py) · [Output](Exetasis-Peira-tests/round57_check.txt)
+
 ## Round 56 | Learn a repair, then decide whether to apply it
 
 **Use the fitted transformation as a reversible candidate. Require independent validation before a persistent write.** All four pinned NumPy functions reproduced within tolerance, excluding timing. The audit verified the parent commit, script hash and artifact against the manifest. The extensions below are synthetic review experiments.

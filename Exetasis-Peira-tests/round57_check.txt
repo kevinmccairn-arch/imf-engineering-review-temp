@@ -1,0 +1,30 @@
+Verified parent, script and artifact 6f953047990eaea73a04411d6f7df06aa98997411288ee718913cc418906a1b9
+Q1_repair_acceptance_gate matched excluding runtime
+Q2_cumulative_drift_protection matched excluding runtime
+Q3_unequal_overlap_attractors matched excluding runtime
+Q4_evicted_knowledge_recovery matched excluding runtime
+fault 0 {'REPAIR': 0, 'REJECT': 30, 'ABSTAIN': 0}
+fault 0.03 {'REPAIR': 0, 'REJECT': 30, 'ABSTAIN': 0}
+fault 0.05 {'REPAIR': 0, 'REJECT': 4, 'ABSTAIN': 26}
+fault 0.1 {'REPAIR': 30, 'REJECT': 0, 'ABSTAIN': 0}
+fault 0.5 {'REPAIR': 30, 'REJECT': 0, 'ABSTAIN': 0}
+clean edge, common error, original genuine proposal generator {'REPAIR': 30, 'REJECT': 0, 'ABSTAIN': 0}
+target cosine and norm 0.25 1 final cosine 1.0
+target cosine and norm 0.86 1 final cosine 0.86
+target cosine and norm 0.25 4 final cosine 0.25
+noise 0.35 twin count 600 direct/iterated top1 [0.99166667 0.99166667] median twin score gaps [0.08691167 0.00287935]
+noise 0.6 twin count 600 direct/iterated top1 [0.78833333 0.78833333] median twin score gaps [0.06019324 0.00221791]
+original payload {'overall_res': {'fixed_r12': 0.5, 'evict_only': 0.03727035505725704, 'archive_backed': 0.02858007557387402}, 'return_phase_600_800': {'fixed_r12': 4.871231251265885e-32, 'evict_only': 0.07020403125280683, 'archive_backed': 0.03544291331927476}, 'payload': 2048, 'archive_count_end': 8, 'archive_fp16_bytes': 512}
+FP16 rerun {'overall_res': {'fixed_r12': 0.5, 'evict_only': 0.03727035505725704, 'archive_backed': 0.028580169479213793}, 'return_phase_600_800': {'fixed_r12': 4.871231251265885e-32, 'evict_only': 0.07020403125280683, 'archive_backed': 0.035443288940633845}, 'payload': 512, 'archive_count_end': 8, 'archive_fp16_bytes': 512}
+paired 95% CI archive minus eviction [-0.00937554 -0.00529711]
+0 overall_res evict/archive mean [0.04567259 0.03834961] archive wins 28 end payload range 512 512
+paired 95% CI archive minus eviction [-0.03750215 -0.02118843]
+0 return_phase_600_800 evict/archive mean [0.07089341 0.0416015 ] archive wins 28 end payload range 512 512
+paired 95% CI archive minus eviction [-0.00147305  0.00046319]
+2 overall_res evict/archive mean [0.02558977 0.02510498] archive wins 17 end payload range 512 512
+paired 95% CI archive minus eviction [-0.00589222  0.00185276]
+2 return_phase_600_800 evict/archive mean [0.04348745 0.04154831] archive wins 17 end payload range 512 512
+paired 95% CI archive minus eviction [-0.001162   0.0049412]
+3 overall_res evict/archive mean [0.04567259 0.04745162] archive wins 13 end payload range 512 512
+paired 95% CI archive minus eviction [-0.00464801  0.01976481]
+3 return_phase_600_800 evict/archive mean [0.07089341 0.07800954] archive wins 13 end payload range 512 512
