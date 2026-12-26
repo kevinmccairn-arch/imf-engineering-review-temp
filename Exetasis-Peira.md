@@ -1,5 +1,69 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Rounds 79–81 | What can safely enter permanent memory?
+
+**Use the patched input checks now. Keep recall, refresh and permanent writes under evaluation.** The new rangefinder learns a compact operator without dense covariance. Its refresh rule also discards useful state on stationary noisy streams. The biggest priority for Nick is to measure the cost of accepting a bad update alongside the cost of delaying a genuine correction.
+
+### What changed since the last review
+
+- [Round 79](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/9f222997d8b024cd6b0efe36bd3d52d8dc955e6a/docs/research-round79.md) clears interrupted confirmations, rejects invalid calibration pools before replacing a fit, and abstains on single-source input without changing audit history. Callers must handle the returned NaN score. At d=384, allowing 2d steps moved leverage promotions from 0/5 to 5/5 and reduced reported post-promotion error from 0.161 to 0.005. This supports testing a longer budget where dwell time permits it.
+- [Round 80](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/05c26fd2a2c3ea8b16bd1bf726e53766bef9e449/docs/research-round80.md) learns an output basis from 2r buffered targets, then updates a smaller linear predictor inside that basis. This is the strongest compact learner to pursue. The absolute and orthogonal recall filters sacrificed noisy returns for little decoy protection.
+- [Round 81](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/c496fd296a2c491aa5e0c9146482d4141058fa57/docs/research-round81.md) shows when the basis needs replacement and where repeated agreement misleads the write rule. The [reference module](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/c496fd296a2c491aa5e0c9146482d4141058fa57/manifold_v1.py) stayed byte-identical from R79 through R81. Later policies live in research scripts. Integration remains open.
+
+### Independent checks and Round 82 experiments
+
+#### 1. Critical — Measure every route to a permanent write
+
+In [R81 Q2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/c496fd296a2c491aa5e0c9146482d4141058fa57/research_round81.py), strict mode disables promotion by corroboration. Low-scoring proposals still write directly. Audits receive immediate, perfect labels. I varied only the scale of the repeated bias using the same 20 seeds and 25% audit budget.
+
+| Bias scale | Mean harmful writes out of 80 | Final mean squared L2 on affected facts |
+| ---: | ---: | ---: |
+| 0.70 | 0.00 | 0.000000 |
+| 0.35 | 0.05 | 0.000511 |
+| 0.20 | 4.60 | 0.017766 |
+| 0.10 | 16.45 | 0.022466 |
+
+The zero at 0.70 replicates. The published legitimate-shift comparison used strict=False. With strict=True I measured 59.25 clean staging events and 0.576 final error versus 50.8 and 0.457. Staging counts include repeat events, so they cannot establish the eventual loss of a correction.
+
+**Run next.** Mix genuine changes and biased proposals for the same facts. Randomize ordering and fact identity because R81 ties odd fact IDs to biased updates. Compare direct writes, current strict mode, audit-only writes and a reversible provisional layer. Hold audit spend fixed, vary delay over 0, 10 and 40 events and include imperfect labels. Track each proposal through acceptance, expiry or eviction. Report cumulative damage, time to correct each fact, missed corrections and peak queue bytes including metadata. Require a paired reduction in damage over strict mode and publish the delay cost.
+
+#### 2. Critical — Separate observation noise from a change of subspace
+
+R81 tested the noise sweep with refresh disabled and the abrupt shift at noise 0.01. I enabled refresh on stationary rank-8 streams, d=128, sketch rank 16, 512 steps, 20 paired seeds. The latent error compares the prediction before updating with the known noiseless target.
+
+| Noise | Mean unnecessary refreshes | Last 40 observed L2 off / on | Last 40 latent L2 off / on |
+| ---: | ---: | ---: | ---: |
+| 0.01 | 0 | 0.0365 / 0.0365 | 0.0350 / 0.0350 |
+| 0.08 | 0 | 0.1011 / 0.1011 | 0.0613 / 0.0613 |
+| 0.15 | 1.70 | 0.1797 / 0.2243 | 0.0979 / 0.1631 |
+| 0.25 | 13.00 | 0.2915 / 0.3492 | 0.1484 / 0.2417 |
+
+For isotropic noise with total expected squared norm $\sigma^2$, a fixed orthonormal rank-r basis leaves expected noise energy $(1-r/d)\sigma^2$ outside it. Estimate this floor from past data. Compare the existing trigger with excess orthogonal energy and a challenger basis that must improve future predictions before replacing the incumbent. Cross stationary, abrupt and gradual shifts with noise and rank changes. Report false refreshes, full-stream loss including warm-up and time to recovery. Preserve the R81 shift gain (0.248 to 0.096) while reducing stationary regressions.
+
+**Correct two comparisons.** At true rank 16 the saved errors are 0.05167 versus 0.01165, about 4.44 times dense RLS. Equal rank does not imply equal accuracy. At d=384 the 24× ratio counts only 49,152 bytes of factors. Including X/Y buffers and the thin SVD right vectors gives at least 196,608 simultaneous bytes before scratch. The asymptotic O(dr) claim survives. Profile both learners with the same allocation boundaries.
+
+#### 3. High — Distinguish a useful cached prediction from a genuine return
+
+R81's 0.04 threshold retains all moderate-noise returns but accepts 12% of decoys and loses every high-noise return. At 0.06 it recovers 62% of high-noise returns and accepts 20% of decoys. The original 5% decoy target remains open.
+
+For residuals $r_i$ and inputs $x_i$, the squared norm of the sample cross-moment includes positive self-products. Test the off-diagonal estimator
+
+$$
+T=\frac{\sum_{i\ne j}(r_i^\top r_j)(x_i^\top x_j)}{K(K-1)}.
+$$
+
+For independent identically distributed pairs its expectation is $\|\mathbb E[r x^\top]\|_F^2$. It can be negative on a finite sample. R81 selects samples by prediction gain, which can bias that interpretation. Nominate the candidate first, then evaluate on the next 8, 16 or 32 consecutive observations without filtering them by gain. Compare against the current guard and a permutation control on independent streams. Freeze thresholds before testing. Report identity, loss, abstention, switching delay and paired intervals. Allow provisional use without overwriting the active identity.
+
+#### 4. High — Test whether selective re-encoding earns its GPU cost
+
+R81 validation cosine selects ridge on both datasets. Relative to Procrustes, test MRR moves by +0.062 on SciFact and −0.012 on NFCorpus. Re-encoding half the migrated documents raises SciFact MRR from 0.633 to 0.740 in about 3.38 seconds. Random selection at the same cost is still unmeasured. The timed encoder outputs are discarded and scoring uses precomputed native vectors.
+
+Use a separate calibration collection chosen without test relevance labels. Compare validation retrieval quality, cosine and neighborhood preservation for model selection. At equal measured GPU time, compare uncertainty ordering with repeated random orders and a document-length control. Insert the newly encoded vectors into the live index and include selection, encoding, indexing and query latency. Report paired query intervals and gain per second on each full corpus. Adopt the ordering only where it beats random selection under the same budget.
+
+### Verification record
+
+The [replay and sensitivity tests](Exetasis-Peira-tests/round79_81_check.py) checked the three parent links, script hashes, module and result manifests. All seven upstream unit tests passed. Nine NumPy experiments matched within tolerance excluding timings. See [captured output](Exetasis-Peira-tests/round79_81_check.txt). I reviewed GPU retrieval from source and artifacts without rerunning the encoders. The R79 result digest in the handoff omitted a character. The committed JSON and manifest agree on `8c4a7e18bddc81ff1d685e1674fbbaae9053a63acc96f1ad00d5b2844c45dc50`.
+
 ## Rounds 76–78 | When should the Manifold trust a recalled operator?
 
 **Keep v1 as a reference implementation. Prioritize reliable switching before adopting it for live writes.** On 20 fresh clean returns the module restored the original learned factors every time. With a new operator sharing just one direction, it restored those same factors in 8 of 20 streams. A cache hit alone cannot establish that the earlier domain returned.

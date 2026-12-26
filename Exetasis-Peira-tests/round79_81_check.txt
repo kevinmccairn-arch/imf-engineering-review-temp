@@ -1,0 +1,38 @@
+79 verified parent, script, result and manifest 8c4a7e18bddc81ff1d685e1674fbbaae9053a63acc96f1ad00d5b2844c45dc50
+test_auditor_single_source_guard (test_manifold_v1.TestManifoldV1.test_auditor_single_source_guard) ... ok
+test_facade_telemetry_keys (test_manifold_v1.TestManifoldV1.test_facade_telemetry_keys) ... ok
+test_gapped_match_resets_pending (test_manifold_v1.TestManifoldV1.test_gapped_match_resets_pending) ... ok
+test_migrator_small_pool_and_atomic_refit (test_manifold_v1.TestManifoldV1.test_migrator_small_pool_and_atomic_refit) ... ok
+test_scale_invariant_leverage_readiness (test_manifold_v1.TestManifoldV1.test_scale_invariant_leverage_readiness) ... ok
+test_semi_orthogonal_migrator_unequal_dims (test_manifold_v1.TestManifoldV1.test_semi_orthogonal_migrator_unequal_dims) ... ok
+test_token_bucket_budget_enforced (test_manifold_v1.TestManifoldV1.test_token_bucket_budget_enforced) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.414s
+
+OK
+run_q1_paired_loss_confirmation matched excluding timing
+run_q2_dimension_aware_promotion matched excluding timing
+run_q4_connected_memory_protection matched excluding timing
+80 verified parent, script, result and manifest 33bddf265ee5804fe6b030e7bbf56fa9dc4a5f3523f7472de5029dc20f2131cc
+run_q1_decoy_guard matched excluding timing
+run_q2_rangefinder_warmstart matched excluding timing
+run_q4_quarantine_buffer matched excluding timing
+81 verified parent, script, result and manifest 72323485e9cf5795a7cbaf7dd9338f8f777eba933cbd773e2478f8caf3ba7e8c
+run_q1_rf_stress matched excluding timing
+run_q2_quarantine_stress matched excluding timing
+run_q3_rx_corr matched excluding timing
+GPU retrieval reviewed from artifacts only
+Strict quarantine, 20 seeds, b=.25, fixed bias scale / harmful count / final squared L2
+0.7 0.0 0.0
+0.35 0.05 0.000511
+0.2 4.6 0.017766
+0.1 16.45 0.022466
+Legitimate shift, strict {'harmful_writes': 0.0, 'eval_mse': 0.5757401147362186, 'missed_clean_staged': 59.25, 'peak_queue_bytes': 6476.8}
+Stationary rank 8, d=128, 20 paired seeds, sigma / mean refreshes / last40 off / on / latent off / on
+0.01 0.0 0.03652 0.03652 0.03503 0.03503
+0.08 0.0 0.10114 0.10114 0.06133 0.06133
+0.15 1.7 0.17965 0.22426 0.09791 0.16311
+0.25 13.0 0.29149 0.34924 0.14838 0.24165
+FP32 live array lower bound at warm start, excluding SVD scratch and small arrays
+Factors 49152 plus X/Y buffers 98304 plus Vt_y 49152 total 196608
