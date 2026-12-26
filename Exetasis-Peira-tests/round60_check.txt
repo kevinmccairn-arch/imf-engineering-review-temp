@@ -1,0 +1,53 @@
+Verified parent, script and artifact 59d9739f496ce86daae968cd67cecb0bac0ea01f9dc4de03989b818974ec7622
+Q1_overlapping_temporal_domains difference
+Not equal to tolerance rtol=1e-06, atol=1e-08
+
+Mismatched elements: 1 / 1 (100%)
+Max absolute difference among violations: 0.21111111
+Max relative difference among violations: 0.33333333
+ ACTUAL: array(0.844444)
+ DESIRED: array(0.633333)
+orthogonal temporal_em_domain_acc published/local 0.6333333333333333 0.8444444444444444
+orthogonal temporal_em_test_err published/local 0.1387497115106207 0.1388754185356098
+orthogonal em_err_reduction_vs_global published/local 0.99994999981992 0.9990448667089585
+Q2_evidence_verification_no_indicators matched
+Q3_severe_noise_reconstruction matched
+Q4_budgeted_compression_migration difference
+Not equal to tolerance rtol=1e-06, atol=1e-08
+
+Mismatched elements: 1 / 1 (100%)
+Max absolute difference among violations: 0.00696324
+Max relative difference among violations: 0.00470064
+ ACTUAL: array(1.474374)
+ DESIRED: array(1.481338)
+published budget/weight/rare reduction [(0.02, 7.800000000000001, 7.72), (0.05, 8.3, 16.14), (0.1, 11.600000000000001, 29.07), (0.2, 15.100000000000001, 39.69)] {'tau_core': 2.0, 'tau_rare': 0.8, 'min_k_unweighted': None, 'min_k_weighted_w12': None}
+local budget/weight/rare reduction [(0.02, 7.7, 7.24), (0.05, 8.1, 14.14), (0.1, 10.700000000000001, 25.12), (0.2, 17.5, 47.13)] {'tau_core': 2.0, 'tau_rare': 0.8, 'min_k_unweighted': None, 'min_k_weighted_w12': None}
+complete {'d_amb': 16, 'd_dom': 16, 'global_test_err': 1.4331192287585657, 'static_router_domain_acc': 0.4111111111111111, 'static_router_test_err': 1.465353055478634, 'temporal_em_domain_acc': 1.0, 'temporal_em_test_err': 0.19900026295862022, 'oracle_test_err': 0.20023114172409961, 'em_err_reduction_vs_global': 7.201594648428007}
+logistic {'verified_accepted': '30/30', 'bad_rejected': '90/90', 'f1': 1.0, 'target_err': 0.2468519050869834, 'collateral_err': 0.2712786221233206, 'auroc_test': 1.0, 'val_threshold': -0.9014137590683468}
+suffix global/em/oracle/accuracy then switching global/oracle/1/3/6
+source seed [1.08535335 0.19900026 0.19900026 1.         0.45005006 0.19628266
+ 0.21311229 0.22925961 0.25360165] 20 fresh seeds [1.07288678 0.19827321 0.19827321 1.         0.43284987 0.1972572
+ 0.21259352 0.22783546 0.25043146] min accuracy 1.0
+fresh independent-looking false reports calibrated_R9_logistic {'verified_accepted': '30/30', 'bad_rejected': '90/90', 'f1': 1.0, 'target_err': 0.2468519050869834, 'collateral_err': 0.2712786221233206, 'auroc_test': 1.0, 'val_threshold': -0.9014137590683468}
+fresh independent-looking false reports unsupervised_U_geom {'verified_accepted': '30/30', 'bad_rejected': '30/90', 'f1': 0.5, 'target_err': 0.2468519050869892, 'collateral_err': 0.2712786221233135, 'auroc_test': 0.6137037037037038, 'val_threshold': 0.33607111687786473}
+online logistic across 20 test streams: mean valid accepted of 30, bad rejected of 90, target error [21.25       69.85        0.99368534]
+online logistic across 20 test streams: mean valid accepted of 30, bad rejected of 90, target error [21.3        68.1         0.99368534]
+paired frozen baseline [30.         90.          0.19374897]
+sigma 0.05 exact agreement, exhaustive/adaptive source hits of 120 120 120 120 squared L2 0.0 0.0
+sigma 0.25 exact agreement, exhaustive/adaptive source hits of 120 120 12 12 squared L2 0.55240121850123 0.55240121850123
+sigma 0.50 exact agreement, exhaustive/adaptive source hits of 120 119 1 1 squared L2 1.4993926092982293 1.4984486028552055
+sigma 0.75 exact agreement, exhaustive/adaptive source hits of 120 118 0 0 squared L2 1.6701033892730872 1.6640537562469642
+sigma 1.00 exact agreement, exhaustive/adaptive source hits of 120 120 0 0 squared L2 1.7885417307416598 1.7885417307416598
+sigma 1.50 exact agreement, exhaustive/adaptive source hits of 120 120 0 0 squared L2 1.9183925939102968 1.9183925939102968
+anchors 48 median uncompressed rare/core [ 1.03085622 14.99812095]
+min rank unweighted [None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None]
+min rank w12 [None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None]
+anchors 64 median uncompressed rare/core [0.04634697 0.63492485]
+min rank unweighted [11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, None, 11, 11, 11, 11, 11, 11]
+min rank w12 [12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, None, 12, 12, 12, 12, 12, 12]
+anchors 96 median uncompressed rare/core [0.02161343 0.31927326]
+min rank unweighted [11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11]
+min rank w12 [12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12]
+anchors 128 median uncompressed rare/core [0.01673684 0.25055166]
+min rank unweighted [11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11]
+min rank w12 [12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12]

@@ -1,5 +1,74 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 60 | Temporal routing works under complete overlap
+
+**Prototype temporal routing on changing streams. Keep automatic edits disabled until the verifier is calibrated on changing memory.** The full-overlap result held across 20 new synthetic seeds. The largest deployment risk surfaced when I recalculated verifier inputs after each accepted edit.
+
+### Q1 — Compare predictions on the same future transitions
+
+The published run identifies all 90 fully overlapping test windows from their first six transitions. It scores the global and known-domain models over all 23 transitions, but the temporal router only on the final 17. Earlier states have higher magnitude in this decaying system. Scoring all three on the last 17 gives the following mean Euclidean errors.
+
+| Complete overlap | Global | Temporal | Known domain | Domain accuracy |
+|---|---:|---:|---:|---:|
+| Source seed | 1.0854 | 0.1990 | 0.1990 | 100% |
+| Mean of 20 new seeds | 1.0729 | 0.1983 | 0.1983 | 100% |
+
+The source-seed error ratio is **5.45×** on equal horizons, versus the published 7.20×. Labels are aligned by the best permutation for scoring. The source static router uses the entire test window, so it is excluded from this causal comparison.
+
+I also froze the learned operators and switched the true dynamics every 30 transitions on a continuous 900-step stream. Each decision used only completed transitions. Across 20 seeds, one past transition gave error **0.2126**, three gave 0.2278 and six gave 0.2504. The global model scored 0.4328 and the known true operator 0.1973. Short history adapted fastest on this schedule. The training windows still contain only one regime each.
+
+### Q2 — The reference memory changes the decision
+
+Nick now derives features from observations. His held-out logistic result reproduced exactly. The source computes every discrepancy against the initially incorrect memory M0 before applying any corrections. In the paired test below I kept the weights and threshold frozen and recomputed discrepancy against current memory before each decision. Both versions saw the same 20 new test streams with the same underlying key and values.
+
+| Reference for discrepancy | Mean valid accepted / 30 | Mean bad rejected / 90 | Mean final target error |
+|---|---:|---:|---:|
+| Initial snapshot | 30.00 | 90.00 | 0.194 |
+| Current memory | 21.25 | 69.85 | 0.994 |
+
+A valid correction strongly disagrees with the initial wrong answer. Once corrected, that same proposal agrees with memory. The live test changes the input distribution without retraining. It identifies a calibration problem and leaves the frozen benchmark intact. In a separate stress test with fresh timestamps and independent-looking source vectors for false reports, the frozen geometric score rejected 30/90 bad proposals, down from 85/90. The frozen logistic classifier still rejected 90/90.
+
+### Q3 — Matching source recall can hide different answers
+
+The source's top-1 metric checks recovery of the original database item. I separately compared returned IDs. Each level has 120 queries.
+
+| Noise σ | Source hits for each method | Adaptive ID agrees with exhaustive |
+|---:|---:|---:|
+| 0.05 | 120 | 120 |
+| 0.25 | 12 | 120 |
+| 0.50 | 1 | 119 |
+| 0.75 | 0 | 118 |
+| 1.00 | 0 | 120 |
+| 1.50 | 0 | 120 |
+
+Adaptive and exhaustive search agreed on 717/720 IDs. Their reconstruction errors differ slightly at 0.50 and 0.75. The source averages squared vector distances across queries. Divide by 32 for per-coordinate MSE. Candidate reductions measure work in vectors, with latency still to be measured. At high noise even exhaustive search fails to identify the source.
+
+### Q4 — Separate the alignment limit from the rank limit
+
+The source uses 48 pairs to fit a 64-dimensional rotation. Sixteen directions remain unconstrained. I repeated the rank 1–24 sweep on 20 new seeds per anchor count, requiring core error ≤ 2.0 and rare error ≤ 0.8. Both methods passed on the same seeds.
+
+| Alignment pairs | Median uncompressed core error | Feasible runs | Minimum rank on successful runs, ordinary / weighted (w=12) |
+|---:|---:|---:|---:|
+| 48 | 15.00 | 0/20 | None |
+| 64 | 0.635 | 19/20 | 11 / 12 |
+| 96 | 0.319 | 20/20 | 11 / 12 |
+| 128 | 0.253 | 20/20 | 11 / 12 |
+
+The 48-pair failure already appears without compression. In this model, improve alignment before raising the rank. The rank-four budget sweep selects and scores weights on the same known key groups. Its gains need independent evaluation.
+
+### Round 61 | Four tests for Nick
+
+1. **Calibrate verification through state changes.** Split by key and source family. Train with initially correct, initially wrong and already repaired states. Compare frozen, live and dual-reference features on randomized edits and legitimate reversals. Freeze thresholds before testing. Report harmful writes, time spent wrong, recovery delay and collateral error at equal acceptance coverage.
+2. **Identify domains without supplied boundaries.** Train from mixed streams, randomize dwell times and include similar operators. Compare one-step, rolling and change-triggered routing on identical future samples. Measure first-step error after switching, detection delay, false switches and compute cost.
+3. **Recover hard queries using additional information.** Compare single observations, independent repeated views and correlated repeats over σ = 0.05–0.50. Separate exact-search agreement, source recall and abstention. Time the complete search including routing and reranking.
+4. **Choose migration settings on held-out keys.** Compare 64, 96 and 128 anchors, track the smallest singular value and evaluate uncompressed transfer first. Select rank and weight on calibration categories. Report both error budgets on unseen categories, including failures and actual factor storage.
+
+### Reproduction record
+
+Parent, source and artifact SHA-256 checks passed against the supplied identifiers and manifest. Q2, Q3 and the complete- and partial-overlap Q1 results matched. In orthogonal Q1, temporal accuracy was 84.4% locally versus 63.3% published, with errors 0.13888 versus 0.13875. The cause remains unresolved. Q4 agreed on infeasibility at 48 anchors but differed on the weight sweep. At +10% core budget, local rare-error reduction was 25.1% versus 29.1% published. The nonunique alignment is a plausible explanation.
+
+[Source](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/5282fa2/research_round60.py) · [Report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/5282fa2/docs/research-round60.md) · [Artifact](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/5282fa2/runs_v3/research_round60/results.json) · [Replay and extensions](Exetasis-Peira-tests/round60_check.py) · [Audit output](Exetasis-Peira-tests/round60_check.txt)
+
 ## Round 59 | When separate domain models improve prediction
 
 **Prioritize a router that uses recent observations when domains overlap. Keep automatic memory edits disabled.** I verified the parent commit, script SHA-256 and artifact SHA-256 against the supplied values and manifest. Q1, Q3 and Q4 reproduced within tolerance. Q2 reproduced the direction of the trade-off, with numerical differences detailed below. All extensions use synthetic data.
