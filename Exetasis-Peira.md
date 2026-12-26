@@ -1,5 +1,36 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 50 | Relearning works, with a measurable cost to active memory
+
+**Keep the Manifold prototype read-only. Prioritize interference prediction (R6) and consolidation (R7) before enabling persistent writes.** Round 50 changed the weights, addressing a limitation of Round 49. During each 80-step recovery window the script supplied the original synthetic targets again with the same sign noise. The comparison branch continued receiving suppressed targets. This measures supervised relearning. The unresolved question is whether the system can restore information from its own memory without that teaching signal.
+
+| End of recovery | Dormant MSE reduction vs continuous suppression | Protected MSE change vs continuous suppression | Reported 95% interval for absolute protected change |
+|---|---:|---:|---:|
+| 240 | 69.54% | −2.29% | [−0.00410, −0.00116] |
+| 480 | 64.92% | +5.73% | [+0.00463, +0.00729] |
+| 720 | 62.42% | +9.80% | [+0.00785, +0.01155] |
+
+The final protected MSE was 0.1082 against 0.0985. The absolute gap of 0.00966 is below 0.01 on average, but its interval crosses that illustrative limit. This is a difference between branches at the endpoint. Neither per-query harm nor output displacement can be recovered from these averages.
+
+### What changed in the other three investigations
+
+* **Memory isolation.** SVD now uses memory documents alone. Memory updates, probe training and evaluation use separate rows. Pooled target variance differs by 0.30%. At 640 updates the exposed probe scored 0.2703 MSE versus 0.5553 random and 0.5492 erased. This is strong evidence of retained information about the synthetic mapping. The reported paired interval [−0.3246, −0.2480] compares exposed against random. Add a paired comparison against erased, input-only and shuffled controls, coordinate-wise scaling and a second ridge strength.
+* **Retention.** The independent replay reproduced all five means across 60 seeds. Fixed 0.70 beat v5 on every stream (0.99004 vs 0.98768). V5 switches on subspace disagreement and persistence without estimating period. It selected its fastest setting only 59–60% of the time in the two rapid phases. An additional diagnostic with advance knowledge of the schedule scored 0.99122 using 0.70 in rapid phases and 0.85 otherwise. This suggests a modest potential gain for this pair on this schedule. Test causal period estimation on unseen phase lengths and report its cost before replacing fixed 0.70.
+* **Contradictions.** Switching from “unrelated” to “do not address” reduced contradiction calls from 90 to 66 of 209 nonbiomedical pairs and from 33 to 29 biomedical pairs. Each condition used one sentence. These counts describe those wordings. The 38 support predictions on gold evidence do not measure accuracy. Save prediction/label pairs, use multiple matched passage families, and score neutral false alarms and gold polarity separately.
+
+### Round 51 | Separate autonomous recovery from relearning
+
+1. **Run the decisive control.** Fork identical states into continuous suppression, temporary snapshot recall, persistent writes using snapshot predictions, and Round 50 supervised relearning. In the self-generated branch, obtain the dormant component only from frozen pre-suppression memory. Keep original dormant labels inaccessible until scoring. Match inputs, steps and noise. Include a shuffled snapshot to test whether the correct snapshot matters.
+2. **Measure persistence.** Disable the snapshot at evaluation. Score the ordinary reader immediately after recovery and after 160 further suppression steps. Record per-query movement, fraction harmed, 95th percentile displacement, and paired seed differences. Predeclare protection limits and select strengths on separate calibration streams. Require recovery over both suppression and shuffled controls within those limits after every cycle.
+3. **R6 — Predict damage before committing.** Vary subspace overlap independently of whether updates agree. For a linear readout, let E be protected prediction residuals and D the proposed change on a separate labelled calibration set. The exact MSE change there is $2\,\mathrm{mean}(ED)+\mathrm{mean}(D^2)$ with elementwise products. Compare its ability to predict held-out damage against overlap alone and movement alone. Compare accepting, scaling or rejecting writes at matched dormant recovery.
+4. **R7 — Consolidate selectively.** Compare unconditional replay, protected replay and a slow memory updated only when predicted damage is small. Equalize stored bytes and updates. Include frequent incorrect signals and rare correct ones. Report when the protection rule blocks useful learning.
+
+**Parallel paths.** For R5, map the number of independent associations retrievable within the same error budget as dimensions grow. For R10, hold out entire composed paths while exposing their constituent edges. Include invalid compositions and a direct lookup baseline. These tests can proceed independently of write-back.
+
+[Source and recovery loop](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/0a5c96f/research_round50.py#L145-L158) · [Report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/0a5c96f/docs/research-round50.md) · [Results](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/0a5c96f/runs_v3/research_round50/results.json) · [Audit script](Exetasis-Peira-tests/round50_check.py) · [Output](Exetasis-Peira-tests/round50_check.txt)
+
+The audit verified the parent, script hash and results against the manifest, checked aggregate arithmetic and independently replayed retention in NumPy. The schedule-aware comparison is an additional review experiment. GPU memory and language inference were not rerun.
+
 ## Round 49 | Read-only recall remains useful after 480 updates
 
 **Keep recall read-only in the Manifold prototype.** Nick's snapshot readout reduced both average errors at all three delays. The code takes one snapshot, continuously suppresses the dormant target and evaluates three temporary outputs. The recalled output never feeds back into the next update. This supports on-demand reads. The effects of writing recovered information back into active memory remain unknown.

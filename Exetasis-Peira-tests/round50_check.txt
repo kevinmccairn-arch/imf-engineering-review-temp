@@ -1,0 +1,27 @@
+Verified parent, artifact, manifest and script 1570d8a12be07dacdc3bd17995f878b7c38b09af d2f7855d102f3554376b4388ab1e6e756f7c95a62b0a40a23e55f4053786171d ae93e24e09432ccc0574bde037b2cac5869a8fb5f56788b306f2844aa014d969
+dt=160_post_suppress Q0 reduction % 0.0 Q1 change % 0.0 absolute {'mean_diff': 0.0, 'ci95_lo': 0.0, 'ci95_hi': 0.0}
+dt=240_post_recall Q0 reduction % 69.53513531649793 Q1 change % -2.294617248495064 absolute {'mean_diff': -0.0026071153581142424, 'ci95_lo': -0.004099756417175134, 'ci95_hi': -0.0011643316534658277}
+dt=400_post_suppress Q0 reduction % 10.64558394283589 Q1 change % 4.130075154430117 absolute {'mean_diff': 0.004391279940803846, 'ci95_lo': 0.0032695412418494623, 'ci95_hi': 0.00577275937112669}
+dt=480_post_recall Q0 reduction % 64.9152772499862 Q1 change % 5.725094674381726 absolute {'mean_diff': 0.005929227670033773, 'ci95_lo': 0.00462901346385479, 'ci95_hi': 0.007290434421350559}
+dt=640_post_suppress Q0 reduction % 14.716566763604833 Q1 change % 5.190894708172689 absolute {'mean_diff': 0.005250231921672821, 'ci95_lo': 0.004217931448171537, 'ci95_hi': 0.006427977333466212}
+dt=720_post_recall Q0 reduction % 62.41894820785365 Q1 change % 9.799771938476024 absolute {'mean_diff': 0.00965646207332611, 'ci95_lo': 0.007850135527551174, 'ci95_hi': 0.011547660138458014}
+Relative variance difference (%) 0.30070113622144845
+dt=64 probe MSE reduction vs random (%) 77.38413561367686
+dt=256 probe MSE reduction vs random (%) 65.30436304669777
+dt=640 probe MSE reduction vs random (%) 51.32862529529753
+nonbio_assertive contradictions 87 of 209
+nonbio_hedge_no_not contradictions 90 of 209
+nonbio_explicit_not contradictions 66 of 209
+biomed_assertive contradictions 29 of 209
+biomed_hedge_no_not contradictions 33 of 209
+biomed_explicit_not contradictions 29 of 209
+relevant_gold_evidence contradictions 42 of 209
+['fixed_0.65', 'fixed_0.70', 'fixed_0.85', 'v3_delay4', 'v5_freq_switch', 'schedule_oracle'] [0.98980083 0.99003677 0.98754276 0.98663143 0.98768198 0.99121882]
+v5 minus fixed_0.65 -0.002118851269080422 wins 0 paired 95% CI [-0.00220684 -0.00202717]
+v5 minus fixed_0.70 -0.002354798152906007 wins 0 paired 95% CI [-0.00242131 -0.00228574]
+v5 minus fixed_0.85 0.000139211426981356 wins 33 paired 95% CI [-0.00013649  0.00042696]
+v5 minus v3_delay4 0.0010505462911308493 wins 58 paired 95% CI [0.0009238  0.00117275]
+25 250 means [0.98695318 0.98617671 0.97850967 0.97710037 0.97970999 0.98617671] v5 fast fraction 0.5922222222222222
+250 550 means [0.99234992 0.99348573 0.99534315 0.99363728 0.99418077 0.9952591 ] v5 fast fraction 0.11294444444444444
+550 800 means [0.98712747 0.98639164 0.97876445 0.97752869 0.98020088 0.98637028] v5 fast fraction 0.6044666666666667
+800 1000 means [0.99252249 0.99376232 0.99697731 0.99822352 0.99625363 0.99689143] v5 fast fraction 0.0004166666666666667
