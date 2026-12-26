@@ -1,0 +1,41 @@
+76 verified parent, script, result and manifest 92c0c36a6ff031de7cf7ea08b9eca8ed5ae91ca55c53bdfc16d1c7f851b4c548
+run_q1_wait_tight_stress matched excluding timing
+run_q2_scale_invariant_readiness matched excluding timing
+run_q3_matrix_free_adam matched excluding timing
+77 verified parent, script, result and manifest 88d42c1f7119bf3f91c13e65c2026848609fe941d8a5de140c9596b551da3b0f
+run_q1_alternating_rls matched excluding timing
+run_q2_noise_adaptive_wait matched excluding timing
+78 verified parent, script, result and manifest 6d4a309e6f0a0313e50643070e4929a47dbc359c36918cdb2a88b981d1c4f85f
+test_facade_telemetry_keys (test_manifold_v1.TestManifoldV1.test_facade_telemetry_keys) ... ok
+test_scale_invariant_leverage_readiness (test_manifold_v1.TestManifoldV1.test_scale_invariant_leverage_readiness) ... ok
+test_semi_orthogonal_migrator_unequal_dims (test_manifold_v1.TestManifoldV1.test_semi_orthogonal_migrator_unequal_dims) ... ok
+test_token_bucket_budget_enforced (test_manifold_v1.TestManifoldV1.test_token_bucket_budget_enforced) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.046s
+
+OK
+run_e1_unified_operator matched excluding timing
+run_e2_unified_auditor matched excluding timing
+Embedding experiments checked from artifacts only
+Separated matches, hits as shipped / clear pending on gap 1 0
+Small pool, finite scores 0 / 32
+One-source score nan
+Finite history False
+rank 16, d 64 first promotion by leverage 5 / 5
+rank 16, d 128 first promotion by leverage 0 / 5
+rank 16, d 256 first promotion by leverage 0 / 5
+rank 16, d 384 first promotion by leverage 0 / 5
+R76 generator with R78 module, 20 paired seeds. Count streams with final segment switch / D0 switch, mean next15 L2
+clean_return 0.12 20 20 0.04938
+clean_return 0.04 20 20 0.04938
+noisy_return_0.08 0.12 20 20 0.10941
+noisy_return_0.08 0.04 0 0 0.16937
+noisy_return_0.15 0.12 0 0 0.2199
+noisy_return_0.15 0.04 0 0 0.2199
+partial_blend_50 0.12 12 12 0.12115
+partial_blend_50 0.04 0 0 0.11111
+decoy_shared_subspace 0.12 8 8 0.19104
+decoy_shared_subspace 0.04 0 0 0.19363
+long_domains 0.12 1 1 0.13842
+long_domains 0.04 0 0 0.13498

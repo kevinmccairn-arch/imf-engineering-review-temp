@@ -1,5 +1,51 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Rounds 76–78 | When should the Manifold trust a recalled operator?
+
+**Keep v1 as a reference implementation. Prioritize reliable switching before adopting it for live writes.** On 20 fresh clean returns the module restored the original learned factors every time. With a new operator sharing just one direction, it restored those same factors in 8 of 20 streams. A cache hit alone cannot establish that the earlier domain returned.
+
+### Evidence and scope
+
+I checked the parent chain, scripts, result digests and manifests for [76](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/15a10321d55c0b95c4af94d71e4417dc1b5b9719/docs/research-round76.md), [77](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/3d3a84d5bddba634e80fa83fdab2ddf78ea94ec4/docs/research-round77.md) and [78](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/6065f702f49d6a595dd4e7af4fa95bed093cdef3/docs/research-round78.md), plus the [module digest](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/6065f702f49d6a595dd4e7af4fa95bed093cdef3/manifold_v1.py). All four upstream tests passed. The [independent harness](Exetasis-Peira-tests/round76_78_check.py) reproduced 76 Q1–3, 77 Q1–2 and 78 E1–2 within numerical tolerance, excluding timings. See [output](Exetasis-Peira-tests/round76_78_check.txt). I reviewed the retrieval code and saved measurements only. The local environment lacked the datasets and encoder weights.
+
+- **Learning.** R78 reduces mean synthetic prediction error from 0.22842 with frozen F0 to 0.05226 at d=64. This comparison measures adaptation as a whole. R76 Adam and R77 alternating RLS leave compact learning unresolved. At d=384 alternating RLS scores about 0.144 against 0.138 for zero residual and 0.012 for dense RLS. Keep dense RLS as the accuracy control.
+- **Audit.** On three synthetic arrival schedules, the auditor found 47, 45 and 44 biased groups among 47, 46 and 47 audits respectively. Each stream contained 100 biased groups. High precision still leaves over half unaudited.
+- **Migration.** R76 adds E5-small and R77 adds BGE-base. In R78 at half migration into BGE-base, calibration lifts SciFact R@1 from 0.500 to 0.675. At full migration it remains 0.425 versus native 0.813. A positive affine rescaling within a single shard preserves order. The 384-dimensional source limits linear rank, but this alone gives no numerical ceiling on recall.
+- **Integration.** E1, E2 and E3 exercise separate streams through one interface. They leave open whether evidence checks prevent harmful updates in the same memory that serves retrieval.
+
+### Independent recall test
+
+R78 E1 counts any cache hit anywhere in the run. I tracked the identity of the first promoted factors specifically in the final segment of the R76 generator, seeds 79000–79019. Each prediction was checked against the value returned by step. Errors below average the 15 predictions after the first final-segment sample.
+
+| Final segment | D0 restores at 0.12 | At 0.04 | Mean L2 at 0.12 / 0.04 |
+| --- | ---: | ---: | ---: |
+| Clean return | 20/20 | 20/20 | 0.0494 / 0.0494 |
+| Noise 0.08 | 20/20 | 0/20 | 0.1094 / 0.1694 |
+| Noise 0.15 | 0/20 | 0/20 | 0.2199 / 0.2199 |
+| Half blend | 12/20 | 0/20 | 0.1212 / 0.1111 |
+| Shared direction decoy | 8/20 | 0/20 | 0.1910 / 0.1936 |
+| Unrelated domain | 1/20 | 0/20 | 0.1384 / 0.1350 |
+
+I withdraw the earlier blanket recommendation to tighten the gate to 0.04. It loses every moderate-noise return. R77's relative gate also lost most of those returns. A decoy switch can briefly help prediction, so track both identity and loss.
+
+### Round 79 | Expanded experiments for Nick
+
+**1. Critical — Require consecutive evidence and test the cost of waiting.** With zero base, input e1 and a cached map to 0.5 e1, feed target multipliers [0.5, 0, 0, 0, 0, 0, 0.5]. V1 switches once. Clearing pending state when eligibility lapses gives zero switches. Reset both pending fields on gaps, learner starts and cache replacement. Test consecutive matches, interrupted matches and eviction of a pending entry. Then compare both fixed thresholds and R77 against a candidate scored on paired prediction losses.
+
+$$
+g_t=\|y_t-\hat y_{active,t}\|^2-\|y_t-\hat y_{cache,t}\|^2.
+$$
+
+Freeze candidate identity after nomination. Evaluate on subsequent samples before updating either model. Common zero-mean additive noise cancels in the expected difference conditional on past data and the input. It still raises variance. Compare 2, 4 and 8 consecutive observations, tune margins on separate seeds and freeze them. On 100 fresh paired streams per regime report correct restores, wrong switches, delay and next-15 loss against relearning. Aim for at least 90% recall at noise 0.08 and at most 5% decoy switches. Report blends separately.
+
+**2. Critical — Separate scale invariance from dimensional readiness.** On a noiseless rank-16 projection with unit random inputs, the first promotion used leverage in 5/5 trials at d=64 and 0/5 at each of 128, 256 and 384. The latter 15 all timed out. After t rank-one observations there are at least max(d−t,0) unobserved input directions. Compare the 140-step cap with budgets proportional to d and with readiness measured on a learned input subspace. Include short domains where promotion may be inappropriate. Log the trigger, occupied rank, held-out error before and after promotion, and latency. Count F0, cache, temporaries and decomposition workspace separately. At d=64 the 16,384-byte F0 raises reported mean idle and peak dynamic figures to at least 31,744 and 56,320 bytes respectively.
+
+**3. High — Make calibration safe for small pools and test retrieval quality.** With 32 pairs and 40 default probes, v1 leaves an empty reference set and returns 0/32 finite mixed scores. Validate the split before changing fitted state. Test 32, 40 and 41 pairs, constant vectors and failed refits. Require finite scores or a clear exception with the prior fit intact. Repeat cumulative migration on SciFact and NFCorpus with all relevant documents per query, disjoint calibration and evaluation, and paired query intervals. Compare fixed calibration with selectively re-encoding the most uncertain 5%, 10% and 25% at equal cost.
+
+**4. High — Connect the audit decision to the write.** A single-source group generates a NaN score and contaminates the history. Reject or abstain before mutating state. Check that the next valid decision agrees with a clean control. Then replay one timestamped stream through retrieval, auditing, provisional learning and promotion. Compare blind writes, random audits and targeted audits at the same 25% budget with delayed evidence. Log each prediction before its label arrives. Measure harmful permanent writes, missed corrections, retrieval loss on untouched facts, recovery time and total peak bytes. Require fewer harmful writes than random auditing with a paired confidence interval excluding zero and publish the missed-correction tradeoff.
+
+These are proposed tests for Exetasis-Peira. The Manifold can borrow the prediction-before-update interface and mixed-shard calibration for evaluation while keeping permanent writes experimental.
+
 ## Round 75 | Give a pending cache match time to confirm
 
 **The most useful change for the Manifold is to finish checking a possible recall before starting a new learner.** On 100 held-out synthetic return streams, this change plus a tighter acceptance threshold restored the correct operator in 100 runs versus 26 for the published policy. Both policies recorded zero cache switches on 100 paired no-return controls.
