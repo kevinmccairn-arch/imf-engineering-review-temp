@@ -1,0 +1,28 @@
+Verified R82 parent, script, module, JSON and manifest
+Q1_permanent_writes matched
+Q2_noise_vs_shift matched
+Q3_unbiased_cross_moment matched
+Q4 artifact/code review only
+Q1 identical audit-only / provisional permanent trajectories 100 / 100
+Q2 fresh seeds. Last40 latent, full latent, replacements. Columns off / R81 / periodic
+stationary sigma=0.01 0.0347/0.1039/0.0000 0.0347/0.1039/0.0000 0.0347/0.1039/0.0000
+stationary sigma=0.08 0.0608/0.1175/0.0000 0.0608/0.1175/0.0000 0.0608/0.1175/0.0000
+stationary sigma=0.15 0.0977/0.1403/0.0000 0.1499/0.1680/1.5000 0.0977/0.1403/0.0000
+stationary sigma=0.25 0.1487/0.1776/0.0000 0.2436/0.2417/12.9500 0.1487/0.1776/0.0000
+abrupt_shift sigma=0.01 0.2478/0.2166/0.0000 0.0953/0.1568/1.0000 0.0928/0.1655/1.0000
+abrupt_shift sigma=0.08 0.2485/0.2193/0.0000 0.1094/0.1632/1.0000 0.1063/0.1714/1.0000
+abrupt_shift sigma=0.15 0.2528/0.2269/0.0000 0.1838/0.1946/2.8000 0.1309/0.1852/1.0000
+abrupt_shift sigma=0.25 0.2613/0.2433/0.0000 0.2432/0.2425/12.9500 0.1689/0.2110/1.0000
+gradual_shift sigma=0.01 0.2448/0.2052/0.0000 0.1004/0.1549/1.0000 0.0989/0.1589/1.0000
+gradual_shift sigma=0.08 0.2455/0.2077/0.0000 0.1261/0.1625/1.0000 0.1253/0.1677/1.0000
+gradual_shift sigma=0.15 0.2503/0.2153/0.0000 0.1889/0.1964/4.8500 0.1598/0.1837/1.0000
+gradual_shift sigma=0.25 0.2592/0.2317/0.0000 0.2432/0.2313/12.9500 0.1991/0.2098/1.0000
+Q2 random onset [160,320], sigma=.15, last40 / full / swaps, 40 fresh streams
+abrupt [[0.25221, 0.2322, 0.0], [0.1608, 0.19348, 2.625], [0.13759, 0.18983, 1.275]]
+Full stream periodic wins vs R81 24
+gradual [[0.25949, 0.20624, 0.0], [0.19384, 0.19513, 4.75], [0.17502, 0.18192, 1.075]]
+Full stream periodic wins vs R81 37
+Q3 population mean 0.00032531738281250006
+K, mean T, fraction below .0005 8 0.00030811 0.7395
+K, mean T, fraction below .0005 32 0.00032231 0.8485
+K, mean T, fraction below .0005 128 0.00032141 0.9775

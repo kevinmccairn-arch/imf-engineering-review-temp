@@ -1,5 +1,64 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 82 | What the provisional layer actually changes
+
+**The permanent memory followed exactly the same trajectory under provisional staging and audit-only writes in all 100 paired runs.** Nick has established a benefit from requiring audits before permanent writes. The added value of retaining provisional vectors remains open. For the AI Manifold, keep audit-only as the control and test the compact learner with a competing model before replacing a working basis.
+
+[Round 82 report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/373192ec188870f8e27d9fa1940a2c66b6570f3a/docs/research-round82.md) · [Implementation](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/373192ec188870f8e27d9fa1940a2c66b6570f3a/research_round82.py) · [Independent checks and experimental baseline](Exetasis-Peira-tests/round82_check.py) · [Results](Exetasis-Peira-tests/round82_check.txt)
+
+I verified the parent commit, script, unchanged module, JSON and manifest. Q1–Q3 reproduced within tolerance. I reviewed Q4 from code and saved measurements without rerunning the GPU encoders. The new experiments below use synthetic streams. No upstream code changed.
+
+### Round 83 investigations for Nick
+
+#### 1. Critical — Give provisional memory a measurable job
+
+Q1 stores unaudited vectors but never reads them for prediction or later verification. Every accepted audit writes its own proposal. I compared permanent arrays before each event and after the final flush for five conditions × 20 seeds. All matched audit-only exactly. The provisional dictionary adds about 10 KB under the script's cost model. Pending audits are outside that estimate.
+
+At bias 0.20, delay 10 and 10% label error, permanent harmful writes fall from 9.4 under strict mode to 3.4 with audit gating. Final mean squared L2 rises from 0.273 to 0.453. The reported cumulative damage counts post-write error only on accepted biased events. It misses the time spent serving stale facts. The policies also count missed corrections differently.
+
+**Experiment.** Use identical events, audit decisions and labels across audit-only, provisional read-through and a reversible blend. Give each proposal a version ID. Resolve an audit only against its own version and test delayed responses arriving after a newer correction. Process zero-delay labels within the same event. In R82 the resolution loop precedes enqueueing, so zero-delay labels wait until the next iteration or flush.
+
+Score the prediction before each update against current truth. Separately log permanent damage, stale reads, time to correction, realized audit count, unresolved versions and total queue bytes. Compare policies on the same seeds across delays. Adopt staging only if it reduces served error versus audit-only without increasing permanent damage. Include a no-write control.
+
+#### 2. Critical — Compare challengers fairly on future observations
+
+The R82 challenger made zero replacements in all twelve cells. Its noise estimate includes model error, so a shift can raise its own threshold. There are two further issues to fix before lowering the trigger.
+
+- When the comparison runs, the incumbent has already trained on seven of the eight validation observations. The candidate has seen none of those eight.
+- On acceptance, the next update applies the old basis's projected residual to the new coefficient matrix. Recompute both projections in the winning basis or promote after both updates.
+
+**Independent baseline.** Every 64 steps, fit a candidate on the first 32 observations. On the next 32, score both predictors before updating each in its own coordinates. Replace only if the candidate lowers mean observed L2 by more than 5%. This schedule uses no boundary labels. It adds computation and temporarily holds two models. The table shows mean last-40 noiseless L2 on 20 fresh seeds per cell.
+
+| Scenario | Noise | Off | R81 | Periodic | Mean replacements R81 / periodic |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Stationary | 0.25 | 0.1487 | 0.2436 | 0.1487 | 12.95 / 0 |
+| Abrupt | 0.01 | 0.2478 | 0.0953 | 0.0928 | 1 / 1 |
+| Abrupt | 0.15 | 0.2528 | 0.1838 | 0.1309 | 2.80 / 1 |
+| Gradual | 0.15 | 0.2503 | 0.1889 | 0.1598 | 4.85 / 1 |
+| Gradual | 0.25 | 0.2592 | 0.2432 | 0.1991 | 12.95 / 1 |
+
+The fixed shift schedule aligns with the periodic clock. I therefore randomized onset from step 160 through 320 on 40 additional streams per shift type at noise 0.15. Full-stream latent L2 improved from 0.19513 to 0.18192 on gradual shifts (37/40 wins) and from 0.19348 to 0.18983 on abrupt shifts (24/40). At low noise the periodic policy can react late. For the original abrupt schedule at 0.01, full-stream error rose from 0.1568 to 0.1655.
+
+**Experiment.** Compare periodic, R81 and a trigger using a lagged noise estimate frozen during candidate evaluation. Randomize dwell times, rank, noise-only jumps and recurrence. Measure full-stream loss, reaction delay, replacement rate, p95 latency and actual peak allocation including both learners. The R82 figure of 196,608 bytes at d=384 counts five arrays. It excludes projected buffers, candidate storage and decomposition scratch. Freeze the cadence and margin before testing on new streams.
+
+#### 3. High — Calibrate the recall threshold against known decoys
+
+For independent unit-sphere inputs in d dimensions, residual $r=Dx+\epsilon$ with zero conditional mean noise satisfies $\mathbb E[rx^\top]=D/d$. The off-diagonal statistic therefore has expectation $\|D\|_F^2/d^2$. With an ideal D0 cache the shared direction cancels. Averaging over the new random direction gives
+
+$$
+\mathbb E[T_{\rm decoy}]=\frac{1.10^2+0.35^2}{64^2}=0.0003253.
+$$
+
+R82 accepts below 0.0005. Even the expected decoy lies inside that acceptance region. In 2,000 independent ideal-cache simulations per window size at noise 0.01, the fraction passing was 73.95% at K=8, 84.85% at K=32 and 97.75% at K=128. These are single-window results. R82 measures switches across an entire learned stream.
+
+**Experiment.** Remove the nomination sample from confirmation. R82 initializes the window with that selected residual and still conditions continuation on rolling error. Collect the next K observations independently of gain. Compare a dimension-scaled statistic, a permutation reference and a test of prediction error along the cached direction missing from the decoy. Calibrate on genuine returns and decoys across dimensions, then freeze thresholds. Failure to detect a difference is weak evidence of identity. Allow abstention. Retain the targets of at least 90% recall at noise 0.08 and at most 5% decoy switches per stream. Report confidence intervals, repeated attempts, delay and prediction cost.
+
+#### 4. High — Verify the NFCorpus advantage under a wall-clock budget
+
+Q4 inserts newly encoded vectors. At 25% of migrated documents, uncertainty selection beats the five-order random mean on NFCorpus by 0.0444 MRR (paired query interval 0.0074 to 0.0859), taking 4.47 versus 4.79 seconds. SciFact's difference is 0.0024 (−0.0362 to 0.0450). The budget fixes document count. Selection precedes the timer, the first 100 sorted labeled queries define the sample, and their relevance judgments influence corpus and calibration-pool construction. The interval conditions on the sampled random orders.
+
+**Experiment.** Use full corpora and a calibration collection chosen independently of test relevance. Time selection through scoring, rotate method order after warm-up and stop each method at identical elapsed budgets. Repeat migration masks and random rankings. Report query and run uncertainty, fraction completed and MRR under each deadline. Test whether corpus diversity predicts lift on a third collection before using it to choose the policy.
+
 ## Rounds 79–81 | What can safely enter permanent memory?
 
 **Use the patched input checks now. Keep recall, refresh and permanent writes under evaluation.** The new rangefinder learns a compact operator without dense covariance. Its refresh rule also discards useful state on stationary noisy streams. The biggest priority for Nick is to measure the cost of accepting a bad update alongside the cost of delaying a genuine correction.
