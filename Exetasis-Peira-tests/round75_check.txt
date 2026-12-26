@@ -1,0 +1,44 @@
+Verified parent, source, manifest and results 65327d2a2e72f2a916f4850e8b12546e6e630ef856c454cd36fffc8018bbfc0e
+Q1_achievable_traceP_promotion matched deterministic fields
+Q2_causal_historical_recall matched deterministic fields
+Local factor replay {'d': 64, 'r': 16, 'T': 256, 'dense_rls_bytes': 32768, 'factored_O_dr_bytes': 8192, 'compression_vs_dense_rls': 4.0, 'mean_err': 0.29310815935605206, 'last_40_err': 0.20181626956909895, 'us_per_step': 10.081640539283399}
+Local factor replay {'d': 128, 'r': 16, 'T': 512, 'dense_rls_bytes': 131072, 'factored_O_dr_bytes': 16384, 'compression_vs_dense_rls': 8.0, 'mean_err': 0.2206758151005488, 'last_40_err': 0.14623997136950492, 'us_per_step': 11.654882882794482}
+Local factor replay {'d': 256, 'r': 16, 'T': 1024, 'dense_rls_bytes': 524288, 'factored_O_dr_bytes': 32768, 'compression_vs_dense_rls': 16.0, 'mean_err': 0.17212500880850712, 'last_40_err': 0.11961770560592414, 'us_per_step': 14.617480474043987}
+Local factor replay {'d': 384, 'r': 16, 'T': 1536, 'dense_rls_bytes': 1179648, 'factored_O_dr_bytes': 49152, 'compression_vs_dense_rls': 24.0, 'mean_err': 0.15050417575791167, 'last_40_err': 0.10389932654798031, 'us_per_step': 20.269986976018117}
+Q4_matrix_free_lowrank_provisional matched deterministic fields
+Q5_online_audit_arrival_patterns matched deterministic fields
+Artifact only. No encoder rerun. 1061 80
+0.0 0 [11, 11]
+0.25 265 [8, 10]
+0.5 530 [6, 9]
+0.75 796 [4, 9]
+1.0 1061 [7, 7]
+Q2 75200 20 historical_recall original hits, correct runs, interruptions, first, next15, overall 7 7 13 0.398581 0.108513 0.055838
+Q2 75200 20 historical_recall wait_one hits, correct runs, interruptions, first, next15, overall 20 20 0 0.398581 0.050155 0.053035
+Q2 75200 20 historical_recall wait_tight hits, correct runs, interruptions, first, next15, overall 20 20 0 0.398581 0.050155 0.053035
+Q2 75200 20 long_domains original hits, correct runs, interruptions, first, next15, overall 0 0 5 0.411928 0.146953 0.057461
+Q2 75200 20 long_domains wait_one hits, correct runs, interruptions, first, next15, overall 0 0 0 0.411928 0.152539 0.057562
+Q2 75200 20 long_domains wait_tight hits, correct runs, interruptions, first, next15, overall 0 0 0 0.411928 0.146953 0.057461
+Q2 975000 80 historical_recall original hits, correct runs, interruptions, first, next15, overall 22 22 58 0.431879 0.110718 0.05617
+Q2 975000 80 historical_recall wait_one hits, correct runs, interruptions, first, next15, overall 80 80 0 0.431879 0.049868 0.053118
+Q2 975000 80 historical_recall wait_tight hits, correct runs, interruptions, first, next15, overall 80 80 0 0.431879 0.049868 0.053118
+Q2 975000 80 long_domains original hits, correct runs, interruptions, first, next15, overall 0 0 19 0.425111 0.136836 0.057398
+Q2 975000 80 long_domains wait_one hits, correct runs, interruptions, first, next15, overall 5 0 0 0.425111 0.143515 0.057525
+Q2 975000 80 long_domains wait_tight hits, correct runs, interruptions, first, next15, overall 0 0 0 0.425111 0.136836 0.057398
+Q2 976000 100 historical_recall original hits, correct runs, interruptions, first, next15, overall 26 26 74 0.432439 0.108261 0.056026
+Q2 976000 100 historical_recall wait_tight hits, correct runs, interruptions, first, next15, overall 100 100 0 0.432439 0.049903 0.05292
+Q2 976000 100 long_domains original hits, correct runs, interruptions, first, next15, overall 0 0 18 0.432295 0.135135 0.0572
+Q2 976000 100 long_domains wait_tight hits, correct runs, interruptions, first, next15, overall 0 0 0 0.432295 0.135135 0.0572
+Q1 scale 1.0 trace mean steps, non-timeout fraction, all, late 104.54 1.0 0.056851 0.012425
+Q1 scale 1.0 fixed105 mean steps, non-timeout fraction, all, late 105.0 1.0 0.056854 0.012416
+Q1 scale 0.25 trace mean steps, non-timeout fraction, all, late 140.0 0.0 0.052257 0.01204
+Q1 scale 0.25 fixed105 mean steps, non-timeout fraction, all, late 105.0 1.0 0.053024 0.014429
+Q1 scale 0.1 trace mean steps, non-timeout fraction, all, late 140.0 0.0 0.049855 0.013443
+Q1 scale 0.1 fixed105 mean steps, non-timeout fraction, all, late 105.0 1.0 0.050553 0.015347
+Q4 64 last 40 mean over five seeds zero/dense/factor [0.34495252 0.0116914  0.2088794 ]
+Q4 128 last 40 mean over five seeds zero/dense/factor [0.2326165  0.01154749 0.15047789]
+Q4 256 last 40 mean over five seeds zero/dense/factor [0.17300509 0.0115546  0.12510344]
+Q4 384 last 40 mean over five seeds zero/dense/factor [0.13704844 0.01159643 0.11106274]
+Q5 alternating mean gain fraction, audits, biased caught [ 0.95594932 47.65       47.65      ]
+Q5 uniform_shuffled mean gain fraction, audits, biased caught [ 0.76838232 45.         43.4       ]
+Q5 bursty_15x15 mean gain fraction, audits, biased caught [ 0.7295981 45.85      42.85     ]

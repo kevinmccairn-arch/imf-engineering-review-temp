@@ -1,5 +1,72 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 75 | Give a pending cache match time to confirm
+
+**The most useful change for the Manifold is to finish checking a possible recall before starting a new learner.** On 100 held-out synthetic return streams, this change plus a tighter acceptance threshold restored the correct operator in 100 runs versus 26 for the published policy. Both policies recorded zero cache switches on 100 paired no-return controls.
+
+I verified the parent, script hash, artifact hash and manifest at `3e6e2b9`. Q1, Q2, Q4 and Q5 reproduced within numerical tolerance, excluding hardware timings. I reviewed Q3 from source and stored results because the NFCorpus and encoder caches were absent locally.
+
+### 1. Recall and new learning compete on the same step
+
+The published cache correctly keeps the first prediction unchanged. A first match sets a pending index. If the rolling error also exceeds 0.108, the same step can launch provisional RLS. The next step skips the cache because RLS is active, interrupting the required second match. I observed 13 interruptions in the 20 original return runs and seven correct recalls.
+
+I tested two changes in the independent harness. Require `pending_ci < 0` before launching RLS. Continue to require two matches, but tighten the cached prediction error limit from 0.12 to 0.04 while retaining the relative improvement check. Waiting alone recovered all 80 development returns but produced five false switches on 80 no-return controls. I froze the tighter rule before testing another 100 paired seeds (976000–976099).
+
+| Held-out measure | Published | Wait and tighten |
+|---|---:|---:|
+| Correct initial operator restored on return | 26/100 | 100/100 |
+| No-return cache switches | 0/100 | 0/100 |
+| First return prediction error | 0.43244 | 0.43244 |
+| Mean error on the next 15 steps | 0.10826 | 0.04990 |
+| Whole-stream error on returns | 0.05603 | 0.05292 |
+
+This is a 53.9% reduction over the next 15 predictions. The test tracks the identity of the initial factors and the timing of restoration. Exact returns occur at a fixed position under low noise. Zero false switches in 100 independent controls still allows a one-sided 95% upper bound of 2.95% per run. The proposed change lives in the audit harness only.
+
+### 2. Promotion is reachable, but sensitive to the input spectrum
+
+The corrected trace thresholds fired on Nick's long-domain generator. On 20 fresh seeds with threshold 1.50, I scaled the last 16 input coordinates before normalizing every vector. The comparison uses the same learner with a fixed 105-step trigger.
+
+| Coordinate scale | Mean trigger step | Trace-triggered | Trace policy error | Fixed 105 error |
+|---:|---:|---:|---:|---:|
+| 1.00 | 104.54 | 100% | 0.05685 | 0.05685 |
+| 0.25 | 140 | 0% | 0.05226 | 0.05302 |
+| 0.10 | 140 | 0% | 0.04986 | 0.05055 |
+
+Weak directions can keep the average inverse information high even when typical prediction error is low. All promotions on the two skewed distributions came from the cap. Compare policies within each row because scaling changes the data distribution. Test prediction uncertainty in frequently used directions while protecting rare directions separately.
+
+### 3. NFCorpus provides a second dataset
+
+At 75% migration, calibration raised first-listed relevant hits from 4 to 9 out of 80 queries over 1,061 documents. The five raw hit counts were 11, 8, 6, 4 and 7. Calibrated counts were 11, 10, 9, 9 and 7. The script uses a genuine nested order.
+
+The procedure transfers, with fresh alignment and normalization statistics estimated on NFCorpus. All 40 probes come from the 512 alignment documents. Evaluation uses the first positive judgment per query and one migration order. Frozen cross-corpus calibration, all-positive scoring and a third encoder remain open.
+
+### 4. Factored learning saves parameter memory at an accuracy cost
+
+The online update learns two rank-16 factors by gradient descent. Its model state scales as O(dr). The synthetic generator constructs a dense target and the update allocates factor gradients. The reported bytes count stored factors. I compared the factor learner with dense RLS on identical streams for five seeds per dimension, each with 4d observations.
+
+| Dimension | Zero prediction | Dense RLS | Factored learner |
+|---:|---:|---:|---:|
+| 64 | 0.3450 | 0.0117 | 0.2089 |
+| 128 | 0.2326 | 0.0115 | 0.1505 |
+| 256 | 0.1730 | 0.0116 | 0.1251 |
+| 384 | 0.1370 | 0.0116 | 0.1111 |
+
+Values are mean Euclidean error over the final 40 predictions. At 384 dimensions the 24× parameter reduction accompanies roughly 9.6× higher error. The shrinking zero baseline also shows why absolute error across dimensions can mislead. Compare runtime at matched accuracy before claiming a practical speed advantage.
+
+### 5. Online audit performance depends on arrival order
+
+Across 20 fresh batches of 200 cases with bucket capacity 5, the mean fraction of the offline score-ranking gain retained online was 95.6% for alternating, 76.8% for shuffled and 73.0% for bursty arrivals. Mean audit counts were 47.65, 45.00 and 45.85. The reference uses 50 audits. It ranks the same score with future batch access. The published 46/49 burst result describes precision among audited cases, with 46 of 100 biased cases detected.
+
+### Round 76 | Proposed investigations
+
+1. **Critical — Validate the confirmation fix.** Compare original, wait-only, tighter-only and combined rules. Include near returns, unrelated lookalikes, varying noise, evictions and random return times. Keep an immutable operator ID. Record confirmation delay, false switches per 1,000 steps and error over steps 1, 2–16 and 17–64. Bound waiting if candidates alternate. Test the frozen 0.04 threshold before adapting it.
+2. **Critical — Separate coverage from prediction readiness.** Compare fixed 105 and 140, trace 1.50 and a rule using prior prediction loss plus input-weighted uncertainty. Include rotating weak directions, short domains and rare-direction probes. Count timeouts separately and test whether early promotion harms later rare queries.
+3. **High — Close the accuracy gap in factored learning.** Compare normalized factor updates, balanced initialization and periodic factor reorthogonalization with dense RLS. Use paired seeds and horizons 1d, 4d and 16d. Measure error relative to zero prediction, time to a fixed tolerance and peak live memory including gradients.
+4. **High — Complete the transfer test.** Add a third encoder on both corpora, separate alignment and calibration IDs, score all positive judgments and use 30 nested orders with reverse paths. Compare frozen SciFact normalization statistics with locally estimated statistics. Report paired ranks and worst intermediate loss.
+5. **Medium — Match audit costs under drift.** Use equal actual spend for online, random and offline references. Sweep prevalence, burst length and honest noise with delayed imperfect auditors. Compare fixed and adaptive thresholds using recall, precision, clean harm and unused budget.
+
+[Source](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/3e6e2b903437d13938432f4cee4a09b2d5652e54/research_round75.py) · [Report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/3e6e2b903437d13938432f4cee4a09b2d5652e54/docs/research-round75.md) · [Artifact](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/3e6e2b903437d13938432f4cee4a09b2d5652e54/runs_v3/research_round75/results.json) · [Audit script](Exetasis-Peira-tests/round75_check.py) · [Recorded output](Exetasis-Peira-tests/round75_check.txt)
+
 ## Rounds 73–74 | The promotion threshold cannot fire before the timeout
 
 **Keep the historical cache in the Manifold prototype, and treat promotion as a fixed-time policy until the trigger is repaired.** In a causal replay the cache reduced mean error on the returning domain from 0.03644 to 0.01331. Its benefit starts after observing the first evidence of a return.
