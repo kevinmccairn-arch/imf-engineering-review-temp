@@ -1,5 +1,46 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 43 | What changes the engineering decision
+
+**Trial V4 on streams with sustained noise bursts. Keep V3 as the short-burst comparison.** The [Round 43 report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/6b510d3/docs/research-round43.md) also resolves the hidden memory allocation from Round 42. Two questions remain particularly important for the Manifold. Can an independent reader recover suppressed information? Does the retrieved evidence justify the verdict?
+
+### Retention under noise
+
+An independent CPU replay matched all four controllers on the original 60 seeds. V4 and V3 each entered low retention 10.82 times on average during stationary periods. V4 spent 30.38 steps there versus 35.38 for V3. After the real shift, V4 first reached 0.98 overlap in 5.87 steps versus 5.07 for V3 and 7.50 for fixed 0.85.
+
+I varied spike duration while keeping the seeds, noise draws, start times and genuine shift fixed. Only the three-step row repeats the source experiment. Each interval uses 10,000 paired resamples of the 60 trajectories.
+
+| Spike duration | V3 overlap | V4 overlap | V4 minus V3, 95% interval |
+|---|---:|---:|---:|
+| None | 0.99752 | 0.99715 | −0.00036 [−0.00039, −0.00034] |
+| 2 steps | 0.99635 | 0.99602 | −0.00033 [−0.00044, −0.00020] |
+| 3 steps | 0.99031 | 0.99562 | +0.00531 [+0.00510, +0.00554] |
+| 4 steps | 0.98638 | 0.98978 | +0.00340 [+0.00317, +0.00362] |
+| 6 steps | 0.98073 | 0.98317 | +0.00244 [+0.00225, +0.00263] |
+
+The [V4 rule](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/6b510d3/research_round43.py#L378-L397) changes both the entry threshold and the exit rule. To isolate hysteresis, compare threshold four with and without the separate exit rule on fresh seeds and random burst lengths.
+
+### Memory and reconstruction
+
+- **Selective suppression.** The ratio of post-change to pre-change operator norm in the obsolete subspace was 0.5477 for geometric routing and 0.6461 for Hedge. The [routers combine the same expert matrices](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/6b510d3/research_round43.py#L227-L239). A smaller routed norm demonstrates suppression. To test recoverability, freeze the experts and compare the current router, the pre-change router and a newly fitted reader on held-out queries. Include a control trained without the obsolete mapping. Evaluate unchanged-target recall directly, since a near-unit norm can conceal a rotation.
+- **Bounded storage.** The [interval schedule](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/6b510d3/research_round43.py#L68-L75) replaces the horizon-sized array. For fixed dimension and checkpoint count of 16, adaptive traced peak stayed at 20.43 KiB across 4,096–262,144 steps. The recorded process peaks convert to 823.98–824.18 MiB (KiB divided by 1,024). At the largest horizon fixed spacing took 179.30 s with initial-state error 7.05 × 10⁻¹⁴, versus 189.01 s and 1.86 × 10⁻¹³ for adaptive. Keep fixed spacing as a baseline. Full history timed forward storage only.
+
+### Evidence retrieval and polarity
+
+Across 209 SciFact claim–document pairs, the paired document appeared first 118 times, in the first ten 188 times and in the first 32 on 202 occasions. The [pipeline](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/6b510d3/research_round43.py#L481-L514) passed three sentences from the first document to NLI.
+
+| Evidence | Binary correct out of 209 | Three-way correct / decided | Abstentions |
+|---|---:|---:|---:|
+| First retrieved document | 134 | 67/81 | 128 |
+| Supplied paired document | 153 | 77/93 | 116 |
+| Human-cited sentences | 147 | 66/80 | 129 |
+
+**At least 16 correct binary labels came from a different document than the paired one.** Some alternate documents may also contain valid evidence. The aggregates cannot establish that. Save document IDs, sentence spans and verdicts together. Compare top-one selection with reranking the first ten documents, scoring evidence validity and verdict correctness jointly. The independent insufficient-evidence and 10-million-distinct-document tests remain open.
+
+[Measurements](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/6b510d3/runs_v3/research_round43/results.json) · [CPU audit and duration sweep](Exetasis-Peira-tests/round43_check.py) · [Output](Exetasis-Peira-tests/round43_check.txt)
+
+Run `python Exetasis-Peira-tests/round43_check.py /path/to/Exetasis-Peira` with NumPy. The audit checks the parent and hashes, recalculates Q1 differences, Q2 units and Q4 counts, and independently simulates Q3. It does not rerun GPU inference, expert training or OS memory profiling. Q1 has no per-seed results for reconstructing its intervals.
+
 ## Round 42 | When geometric memory helps
 
 **Keep Hedge as the default. Test geometric memory when a signal becomes obsolete.** [Round 42](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/81f316d/docs/research-round42.md) used SciFact embeddings with synthetic target changes. The evidence supports selective suppression in the output. Whether the old information remains recoverable from internal state is unknown.

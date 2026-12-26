@@ -1,0 +1,39 @@
+Verified parent, artifact, manifest and script 81f316d789118dcc452fa2d99a5b91866063356f 3a6f070f6734f598ce0b003f15e3c3133334f8383488478b4d657c40844b5183 aae5aedbf13992fd098b6c2604b457dd92a0d6e7a6ac78b6d3cb7cd63a16ce74
+Q0 geo, hedge, difference 0.5477081835269928 0.6460642019907633 -0.09835601846377051
+Q1 geo, hedge, difference 1.0224384228388468 0.9975987911224365 0.024839631716410238
+H 4096 full_history VmHWM MiB 824.652 traced KiB 518.961 error 0 time 0.11
+H 4096 adaptive VmHWM MiB 824.004 traced KiB 20.430 error 8.94e-15 time 3.09
+H 4096 fixed VmHWM MiB 824.090 traced KiB 19.125 error 1.012e-14 time 2.77
+H 16384 full_history VmHWM MiB 825.816 traced KiB 2054.961 error 0 time 0.44
+H 16384 adaptive VmHWM MiB 824.176 traced KiB 20.430 error 3.945e-14 time 12.61
+H 16384 fixed VmHWM MiB 824.133 traced KiB 19.125 error 3.581e-14 time 11.16
+H 65536 full_history VmHWM MiB 831.352 traced KiB 8198.961 error 0 time 1.86
+H 65536 adaptive VmHWM MiB 824.148 traced KiB 20.430 error 3.29e-14 time 49.55
+H 65536 fixed VmHWM MiB 823.996 traced KiB 19.125 error 8.282e-14 time 44.82
+H 262144 full_history VmHWM MiB 855.668 traced KiB 32774.961 error 0 time 6.96
+H 262144 adaptive VmHWM MiB 823.980 traced KiB 20.430 error 1.861e-13 time 189.01
+H 262144 fixed VmHWM MiB 824.281 traced KiB 19.125 error 7.052e-14 time 179.30
+Q4 matching documents at 1/10/32 [118, 188, 202] of 209
+e2e_retrieved_top1_doc_top3_sents binary correct 134 3-way correct 67 of 81 abstain 128
+minimum correct binary labels without paired document 16
+oracle_doc_top3_sents binary correct 153 3-way correct 77 of 93 abstain 116
+oracle_doc_gold_sents binary correct 147 3-way correct 66 of 80 abstain 129
+Spike width 3 overlap fixed/v2/v3/v4 [0.98824721 0.98352043 0.99030675 0.99561981]
+fixed_0.85 overlap/events/steps/duration/recovery 0.988247 0.0 0.0 0.0 7.5
+unified_v2 overlap/events/steps/duration/recovery 0.98352 11.033333 45.516667 4.202997 3.5
+unified_v3_persist overlap/events/steps/duration/recovery 0.990307 10.816667 35.383333 3.309502 5.066667
+unified_v4_hysteresis overlap/events/steps/duration/recovery 0.99562 10.816667 30.383333 2.828864 5.866667
+v4 minus fixed_0.85 paired mean 0.00737260 95% CI [0.00706446, 0.00768232]
+v4 minus unified_v3_persist paired mean 0.00531306 95% CI [0.00509840, 0.00553826]
+Spike width 0 overlap fixed/v2/v3/v4 [0.99563886 0.9972862  0.99751502 0.99715134]
+v4 minus fixed_0.85 paired mean 0.00151249 95% CI [0.00147421, 0.00154992]
+v4 minus unified_v3_persist paired mean -0.00036368 95% CI [-0.00038646, -0.00034050]
+Spike width 2 overlap fixed/v2/v3/v4 [0.99079927 0.9865164  0.99635154 0.9960211 ]
+v4 minus fixed_0.85 paired mean 0.00522182 95% CI [0.00502301, 0.00542532]
+v4 minus unified_v3_persist paired mean -0.00033044 95% CI [-0.00043726, -0.00020018]
+Spike width 4 overlap fixed/v2/v3/v4 [0.98576058 0.98063334 0.98638477 0.98978079]
+v4 minus fixed_0.85 paired mean 0.00402020 95% CI [0.00365941, 0.00439207]
+v4 minus unified_v3_persist paired mean 0.00339602 95% CI [0.00316895, 0.00362295]
+Spike width 6 overlap fixed/v2/v3/v4 [0.98124441 0.97543526 0.98072635 0.98316976]
+v4 minus fixed_0.85 paired mean 0.00192535 95% CI [0.00150521, 0.00235362]
+v4 minus unified_v3_persist paired mean 0.00244341 95% CI [0.00225085, 0.00263404]
