@@ -1,0 +1,27 @@
+Verified parent, artifact, manifest and script 9adfd169ec6a85e4daa5d6834e148dafa0edfdf9 92776d4f6e79aea4abe3391fb4e5481f8a2d46db090db6f820446156e7889255 18e9316caf2a62bfa9863389e87239d24683c9716854fab8e5a1599f84ce2d3d
+dt=8 probe improvement 88.582% Q0 gain 0.024707 Q1 cost -0.009827 equal-weight MSE change -0.017267
+dt=64 probe improvement 82.408% Q0 gain 0.210446 Q1 cost 0.082752 equal-weight MSE change -0.063847
+dt=256 probe improvement 67.012% Q0 gain 0.281755 Q1 cost 0.169937 equal-weight MSE change -0.055909
+dt=640 probe improvement 49.143% Q0 gain 0.261214 Q1 cost 0.192785 equal-weight MSE change -0.034215
+Complementary projectors, output change in true coordinates [0.5 0.5]
+R45 contradicted after replacement 22 originally contradicted 14 unique claims 18
+offset_500 {'supported': 0, 'contradicted': 22, 'neutral': 187}
+offset_1000 {'supported': 0, 'contradicted': 33, 'neutral': 176}
+offset_1500 {'supported': 0, 'contradicted': 23, 'neutral': 186}
+Marker counts 7 41
+K 4 adaptive/fixed median worst error 1.3333 reported adaptive wins 2
+K 8 adaptive/fixed median worst error 1.1947 reported adaptive wins 4
+K 16 adaptive/fixed median worst error 1.5836 reported adaptive wins 5
+fixed_0.85 0.9855796129381883
+v3_delay3 0.9871422709284267
+v3_delay4 0.9884594402155255
+v4_hyst_fixed 0.988372834601142
+delay4_minus_fixed 0.002879827277337214 [0.00255964 0.00318504] wins 60 of 60
+delay4_minus_v4 8.660561438340413e-05 [3.31840542e-05 1.47587568e-04] wins 39 of 60
+steps 40 349 delay4 minus fixed 0.0043265 minus V4 0.0000075
+steps 350 699 delay4 minus fixed 0.0042584 minus V4 0.0001285
+steps 700 1099 delay4 minus fixed -0.0022684 minus V4 -0.0000656
+steps 1100 1449 delay4 minus fixed 0.0037584 minus V4 0.0000729
+steps 1450 1799 delay4 minus fixed 0.0038898 minus V4 0.0000843
+steps 1800 2099 delay4 minus fixed 0.0037501 minus V4 0.0002524
+steps 2100 2399 delay4 minus fixed 0.0035674 minus V4 0.0001753

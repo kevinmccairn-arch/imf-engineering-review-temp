@@ -1,5 +1,41 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 46 | Recovery has a cost
+
+**Prior exposure helped readers recover the old mapping. Restoring one routing slot also disturbed the output meant to stay unchanged.** Keep reactivation experimental. Prefer four-count retention for mixed streams and fixed checkpoint spacing for the tested burst workloads.
+
+[Source report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/aa5487a/docs/research-round46.md) · [Measurements](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/aa5487a/runs_v3/research_round46/results.json) · [CPU audit](Exetasis-Peira-tests/round46_check.py) · [Replay output](Exetasis-Peira-tests/round46_check.txt)
+
+### Recovery versus interference
+
+The [matched experiment](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/aa5487a/research_round46.py#L136-L181) fixes Round 45's unequal training duration and update rules. Both banks receive the same inputs and sign flips. Only the exposed bank sees the original Q0 target. These are synthetic targets on SciFact embeddings.
+
+| Updates since erasure | Label-trained probe MSE reduction versus control | Old Q0 MSE change from router restore | Unchanged Q1 MSE change |
+|---:|---:|---:|---:|
+| 8 | 88.6% | −0.0247 | −0.0098 |
+| 64 | 82.4% | −0.2104 | +0.0828 |
+| 256 | 67.0% | −0.2818 | +0.1699 |
+| 640 | 49.1% | −0.2612 | +0.1928 |
+
+The two tests answer different questions. After 640 updates a reader trained on old labels scored 0.3138 versus 0.6169 for the control. Separately, using the saved routing slot without retraining lowered old-target MSE from 0.9841 to 0.7229 while raising static MSE from 0.1004 to 0.2932. The probe comparison supports recoverable information. It cannot quantify a fraction of knowledge retained. The control had zero Q0 signal from the outset, so an independent mapping of matched variance remains a useful comparison.
+
+**Why complementary projectors alone cannot guarantee isolation.** For row outputs, let Δ be the restored output minus the active output. Preserving the static coordinates requires ΔQ₁ = 0. Even a perfectly complementary pair of learned projectors can be misaligned with the true target. In two dimensions, project (1, 0) onto the line at 45°. The result (0.5, 0.5) changes the second coordinate even when the other projector is the exact orthogonal complement.
+
+### Other decisions
+
+- **Retention.** The CPU replay matched all four means and both bootstrap intervals. Across 60 streams of 2,400 steps, four-count delay beat fixed 0.85 on 60/60 and V4 on 39/60. The mean advantage over V4 was only 0.000087. A phase analysis found an exception during periodic motion (steps 700–1,099), where the delay trailed fixed 0.85 by 0.00227.
+- **Checkpointing.** Across ten seeds, fixed spacing had the lower median maximum trajectory error at 4, 8 and 16 slots. Adaptive placement won 2, 4 and 5 individual runs respectively. Keep fixed spacing as the baseline. The [test](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/aa5487a/research_round46.py#L258-L320) measures accuracy, leaving the runtime trade-off for these seeds open.
+- **Evidence replacement.** The three offsets produced 22, 33 and 23 contradictions per 209 pairs and zero support verdicts. Offsetting document IDs cannot certify irrelevance. Of the 22 Round 45 replacement contradictions, 14 persisted and eight were new. They span 18 unique claims. The marker comparison (7/22 versus 41/187) covers all 22. [Round 46](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/aa5487a/research_round46.py#L205-L251) also changes from three ranked sentences to two leading sentences. The association remains exploratory.
+
+### Round 47 | Experiments for Nick
+
+1. **Isolate reactivation.** On the same frozen snapshots compare the current mixed projectors, a complementary snapshot pair, a weights-only swap and a projected correction. For the last method return the active output plus ΔP, first with the known target projector as an oracle and then a learned estimate. Report Q0 recovery, Q1 error and the norm of ΔP projected onto Q1. Compare leakage at matched recovery so a zero correction cannot win by doing nothing.
+2. **Separate prior exposure from general feature learning.** Add a bank trained on an unrelated Q0 mapping of matched variance for the first 960 steps. Include an input-only reader. Split stream, probe-fit and test IDs, fit SVD on the stream only and retain per-seed errors. Compare every reader on the same held-out queries.
+3. **Explain the periodic deficit.** Vary frequency and phase order on fresh paired seeds. Compare fixed 0.85, delay three, delay four and V4. Track phase lag, worst overlap and sustained recovery. Test any switching rule on unseen schedules.
+4. **Audit contradictions by claim.** Keep the sentence selector fixed, save paired verdicts for every offset and distinguish persistent from new contradictions. Use independently reviewed irrelevant passages and meaning-preserving paraphrases with and without negative wording. Score by unique claim. The external insufficient-evidence and ten-million-distinct-document validations remain open.
+
+Run `python Exetasis-Peira-tests/round46_check.py /path/to/Exetasis-Peira` with NumPy. The audit checks the parent and hashes, aggregate differences, prior verdicts and projector example, then independently simulates retention. GPU training, NLI inference and the ten-seed checkpoint runs were not repeated. Individual probe and checkpoint results are absent from the artifact.
+
 ## Round 45 | What survived erasure?
 
 **Prior exposure improved recovery on held-out documents.** The control also had fewer updates and different learning rules, so the size of the benefit attributable to the old mapping remains uncertain. For integration trials, use lexical reranking and the four-count delay. Keep fixed checkpoint spacing as the default while testing harder trajectories.
