@@ -1,0 +1,42 @@
+91 verified parent, manifest, script, module and result
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.405s
+
+OK
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 0.022s
+
+OK
+Q1_reject_lifecycle matched
+Q2_write_damage matched
+Q3_input_dependent_T matched
+Q4_concurrent_failures matched
+R91 independent eval seeds 991400-991799
+  Q3  64x8 rho=0.00 (thr=+0.398) | gen=396/400 (99.00%, CI[97.5,99.6]) | wrong= 21/400 ( 5.25%, CI[3.5,7.9])
+  Q3  64x8 rho=0.25 (thr=+0.398) | gen=396/400 (99.00%, CI[97.5,99.6]) | wrong= 85/400 (21.25%, CI[17.5,25.5])
+  Q3 128x4 rho=0.25 (thr=+0.360) | gen=391/400 (97.75%, CI[95.8,98.8]) | wrong=  1/400 ( 0.25%, CI[0.0,1.4])
+  Q3 256x2 rho=0.25 (thr=+0.389) | gen=392/400 (98.00%, CI[96.1,99.0]) | wrong=  0/400 ( 0.00%, CI[0.0,1.0])
+  Q3 512x1 rho=0.00 (thr=+0.379) | gen=393/400 (98.25%, CI[96.4,99.1]) | wrong=  0/400 ( 0.00%, CI[0.0,1.0])
+92 verified parent, manifest, script, module and result
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.046s
+
+OK
+............
+----------------------------------------------------------------------
+Ran 12 tests in 0.038s
+
+OK
+Q1_real_embedding_T Wilson intervals only, encoding not rerun
+Q2_e2e_pipeline matched
+Q3_write_damping matched
+Q4_crash_safe_checkpoint matched
+clear accept True clear reject True {'served_mse': 0.31657647275721323, 'perm_mse': 0.6037216550246394}
+clear accept False clear reject True {'served_mse': 0.314548154950854, 'perm_mse': 0.6037216550246394}
+clear accept True clear reject False {'served_mse': 0.28700254387503854, 'perm_mse': 0.6037216550246394}
+clear accept False clear reject False {'served_mse': 0.2834939895010936, 'perm_mse': 0.6037216550246394}
+Overlapping saves: first save lost its temp path, FileNotFoundError
+Second save survived, version 1

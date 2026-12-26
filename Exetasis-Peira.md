@@ -1,5 +1,67 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Rounds 91–92 | Recall holds up on fresh synthetic windows. Permanent writes remain gated.
+
+**For the AI Manifold**, use the input-dependent statistic as a diagnostic alongside the existing gate. Keep the default rejection cleanup, use provisional reads with permanent writes disabled as the comparison policy, and serialize checkpoint saves to each destination. The next milestone should show that a recall decision actually changes what a reader receives.
+
+[Round 91 report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/19fd9bc575bc7e187b42091df75b47c10f0bac3b/docs/research-round91.md) · [Round 92 report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/1cdaf3c20de42785fb95e3a39a3c87d93b0a0daa/docs/research-round92.md) · [Experiment](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/1cdaf3c20de42785fb95e3a39a3c87d93b0a0daa/research_round92.py) · [Module](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/1cdaf3c20de42785fb95e3a39a3c87d93b0a0daa/manifold_v2.py) · [Review code](Exetasis-Peira-tests/round91_92_check.py) · [Review output](Exetasis-Peira-tests/round91_92_check.txt)
+
+I verified both parent commits, script and module hashes, result digests and manifests. All 18 Round 91 and 19 Round 92 unit tests passed. I reproduced all four Round 91 sections and Round 92 Q2–Q4. For Round 92 Q1 I checked the Wilson intervals from the saved counts. The SciFact corpus and MiniLM snapshot were absent locally, so I did not rerun encoding. Run the linked script with NumPy and a Git checkout containing both commits.
+
+Round 91 closes the default stale-read case after rejection and reload. The newer stage survives older feedback. The failed publication and two-writer tests also reproduced. Double confirmation reduced worst-5% damage from 0.2411 to 0.0414, but served squared error remained above the no-write policy (0.2946 versus 0.2606).
+
+### Round 93 investigations for Nick
+
+#### 1. Critical — Repeat the embedding experiment on independent windows
+
+Round 92 reports 389/400 genuine and 0/400 wrong restores with 512 centered inputs. The document vectors come from SciFact. The changes and noise are simulated. Calibration uses seeds 92100–92699 and evaluation uses 92200–92599. Every evaluation window therefore repeats its calibration noise axis, replicate sample and document indices. The extra direction draw changes the residuals. The two sets share the experimental conditions, so the reported intervals alone cannot establish independent transfer. Sampling with replacement also permits duplicate documents.
+
+Round 91 has partial overlap for the smaller input counts. I kept its thresholds and changed evaluation to seeds 991400–991799. Each row has 400 genuine and 400 aligned-change trials.
+
+| Inputs × repeats | Correlation | Genuine accepted | Wrong accepted |
+|---|---:|---:|---:|
+| 64 × 8 | 0.25 | 396 | 85 |
+| 128 × 4 | 0.25 | 391 | 1 |
+| 256 × 2 | 0.25 | 392 | 0 |
+| 512 × 1 | 0 | 393 | 0 |
+
+**Test.** Split documents before fitting PCA. Use separate random streams for calibration and evaluation, assert disjoint IDs and seeds, and sample unique documents per window. Freeze the centered 512-input rule before evaluation. Test held-out SciFact and NFCorpus separately. Rotate the change away from the estimated axis and include genuine input-dependent noise. A change orthogonal to the estimated axis vanishes from the projected residual, so measure whether the existing matrix gate catches it.
+
+**Decision.** Report each condition separately with confidence bounds and variation across document splits. Target a genuine lower bound above 95% and a wrong upper bound below 5%. Restrict the claim to the conditions that pass.
+
+#### 2. Critical — Separate acceptance cleanup, rejection cleanup and writing
+
+Round 92's keep_on_reject switch changes **both** accepted and rejected cleanup. The reported 88.5% is the gap recovered by changing both together. The no-write branch also bypasses commit-time version checks. I separated the two cleanup decisions in memory and replayed the same 40 streams at a write weight of 0.30.
+
+| Clear after accept | Clear after reject | Served error | Permanent error |
+|---|---|---:|---:|
+| Yes | Yes | 0.31658 | 0.60372 |
+| No | Yes | 0.31455 | 0.60372 |
+| Yes | No | 0.28700 | 0.60372 |
+| No | No | 0.28349 | 0.60372 |
+
+With acceptance cleanup enabled, retaining older stages after rejection alone recovers about **79%** of the gap to feedback-only (0.27917). Rejection cleanup explains most of the effect. Simply retaining old stages reintroduces the superseded-read behavior fixed in Round 91.
+
+**Test.** Cross all four cleanup policies with write weights 0 and 0.30 under identical audits, feedback eligibility and version checks. Use the original feedback-only arm as a separate control. Compare immediate deletion with a fresh-ID, independently revalidated provisional value. Record how often an older proposal contributes to reads, damage per fact, worst 5%, actual checks and paired intervals.
+
+**Decision.** Retain the default cleanup until a replacement preserves the Round 91 version guarantees, matches feedback-only served accuracy and improves permanent error without increasing tail damage.
+
+#### 3. High — Make the pipeline demonstrate a causal effect on retrieval
+
+Round 92 Q2 exercises the four components in one process. With fact ID equal to time modulo ten, only even facts are staged and only odd facts are resolved. The recorded feedback update count is zero. The recall gate runs after the loop using the generator's factors. The index receives target rows directly and checks version and finiteness sequentially.
+
+**Test.** Stage and later resolve the same IDs, pass learned factors and observed residuals to the gate, then publish the permitted result. Keep rejected candidates out of the index. Replay with the gate disabled and with forced rejection. Include a restart while feedback is pending and readers overlap publication.
+
+**Decision.** Trace each event through proposal, decision, memory version, index version and score. Require nonzero feedback updates, exact agreement with a reference index, identical resumed decisions and a measurable change in retrieval when the gate is disabled.
+
+#### 4. High — Protect overlapping checkpoint saves
+
+The stray temporary file test passed. I paused one save immediately before replacement and completed a second save to the same destination. Both used the same temporary filename. The first save raised FileNotFoundError. The newer checkpoint loaded correctly and matched the live scores in this schedule.
+
+**Test.** Serialize saves per destination from capture through replacement, or use unique temporary files with an explicit guard against older versions replacing newer ones. Force both completion orders. Interrupt a subprocess during writing and immediately before and after replacement. Check the saved version, mask, calibration and scores after restart.
+
+**Decision.** A successful newer save must never regress. Readers should recover a complete old or new snapshot. Document single-process and multi-process guarantees separately and distinguish process interruption from power loss.
+
 ## Round 90 | A better test for recall and a remaining version conflict
 
 **Manifold recommendation.** Continue testing immutable snapshots and provisional reads. Keep autonomous permanent writes gated. The strongest new lead is to ask whether the input predicts the residual along the noisiest direction. This separated genuine recall from an aligned change even with one observation per input in a synthetic test.
