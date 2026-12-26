@@ -1,0 +1,24 @@
+Verified R84 parent, script, module, JSON and manifest
+Q1_autonomous_blend matched excluding timing
+Q2_generalized_dir_recall matched excluding timing
+Q3_fast_challenger matched excluding timing
+Q4 artifact/code review only
+R84 / additional matrix gate. Each pair gives D0 restores and wrong switches per 100 streams.
+clean [[100, 0], [100, 0]]
+n08 [[100, 0], [100, 0]]
+n15 [[100, 0], [100, 0]]
+decoy_random_dir [[0, 0], [0, 0]]
+decoy_str_0.3 [[0, 0], [0, 0]]
+decoy_mix_0.3 [[100, 100], [0, 0]]
+decoy_rotation [[100, 100], [0, 0]]
+decoy_mix_0.1 [[100, 100], [100, 100]]
+60 paired streams per regime, mean squared L2; bootstrap auto minus fixed .10 and minus retrospective per-run mean
+(0.08, 0.2) {'w=0.10': np.float64(0.25261), 'w=0.00': np.float64(0.27463), 'w=0.25': np.float64(0.23234), 'w=0.50': np.float64(0.2326), 'w=1.00': np.float64(0.36078), 'causal_auto': np.float64(0.25723)}
+0.004619 [0.001621, 0.007686]
+0.000553 [-0.001647, 0.002683]
+(0.0, 0.2) {'w=0.10': np.float64(0.00512), 'w=0.00': np.float64(0.00292), 'w=0.25': np.float64(0.01683), 'w=0.50': np.float64(0.05878), 'w=1.00': np.float64(0.22676), 'causal_auto': np.float64(0.00788)}
+0.002763 [0.001476, 0.004197]
+0.001591 [0.001207, 0.002002]
+(0.08, 0.35) {'w=0.10': np.float64(0.25812), 'w=0.00': np.float64(0.27816), 'w=0.25': np.float64(0.25399), 'w=0.50': np.float64(0.3162), 'w=1.00': np.float64(0.69979), 'causal_auto': np.float64(0.26399)}
+0.005868 [0.002498, 0.009181]
+0.004388 [0.001671, 0.007028]

@@ -1,5 +1,72 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 84 | Recall under rotation and the value of adaptive blending
+
+**Keep the all-direction check for detecting missing components. Add a test for changes in how those components interact before treating a cache hit as proof of identity.** For the AI Manifold prototype, keep periodic challenger evaluation and include a fixed 10% provisional read as a low-cost control. The evidence for letting the current audit rule choose the read weight is weak.
+
+[Round 84 report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/e6d544701c7b0459a541c836cff6f0a0fe33c3a9/docs/research-round84.md) · [Implementation](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/e6d544701c7b0459a541c836cff6f0a0fe33c3a9/research_round84.py) · [Review code](Exetasis-Peira-tests/round84_check.py) · [Captured results](Exetasis-Peira-tests/round84_check.txt)
+
+I verified the parent commit, script, unchanged reference module, result digest and manifest. Q1–Q3 reproduced excluding timing. I reviewed Q4 from code and artifacts without rerunning the GPU encoders. The additional experiments below use synthetic data. The proposed matrix check is confined to the review harness.
+
+### Round 85 investigations for Nick
+
+#### 1. Critical — Distinguish missing directions from changed interactions
+
+R84's 0/400 counts four related decoy families over the same 100 seeds used in the previous review (84400–84499). I ran 100 new paired seeds (85100–85199) with K=32. The missing-direction result held. The new tests preserve both original directions while changing the map between them.
+
+| Final segment | R84 all-direction | With matrix check |
+| --- | ---: | ---: |
+| Genuine restores, clean / noise 0.08 / noise 0.15 | 100 / 100 / 100 | 100 / 100 / 100 |
+| Wrong restores, random dropped direction | 0 | 0 |
+| Wrong restores, weak component replaced at strength 0.30 | 0 | 0 |
+| Wrong restores, added coupling of 0.30 | 100 | 0 |
+| Wrong restores, output rotation of 0.25 radians | 100 | 0 |
+| Wrong restores, added coupling of 0.10 | 100 | 100 |
+
+Each number is a count out of 100. Here a restore is wrong when the operator has changed. Small changes may still make temporary reuse useful. Measure both identity and the cost of serving the cached prediction.
+
+**Why this happens.** For cached singular vectors $U,V$, R84 tests each projected input against its matching residual. An added term $a u_1 v_2^\top$ sends input 2 into output 1. Under isotropic inputs its population diagonal correlations vanish. Its contribution to the ideal scaled statistic is $a^2$, only 0.09 at $a=0.30$, below the 0.15 threshold.
+
+I retained the original gates and fitted the full projected residual matrix on the same confirmation window. With row-wise inputs $X$ and residuals $R$,
+
+$$
+Z=XV,\qquad E=RU,\qquad \widehat B=\arg\min_B\|ZB-E\|_F^2.
+$$
+
+Require full column rank in $Z$ and $\|\widehat B\|_2<0.175$. The exploratory margin is half the generator's nominal weak singular value. It explains why the smaller coupling passes. Changes outside the cached subspaces can also escape this test.
+
+**Next experiment.** Freeze a practical tolerance in prediction loss before tuning. Sweep coupling, rotation, rank, nearly equal singular values, correlated inputs and changes outside the cached span. Include genuine returns at each noise level. Compare R84, the matrix check and a check of residual energy outside the span. Calibrate thresholds on separate streams. Abstain on poorly conditioned windows and measure how often that occurs. Report per-family intervals, decision delay, downstream loss and wrong permanent switches. Keep the 90% moderate-noise recall and 5% wrong-switch targets for changes above the declared tolerance.
+
+#### 2. Critical — Test whether the timing of adaptive reads adds value
+
+R84's weight is causal. An accepted audit contributes the squared proposal displacement to the numerator and a rejection contributes zero. The denominator tracks all such displacements. This approximates a displacement-weighted acceptance rate among resolved, unsuperseded audits. A binary verdict supplies no independent corrected vector. The method implicitly treats the proposal as exact on acceptance and permanent memory as exact on rejection.
+
+I chose 0.10 from the reported mean weights of 0.08–0.12, then evaluated fresh streams with identical writes and audit decisions. Lower mean squared L2 is better. Intervals bootstrap 60 paired streams per regime.
+
+| Shift probability / bias | Permanent | Fixed 0.10 | Fixed 0.25 | Adaptive | Adaptive minus 0.10, 95% interval |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 0.08 / 0.20 | 0.27463 | 0.25261 | 0.23234 | 0.25723 | +0.00462 [0.00162, 0.00769] |
+| 0 / 0.20 | 0.00292 | 0.00512 | 0.01683 | 0.00788 | +0.00276 [0.00148, 0.00420] |
+| 0.08 / 0.35 | 0.27816 | 0.25812 | 0.25399 | 0.26399 | +0.00587 [0.00250, 0.00918] |
+
+Fixed 0.10 beat adaptive in all three regimes. Fixed 0.25 did better on changing facts, while permanent-only won on stationary facts. A retrospective constant equal to each run's average adaptive weight also matched or improved average loss. That diagnostic uses future information and is excluded from deployment comparisons.
+
+**Next experiment.** Switch between stationary, drifting and noisy periods within each run. Compare fixed 0, 0.10, 0.25 and 0.50, the current adaptive rule and a causal mixture scored on independent delayed corrections. Keep the binary-only and corrected-vector settings separate. Reserve a randomized portion of the audit budget to estimate selection bias. Freeze weights and limits on training streams. Require lower aggregate served error than the best fixed policy selected on validation, subject to a predeclared stationary loss limit.
+
+#### 3. High — Keep periodic recovery while measuring the cost of each fit
+
+R84 released the initial buffers and reports 83,968 bytes for the named periodic arrays at d=128. That is a useful accounting improvement. Library scratch, transient outer products and allocation overlap still require measurement. Early nomination lost on every shifted regime. In gradual drift at noise 0.15 it made zero replacements on average and raised full-stream error from 0.1821 to 0.2058.
+
+**Next experiment.** Keep the periodic schedule as a fallback. Let sustained surprise advance the next fit using a lagged error baseline. Compare periodic, early-only and combined schedules at equal total fits. Randomize onset, dwell and noise bursts. Measure time to recovery, unnecessary replacements, full-stream error, true peak allocation, fit-step latency and deadline misses. Report per-stream maxima separately from their mean. Compare dense RLS under the same profiler.
+
+#### 4. High — Separate checkpoint quality from actual response time
+
+R84 now excludes late batches from the score. NFCorpus gained 0.01504 MRR over random at 192 documents, with a paired query interval of [0.000088, 0.031342]. SciFact's interval spans zero. The lower NFCorpus endpoint is close to zero and the interval conditions on one migration mask and three random orders.
+
+The artifact records one overrun for uncertainty and three across three random runs on **each** corpus. All eight runs therefore finished a late batch. The stored elapsed time belongs to the last accepted checkpoint. The function returns after the late batch completes. Live arrays were already modified, and only the earlier metric was retained.
+
+**Next experiment.** Publish an immutable index version at each accepted checkpoint. Serve that version by the deadline while late work remains isolated. Log actual response time, last committed document count, late work, total compute and per-query ranks. Randomize policy order, repeat masks and compare fixed versus adaptive batch sizes. Require both on-time delivery and repeatable retrieval gains before preferring uncertainty ordering.
+
 ## Round 83 | When to trust provisional reads and cached operators
 
 **The blend now has a demonstrated use on changing facts. Keep permanent writes separate from that decision.** The periodic challenger also deserves a place in the Manifold prototype for noisy streams. Purely stationary facts and closely related domains expose limits in the current defaults.
