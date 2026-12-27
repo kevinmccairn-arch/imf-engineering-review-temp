@@ -1,5 +1,78 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 102 | Verify that the observations cover the proposed write
+
+**Manifold decision.** Keep the estimated-gain gate in shadow mode. It substantially reduced harmful writes on the tested linear streams without needing the simulator's noise scale. Before allowing automatic writes, check that the observations identify the target and estimate noise along the proposed step.
+
+[Report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/791e6bd4b1cb73d420664c0b66e1630173d0248f/docs/research-round102.md) · [Script](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/791e6bd4b1cb73d420664c0b66e1630173d0248f/research_round102.py) · [Module](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/791e6bd4b1cb73d420664c0b66e1630173d0248f/manifold_v2.py) · [Results](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/791e6bd4b1cb73d420664c0b66e1630173d0248f/runs_v3/research_round102/results.json)
+
+| Independent work | Python | Windows results |
+|---|---|---|
+| Pinned replay | [Script](Exetasis-Peira-tests/round102_check.py) | [Log](Exetasis-Peira-tests/round102_check.txt) |
+| Current-window fits and all 20 query targets | [Script](Exetasis-Peira-tests/round102_index.py) | [Log](Exetasis-Peira-tests/round102_index.txt) |
+| Directional uncertainty and missing coverage | [Script](Exetasis-Peira-tests/round102_noise.py) | [Log](Exetasis-Peira-tests/round102_noise.txt) |
+
+I verified the parent, script hash, result digest and manifest at 791e6bd. **All 34 tests passed on Windows and all four experiment sections reproduced.** Each linked script takes a checkout containing that commit as argument one and requires NumPy. The extra probes use synthetic data.
+
+### What closed
+
+- The 32/32 gate estimated noise from held-out residuals. It made 25 harmful writes versus 1,037 unconditional, skipped 473 useful writes and preserved mean rank at 1.23.
+- The actual index path reproduced seven harmful writes versus 501 using the prior fit. Reloaded scores matched at the end of each stream.
+- All six permutations of the earlier invalid group were rejected. The 50 valid shuffles matched. Floating-point accumulation can still vary at other scales.
+- The delayed blend now scores saved predictions. At delay 500, adaptive hot/rare errors of 0.2615/0.2964 are close to the equal blend's 0.2623/0.2967. Count weighting still has lower rare error at 0.2849. No single policy wins both objectives at every delay.
+
+### Round 103 investigations for Nick
+
+#### 1. Critical — Abstain when the target cannot be estimated
+
+For verification design $X$ and document input $x$, the pseudoinverse estimate uses $h=x^\top X^+$. If $x$ is orthogonal to the row space, $h=0$ makes both predicted target and estimated standard error zero. The observation window says nothing about that direction.
+
+**Reproduction.** Take the first 15 rows of the 16-dimensional identity as $X$, use $Y=X$, and set $x=m=e_{16}$ with $\delta=-0.3m$. The Round 102 estimator accepts with estimated gain **+0.51** and zero standard error. The true gain is **−0.09**. This is a failure of the surrounding estimation procedure. The gain helper has no design matrix to inspect. Nick's original random full-rank stream does not exercise this case.
+
+**Next run.** Check $\|x^\top-hX\|/\|x\|$ before interpreting the margin. Handle zero inputs, insufficient residual degrees of freedom, extreme leverage and nonfinite estimates explicitly. Test 16–128 dimensions, missing directions and nearly singular designs. Require abstention on unidentifiable targets while allowing estimable targets within a deficient design. Compare coverage against rejecting every rank-deficient window. Request another observation only when the added cost is recorded.
+
+#### 2. Critical — Estimate noise in the proposed direction
+
+A scalar variance averages across outputs. For independent Gaussian rows with common output covariance, use the projection of the verification residuals along the proposed change. With $E=Y-XX^+Y$ and $\nu=n-\operatorname{rank}(X)>0$, test
+
+$$
+\widehat{\mathrm{SE}}(\hat G)=2\|h\|\,\frac{\|E\delta\|}{\sqrt{\nu}},
+\qquad
+\hat G>t_{0.95,\nu}\widehat{\mathrm{SE}}(\hat G).
+$$
+
+The proposal must be independent of the verification noise. The margin is pointwise. It does not certify an entire sequence of adaptive decisions.
+
+I kept total expected noise energy fixed and placed 80% of it in one coordinate. The 40 streams use Nick's 32/32 split. The matched scalar control uses the same 1.745884 multiplier as the directional rule.
+
+| Rule | Harmful writes | Sum of increases in squared error | Useful writes skipped |
+|---|---:|---:|---:|
+| Original scalar, 1.645 | 257 | 0.07157 | 633 |
+| Scalar, 1.745884 | 247 | 0.06932 | 650 |
+| Directional, 1.745884 | 50 | 0.01141 | 725 |
+
+Under isotropic noise the directional rule made 27 harmful writes versus 25 for the original. **The gain depends on noise structure.** Test randomly rotated covariance, correlated rows, time-varying variance and outliers. Compare both scalar controls and a regularized directional estimate. Report damage, missed benefit, coverage and tail loss on fresh paired streams. Evaluate abstention when the noise model fails.
+
+#### 3. High — Compare fresh proposals at equal cost on the public index
+
+Round 102 Q2 ranks five changing targets against 20 candidates. I also issued queries for the 15 unchanged targets and compared fresh fits using the same 40 observations per tick. In the split, the first 20 fit the proposal and the other 20 independently estimate its benefit.
+
+| Policy | Changing-target squared error | Mean rank | Useful / harmful writes |
+|---|---:|---:|---:|
+| Previous fit, unconditional | 0.3154 | 2.0300 | 1,899 / 501 |
+| Previous fit, gain gate | 0.3111 | 2.0129 | 1,649 / 7 |
+| Current 40, unconditional | 0.1548 | 1.2854 | 2,005 / 395 |
+| Current 20, unconditional | 0.1568 | 1.2858 | 2,005 / 395 |
+| Current 20 + 20 verification | 0.1546 | 1.2746 | 1,670 / 8 |
+
+Most of the rank gain came from fresher proposals. Against the same 20-row fit, gating reduced harmful writes by 98.0% while skipping some improvements. Paired bootstrap 95% intervals over 20 streams were [−0.00274, −0.00168] for error and [−0.01708, −0.00583] for rank. All five arms achieved rank one on every unchanged query, leaving little room to detect collateral damage. All end-of-run checkpoint comparisons matched.
+
+**Next run.** Include nearby competing documents, held-out relevance judgments and repeated changes. Compare current-window budgets from 40 to 128 rows. Restart midstream with pending feedback and compare subsequent publications, ranks and decisions against uninterrupted replay. Require no material loss on unchanged targets and lower aggregate damage at matched latency. Report cold-start and recovery separately.
+
+#### 4. High — Test sharing when reliability changes during the audit delay
+
+Keep the corrected prediction-time snapshots. Randomize which facts are reliable and reverse some while their audits remain queued. Sweep 100 and 1,000 facts, audit gaps, delayed batches and fixed mixing weights selected on validation streams. Compare the adaptive blend with local and count-weighted rules at equal memory, including pending predictions. Track per-fact tail loss, time to recover after reversals and paired differences across seeds. Predeclare the relative cost of rare-fact damage before choosing the default.
+
 ## Round 101 | Estimating the benefit of a write
 
 **Manifold recommendation.** Test a per-document decision that compares the proposed write with the stored value. In a synthetic replay, a separate verification sample cut harmful writes from 1,024 to 19 while preserving mean rank to two decimal places. Keep this rule in shadow mode pending independent validation with unknown noise and realistic data.

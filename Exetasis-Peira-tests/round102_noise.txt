@@ -1,0 +1,20 @@
+102 verified parent, manifest, script and result
+80 percent variance on first coordinate False
+  Q1 uncond_32          | served=0.1189 | rank=1.23 | u/h=5363/1037 | skip_u=0
+  Q1 gain_est_sigma     | served=0.1180 | rank=1.23 | u/h=4306/25 | skip_u=473
+  Q1 scalar_t           | served=0.1179 | rank=1.22 | u/h=4277/21 | skip_u=505
+  Q1 directional        | served=0.1180 | rank=1.23 | u/h=4292/27 | skip_u=493
+uncond_32 harm sum 0.17928065219991768 max 0.0009909643641276807
+gain_est_sigma harm sum 0.0041188750285505865 max 0.0005428577514473618
+scalar_t harm sum 0.003699578728768266 max 0.0005428577514473618
+directional harm sum 0.004203368168104527 max 0.0003924929045956695
+80 percent variance on first coordinate True
+  Q1 uncond_32          | served=0.1188 | rank=1.23 | u/h=5351/1049 | skip_u=0
+  Q1 gain_est_sigma     | served=0.1180 | rank=1.22 | u/h=4428/257 | skip_u=633
+  Q1 scalar_t           | served=0.1180 | rank=1.22 | u/h=4408/247 | skip_u=650
+  Q1 directional        | served=0.1175 | rank=1.22 | u/h=4098/50 | skip_u=725
+uncond_32 harm sum 0.34452809624641323 max 0.004282535821603748
+gain_est_sigma harm sum 0.0715738008237775 max 0.0025942791102928913
+scalar_t harm sum 0.06932365531414554 max 0.0025942791102928913
+directional harm sum 0.011408008627725902 max 0.001010484854085323
+rank-deficient, target outside span (0.51, 0.0, True) actual gain -0.09

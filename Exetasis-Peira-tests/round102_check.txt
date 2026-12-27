@@ -1,0 +1,15 @@
+102 verified parent, manifest, script and result
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.394s
+
+OK
+...........................
+----------------------------------------------------------------------
+Ran 27 tests in 0.387s
+
+OK
+Q1_update_gain_est_sigma matched
+Q2_actual_index_retrieval matched
+Q3_row_order_invariance matched
+Q4_prediction_time_delayed_hedge matched

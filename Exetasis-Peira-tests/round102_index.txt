@@ -1,0 +1,26 @@
+102 verified parent, manifest, script and result
+  Q2 uncond_prev          | mse=0.3154 | rank20=2.03 | u/h=1899/501 | restart_diff=0.000000
+  Q2 gain_est_sigma_prev  | mse=0.3111 | rank20=2.01 | u/h=1649/7 | restart_diff=0.000000
+  Q2 current40            | mse=0.1548 | rank20=1.29 | u/h=2005/395 | restart_diff=0.000000
+  Q2 current20            | mse=0.1568 | rank20=1.29 | u/h=2005/395 | restart_diff=0.000000
+  Q2 gain20               | mse=0.1546 | rank20=1.27 | u/h=1670/8 | restart_diff=0.000000
+uncond_prev changed MSE, rank, stable rank, stable R@1 [0.3153949 2.03      1.        1.       ]
+gain_est_sigma_prev changed MSE, rank, stable rank, stable R@1 [0.31111198 2.01291667 1.         1.        ]
+current40 changed MSE, rank, stable rank, stable R@1 [0.15482402 1.28541667 1.         1.        ]
+current20 changed MSE, rank, stable rank, stable R@1 [0.15677512 1.28583333 1.         1.        ]
+gain20 changed MSE, rank, stable rank, stable R@1 [0.15458849 1.27458333 1.         1.        ]
+gain_est_sigma_prev minus uncond_prev 95% intervals
+[-0.004592 -0.003963]
+[-0.0225   -0.011667]
+[0. 0.]
+[0. 0.]
+gain_est_sigma_prev minus current40 95% intervals
+[0.148691 0.163461]
+[0.635    0.815417]
+[0. 0.]
+[0. 0.]
+gain20 minus current20 95% intervals
+[-0.002739 -0.001684]
+[-0.017083 -0.005833]
+[0. 0.]
+[0. 0.]
