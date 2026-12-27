@@ -1,0 +1,15 @@
+107 verified parent, manifest, script and result
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.408s
+
+OK
+.................................
+----------------------------------------------------------------------
+Ran 33 tests in 0.437s
+
+OK
+Q1_probe_variance matched
+Q2_auto_corr_estimation matched
+Q3_large_nu_and_ledger matched
+Q4_delayed_logistic_blend matched

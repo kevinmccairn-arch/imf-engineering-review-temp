@@ -1,0 +1,28 @@
+107 verified parent, manifest, script and result
+unobserved coefficient, true gain, repeated e1, plus e2 -1.0 -0.0003000000000000086 (True, 'ok', 0.0002400000000000041, 0.0) (False, 'insufficient_gain', -0.0003000000000000086, 0.0)
+unobserved coefficient, true gain, repeated e1, plus e2 1.0 0.0007800000000000168 (True, 'ok', 0.0002400000000000041, 0.0) (True, 'ok', 0.0007800000000000168, 0.0)
+nu, cutoff, independent tail, delta 16 1.7458836762739498 0.050000000000205325 2.053218706166149e-13
+nu, cutoff, independent tail, delta 128 1.6568452260613848 0.050000000002038164 2.03816130639467e-12
+nu, cutoff, independent tail, delta 1024 1.6463430380599782 0.05000000000274697 2.7469693186787936e-12
+nu, cutoff, independent tail, delta 4096 1.6452257255409566 0.05000000000284647 2.8464661183669193e-12
+nu, cutoff, independent tail, delta 16384 1.6449466357082954 0.05000000000228526 2.2852553183128066e-12
+rho, mean estimates pooled/projected, null rates pooled/projected/oracle 0.5 [0.03046421 0.49425185 0.18934    0.052015   0.050425  ]
+projected per-history empirical rate p10/50/90 [0.039 0.05  0.067]
+rho, mean estimates pooled/projected, null rates pooled/projected/oracle 0.9 [0.05505689 0.89568078 0.22885    0.050755   0.05023   ]
+projected per-history empirical rate p10/50/90 [0.042 0.051 0.06 ]
+fresh confirmation exact any false accept 0.048649589839402346
+unpaid best of 20 exact any false accept 0.6311836248833107
+paid best of 20 exact any false accept 0.04831680775352289
+reset after 50 exact any false accept 0.09405342977908702
+periods, phase two hot/rare, signed decay cumulative discounted three (250, 10000) [[0.23226 0.11927 0.21127 0.15082 0.15047]
+ [0.24489 0.22372 0.24248 0.23029 0.22948]]
+paired discounted-cumulative mean and 1.96 SE [-0.0604437 -0.0121941] [0.00267516 0.00141986]
+periods, phase two hot/rare, signed decay cumulative discounted three (10000, 250) [[0.36014 0.30641 0.34692 0.32621 0.27328]
+ [0.27857 0.25987 0.27165 0.26588 0.25673]]
+paired discounted-cumulative mean and 1.96 SE [-0.02070586 -0.00577115] [0.00099722 0.00089645]
+periods, phase two hot/rare, signed decay cumulative discounted three (750, 250) [[0.306   0.30651 0.30651 0.29924 0.2567 ]
+ [0.26471 0.26017 0.26017 0.25939 0.25188]]
+paired discounted-cumulative mean and 1.96 SE [-0.00726932 -0.00077629] [0.00137897 0.00075271]
+periods, phase two hot/rare, signed decay cumulative discounted three (250, 750) [[0.27806 0.17056 0.26509 0.206   0.21045]
+ [0.26111 0.23853 0.25794 0.2457  0.24496]]
+paired discounted-cumulative mean and 1.96 SE [-0.05909378 -0.01224443] [0.00257001 0.00154179]

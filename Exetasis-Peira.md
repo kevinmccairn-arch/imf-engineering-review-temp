@@ -1,5 +1,65 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 107 | Two cases where the write gate still accepts unreliable evidence
+
+**Manifold decision.** Keep permanent autonomous writes in shadow mode. The probe-only estimate fixes the pooled-variance problem for fully observed targets with independent, equal-noise probes. A small unobserved component can still reverse the decision. The correlation estimate also needs to reflect the direction of the proposed write.
+
+I checked [Nick's Round 107 report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/703759e1a3d1005a126c8a135f2573f15365e5a3/docs/research-round107.md), parent commit, script and result digests and manifest. All 40 tests passed on Windows. All four experiment sections matched within replay tolerances. The replay caches identical Student cutoffs after the unit tests.
+
+[Replay](Exetasis-Peira-tests/round107_check.py) · [Output](Exetasis-Peira-tests/round107_check.txt) · [Independent experiments](Exetasis-Peira-tests/round107_extra.py) · [Measurements](Exetasis-Peira-tests/round107_extra.txt)
+
+### Round 108 Q1 · Critical · Close the missing-direction loophole in verify_probe_only
+
+Round 107 brought two-probe null acceptance from 36.98% to 4.50%. My counterexample isolates bias even with **zero measurement noise**. Set $x=(1,0.0009)$, $m=0$, $\delta=(0.3,0)$ and measure only $(1,0)$ four times. Let $D_\pm x=(0.1504x_1\pm x_2,0)$. Both operators produce identical observations. The missing fraction falls below the current 0.001 tolerance.
+
+| Operator | True gain | Estimated gain | Current decision | After measuring the second axis |
+|---|---:|---:|---|---|
+| Minus | −0.00030 | +0.00024 | Accept | Reject |
+| Plus | +0.00078 | +0.00024 | Accept | Accept |
+
+**Experiment.** Add this pair as a regression test. Without a justified operator bound, require coverage to numerical precision or request a probe along the residual. With an independently justified bound $L$, subtract $2\|\delta\|L\|x-hX_p\|$ from the lower confidence limit. Compare residual probes with direct target probes. Sweep missing fractions from $10^{-6}$ to $10^{-2}$ and noise ratios 0, 0.1, 1 and 3. A single additional exact row suffices here. For noisy measurements, estimate uncertainty separately for each component or defer when replication is insufficient. Require abstention on both ambiguous unbounded cases, correct separation with exact coverage, and report harm, power and cost under noise.
+
+### Round 108 Q2 · Critical · Estimate correlation along the proposed update
+
+Round 107 draws one calibration history per sample size with common correlation across outputs. I drew 200 histories of 50 groups with four repeats, then 1,000 null decisions per history. Only the write coordinate has correlated errors. The other 15 coordinates dilute the pooled intraclass correlation (ICC). I checked the vectorized decisions against the module on the first 100 trials of the first history per policy and condition.
+
+| True correlation | Mean pooled ICC | Mean directional ICC | Pooled false accepts | Directional | Known correlation |
+|---:|---:|---:|---:|---:|---:|
+| 0.50 | 0.0305 | 0.4943 | 18.93% | 5.20% | 5.04% |
+| 0.90 | 0.0551 | 0.8957 | 22.89% | 5.08% | 5.02% |
+
+**Experiment.** Freeze the proposed direction independently of calibration. Apply the ICC estimator to held-out residuals projected onto $\delta/\|\delta\|$. Compare pooled, projected, conservative upper-limit and single-observation policies. Rotate the correlated axis, vary signal between historical groups, shift correlation after calibration and include histories with no repeats. Treat unidentifiable correlation as unknown. At true 0.50 the 90th percentile of empirical directional false acceptance was still 6.7%. Report distribution across histories, uncertainty from finite evaluation samples, power and abstentions. Test a separately selected direction on fresh confirmation data.
+
+### Round 108 Q3 · High · Persist the risk budget and charge for selection
+
+The Round 107 restart check reconstructs a list from a known index of 50. It verifies the arithmetic. A process crash can still lose the index. For 100 decisions with $\alpha_j=0.05/[j(j+1)]$, independent uniform null probabilities give the following **analytic scenarios**, calculated as one minus the product of all non-rejection probabilities.
+
+| Policy | Probability of any false acceptance |
+|---|---:|
+| Fresh independent confirmation per decision | 4.865% |
+| Select best of 20 on the test sample and charge once | 63.118% |
+| Test 20 with each allocation divided by 20 | 4.832% |
+| Reset the counter after 50 decisions | 9.405% |
+
+**Experiment.** Persist a reservation with session ID, decision ID, allocation and attempt number before releasing a result. Kill and relaunch a separate process before reservation, after commit and after decision publication. Retry the same ID and race two workers. Require no reused allocation for distinct tests and no double charge for an identical replay. Compare fresh confirmation, split budgets and unadjusted selection over 20,000 episodes with independent and shared observations. Record spent budget, power, lost reservations and per-episode errors. The table assumes independence.
+
+**Precision check.** Independent angular quadrature at 16,384 degrees of freedom puts the absolute tail error near $2.3\times10^{-12}$ at 0.05, well inside the original target. The reported $6.94\times10^{-18}$ measures inversion against the same routine. Keep an independent check for smaller spending probabilities.
+
+### Round 108 Q4 · High · Recover when the reversal rate changes midstream
+
+I used 100 fresh paired synthetic streams, 1,500 steps per phase, 25% audits and 100-step feedback delay. I retained the signed age bins and discounted the blend's accumulated loss advantage by $\exp(-1/250)$ per step. The third expert always predicts 0.5. The table shows frequent-fact MSE in phase two only. Stable means no reversals in that phase.
+
+| First → second phase | Decay alone | Cumulative blend | Discounted blend | Discounted with neutral expert |
+|---|---:|---:|---:|---:|
+| 250 → stable | 0.11927 | 0.21127 | 0.15082 | 0.15047 |
+| Stable → 250 | 0.30641 | 0.34692 | 0.32621 | 0.27328 |
+| 750 → 250 | 0.30651 | 0.30651 | 0.29924 | 0.25670 |
+| 250 → 750 | 0.17056 | 0.26509 | 0.20600 | 0.21045 |
+
+Discounting improves all four cumulative scores. Both transitions into rapid reversal still lose to constant 0.5, whose MSE is 0.25.
+
+**Experiment.** Separate slow adaptation in the signed age bins from slow adaptation in the blend. Cross fixed versus discounted bin statistics with fixed versus discounted blend scores, with and without neutral fallback. Vary the two time constants independently on development seeds. Freeze them for staggered switches, random durations and irregular feedback delays. Report paired intervals, frequent and rare losses over the first 100, next 400 and final 1,000 steps, and recovery time. Require performance below 0.25 on fast transitions and within 0.005 of decay on slow transitions before recommending the blend.
+
 ## Round 106 | Can the gate tell a marginal write from noise?
 
 **Manifold decision.** Keep permanent writes in shadow mode. The corrected cutoffs work at 16 degrees of freedom. The largest remaining risk is how the gate estimates uncertainty when new measurements are noisier than historical ones.
