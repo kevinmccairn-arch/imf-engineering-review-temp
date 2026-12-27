@@ -1,0 +1,15 @@
+98 verified parent, manifest, script and result
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.466s
+
+OK
+....................
+----------------------------------------------------------------------
+Ran 20 tests in 0.393s
+
+OK
+Q1_equal_version_conflict matched
+Q2_unified_write_retrieval matched
+Q3_fixed_budget_direction_learning matched
+Q4_feedback_expiry_and_pooling matched

@@ -1,0 +1,27 @@
+98 verified parent, manifest, script and result
+equal version conflict detected
+after stale branch advances to v2, version and row 0 edit retained 2 False
+id applied duplicate expired 1 True 0 0
+id applied duplicate expired 2 True 0 0
+id applied duplicate expired 3 True 0 0
+id applied duplicate expired 4 True 0 0
+id applied duplicate expired 5 True 0 0
+id applied duplicate expired 5 False 0 1
+original
+  Q2 gate_enabled   | served=0.3540 | perm=0.3540 | useful=324 harmful=273 | rank=2.11 | stale=0
+unselective
+  Q2 gate_enabled   | served=0.7359 | perm=0.7359 | useful=200 harmful=384 | rank=6.34 | stale=0
+higher FPR
+  Q2 gate_enabled   | served=0.4887 | perm=0.4887 | useful=364 harmful=525 | rank=3.45 | stale=0
+pairs angle (-1 genuine) accepted /400 (axes, pooled) 32 -1 [390 396]
+pairs angle (-1 genuine) accepted /400 (axes, pooled) 32 0 [38 31]
+pairs angle (-1 genuine) accepted /400 (axes, pooled) 32 30 [74 24]
+pairs angle (-1 genuine) accepted /400 (axes, pooled) 32 60 [108  13]
+pairs angle (-1 genuine) accepted /400 (axes, pooled) 32 90 [113  10]
+pairs angle (-1 genuine) accepted /400 (axes, pooled) 128 -1 [383 392]
+pairs angle (-1 genuine) accepted /400 (axes, pooled) 128 0 [158  14]
+pairs angle (-1 genuine) accepted /400 (axes, pooled) 128 30 [186  14]
+pairs angle (-1 genuine) accepted /400 (axes, pooled) 128 60 [2 8]
+pairs angle (-1 genuine) accepted /400 (axes, pooled) 128 90 [0 7]
+validation pairs, cutoff, accepted /2000 (genuine, 0,30,60,90) 128 0.0558893713627302 [1941   85   71   39   29]
+validation pairs, cutoff, accepted /2000 (genuine, 0,30,60,90) 0 0.06094877232803079 [1958  140  119   69   47]

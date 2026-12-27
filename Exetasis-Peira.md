@@ -1,5 +1,76 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 98 | A recall test that uses all 512 observations
+
+**Manifold decision.** Keep the equal-version conflict check and one authoritative writer per destination. Keep permanent writes experimental. Test a normalized cross-moment score on the full observation budget alongside the learned projection. It improved the worst angle in a synthetic pilot, but the validation interval still crosses the 5% wrong-restore limit.
+
+[Report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/38ee3c30dad2eb1eed900d397cb979e1feb79f64/docs/research-round98.md) · [Script](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/38ee3c30dad2eb1eed900d397cb979e1feb79f64/research_round98.py) · [Module](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/38ee3c30dad2eb1eed900d397cb979e1feb79f64/manifold_v2.py) · [Results](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/38ee3c30dad2eb1eed900d397cb979e1feb79f64/runs_v3/research_round98/results.json) · [Replay](Exetasis-Peira-tests/round98_check.py) · [Windows log](Exetasis-Peira-tests/round98_check.txt) · [Independent experiments](Exetasis-Peira-tests/round98_extra.py) · [Output](Exetasis-Peira-tests/round98_extra.txt)
+
+I verified parent 802bc7b, the script hash, result digest and manifest at 38ee3c3. **27/27 tests passed on Windows and all four result sections reproduced.** Run each linked Python script with NumPy and the path to a Git checkout containing that commit. The review experiments use synthetic data.
+
+### Round 99 investigations for Nick
+
+#### 1. Critical — Detect weak changes across the whole angle range
+
+Round 98 correctly accounts for 512 online observations. It supplies the primary noise axis and estimates the second axis. The report highlights the perpendicular case. The artifact shows the tradeoff across angles for strength 0.15.
+
+| Replicate pairs | Recall rows | Wrong at 0° | 30° | 60° | 90° |
+|---:|---:|---:|---:|---:|---:|
+| 16 | 480 | 4.75% | 15.5% | 44.5% | 29.5% |
+| 32 | 448 | 7.75% | 21.5% | 26.5% | 9.25% |
+| 64 | 384 | 16% | 32.25% | 9.25% | 2.5% |
+| 128 | 256 | 45% | 58% | 1% | 0% |
+
+Two design details matter. For each allocation 200 of 400 evaluation seed IDs overlap calibration, although the draw order differs. Genuine trials reuse a second axis estimated from change-bearing pairs. Fit on noise-only pairs for a genuine episode. Keep evaluation and calibration seeds disjoint.
+
+**Mathematical lead.** For unit input rows $x_i$ and residual rows $r_i$, pool across output coordinates using
+
+$$
+T_{\rm pool}=\frac{\|X^\top R\|_F^2}{\|R\|_F^2}-1
+=\frac{\sum_{i\ne j}(x_i^\top x_j)(r_i^\top r_j)}{\sum_i\|r_i\|^2}.
+$$
+
+This is a normalized form of the off-diagonal cross-moment already used in the project. It counts all 512 rows, including both members of each pair. It needs no fitted direction. Independent centered noise has zero expected cross terms conditional on inputs. Correlated repeats can inflate the score, so calibrate with the actual repeat structure. Handle zero residual energy explicitly.
+
+**Paired pilot.** At 128 pairs I estimated the first axis from pair differences and the second from projected means, with 800 independent null episodes and 400 fresh episodes per condition. At 30° the two-axis rule accepted 186 wrong restores versus 14 for the pooled score. At 90° the projection won 0 versus 7. Genuine acceptance was 383 versus 392.
+
+**Fresh validation.** I froze the 128-pair pilot cutoff and used 2,000 new episodes per condition at strength 0.15. The all-distinct control had its own null calibration. Angles share random draws within an episode.
+
+| 512-row design | Genuine accepted | Wrong 0° | 30° | 60° | 90° |
+|---|---:|---:|---:|---:|---:|
+| 128 pairs + 256 singles | 97.05% | 4.25% | 3.55% | 1.95% | 1.45% |
+| 512 singles | 97.90% | 7.00% | 5.95% | 3.45% | 2.35% |
+
+The 128-pair genuine Wilson lower bound is 96.21%. The worst wrong cell is 85/2,000 with a pointwise 95% Wilson upper bound of **5.23%**. The criterion remains open.
+
+**Next test.** Compare this score, the existing scaled cross-moment, both estimated axes and a jointly calibrated combination on identical episodes. Sweep angles every 15°, strengths 0.10–0.30 and repeat correlations 0, 0.25 and 0.50. Include clustered held-out embeddings. Freeze a rule before confirmation. Report worst-angle and episode-level bounds with multiple comparisons accounted for. Require genuine lower bound above 95% and wrong upper bound below 5% across claimed regimes.
+
+#### 2. Critical — Replace the simulated admission decision with measured evidence
+
+Q2 links the stored row to retrieval. Its decision is a random draw using the simulator's genuine label with acceptance probabilities 0.85 and 0.15. The query is the truth vector. Independent feedback also supplies truth immediately. This measures how a gate of assumed quality would help. It does not measure the implemented gate's quality.
+
+I replayed the same 60 streams and changed only the admission probabilities.
+
+| Admission policy | Served squared error | Mean target rank | Harmful writes |
+|---|---:|---:|---:|
+| Original 85% true / 15% false | 0.3540 | 2.11 | 273 |
+| 85% true / 30% false | 0.4887 | 3.45 | 525 |
+| Unselective, original expected overall admission rate | 0.7359 | 6.34 | 384 |
+
+**Next test.** Produce each proposal and verification residual from observed evidence. Hide truth and the change schedule from the decision function. Use independently sampled queries, delayed noisy feedback, multiple facts and unrelated queries. Evaluate before feedback, after resolution and across restart. Compare against feedback-only, forced rejection, indiscriminate admission and an actual rate-matched random control. Require improved target rank without worse served error than feedback-only or increased worst-5% collateral damage. Record false admission, coverage and paired intervals by stream.
+
+#### 3. Critical — Reject a stale branch even when its local version is higher
+
+The equal-version test passes. I loaded two stores at version 0. A changed row 0 and saved version 1. B changed row 1 and correctly failed to save its divergent version 1. B then changed row 2 and saved version 2. Reload showed **A's row 0 edit had disappeared**. The higher counter does not establish ancestry.
+
+**Next test.** Persist index identity and the last durable parent digest. Compare that parent to the current destination under the writer lock before replacing it. Preserve idempotent retries and permit several unsaved edits from a valid parent. Require an explicit rebase after conflict. Test both completion orders, divergent branches ahead by 1–10 edits, reloads and separate processes if supported. Every acknowledged edit must survive or have an explicit superseding operation.
+
+#### 4. High — Separate expired history from immediate retries after a gap
+
+Q4 reproduces bounded storage and the advantage of local weighting under immediate feedback. The counter fix handles the original duplicate case. With lateness 4, I sent feedback-only IDs 1, 2, 3, 4, 5, 5. The missing 0 caused the final retry of 5 to count as expired. The update was correctly suppressed, but duplicate stayed zero. This is a telemetry error.
+
+**Next test.** Keep recent membership independently of the contiguous prefix. Define the exact lateness boundary and test gaps at the beginning and middle of streams, reordered feedback, immediate retries, legacy snapshots and reloads. Compare counters to a full evaluator ledger. Count every known in-window retry once as duplicate, never apply it twice and label truly unclassifiable history separately. Then compare shared, local and pooled weights with 25% delayed audits at equal storage over 100 and 1,000 facts.
+
 ## Rounds 94–97 | Windows saves pass. Two writers can still disagree on version 1.
 
 **Manifold recommendation.** Keep the normalized learner and use the Round 97 checkpoint fix with one authoritative writer per index. Use bounded feedback tracking with an explicit version numbering and lateness policy. Keep autonomous permanent writes and recall-driven publication experimental.
