@@ -1,5 +1,74 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 104 | Count independent evidence and discount old audits
+
+**Manifold decision.** Keep the single-SVD implementation and automatic Student threshold for independent verification rows. Require either numerical coverage or a justified bound on the missing component. Continue shadow evaluation of permanent writes. Repeated observations from the same source can make the current gate overconfident.
+
+[Report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/0200fa7dae868411464e665bdfe2ddf0137a7cac/docs/research-round104.md) · [Source](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/0200fa7dae868411464e665bdfe2ddf0137a7cac/research_round104.py) · [Module](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/0200fa7dae868411464e665bdfe2ddf0137a7cac/manifold_v2.py) · [Artifact](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/0200fa7dae868411464e665bdfe2ddf0137a7cac/runs_v3/research_round104/results.json)
+
+[Independent replay](Exetasis-Peira-tests/round104_check.py) · [Windows log](Exetasis-Peira-tests/round104_check.txt) · [Additional experiments](Exetasis-Peira-tests/round104_extra.py) · [Measurements](Exetasis-Peira-tests/round104_extra.txt)
+
+I verified the parent, script hash, artifact digest and manifest at 0200fa7. **36/36 unit tests passed on Windows. All four sections reproduced.** Run each review script with NumPy and the path to a Git checkout containing that commit. The additional results below are synthetic.
+
+### What closed
+
+- At the correct identity bound $L=1$, the gate rejected all four partial-coverage counterexamples. The default without a bound still accepted the two smallest missing fractions.
+- Rescaling the square identity design by factors from $10^{-12}$ to $10^{12}$ consistently returned insufficient degrees of freedom. At four residual degrees of freedom, automatic calibration accepted 4.95% at zero gain versus 7.83% for the old margin.
+- On 30 fresh seeds the automatic margin reduced harmful writes from 29 to 20 under isotropic noise and from 39 to 27 under rotated concentrated noise. It also admitted 35 and 45 fewer useful writes respectively. This experiment ranks five changing targets against 20 candidates using an in-memory matrix.
+- A fixed prediction of half the proposal scored 0.25 on both groups, beating every tested learner in the reversal experiment. The next comparison should include a predictor that knows the age of its evidence.
+
+### Round 105 experiments for Nick
+
+#### 1. Critical — Calibrate write decisions with correlated verification rows
+
+I fixed a full-rank 20 × 16 design, repeated each input twice and generated 20,000 Gaussian noise realizations per correlation. The correct gain was zero. I compared all 40 observations against the same data reduced to 20 pair means. For each condition I checked the first 50 vectorized decisions against the public gate.
+
+| Within-pair correlation | Treat all 40 rows as independent | Verify 20 pair means |
+|---:|---:|---:|
+| 0 | 4.87% | 5.02% |
+| 0.25 | 8.59% | 5.04% |
+| 0.50 | 13.34% | 4.92% |
+| 0.90 | 23.22% | 4.84% |
+| 1.00 | 26.28% | 4.82% |
+
+These percentages measure acceptance at the zero-gain boundary. They do not estimate the proportion of accepted writes that cause harm. With equal pair sizes, common correlation and independent groups, each mean has noise covariance $(1+\rho)\Sigma/2$. The means retain a common scale which the residuals can estimate. The raw calculation instead uses 24 residual degrees of freedom where the grouped calculation uses four.
+
+**Test.** Compare raw, one row per source, group means and covariance-weighted regression at equal observation budgets. Sweep unequal group sizes, partial source labels, cross-group drift and split IDs. Recompute rank and degrees of freedom after grouping. Measure zero-boundary acceptance, power at small positive gains, cumulative damage and abstentions. Predeclare a calibration tolerance and report simultaneous intervals across designs. Do not assume averaging corrects dependence between groups.
+
+#### 2. Critical — Define where the operator bound comes from
+
+The optional bound protects only when it covers the actual mapping. I used an identity mapping with gain 2 on its unobserved last axis, missing fraction 0.0009 and an initially correct memory. Both the default and $L=1$ accepted a harmful step with true gain $-2.916\times10^{-7}$. The correct $L=2$ rejected it. The observed rows are identical for these two mappings. Those rows alone cannot distinguish their missing-axis gains.
+
+**Test.** Separate bounds guaranteed by construction from estimates learned on observed rows. Compare strict abstention, a known external bound and an additional observation aimed at the missing component. Validate finite, nonnegative bounds and margins. Sweep rotated omissions, near-singular designs and drift beyond a previously valid bound. When no defensible bound exists, abstain outside numerical tolerance or request more evidence. Report the additional observations per recovered useful write.
+
+#### 3. High — Measure risk across an entire stream of proposed writes
+
+The new Student threshold targets one decision with a proposal independent of verification noise. For 20 independent zero-gain attempts at 5% each, the probability of at least one acceptance is $1-0.95^{20}\approx64.2\%$. Shared evidence changes that probability. This calculation is an illustration, not an observed system failure rate.
+
+**Test.** Run 1, 5, 20 and 100 proposals per fact, with fresh, overlapping and reused evidence. Include selecting the best proposal on the verification set as a negative control. Compare the current rule, a reserved confirmation sample and a preallocated episode-level error budget. Use the public index with close competitors and unrelated query targets. Preserve the pending decision state across a restart. Report per-episode false admissions, cumulative damage, time to useful acceptance, retrieval rank and observation cost. Require independent confirmation before claiming stream-level control.
+
+#### 4. High — Let old evidence decay toward the constant baseline
+
+In the binary reliability experiment let $z$ be the latest arrived audit label, $a$ its age since the original prediction, and start at $w=0.5$ before any audit. My exploratory rule uses
+
+$$
+w(a)=0.5+(z-0.5)\exp(-a/250).
+$$
+
+The predictor only sees arrived labels. It has no reversal clock. I chose the 250-step decay for this pilot. I also capped the weight at 0.5 to match the upper end of Nick's original grid. All rows below use 200 fresh streams, 1,500 steps, 25% audits and a 100-step delivery delay.
+
+| Reversal interval | Audit label flips | Maximum weight | Hot error | Rare error |
+|---|---:|---:|---:|---:|
+| 750 | 0% | 0.5 | 0.2176 | 0.2455 |
+| 750 | 0% | 1.0 | 0.1855 | 0.2412 |
+| 750 | 10% | 1.0 | 0.2065 | 0.2439 |
+| 250 | 0% | 0.5 | 0.2850 | 0.2561 |
+| 250 | 0% | 1.0 | 0.3202 | 0.2620 |
+
+The constant scores 0.25 throughout. With one reversal the unrestricted rule's 95% bootstrap intervals were [0.1847, 0.1863] hot and [0.2403, 0.2420] rare. Rapid reversals erased the advantage, even with correct audits.
+
+**Test.** Compare a fixed half, last audit alone, this fixed decay, and an online blend of time scales using prediction-time losses. Freeze choices before testing. Randomize timing per fact and include irregular delivery, partial reversals and missing audits. Match action ranges, audit costs and bytes. Require recovery to the constant baseline during rapid drift while preserving the slower-regime benefit for both groups.
+
 ## Round 103 | Coverage works for missing axes. The margin depends on the verification sample.
 
 **Manifold decision.** Keep the coverage check and test a margin calculated from the actual verification design. Continue shadow evaluation of permanent writes. The original missing-direction failure is fixed. Partial coverage and inconsistent numerical rank still allow decisions with unjustified certainty.

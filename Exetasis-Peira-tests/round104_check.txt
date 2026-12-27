@@ -1,0 +1,15 @@
+104 verified parent, manifest, script and result
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.438s
+
+OK
+.............................
+----------------------------------------------------------------------
+Ran 29 tests in 0.406s
+
+OK
+Q1_partial_coverage matched
+Q2_dof_calibration matched
+Q3_fresh_20_20 matched
+Q4_constant_baseline_reversal matched

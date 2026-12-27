@@ -1,0 +1,23 @@
+104 verified parent, manifest, script and result
+rho, 40 raw rows, 20 independent pair means 0 0.0487 0.05015
+rho, 40 raw rows, 20 independent pair means 0.25 0.0859 0.0504
+rho, 40 raw rows, 20 independent pair means 0.5 0.1334 0.0492
+rho, 40 raw rows, 20 independent pair means 0.9 0.2322 0.0484
+rho, 40 raw rows, 20 independent pair means 1.0 0.26275 0.0482
+L, decision, actual gain None (True, 'ok', 1.6524e-06, 0.0) -2.916e-07
+L, decision, actual gain 1.0 (True, 'ok', 1.6524e-06, 0.0) -2.916e-07
+L, decision, actual gain 2.0 (False, 'coverage_bias', 1.6524e-06, 0.0) -2.916e-07
+seed start,n,period,flip,hot rare,95% bootstrap limits 104400 20 750 0 [0.18396 0.24373] [[0.18136 0.24072]
+ [0.18648 0.24681]]
+seed start,n,period,flip,hot rare,95% bootstrap limits 105400 200 750 0 [0.18551 0.24118] [[0.18474 0.24033]
+ [0.18627 0.24204]]
+seed start,n,period,flip,hot rare,95% bootstrap limits 105400 200 750 0.1 [0.20645 0.24393] [[0.2055  0.24306]
+ [0.20739 0.24479]]
+seed start,n,period,flip,hot rare,95% bootstrap limits 105400 200 250 0.1 [0.31343 0.26103] [[0.31239 0.26005]
+ [0.31444 0.262  ]]
+seed start,n,period,flip,hot rare,95% bootstrap limits 105400 200 1500 0.1 [0.16492 0.23205] [[0.16405 0.23124]
+ [0.16588 0.23286]]
+clean labels, period, cap, hot rare 750 0.5 [0.21764 0.24553]
+clean labels, period, cap, hot rare 750 1.0 [0.18551 0.24118]
+clean labels, period, cap, hot rare 250 0.5 [0.28502 0.25611]
+clean labels, period, cap, hot rare 250 1.0 [0.32017 0.26201]
