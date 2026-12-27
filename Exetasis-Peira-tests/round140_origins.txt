@@ -1,0 +1,32 @@
+origin 0.0 valid predecessors 0
+pass 1 expected 0.0 memory 0.0 index 0.0 spent 0.0375
+pass 2 expected 0.0 memory 0.0 index 0.0 spent 0.0375
+child needs_revalidation
+origin 0.0 valid predecessors 1
+pass 1 expected 0.3 memory 0.3 index 0.30000001192092896 spent 0.04
+pass 2 expected 0.3 memory 0.3 index 0.30000001192092896 spent 0.04
+child needs_revalidation
+origin 0.125 valid predecessors 0
+pass 1 expected 0.125 memory 0.0 index 0.0 spent 0.0375
+pass 2 expected 0.125 memory 0.0 index 0.0 spent 0.0375
+child needs_revalidation
+origin 0.125 valid predecessors 1
+pass 1 expected 0.425 memory 0.425 index 0.42500001192092896 spent 0.04
+pass 2 expected 0.425 memory 0.425 index 0.42500001192092896 spent 0.04
+child needs_revalidation
+origin -0.125 valid predecessors 0
+pass 1 expected -0.125 memory 0.0 index 0.0 spent 0.0375
+pass 2 expected -0.125 memory 0.0 index 0.0 spent 0.0375
+child needs_revalidation
+origin -0.125 valid predecessors 1
+pass 1 expected 0.175 memory 0.175 index 0.17499999701976776 spent 0.04
+pass 2 expected 0.175 memory 0.175 index 0.17499999701976776 spent 0.04
+child needs_revalidation
+origin 0.1 valid predecessors 0
+pass 1 expected 0.1 memory 0.0 index 0.0 spent 0.0375
+pass 2 expected 0.1 memory 0.0 index 0.0 spent 0.0375
+child needs_revalidation
+origin 0.1 valid predecessors 1
+pass 1 expected 0.4 memory 0.4 index 0.4000000059604645 spent 0.04
+pass 2 expected 0.4 memory 0.4 index 0.4000000059604645 spent 0.04
+child needs_revalidation

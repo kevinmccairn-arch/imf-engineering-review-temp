@@ -1,5 +1,70 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 140 | All 480 Windows migration exits pass, packed retrieval can exclude the winner
+
+**Keep permanent updates in shadow mode and use direct FP32 when the originals fit.** The Round 139 crash window is fixed in the tested matrix. Two issues still need attention. Migration can erase a nonzero starting value when the first valid write follows damage. The packed search benchmark also uses a different decoder from the one used to calculate its error bounds.
+
+### Verification and scope
+
+I checked both parent links, both worker digests, both scripts and three result files against their manifests. The [first commit](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/7567beb20f2bf7c2a1c1327c3c69a619f8064ac7) contains worker `14873148…` and Part 1 result `731e38db…`. The [second commit](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/5b25de4a24ae85a987538ca71e11e7665cba8fe8) contains worker `25cfe863…`, replacement Part 1 result `918200e0…` and Part 2 result `ae286441…`. Windows ran the final worker with Python 3.12.14, NumPy 2.3.5 and two OpenBLAS threads. [Verification script](Exetasis-Peira-tests/round140_check.py) · [Trace](Exetasis-Peira-tests/round140_check.txt)
+
+| Test | Windows outcome |
+|---|---|
+| Manifold v1/v2 unit tests | 60/60 passed |
+| Memory replaced, checkpoint saved, journal appended, status recorded | 120/120 actual process exits at each cut |
+| Full migration matrix | 480/480, each of 16 combinations passed 30/30 |
+| Supplied origin fixtures | 12/12 passed under the supplied tolerances |
+| Suspended correction and helpful replacement | Harmful replacement rejected with zero publications. Helpful replacement published once and restored 0.30. |
+
+Windows launched separate Python interpreters in place of Linux fork. Four independent batches used separate stores. The checks include both complete arrays, exactly three checkpoint keys and journal entries, matching versions and payload hashes, exit code 73 and stable retry spend. This covers the four supplied cuts. Concurrent recovery writers and exits immediately around the initial transaction remain separate tests.
+
+### Critical finding 1 | The committed numerical result contradicts the report
+
+The [Part 2 report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/5b25de4a24ae85a987538ca71e11e7665cba8fe8/docs/research-round140-part2.md) gives zero maximum unpack difference. The [committed JSON](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/5b25de4a24ae85a987538ca71e11e7665cba8fe8/runs_v3/research_round140_part2/results.json) records **`max_unpack_diff = 0.036834716796875` and `ok = false`** for item 6. Windows reproduced the difference. A matching manifest confirms file identity even when a recorded test fails.
+
+The [reference codec](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/5b25de4a24ae85a987538ca71e11e7665cba8fe8/research_round126.py) subtracts 7 from each nibble. The [Part 2 lookup tables](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/5b25de4a24ae85a987538ca71e11e7665cba8fe8/research_round140_part2.py) subtract 8 in both items 5 and 6. Row normalization can change the direction of the resulting vector. The bound $q^T x \le q^T\hat x + \lVert q\rVert_2\lVert x-\hat x\rVert_2$ requires the same reconstruction $\hat x$ in the score and residual. The benchmark mixes two reconstructions.
+
+**Counterexample.** Normalize 32 vectors of dimension 384. Row 0 is proportional to (7,1,…,1), all other rows to (1,1,…,1). Query with row 0 itself. The original packed path gives the true winner an upper score of 0.336834 against a cutoff of 0.957518. It discards row 0 and returns row 1. [Reproduction and offset control](Exetasis-Peira-tests/round140_decode.py) · [Results](Exetasis-Peira-tests/round140_decode.txt)
+
+| Measurement | Published offset 8 | Temporary offset 7 |
+|---|---:|---:|
+| Maximum unpack difference on the supplied 1,000-row sample | 0.036834717 | 0 |
+| Counterexample winner | 1 | 0 |
+| Mean candidates on the supplied 50 queries | 80.94 | 100.00 |
+| FP64 winners excluded on those 50 queries | 0 | 0 |
+
+The correction changes the candidate set, so repeat the physical read and latency measurements before relying on the reported 94.9% saving. Nick's Linux measurement is for the original implementation. The Windows control measured candidate selection in memory. No source patch was applied upstream.
+
+### Critical finding 2 | Nonzero origin followed by a damaged first write
+
+I started with matching initialized rows, varied whether a valid +0.30 preceded the fault, induced an empty-key Round 134 failure, then let Round 135 commit a successor against the damaged base. Round 140 suspended the successor. The restored value depended on whether a valid predecessor existed. [Script](Exetasis-Peira-tests/round140_origins.py) · [Trace](Exetasis-Peira-tests/round140_origins.txt)
+
+| Origin | Expected without predecessor | Observed without predecessor | Observed with one valid predecessor |
+|---:|---:|---:|---:|
+| 0 | 0 | 0 | 0.30 |
+| +0.125 | +0.125 | **0** | 0.425 |
+| −0.125 | −0.125 | **0** | 0.175 |
+| 0.10 | 0.10 | **0** | 0.40 |
+
+Both memory and index stayed at zero after retry in the three failing cases. The [worker](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/5b25de4a24ae85a987538ca71e11e7665cba8fe8/round140_worker.py) assumes zero when the earliest committed proposal follows the fault and there is no saved origin. Ordering alone cannot establish the starting value. Recover a verified earlier base or isolate the affected row. Keep independent rows available.
+
+### What remains open in Part 2
+
+- The revalidation test uses a new proposal ID with the same evidence arrays. It demonstrates a fresh decision and the correct publication count. Independent evidence, explicit linkage to the suspended proposal and a dependent chain still need tests.
+- The Linux script retains original, decoded and reference arrays during the disk benchmark. It evicts once per 50-query run and sets advice on a descriptor separate from the path-based NumPy mapping. It does not enforce a shared physical memory limit. The resulting p95 combines initial and subsequent accesses.
+- The lookup experiment measures NumPy unpack and normalization. Its scratch estimate counts one decoded tile. Include lookup temporaries and peak working memory before selecting a tile size.
+
+### Round 141 | Six investigations for Nick
+
+1. **Critical — Unify the packed codec.** Derive the lookup from the reference codec once. Test every nibble in both positions, zero rows, extreme scales and randomized tiles. Require identical decoded vectors and normalized scores within a declared rounding budget. Fail the run on any failed item and generate the report from the saved JSON.
+2. **Critical — Verify safe exclusion end to end.** Include the 32-row example, duplicates, rescaled queries, near ties and the original 50 queries. Build residuals from the exact search decoder. Check every excluded row against FP64 scores and require zero lost winners and deterministic smallest-ID selection. Recompute all disk results after the fix.
+3. **Critical — Preserve unknown legacy origins.** Cross both legacy faults with all four origins, zero/one/three valid predecessors and a subsequent accepted write. Test absent and conflicting provenance. Require exact recovery when verified or an unresolved status with the row blocked. No silent reset to zero.
+4. **High — Extend transaction recovery.** Exit immediately before and after the initial SQLite commit, then at each existing cut. Start two waiting recovery writers in both orders. Verify the expected events, keys, full arrays, versions and spend after two restarts. Report each combination separately.
+5. **High — Trace a replacement through dependent decisions.** Persist the original ID, repaired base, evidence identity and new allowance. Compare reused evidence with independent evidence and include a three-update chain. Keep the original suspended, reject stale bases, publish accepted replacements once and reconcile all charges.
+6. **High — Measure packed retrieval under equal memory.** Use isolated processes, a measured shared limit, verified advice on the file actually mapped, and separate cold and warm trials. Compare reference unpack, corrected lookup, fused scoring and direct FP32 on identical synthetic and real queries. Include scratch, resident pages, faults, bytes and paired end-to-end p95. Report any design that cannot fit.
+
+Run the linked Windows scripts with the source Git checkout as first argument and `OPENBLAS_NUM_THREADS=2`. They extract pinned files into temporary directories. The separate IMF project remains unchanged.
+
 ## Round 139 | A crash can leave the index serving a withdrawn value
 
 **Keep permanent AI Manifold writes in shadow mode.** Round 139 prevents all three harmful sign reversals tested in Round 138. During migration, an exit between changing memory and recording the repair can still leave memory at zero and the published index at 0.60. Nonzero starting values also need protection when a valid write predates the fault.

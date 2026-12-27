@@ -1,0 +1,13 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+140 verified parent, manifest, script and result
+140 verified parent, manifest, script and result
+140_part2 verified parent, manifest, script and result
+artifact Q6 0.036834716796875 False
+Q6 zero point 8 max abs diff 0.036834717
+Q6 zero point 7 max abs diff 0.0
+truth 0 upper 0.3368335285632055 cut 0.9575177527103932 returned 1
+zero point 8 queries 1 mean candidates 31.0 winner exclusions 1
+truth 0 upper 1.0000460158345927 cut 0.9999768728734141 returned 0
+zero point 7 queries 1 mean candidates 1.0 winner exclusions 0
+zero point 8 queries 50 mean candidates 80.94 winner exclusions 0
+zero point 7 queries 50 mean candidates 100.0 winner exclusions 0
