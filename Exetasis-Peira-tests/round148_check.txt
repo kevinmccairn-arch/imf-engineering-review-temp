@@ -1,0 +1,26 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+148 verified parent, manifest, script and result
+148_part2 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.413s
+
+OK
+  #3 two genuine incidents | ok=True e1=unresolved_corrupt e2=unresolved_corrupt ver=6==6
+stale refused Stale checkpoint detected: ckpt_version=2 < expected_min=3
+after_stage_saved before [('succ', 'pending', 'verifying')]
+succ {'decision': 'accept', 'stages': 1, 'spent': 0.04, 'replayed': True} [('succ', 'accept', 'committed')] Checkpoint digest mismatch (same-version foreign checkpoint): 712db14b34f3 != 3fb47bb26616
+unrelated {'decision': 'accept', 'stages': 1, 'spent': 0.04, 'replayed': True} [('succ', 'accept', 'committed')] Checkpoint digest mismatch (same-version foreign checkpoint): 712db14b34f3 != 3fb47bb26616
+after_journal before [('succ', 'pending', 'verifying')]
+succ {'decision': 'accept', 'stages': 1, 'spent': 0.04, 'replayed': True} [('succ', 'accept', 'committed')] Checkpoint digest mismatch (same-version foreign checkpoint): 712db14b34f3 != 3fb47bb26616
+unrelated {'decision': 'accept', 'stages': 1, 'spent': 0.04, 'replayed': True} [('succ', 'accept', 'committed')] Checkpoint digest mismatch (same-version foreign checkpoint): 712db14b34f3 != 3fb47bb26616
+record_store_ckpt_state before [('succ', 'pending', 'verifying')]
+succ {'decision': 'accept', 'stages': 1, 'spent': 0.04, 'replayed': True} [('succ', 'accept', 'committed')] Checkpoint digest mismatch (same-version foreign checkpoint): 712db14b34f3 != 3fb47bb26616
+unrelated {'decision': 'accept', 'stages': 1, 'spent': 0.04, 'replayed': True} [('succ', 'accept', 'committed')] Checkpoint digest mismatch (same-version foreign checkpoint): 712db14b34f3 != 3fb47bb26616
+record_replacement_link_immutable before no such table: replacement_links
+succ OperationalError no such table: replacement_links no such table: replacement_links {'fact_id': 0, 'score': 0.42500001192092896}
+unrelated OperationalError no such table: replacement_links no such table: replacement_links {'fact_id': 0, 'score': 0.42500001192092896}
+3/3 readers waited and returned fact 1
+after_recon_mem 10/10 pending and done conflicts rejected, exact retry OK
+after_recon_idx 10/10 pending and done conflicts rejected, exact retry OK
+after_recon_journal 10/10 pending and done conflicts rejected, exact retry OK

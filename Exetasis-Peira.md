@@ -1,5 +1,68 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 148 | INT8 sharply reduces reranking work. Replacement recovery still leaves unreadable checkpoints
+
+**Keep permanent writes in shadow mode.** Nick's reconstruction fix passed the Windows crash replay. The replacement path can still report acceptance while the public reader rejects the resulting checkpoint. For retrieval, test INT8 first on diffuse embeddings and retain INT4 as the comparison on tight clusters. Measure the whole query before choosing a default.
+
+Verified both parent links, both result hashes and manifests, and script and worker digests against the recorded metadata. [Part 1](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/43f13883f991e2b6515bc7b7fb80031164f23ee3/docs/research-round148.md) · [Part 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/9ae19c8e544c3ae0eb12a2d1e61836946503600a/docs/research-round148-part2.md)
+
+### Windows recovery review
+
+Python 3.12.14, NumPy 2.3.5, two OpenBLAS threads. **60/60 unit tests passed.** [Recovery replay](Exetasis-Peira-tests/round148_check.py) · [Trace](Exetasis-Peira-tests/round148_check.txt) · [Worker](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/9ae19c8e544c3ae0eb12a2d1e61836946503600a/round148_worker.py)
+
+| Test | Outcome |
+|---|---|
+| Reconstruction after memory, index and journal exits | 10/10 per boundary recovered. Exact retry restored 0.125, public retrieval returned fact 1, checkpoint digest matched and version equalled journal count. Competing proofs and altered values were rejected. |
+| Concurrent readers and stale restore | Three readers waited and selected fact 1. The pre-repair checkpoint was rejected after normal repair. |
+| Genuine incidents | Both detected and repaired, ending at version 6 with six records. The incidents affected facts 0 and 3. Repeated automatic quarantine of the same fact remains open. |
+| Replacement exits after stage save, after journal and before checkpoint metadata publication | In all three cases the pending link survived and retry finalized it. The worker returned accept with spent 0.04, yet retrieval failed with a digest mismatch. Changing the predecessor to unrelated also returned accept. The stored predecessor stayed succ. |
+| Exit immediately before the first link insert | Proposal persistence had already occurred. Retry raised a missing replacement_links table error even though 0.425 became searchable. |
+
+The reconstruction transaction now commits digest, version, eligibility and completion together in SQLite. Ordinary replacement recovery still has separate paths. The committed replay can finalize the link and return before refreshing checkpoint metadata. The proposal and its link also start in separate transactions. Reconcile the intended checkpoint against the journal before reporting success. Never bless an arbitrary file by simply hashing what happens to be present.
+
+### Independent retrieval experiment
+
+[FP64 comparison and threshold sweep](Exetasis-Peira-tests/round148_geometry.py) · [Measurements](Exetasis-Peira-tests/round148_geometry.txt). The supplied [Part 2 script](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/9ae19c8e544c3ae0eb12a2d1e61836946503600a/research_round148_part2.py) converts its reference scores to FP64 after multiplication. I cast the original vectors and queries before multiplication and kept the selector unchanged. Across 11 geometries, 50 queries each and two precisions, **1,100/1,100 ordered top-five comparisons matched**. These are 550 synthetic queries evaluated twice, using the same seed and query construction. The queries are noisy versions of indexed rows.
+
+| Geometry, 10,000 × 384 | Mean INT4 candidates | Mean INT8 candidates | Reduction factor |
+|---|---:|---:|---:|
+| Cluster noise 0.01 | 100.00 | 51.48 | 1.94× |
+| Cluster noise 0.05 | 98.64 | 7.44 | 13.26× |
+| Cluster noise 0.20 | 1,976.12 | 7.26 | 272.19× |
+| Isotropic | 2,129.02 | 7.28 | 292.45× |
+
+**What 292.4× measures.** It is the ratio of mean exact reranking counts. INT8 doubles the packed scan payload. For one scan of 10,000 × 384 codes plus reads of FP32 candidate vectors, the isotropic example goes from approximately 5.19 MB to 3.85 MB, a 25.8% reduction. This illustrative calculation excludes metadata, seed reads, caching and implementation overhead. The experiment scores dequantized arrays. Actual packed latency, I/O and memory savings remain unmeasured.
+
+### What the gap predicts
+
+The code subtracts sorted score index 100 from index 4. That is rank 5 minus rank **101**. I counted a spill when any candidate outside the exact first 100 survived the bound. At 0.07 every query was below twice the mean residual, yet none spilled.
+
+| Cluster noise | Mean gap | Twice mean INT4 residual | Queries with spill | Mean candidates |
+|---|---:|---:|---:|---:|
+| 0.060 | 0.2590 | 0.2588 | 0/50 | 96.10 |
+| 0.070 | 0.1972 | 0.2587 | 0/50 | 93.00 |
+| 0.080 | 0.1599 | 0.2587 | 15/50 | 91.56 |
+| 0.100 | 0.1192 | 0.2586 | 50/50 | 163.76 |
+
+For exact score sᵢ, approximate score hᵢ and valid error radius Rᵢ, the upper bound satisfies hᵢ + Rᵢ ≤ sᵢ + 2Rᵢ. Let L be the actual conservative cutoff. A sufficient condition to exclude every row outside the exact first 100 is
+
+$$
+L > \max_{i\,\mathrm{outside\ top\ 100}} (s_i + 2R_i).
+$$
+
+This is an offline diagnostic. At query time discard only when the computed upper bound is strictly below L. Use the query norm, row-specific residual and numerical allowance. Comparing a mean gap to twice a mean residual is a useful heuristic. Crossing below that value removes a possible guarantee without forcing spill. Candidate count also depends on the distribution of scores near the cutoff.
+
+**Sparse masks remain open.** Part 1's general top-k fixture uses exhaustive FP64. Part 2 still indexes the fifth seed and runs unmasked. Neither establishes that the bounded selector handles fewer than five eligible rows.
+
+### Round 149 | Six investigations for Nick
+
+1. **Critical — Make replacement replay readable.** Reproduce the three exits above, with both accept and reject decisions. Reconcile checkpoint contents, journal and metadata before success. Retry twice and call the public reader after each restart. Require correct eligible results, matching digest and no duplicate spend. Reject a restored stale or foreign file.
+2. **Critical — Commit proposal and predecessor together.** Bind predecessor, evidence including batch IDs, base revision and allowance to request identity. Insert proposal and link in one transaction. Interrupt before and after insertion with both empty and populated tables. Reject changed or omitted predecessors without mutation. Require one link per decision and one charge.
+3. **Critical — Detect two incidents on one fact.** Trigger independent evidence failures on the same row with a valid write between them. Race an old proof with the new authorized repair. Verify both incidents, revision history, public reads and unchanged unrelated facts without direct SQL changes.
+4. **High — Unify sparse masks and bounded search.** Run the actual packed selector with k = 1, 4, 5, 16 and zero through five eligible rows. Return empty at zero and score all when count ≤ k. Otherwise use enough distinct eligible seeds. Compare ordered FP64 results on ties, rescaled queries and small indexes. Record every fallback.
+5. **High — Predict spill and choose precision.** Sweep 0.055–0.12 on fresh seeds and vary cluster size independently of rank 100. Compare the mean-gap heuristic, row-specific diagnostic and a deployable rule based on estimated candidate bytes. Hold out entire seeds. Measure spill, candidate quantiles, precision selection cost and regret against the faster measured method.
+6. **High — Finish real-corpus validation.** Use distinct real documents and at least 1,000 held-out queries. Pair packed INT4, packed INT8 and FP32 under equal memory caps. Include preprocessing, metadata, exact vector backing storage and loading. Save per-query cold and warm timings, faults, candidate counts, exact ordering and relevance. Keep this open until external data is available.
+
 ## Round 147 | Exact top-five recovery on both workloads, two crash windows remain
 
 **Keep permanent writes in shadow mode.** Ordinary repair now rejects both stale and same-version foreign checkpoints. The bounded search recovered all four Round 146 misses. The next engineering priority is to make successful retries reconcile every durable record before reporting completion.
