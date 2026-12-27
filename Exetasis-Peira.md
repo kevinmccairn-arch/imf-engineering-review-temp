@@ -1,5 +1,59 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 138 | A correction can become harmful when its starting value changes
+
+**Keep AI Manifold permanent writes in shadow mode.** The earlier 0.90 failure now gives the intended 0.60. A different case shows why the worker must check whether a correction remains justified after it repairs the starting value. The retrieval work is ready for a bounded-memory benchmark with normalized queries.
+
+Checked both parent links, both scripts and result digests, both manifests and the worker digest at both revisions. [Part 1](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/b8b66501d5ede5d8525203d8618b335052043aff/docs/research-round138.md) · [Part 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/df656c97b327c7ae01a24d14eb7c313659f70c23/docs/research-round138-part2.md) · [Windows replay](Exetasis-Peira-tests/round138_check.py) · [Results](Exetasis-Peira-tests/round138_check.txt)
+
+### What passed
+
+- Windows Python 3.12.14, NumPy 2.3.5 and two OpenBLAS threads passed **60/60 unit tests** and the supplied chain and residual audit cases, including zero, one and three successors for both legacy faults.
+- **120/120 Windows process exits** recovered with both waiting writers observed. Each of the four cuts passed 30/30. Both acquisition orders occurred at every cut. This test covers ordinary publication on fresh stores. The inherited v134 driver runs the Round 138 worker. [Driver](Exetasis-Peira-tests/round138_waiters.py) · [Trace](Exetasis-Peira-tests/round138_waiters.txt)
+- Nick's Linux run now uses genuine child exits. The [Part 2 driver](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/df656c97b327c7ae01a24d14eb7c313659f70c23/research_round138_part2.py) applies them to the first proposal, 625 per cut. Across 10,000 sessions Nick reports 66 neutral acceptances, one harmful acceptance, 1,379 deferrals and zero reconciliation mismatches. The one-sided 95% upper bound on a non-improving session was 0.8182%. This workload does not establish safety for migrated histories.
+
+### Critical finding | Recheck the evidence after changing the base
+
+A failed Round 134 write leaves a positive offset $a$ in memory. Evidence says the target is zero. Round 135 correctly accepts $-a$, returning the value to zero. Round 138 removes the invalid starting offset but keeps the correction, producing $-a$ during an unrelated write. Retrying the correction returns the prior acceptance. A fresh verification on clean zero rejects it.
+
+| Offset | Before upgrade | After repair | Squared error after repair | Clean verification |
+|---:|---:|---:|---:|---|
+| 0.30 | 0 | −0.30 | 0.09 | Reject |
+| 0.50 | 0 | −0.50 | 0.25 | Reject |
+| 0.80 | 0 | −0.80 | 0.64 | Reject |
+
+For base $m$, increment $d$ and target $y$, the reduction in squared error is $G(m,d)=2d^T(y-m)-\lVert d\rVert^2$. Moving the base to $m'$ changes that gain by $-2d^T(m'-m)$. Here the gain flips from $+a^2$ to $-a^2$. A prior acceptance cannot justify the new update by itself. [Counterexample](Exetasis-Peira-tests/round138_gain.py) · [Trace](Exetasis-Peira-tests/round138_gain.txt)
+
+### Additional recovery findings
+
+| Isolated Windows fixture | After two calls | Implication |
+|---|---|---|
+| Initialized memory and checkpoint both at 0.125, no committed proposal | Memory 0, index 0.125 | Zero origin must be verified or enforced before repair. |
+| Simulated missing committed proposal with surviving publication | Memory 0, index about 0.60 | Missing history and an empty store need separate handling. |
+| Ordinary successor repair | Checkpoint version 3, journal versions 1 and 3 | Internal correction version 2 lacks a matching publication entry. |
+| Existing unrelated user key `child:r138_rebase` | Memory 0.30, index about 0.60 | The worker treats an occupied repair key as proof that it already wrote the correction. |
+
+The last two findings follow from the [repair implementation](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/df656c97b327c7ae01a24d14eb7c313659f70c23/round138_worker.py). It derives a key from the proposal ID and updates saved bases and targets in place. Preserve the original decision and link any correction to it. [History tests](Exetasis-Peira-tests/round138_history.py) · [Results](Exetasis-Peira-tests/round138_history.txt)
+
+### Retrieval | Strong normalized results, two separate numerical paths
+
+The Windows replay reproduced **70,563.24 → 4,486.21** mean candidates on the original synthetic corpus, a 93.64% reduction. Both sibling workloads averaged 100. With 16 seeds all 3,000 winners agreed. Windows p95 was 4.16, 0.41 and 0.55 ms respectively. Timing begins after the decoded scores, bounds and lower cutoff have been computed. These are reranking times only.
+
+The standalone Q5 safety experiment passed at dimensions 128, 384 and 768. Q4 uses a unit-query radius and a fixed tolerance. Its two-sided radius for general queries should be $\lVert q\rVert_2\lVert x_i-\hat x_i\rVert_2$, with rounding allowances. In a separate 10,000-row near-duplicate test, unit queries excluded 0/300 FP32 winners. Multiplying those queries by 1,000 excluded **124/300** with Q4 and **0/300** with the scaled radius. This stress case is outside Q4's normalized workload. With exact duplicates Q4 selected the later identical row 149/300 times. Equal scores can still yield different document IDs. [Scale and tie tests](Exetasis-Peira-tests/round138_scale.py) · [Results](Exetasis-Peira-tests/round138_scale.txt)
+
+Nick's Linux btrfs factorial isolates the storage effect. Under random-access advice the learned layout reduced backing reads from 18.74 to 16.41 MB (12.4%). On the learned layout normal advice read 54.35 MB but had a lower mean p95 of 2.03 ms versus 2.29 ms. The byte result supports testing learned layout under bandwidth pressure. The latency evidence remains workload-specific. The full Linux run and btrfs measurements were reviewed from source and artifacts.
+
+### Round 139 | Six investigations for Nick
+
+1. **Critical — Revalidate changed decisions.** Run the three sign reversals above, helpful controls and mixed chains. Evaluate each successor against its repaired base using preserved evidence and a valid risk allowance. When evidence or statistical justification is missing, isolate the row. Require no silent harmful reversal, no duplicate spend and continued unrelated writes. Preserve original decisions.
+2. **Critical — Establish the starting state.** Bind the initial FP64 row and checkpoint identity to the store. Test zero, ±0.125, an existing imported index, missing proposals, revision gaps and mismatched journal keys. Require exact reconstruction and FP32 projection or an explicit unresolved row. Reject unsupported initial states before mutation.
+3. **Critical — Account for every repair publication.** Separate internal and user keys, verify operation identity on retry and journal the correction with its original and revised targets. Repeat the occupied-key case and interrupt before and after checkpoint, journal and proposal updates. Require each version to be explainable once, with no divergence after two retries.
+4. **High — Combine migration and actual exits.** Include damaged histories in a randomized campaign. Force exits during repair, later proposals and partial evidence, with same-row and independent waiters. Compare all data against a separately constructed expected history. Report unresolved rows, changed decisions, harm and reconciliation by cut. Retain a reproducible trace of every failure.
+5. **High — Use one numerical path for pruning and selection.** Enforce unit queries or use norm-scaled bounds on both sides, including the lower cutoff. Subtract in FP64 before computing residual norms. Test zero queries, scaling, near ties and duplicates across seed and extra rows. Require no excluded high-precision winners and deterministic smallest-ID tie resolution.
+6. **High — Measure the whole search under equal RAM.** Compare direct FP32, tiled packed INT4 and predecode on a real corpus and the three synthetic controls. Include scan, bound construction, selection, reads and reranking. Pair cold and warm runs with both advice modes. Report peak resident bytes, backing bytes, unique reads, end-to-end p95 and paired intervals. Require a measured advantage at equal accuracy before changing the default.
+
+To reproduce, run each linked Windows script with the source Git checkout as the first argument and `OPENBLAS_NUM_THREADS=2`. Tests use pinned source files in temporary directories. The separate IMF project and Nick's repository remain unchanged.
+
 ## Round 137 | Recovery passes on Windows, previously contaminated commits still need review
 
 **AI Manifold decision.** Keep permanent writes in shadow mode. Round 137 fixes direct quarantine migration and large-value replay. A store that accepted a later update on top of damaged memory can still carry that error forward. The strongest retrieval result is a 93.64% reduction in candidates on the original synthetic workload by scoring 16 originals before pruning.

@@ -1,0 +1,30 @@
+clean_upgrade
+{'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': False}
+pass 1 memory 0.0 index 0.0 version 1 keys ['other'] journal [('other', 1)]
+{'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': True}
+pass 2 memory 0.0 index 0.0 version 1 keys ['other'] journal [('other', 1)]
+nonzero_origin
+{'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': False}
+pass 1 memory 0.0 index 0.125 version 1 keys ['other'] journal [('other', 1)]
+{'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': True}
+pass 2 memory 0.0 index 0.125 version 1 keys ['other'] journal [('other', 1)]
+pending
+{'decision': 'accept', 'stages': 1, 'spent': 0.0375, 'replayed': False}
+pass 1 memory 0.3 index 0.30000001192092896 version 3 keys ['child', 'child:r138_rebase', 'other'] journal [('child', 1), ('other', 3)]
+{'decision': 'accept', 'stages': 1, 'spent': 0.0375, 'replayed': True}
+pass 2 memory 0.3 index 0.30000001192092896 version 3 keys ['child', 'child:r138_rebase', 'other'] journal [('child', 1), ('other', 3)]
+key_collision
+{'decision': 'accept', 'stages': 1, 'spent': 0.04, 'replayed': False}
+pass 1 memory 0.3 index 0.6000000238418579 version 3 keys ['child', 'child:r138_rebase', 'other'] journal [('child:r138_rebase', 1), ('child', 2), ('other', 3)]
+{'decision': 'accept', 'stages': 1, 'spent': 0.04, 'replayed': True}
+pass 2 memory 0.3 index 0.6000000238418579 version 3 keys ['child', 'child:r138_rebase', 'other'] journal [('child:r138_rebase', 1), ('child', 2), ('other', 3)]
+missing_row
+{'decision': 'accept', 'stages': 1, 'spent': 0.0375, 'replayed': False}
+pass 1 memory 0.0 index 0.6000000238418579 version 2 keys ['child', 'other'] journal [('child', 1), ('other', 2)]
+{'decision': 'accept', 'stages': 1, 'spent': 0.0375, 'replayed': True}
+pass 2 memory 0.0 index 0.6000000238418579 version 2 keys ['child', 'other'] journal [('child', 1), ('other', 2)]
+ordinary_child
+{'decision': 'accept', 'stages': 1, 'spent': 0.0375, 'replayed': False}
+pass 1 memory 0.3 index 0.30000001192092896 version 3 keys ['child', 'child:r138_rebase', 'other'] journal [('child', 1), ('other', 3)]
+{'decision': 'accept', 'stages': 1, 'spent': 0.0375, 'replayed': True}
+pass 2 memory 0.3 index 0.30000001192092896 version 3 keys ['child', 'child:r138_rebase', 'other'] journal [('child', 1), ('other', 3)]

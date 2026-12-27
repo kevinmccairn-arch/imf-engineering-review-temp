@@ -1,0 +1,18 @@
+magnitude 0.3 truth 0 on damaged base {'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': False}
+before upgrade memory 0.0 index 0.0 version 1 keys ['correction'] journal [('correction', 1)]
+unrelated {'decision': 'accept', 'stages': 1, 'spent': 0.0375, 'replayed': False}
+after upgrade memory -0.3 index -0.30000001192092896 version 3 keys ['correction', 'correction:r138_rebase', 'other'] journal [('correction', 1), ('other', 3)]
+retry {'decision': 'accept', 'stages': 1, 'spent': 0.0375, 'replayed': True}
+identical correction on clean zero {'decision': 'reject', 'stages': 3, 'spent': 0.025, 'replayed': False}
+magnitude 0.5 truth 0 on damaged base {'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': False}
+before upgrade memory 0.0 index 0.0 version 1 keys ['correction'] journal [('correction', 1)]
+unrelated {'decision': 'accept', 'stages': 1, 'spent': 0.0375, 'replayed': False}
+after upgrade memory -0.5 index -0.5 version 3 keys ['correction', 'correction:r138_rebase', 'other'] journal [('correction', 1), ('other', 3)]
+retry {'decision': 'accept', 'stages': 1, 'spent': 0.0375, 'replayed': True}
+identical correction on clean zero {'decision': 'reject', 'stages': 3, 'spent': 0.025, 'replayed': False}
+magnitude 0.8 truth 0 on damaged base {'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': False}
+before upgrade memory 0.0 index 0.0 version 1 keys ['correction'] journal [('correction', 1)]
+unrelated {'decision': 'accept', 'stages': 1, 'spent': 0.0375, 'replayed': False}
+after upgrade memory -0.8 index -0.800000011920929 version 3 keys ['correction', 'correction:r138_rebase', 'other'] journal [('correction', 1), ('other', 3)]
+retry {'decision': 'accept', 'stages': 1, 'spent': 0.0375, 'replayed': True}
+identical correction on clean zero {'decision': 'reject', 'stages': 3, 'spent': 0.025, 'replayed': False}

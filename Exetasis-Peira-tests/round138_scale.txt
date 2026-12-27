@@ -1,0 +1,14 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+138 verified parent, manifest, script and result
+138_part2 verified parent, manifest, script and result
+original
+1.0 Q4 excluded FP32 winners 0 of 300
+1.0 scaled excluded FP32 winners 0 of 300
+1000.0 Q4 excluded FP32 winners 0 of 300
+1000.0 scaled excluded FP32 winners 0 of 300
+near duplicates
+1.0 Q4 excluded FP32 winners 0 of 300
+1.0 scaled excluded FP32 winners 0 of 300
+1000.0 Q4 excluded FP32 winners 124 of 300
+1000.0 scaled excluded FP32 winners 0 of 300
+Q4 returned later duplicate ID 149 of 300
