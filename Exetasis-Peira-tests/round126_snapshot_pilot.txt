@@ -1,0 +1,4 @@
+  #7 complete parity | ok=True ver=102 spent=0.049515 reads=4/45 errs=0/0
+{'index_equal': True, 'memory_equal': True, 'journal_equal': True, 'version_equal': True, 'ledger_spent_equal': True, 'ledger_spent': 0.04951456310679612, 'pending_after': 0, 'reader_counts': [4, 45], 'reader_errors': [0, 0], 'ok': True}
+  #7 complete parity | ok=True ver=102 spent=0.049515 reads=2/40 errs=0/0
+{'index_equal': True, 'memory_equal': True, 'journal_equal': True, 'version_equal': True, 'ledger_spent_equal': True, 'ledger_spent': 0.04951456310679612, 'pending_after': 0, 'reader_counts': [2, 40], 'reader_errors': [0, 0], 'ok': True}

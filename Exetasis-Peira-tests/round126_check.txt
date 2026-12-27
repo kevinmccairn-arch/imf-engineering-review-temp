@@ -1,0 +1,36 @@
+126 verified parent, manifest, script and result
+126_part2 verified parent, manifest, script and result
+..........................................................
+----------------------------------------------------------------------
+Ran 58 tests in 1.211s
+
+OK
+run_1_2_3_fault_matrix
+  #1-#3 before_memory      -> ok=True
+  #1-#3 after_memory       -> ok=True
+  #1-#3 foreign            -> ok=True
+  #1-#3 cache_gap          -> ok=True
+  #1-#3 missing_direction  -> ok=True
+  #1-#3 covered_control    -> ok=True
+{'before_memory': {'ok': True}, 'after_memory': {'ok': True}, 'foreign': {'ok': True}, 'cache_gap': {'ok': True}, 'missing_direction': {'ok': True}, 'covered_control': {'ok': True}}
+run_1_2_queue_integrity
+  #1 intact   | dec=reject ver=0 val=0.00 ok=True
+  #1 empty    | dec=defer  ver=0 val=0.00 ok=True
+  #1 partial  | dec=reject ver=0 val=0.00 ok=True
+  #1 wrong    | dec=reject ver=0 val=0.00 ok=True
+  #1 positive | dec=accept ver=1 val=0.30 ok=True
+  #2 sample345 cap=32 | chunks=11 uniq=325 dec=accept
+  #2 sample345 cap=64 | chunks= 6 uniq=325 dec=accept
+{'intact': {'decision': 'reject', 'version': 0, 'value': 0.0, 'ok': True}, 'empty': {'decision': 'defer', 'version': 0, 'value': 0.0, 'ok': True}, 'partial': {'decision': 'reject', 'version': 0, 'value': 0.0, 'ok': True}, 'wrong': {'decision': 'reject', 'version': 0, 'value': 0.0, 'ok': True}, 'positive': {'decision': 'accept', 'version': 1, 'value': 0.30000001192092896, 'ok': True}, 'sample_345': {'cap_32': {'decision': 'accept', 'chunks': 11, 'unique_evals': 325, 'ok': True}, 'cap_64': {'decision': 'accept', 'chunks': 6, 'unique_evals': 325, 'ok': True}}}
+run_4_10k_null_sessions
+  #4 10k null sessions | false=209/10000 (0.0209) upper95=0.0234 defers=5 <=0.05:True
+run_5_adaptive_16_to_32
+  #5 3 seeds (750q) | @16=750/750 @32=750/750 adapt16->32=750/750 (mean_c=28.97)
+{'total_queries': 750, 'top16_agree': 750, 'top32_agree': 750, 'adapt_16_32_agree': 750, 'expanded_to_32': 608, 'mean_candidates': 28.970666666666666}
+run_6_learned_imbalanced_routing
+  #6 learned imbalanced r=0.50 | tiles=32 skip=0.825 agree=64/64 on=26.28ms blas=1.73ms
+  #6 learned imbalanced r=0.70 | tiles=30 skip=0.678 agree=64/64 on=74.21ms blas=2.02ms
+  #6 learned imbalanced r=0.74 | tiles=31 skip=0.637 agree=64/64 on=48.86ms blas=2.70ms
+  #6 learned imbalanced r=0.80 | tiles=32 skip=0.365 agree=64/64 on=78.53ms blas=1.79ms
+run_7_complete_lifecycle_parity
+FAIL Windows checkpoint replacement 5 idx.npz

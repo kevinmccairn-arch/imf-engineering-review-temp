@@ -1,5 +1,60 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 126 | Queue repair confirmed. Windows checkpoint replacement remains open
+
+**AI Manifold decision.** Keep permanent autonomous publication in shadow mode. The original shortened-queue failures are fixed. Prioritize checkpoint availability under live reads and binding saved endpoint calculations to the evidence that produced them.
+
+Verified the parent chain, script digests, manifests and supplied result hashes for [Part 1](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/b6dbbaee12327719aac709f683e972f6cf419dc1/docs/research-round126.md) and [Part 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/833d58afe2c0668d3cbdb2ee0b2c597df166195c/docs/research-round126-part2.md). [Windows replay](Exetasis-Peira-tests/round126_check.py) · [Output](Exetasis-Peira-tests/round126_check.txt). All 58 tests and six prior fault cases passed. The temporary harness explicitly closes the queue test's SQLite connection after its transaction. Without that change, Windows raised error 32 during temporary directory cleanup. No upstream edits.
+
+### 1–4 · Verification and write risk
+
+- Rebuilding traversal from the full interval rejected both truncated queues. The empty queue deferred and the positive control accepted. Sample 345 still used 325 unique evaluations at caps 32 and 64. Repeated tree visits, serialized bytes and cap-one latency remain unmeasured.
+- [Endpoint reuse test](Exetasis-Peira-tests/round126_endpoint.py) · [Trace](Exetasis-Peira-tests/round126_endpoint.txt). Start with nine batches of sizes 128 and eight singletons, all inputs one, outputs 0.8. Save the first endpoint at cap one. Change the large batch's output to zero. Clean verification rejects. Passing the old state directly to the module accepts. With unchanged evidence both accept. This deliberately tests mismatched caller state. The worker separately checks request identity, and this experiment does not demonstrate an erroneous worker publication.
+- Reproduced 209/10,000 null sessions with an acceptance, a one-sided 95% upper bound of 2.34% and five deferrals. The [experiment](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/b6dbbaee12327719aac709f683e972f6cf419dc1/research_round126.py#L117-L150) uses the verifier directly with fixed design and correlation. It does not exercise durable retries, changing bases, power or transaction failures. Repeating the prior six cases leaves the competing-writer commit-boundary matrix open.
+
+### 5 · Retrieval and the missing regression
+
+[3,000-query extension](Exetasis-Peira-tests/round126_retrieval.py) · [Results](Exetasis-Peira-tests/round126_retrieval.txt). The original 750/750 matches reproduced. Restoring 1,000 queries per seed exposed the earlier top-16 miss at seed 126701, zero-based query 345. Its gap of 0.03127 triggered expansion under the 0.05 rule.
+
+| Policy | FP32 winner matches | Mean candidates |
+|---|---:|---:|
+| Fixed 16 | 2,999/3,000 | 16 |
+| Fixed 32 | 3,000/3,000 | 32 |
+| Adaptive 16→32 | 3,000/3,000 | 28.864 |
+
+Adaptive expanded 2,412 queries and saved 9.8% of candidate evaluations versus fixed 32. Both still build the same top-32 shortlist. These are reused regression seeds. Hold out fresh data before selecting a default.
+
+### 6 · Measure rows as well as tiles
+
+The learned clusters preserved all 256 exhaustive winners. In the original replay, exhaustive BLAS won all four conditions. [Contiguous-block pilot](Exetasis-Peira-tests/round126_blocks.py) · [Results](Exetasis-Peira-tests/round126_blocks.txt). I gathered each tile once before timing instead of copying indexed rows inside the query loop. The pilot retained all 256 winners.
+
+| Noise | Tiles skipped | Rows skipped | Prepacked ms | Exhaustive ms in pilot |
+|---:|---:|---:|---:|---:|
+| 0.50 | 82.5% | 77.6% | 3.09 | 3.13 |
+| 0.70 | 67.8% | 52.4% | 6.11 | 1.91 |
+| 0.74 | 63.7% | 61.5% | 6.27 | 2.86 |
+| 0.80 | 36.5% | 26.8% | 10.86 | 2.53 |
+
+The 0.70 case skipped more tiles but fewer rows than 0.74. Estimate work using tile sizes. Treat 0.50 as a near tie in one run. Packing time and duplicate storage were excluded. The experiment learns clusters and compares two search methods. A learned selector still needs a held-out comparison.
+
+### 7 · Concurrent readers on Windows
+
+The submitted final parity passed on Nick's machine. Locally, two attempts with the original reader failed at checkpoint replacement with Windows error 5. A temporary bounded writer retry reached version 102 but recorded three reader errors per arm. The reader counted exceptions without identifying their cause.
+
+[Locked-reader pilot](Exetasis-Peira-tests/round126_snapshot_pilot.py) · [Results](Exetasis-Peira-tests/round126_snapshot_pilot.txt). Taking the existing transaction lock only while loading the reader checkpoint and scoring after release passed two paired runs. Every sampled score matrix matched the expected serial version. Both arms agreed on memory, index, journal, version 102, total ledger spend and zero pending decisions. The uninterrupted/interrupted reader counts were 4/45 and 2/40. This is a correctness control with sparse sampling. It provides no reader availability guarantee. The upstream reader checks only a nonnegative version. Delayed corrections and comparison of every saved decision, reservation and cache entry remain open.
+
+### Round 127 | Recommended investigations
+
+| # | Priority | Experiment and acceptance criterion |
+|---|---|---|
+| 1 | Critical | Explicitly close SQLite and checkpoint handles. Compare locked loads, bounded replacement retries and immutable version files with a small current-version pointer. Record exception type, wait time, distinct generations and longest reader stall. Require zero failed writes and serially correct snapshots across 30 paired Windows and Linux runs. |
+| 2 | Critical | Bind resumable state to evidence, query, base, allowance, bounds, tolerances and verifier version. Reject or recompute mismatched state. Reproduce the endpoint test and require the clean decision or safe deferral. Preserve legitimate cap-one progress. |
+| 3 | Critical | Inject process exits on both sides of decision/cache commits and publication boundaries with a waiting writer. Recover twice. Compare canonical rows of all stores, reservations, decisions and interval work with a serial reference. |
+| 4 | Critical | Run 10k durable worker sessions per condition under null and useful alternatives. Include drift, changed targets, retries and rank transitions. Report false publications per session, power, deferrals, wall time and confidence bounds. |
+| 5 | High | Keep query 345 as a named test. Freeze thresholds before testing fresh seeds and labelled queries. Compare 16, 32 and adaptive with cold FP32 reads, total p95 latency and process peak. |
+| 6 | High | Pack one contiguous index with offsets. Fit a cost selector using candidate row count, bytes, tile count and batch size. Include probe time, amortized construction and memory. Require exact ID parity and held-out p95 improvement against the faster fixed policy. |
+| 7 | High | Add delayed corrections and continuous readers to the 102-write stream. Compare scores and winner IDs at each observed generation, log missed generations and bound snapshot age. Repeat after restart and compare full durable contents. |
+
 ## Round 125 | Rank-change retry fixed. A shortened queue still changes the decision
 
 **AI Manifold decision.** Keep autonomous publication in shadow mode. Close the original rank-change bug. Keep recovery of incomplete verification state open. The new result below is from deliberately injected damage in a temporary database. I saw no evidence that ordinary operation generated that damage.

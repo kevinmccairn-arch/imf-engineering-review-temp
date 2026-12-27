@@ -1,0 +1,8 @@
+row skip 0.7763
+  #6 learned imbalanced r=0.50 | tiles=32 skip=0.825 agree=64/64 on=3.09ms blas=3.13ms
+row skip 0.5235
+  #6 learned imbalanced r=0.70 | tiles=30 skip=0.678 agree=64/64 on=6.11ms blas=1.91ms
+row skip 0.6145
+  #6 learned imbalanced r=0.74 | tiles=31 skip=0.637 agree=64/64 on=6.27ms blas=2.86ms
+row skip 0.268
+  #6 learned imbalanced r=0.80 | tiles=32 skip=0.365 agree=64/64 on=10.86ms blas=2.53ms
