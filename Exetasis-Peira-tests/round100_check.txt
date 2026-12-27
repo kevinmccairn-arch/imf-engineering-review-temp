@@ -1,0 +1,26 @@
+100 verified parent, manifest, script and result
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.407s
+
+OK
+.........................
+----------------------------------------------------------------------
+Ran 25 tests in 0.393s
+
+OK
+Q1_grouped_T_transfer matched
+feedback_only total_useful local, committed 0 0
+feedback_only total_harmful local, committed 0 0
+forced_reject total_useful local, committed 0 0
+forced_reject total_harmful local, committed 0 0
+gate_disabled total_useful local, committed 360 360
+gate_disabled total_harmful local, committed 2040 2040
+gate_enabled total_useful local, committed 329 329
+gate_enabled total_harmful local, committed 0 0
+random_exact_count total_useful local, committed 37 37
+random_exact_count total_harmful local, committed 280 281
+Q2 comparing remaining metrics only
+Q2_candidate_derived_gate matched
+Q3_uninitialized_guard matched
+Q4_delayed_infrequent_facts matched

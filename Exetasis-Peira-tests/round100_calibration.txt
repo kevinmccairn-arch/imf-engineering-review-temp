@@ -1,0 +1,13 @@
+100 verified parent, manifest, script and result
+absolute tie tolerance 1e-12
+  Q2 feedback_only        | served=0.6753 | perm=0.7168 | u/h=0/0 | rank=4.28
+  Q2 forced_reject        | served=0.7168 | perm=0.7168 | u/h=0/0 | rank=4.28
+  Q2 gate_disabled        | served=1.1078 | perm=1.1078 | u/h=360/2040 | rank=5.48
+  Q2 gate_enabled         | served=0.1915 | perm=0.1915 | u/h=329/0 | rank=1.23
+  Q2 random_exact_count   | served=0.5211 | perm=0.5211 | u/h=35/280 | rank=2.38
+size threshold accept /1000 at 0 5 10 20 degrees 32 1.2852981283293667 [938  97   1   0]
+recalibrated current /360, stale /2040 348 0 gate {'mean_served_mse': 0.16488800306225856, 'mean_perm_mse': 0.16488800306225856, 'mean_target_rank': 1.1395833333333336, 'total_useful': 348, 'total_harmful': 0}
+size threshold accept /1000 at 0 5 10 20 degrees 64 0.6786188499629365 [945   1   0   0]
+recalibrated current /360, stale /2040 331 0 gate {'mean_served_mse': 0.17958894504928813, 'mean_perm_mse': 0.17958894504928813, 'mean_target_rank': 1.1683333333333332, 'total_useful': 331, 'total_harmful': 0}
+size threshold accept /1000 at 0 5 10 20 degrees 256 0.2812645959032181 [958   0   0   0]
+recalibrated current /360, stale /2040 337 0 gate {'mean_served_mse': 0.1771761425618834, 'mean_perm_mse': 0.1771761425618834, 'mean_target_rank': 1.1929166666666666, 'total_useful': 337, 'total_harmful': 0}

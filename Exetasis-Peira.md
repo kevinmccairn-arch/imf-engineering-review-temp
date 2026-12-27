@@ -1,5 +1,69 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 100 | Calibrate the gate on the mappings it will evaluate
+
+**Manifold decision.** Keep the checkpoint ancestry fix. Use grouped T as a diagnostic where repeat identities are reliable. Test writes in shadow mode until fitted candidates, small changes and delayed evidence have been evaluated together. The strongest new result is that calibration on fitted candidates restored most of the useful admissions lost when replacing exact mappings with learned ones.
+
+[Report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/376e70bfce05bbe024406151124ee8704e052893/docs/research-round100.md) · [Script](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/376e70bfce05bbe024406151124ee8704e052893/research_round100.py) · [Module](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/376e70bfce05bbe024406151124ee8704e052893/manifold_v2.py) · [Artifact](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/376e70bfce05bbe024406151124ee8704e052893/runs_v3/research_round100/results.json)
+
+| Independent work | Code | Windows output |
+|---|---|---|
+| Pinned tests and replay | [Replay](Exetasis-Peira-tests/round100_check.py) | [Log](Exetasis-Peira-tests/round100_check.txt) |
+| Group IDs, fitted candidates and delayed audits | [Probes](Exetasis-Peira-tests/round100_extra.py) | [Results](Exetasis-Peira-tests/round100_extra.txt) |
+| Recalibration and small rotations | [Calibration](Exetasis-Peira-tests/round100_calibration.py) | [Results](Exetasis-Peira-tests/round100_calibration.txt) |
+
+Run each Python script with NumPy and a Git checkout containing 376e70b as its first argument. I verified the parent, script hash, artifact digest and manifest. **32/32 unit tests passed on Windows.** Q1, Q3 and Q4 reproduced. Both fresh-store overwrite orders were blocked and identical retries succeeded. Q2 errors and ranks matched within tolerance. I counted 280 harmful random writes versus 281 committed. All other counts matched. A local absolute tie tolerance of 1e-12 changed random useful writes from 37 to 35 and left harmful writes at 280. Small differences affect the counts, but I have not isolated the cause of the one-write discrepancy.
+
+### Round 101 experiments for Nick
+
+#### 1. Critical — Separate estimation error from stale knowledge
+
+Round 100 now computes a genuine held-out residual for each proposal. However, the experiment supplies the exact current or alternate orthogonal mapping. The threshold is fitted to observation noise alone. When the candidate is learned, its residual also includes input-dependent fitting error. This can look like a change even when the candidate came from the current regime.
+
+I replaced each supplied mapping with an orthogonal Procrustes fit from independent noisy training rows. The original 60 streams, 64 verification rows and candidate schedule were preserved. I then fitted a separate 95th-percentile threshold using 800 independent current-model simulations at each training size.
+
+| Fit rows | Current admitted with original cutoff / 360 | Recalibrated / 360 | Recalibrated stale / 2,040 | Served squared error before → after |
+|---:|---:|---:|---:|---:|
+| 32 | 0 | 348 | 0 | 0.7168 → 0.1649 |
+| 64 | 3 | 331 | 0 | 0.7112 → 0.1796 |
+| 256 | 207 | 337 | 0 | 0.3608 → 0.1772 |
+
+The exact-mapping baseline admitted 329 current proposals and had error 0.1915. The two stale regimes are widely separated. In 1,000 fresh trials per fit size, rotating a fitted mapping by only 5° in one plane produced **97, 1 and 0** accepted changes at 32, 64 and 256 rows respectively. Corresponding unrotated acceptance was 938, 945 and 958. Zero accepted changes in one sample does not establish a zero failure probability.
+
+**Next run.** Fit current and stale candidates from time-ordered observations without a schedule selecting which mapping to offer. Cross sample size, training noise, input conditioning, drift rate and verification noise. Compare fixed, fit-size-specific and estimated-uncertainty cutoffs. Hold out all confirmation streams. Report coverage, harmful writes, missed corrections and confidence bounds by change magnitude. Declare the smallest detectable change before selecting a deployment threshold.
+
+#### 2. Critical — Establish retrieval value on queries that arrive before feedback
+
+Q2 generates an independent direction but discards it and ranks document zero using its true current vector against the memory matrix. The feedback target is available immediately. My first probe adds half the independent direction to that target. The exact-mapping gate still ranks well at 1.34 versus 2.64 for random admission, but the query is still derived from truth.
+
+**Next run.** Use held-out queries and relevance labels for multiple changing documents. Build each candidate and its verification data from separate samples. Score the public index before audit arrival, after resolution and after restart. Include unrelated documents, reversals and near-ties. Compare feedback-only, gate enabled, unrestricted and exactly count-matched random admission. Log useful, harmful and neutral writes with a predefined tolerance. Require a paired improvement in retrieval without worse served error or worst-5% collateral damage. Keep truth exclusively in the evaluator until the delayed audit arrives.
+
+#### 3. High — Quantify how accurate repeat identities must be
+
+The original grouped score accepted 97.0–97.7% of genuine windows at one frozen cutoff and at most 1% of wrong windows at strength 0.20. At 0.15, worst wrong acceptance was 7.0–15.8%. The experiment supplies correct group IDs.
+
+I split true pairs by giving one member a new ID, keeping observations and the original cutoff fixed. Each column has 1,000 fresh genuine windows with 128 pairs and 256 singles.
+
+| Correlation | Correct IDs | 6 split pairs | 13 split pairs | 32 split pairs |
+|---|---:|---:|---:|---:|
+| 0 | 96.9% | 96.8% | 97.0% | 97.0% |
+| 0.50 | 97.1% | 93.9% | 90.0% | 56.7% |
+
+**Next run.** Test splits, incorrect merges and groups of unequal sizes. The module uses the first input in each group. Check row-order invariance when merged rows disagree and reject or abstain on inconsistent groups. Compare trusted provenance, inferred grouping and one observation per group on disjoint real embeddings. Include uncertainty across the full angle and correlation sweep. Report both false acceptance and false rejection as ID quality deteriorates.
+
+#### 4. High — Learn when to share feedback across facts
+
+Round 100 correctly implements the ninefold frequency difference and delayed queue. It also makes every frequent fact reliable and every rare fact unreliable. I made half the IDs in each group reliable, retaining the same traffic and audit schedule. At delay 100, local weighting changed from the best rare-fact score in the original design to the worst of these four rules.
+
+| Policy | Balanced hot error | Balanced rare error |
+|---|---:|---:|
+| Global | 0.2673 | 0.2668 |
+| Equal blend | 0.2261 | 0.2758 |
+| Count weighted | 0.2275 | 0.2636 |
+| Local | 0.2074 | 0.3065 |
+
+**Next run.** Randomize reliability assignments independently of frequency, reverse them midstream and vary delays and missing audits. Compare count weighting with a blend learned from past out-of-sample losses. Track per-fact histories, pending audits and bytes at 100 and 1,000 facts. Report uncertainty across paired seeds, cold-start duration and per-fact tail loss. Advance only if the policy improves on a fixed blend at equal cost without hiding rare-fact damage in the traffic-weighted mean.
+
 ## Round 99 | A single threshold for correlated repeats
 
 **Manifold decision.** Keep pooled T as a research diagnostic. The evidence for changes of strength 0.20 and 0.30 is strong under the tested synthetic conditions. Use one authoritative checkpoint writer per destination. Keep permanent writes experimental until their evidence comes from the proposed update itself.

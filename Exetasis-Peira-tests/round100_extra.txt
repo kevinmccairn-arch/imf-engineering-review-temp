@@ -1,0 +1,23 @@
+100 verified parent, manifest, script and result
+rho 0 accepted genuine /1000 with 0,6,13,32 split pairs [969 968 970 970]
+rho 0.5 accepted genuine /1000 with 0,6,13,32 split pairs [971 939 900 567]
+fit rows (0=exact) 0 current accepted /360 329 stale accepted /2040 0
+gate_enabled served, rank, harmful 0.1915 1.338 0
+random_exact_count served, rank, harmful 0.5211 2.641 280
+feedback_only served, rank, harmful 0.6753 4.345 0
+fit rows (0=exact) 32 current accepted /360 0 stale accepted /2040 0
+gate_enabled served, rank, harmful 0.7168 4.345 0
+random_exact_count served, rank, harmful 0.7168 4.345 0
+feedback_only served, rank, harmful 0.6753 4.345 0
+fit rows (0=exact) 64 current accepted /360 3 stale accepted /2040 0
+gate_enabled served, rank, harmful 0.7112 4.306 2
+random_exact_count served, rank, harmful 0.7065 4.285 2
+feedback_only served, rank, harmful 0.6753 4.345 0
+fit rows (0=exact) 256 current accepted /360 207 stale accepted /2040 0
+gate_enabled served, rank, harmful 0.3608 2.171 13
+random_exact_count served, rank, harmful 0.5339 2.802 166
+feedback_only served, rank, harmful 0.6754 4.345 0
+balanced reliability, delay 100 global hot rare [0.2673 0.2668]
+balanced reliability, delay 100 pooled_50 hot rare [0.2261 0.2758]
+balanced reliability, delay 100 count_weighted hot rare [0.2275 0.2636]
+balanced reliability, delay 100 local hot rare [0.2074 0.3065]
