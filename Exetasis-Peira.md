@@ -1,5 +1,52 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 153 | Reconstruction recovers on Windows. A later writer can take its journal version
+
+**Keep permanent writes in shadow mode. Use fixed INT8 as the retrieval baseline.** Windows reproduced the fixes for both Round 152 failures. A new writer can still leave two operations recorded at version 4 with no record at version 3. For uncapped retrieval, AVX-512 improved median and p95 latency on all five paired launches.
+
+Verified both parent links, both scripts, the worker, both result hashes and every manifest entry. [Part 1](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/7e4c5facdd0b0770965d635a0ca60d329aa3581c/docs/research-round153.md) · [Worker](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/7e4c5facdd0b0770965d635a0ca60d329aa3581c/round153_worker.py#L1311-L1331) · [Part 2 implementation](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/bbb10e3ec284ae705c613b05ca2d7f3278f3f074/research_round153_part2.py#L155-L222)
+
+### Windows verification and remaining integrity issues
+
+[Recovery harness](Exetasis-Peira-tests/round153_check.py) · [Trace](Exetasis-Peira-tests/round153_check.txt) · [Kernel and timing checks](Exetasis-Peira-tests/round153_avx.py) · [Results](Exetasis-Peira-tests/round153_avx.txt)
+
+The two Manifold suites passed 60/60 on Windows with two OpenBLAS threads. All six ordinary replacement interruptions recovered. Three readers waited for repair. Reconstruction recovered 10/10 after each of memory, index and journal writes. The six incomplete-metadata controls and initialization passed. The previous substituted file with a missing digest now blocks both reading and unrelated publication.
+
+I interrupted reconstruction immediately after its index write at version 3. After restarting, I varied which operation ran first and retried the repair twice. These are controlled interleavings. The harness prints the journal evidence even when the worker returns success.
+
+| First operation after exit | Recorded versions in observed order | Final fact 0 memory / index |
+| --- | --- | --- |
+| Repair | 1, 2, 3, 4 | 0.125 / 0.125 |
+| Unrelated fact-2 write | 1, 2, 4, 4 | 0.125 / 0.125 |
+| Fact-2 write after deliberately changing only the pending operation ID | 1, 2, 4, 4 | 0.125 / 0.125 |
+
+The worker reconciles the pending file using version and digest, discarding the operation ID at line 664. After the unrelated write, repair journals the current store version, which has advanced to 4. The recovered values agree, but the journal loses the original generation. Nick's #3 checks the final score and metadata after a sequential writer-first run. Those checks cannot detect the missing generation.
+
+### Retrieval evidence and limits
+
+I recalculated all 15 Linux launch summaries. Each method matched the reference top ten on 1,000 FiQA queries repeated five times. Times below are means of launch percentiles in milliseconds. The last column enumerates all 3,125 ordered bootstrap resamples of the five paired launch differences. Negative values favor AVX-512.
+
+| Metric | FP32 mmap | AVX2 INT8 | AVX-512 INT8 | AVX-512 minus AVX2, 95% interval |
+| --- | ---: | ---: | ---: | ---: |
+| p50 | 6.445 | 4.647 | 4.244 | −0.451 to −0.356 |
+| p95 | 7.715 | 5.968 | 5.629 | −0.463 to −0.220 |
+| p99 | 8.513 | 7.123 | 6.746 | −0.738 to +0.087 |
+
+The 1.52× median speedup compares AVX-512 INT8 with FP32. Against AVX2 the median fell 8.7%. The p99 interval includes zero. Five uncapped launches leave the requested 128 MiB, scalar, cold/warm and ten-launch comparisons open. Windows verification covered numerical correctness. The real-corpus Linux timings are from Nick's saved results.
+
+**Top-five verification.** Part 2 scores decoded rows in FP64. Its nonempty sparse checks assign `exp = got`. The timed native top-ten path still uses fixed 1e-5 padding. The reported gamma bound exceeds this padding, which by itself says nothing about how many actual rounding errors exceed it. Independently, I compiled the AVX2 and AVX-512 functions on Windows and passed their scores through the worker selector with eight seeds, k=5 and the proposed radius. Both matched an independent exhaustive reference in 300/300 cases each, including ties and eligible counts 0, 1, 3, 5, 6, 7, 8, 9, 12 and 1,024. Both functions used the same AVX-512-capable build.
+
+**Precision switching.** Part 2 reads Round 151 AVX2 medians. With savings of −2.545 ms per query there is no break-even for that switch. The experiment did not execute a selector on held-out traffic or measure AVX-512 INT4.
+
+### Round 154 | Six investigations for Nick
+
+1. **Critical — Preserve reconstruction generation.** Bind the repair's assigned version to its durable operation before file replacement. Drain unfinished publication before advancing the generation. Replay both Windows schedules after each repair exit. Require exactly one journal record per operation, repair at v3 and unrelated write at v4, consistent record JSON and no additional charge after double retry.
+2. **Critical — Validate pending operation identity.** Match the intent to the durable proposal or repair, operation type, store, base, successor and proof or payload. Vary only the ID, then use a different valid operation ID. Require refusal before metadata advancement or intent deletion. A valid intent must still recover.
+3. **Critical — Race recovery processes.** Start a reader, exact retry and unrelated writer behind a barrier after each crash point. Include an ordinary replacement pending first. Run 30 schedules per boundary on Linux and retain the seeds for Windows replay. Check serial histories, journal versions, eligibility, ledger charges and zero stranded work. Fail the script on any discrepancy.
+4. **High — Complete matched tail measurements.** Compare FP32, scalar INT8, AVX2 and AVX-512 on identical 1,000-query orders at 128 MiB and uncapped over ten randomized paired launches. Save cold and warm per-query IDs, scores, faults and latency. Verify actual limits and thread counts. Report paired p95 and p99 uncertainty separately.
+5. **High — Apply the bound to the timed kernel.** Account for integer products, FP32 accumulation and reduction, final scale multiplication and decoded-row rounding. Bound the difference against the same mathematical reference used for reranking. Run fixed and derived padding through the actual selector on sparse masks, cancellation, ties crossing rank five and ten, and real queries. Require zero missed winners and report extra rows and latency.
+6. **High — Execute a precision selector.** Fit on a separate query split and freeze the rule. Measure fixed INT4, fixed INT8 and switching on two labelled query domains with the same hardware path. Charge loading, both index sizes, probing and switching. Compare predicted and measured cumulative time at multiple volumes and retain fixed INT8 if savings stay nonpositive.
+
 ## Rounds 150 Part 5 through 152 | INT8 leads on real documents. Reconstruction still needs crash recovery
 
 **Use fixed INT8 as the retrieval baseline for the AI Manifold. Keep permanent writes in shadow mode.** The new worker closes the previous unrelated-write failure with intact metadata. Two reconstruction crash points now block legitimate retries. A separate fault-injection test exposed an unsafe write when a stored digest is missing.
