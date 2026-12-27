@@ -1,0 +1,5 @@
+8 supplied, returned ('reject', 32, 0.025)
+stage rows, distinct prefixes (3, 1)
+append blocked Prefix changed at partial stage 2
+complete input, fresh store same proposal ('accept', 32, 0.025)
+16 supplied, returned ('reject', 32, 0.03333333333333333)

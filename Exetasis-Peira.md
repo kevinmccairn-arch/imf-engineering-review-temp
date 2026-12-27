@@ -1,5 +1,53 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 130 | Incremental evidence fails on a valid append
+
+**AI Manifold decision.** Keep autonomous publication in shadow mode. Fix the staged research helper before connecting it to permanent memory. Moderate updates also lose substantial detection power when they arrive late.
+
+Verified parent links, script and result SHA-256 values and manifests for [Part 1](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/cc18b1a561c1c0041a2e056febbb93cf453f867e/docs/research-round130.md), [Part 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/03fcb7fa62df9fd752a282e763736c514b98b94f/docs/research-round130-part2.md) and [Part 3](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/b458c9fb4d067508b8cb375a92bcc2e9a0f6f859/docs/research-round130-part3.md). Replayed the unmodified experiment functions on Windows with two OpenBLAS threads. All 60 unit tests passed. [Replay](Exetasis-Peira-tests/round130_check.py) · [Output](Exetasis-Peira-tests/round130_check.txt)
+
+### 1 · Eight available batches can consume all three looks
+
+Nick's full-input fixture passed early acceptance, restart after stage one and changed-prefix rejection. All 32 batches already exist when the helper starts. I supplied only the first eight batches, with two observations each, then appended the remaining 24 without altering the original rows.
+
+| Input | Observed result |
+|---|---|
+| Eight batches, zero initial responses | Reject, reported 32 requested, three saved stage rows with one distinct prefix |
+| Same proposal with all 32 batches | Valid append blocked by a stage-two prefix mismatch |
+| Same full evidence and proposal in a fresh store | Accept, spend 0.025 |
+
+Python slicing silently returns all available rows when a requested endpoint exceeds the array length. The helper persists decisions for stages two and three using the same eight batches. This failure is specific to partial input in the research helper. [Reproducer](Exetasis-Peira-tests/round130_prefix.py) · [Trace](Exetasis-Peira-tests/round130_prefix.txt)
+
+### 2 · Statistical endpoint reproduced, publication trial outstanding
+
+Of 10,000 fresh sessions, 75 contained a non-improving acceptance (0.75%, one-sided 95% upper bound 0.91%). The breakdown was 9,249 improvements, 73 break-even acceptances, two strict losses including one after success, and 11 deferrals. Maximum loss increase was 0.09. The script calls the verifier once per proposal with eight batches and advances memory in an array. It does not invoke the staged helper or persist publications through the worker.
+
+### 3 · Does the same useful evidence pass later?
+
+Part 1 constructs six permutations and reports their count. Its loop varies the allowance by position with separate random draws and a zero base. I ran all six orders, sharing noise by proposal across orders and updating simulated memory after each acceptance. Each trial contains one zero-offset, one break-even and one useful proposal. The two orders at each useful position yielded identical useful counts. There are 300 independent draws per signal, not 600.
+
+| Useful offset | First | Second | Third |
+|---|---:|---:|---:|
+| 0.40 | 218/300 (72.7%) | 162/300 (54.0%) | 129/300 (43.0%) |
+| 0.80 | 300/300 | 300/300 | 300/300 |
+
+The paired first-to-third drop at 0.40 was **29.7 percentage points** (approximate 95% interval 24.5–34.8). The proposal allowance falls sixfold. Truth moves with the current base, so this isolates position under that design. Strong signals reached the observed ceiling. [Paired orders](Exetasis-Peira-tests/round130_orders.py) · [Trace](Exetasis-Peira-tests/round130_orders.txt)
+
+### 4–6 · Recovery, early stopping and retrieval
+
+- **Recovery.** Windows passed 30/30 legal outcomes. There were 12 crashes after memory replacement, 14 after index replacement and four supersessions without a crash. The four journal and completion cuts from Round 129 still need repeated contention and full serial-state checks.
+- **Early stopping.** The frozen rule saved 24.4% of batches on Part 2's mixture. Across four correlations it saved 17.6–19.5% at break-even and 0.2–2.1% at offset 0.40. No acceptance difference appeared in those 500-draw cells. Savings depend on the proposal mix. A matched-cost comparison and a bound on missed useful writes remain open.
+- **Retrieval.** No Round 130 part covers physical memory pressure. Keep the previous measured defaults.
+
+### Round 131 · Six investigations for Nick
+
+1. **Critical · Append-safe stage storage.** Test 7 → 8 → 15 → 16 → 31 → 32 complete batches, truncated repeats and duplicate IDs. Return awaiting evidence before any unavailable look. Persist only completed looks. Require the eight-batch reproducer to save one stage, accept the valid append and match the fresh result at spend 0.025. Reject edits to previously consumed evidence.
+2. **Critical · Stage recovery and publication.** Bind session, proposal, fact revision, current base, target and policy to the reservation. Kill immediately before and after each stage commit and between final acceptance and publication. Retry twice. Compare stage hashes, allowances, decisions, index, memory and journal with a serial reference. Require one charge and at most one publication.
+3. **Critical · Unselected worker trial.** Run 10,000 fresh sessions through the integrated path after items 1–2. Score every persisted change against hidden truth, including neutral updates, losses after success, deferrals and pending evidence. Require the session non-improvement upper bound ≤ 5% and exact journal reconciliation. Report retries separately.
+4. **High · Power over time at equal risk.** For a declared three-proposal horizon compare existing spending with equal 0.0125 per proposal, both totalling 0.0375. For a continuing stream also test 0.05 × 3/[(j+2)(j+3)] from j = 1, which telescopes to 0.05. Pair noise at positions 1, 2, 3, 10, 30 and 100. Report worst-position power, first-position losses and batches used. Compare early stopping at matched cost with paired intervals for lost useful acceptances.
+5. **High · Full recovery equivalence.** Run 30 observed contention schedules per cut per OS around journal recording and completion marking. Require both waiters to encounter contention. Compare all rows, reservation and decision identities, interval state, journal and version with the observed legal serial order. Count supersessions separately.
+6. **High · Physical-read retrieval test.** Use a bounded environment with a working set beyond the cache allowance. Record physical reads, hard faults, end-to-end p95 and winner agreement for fixed 16, fixed 32 and adaptive. Keep this open if physical reads cannot be demonstrated.
+
 ## Round 129 | One harmful write and 93 break-even writes
 
 **AI Manifold decision.** Keep autonomous permanent writes in shadow mode. The statistical result is encouraging, but staged recovery and the full publication risk trial remain open. Keep BLAS and fixed 16-candidate reranking as the measured defaults for these workloads.

@@ -1,0 +1,45 @@
+130 verified parent, manifest, script and result
+130_part2 verified parent, manifest, script and result
+130_part3 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.822s
+
+OK
+run_1_durable_stage_transitions
+  #1 durable stages | ok=True early=(dec=accept, maxB=8) crash_rc=73 resumed=reject bad_rej=True spent=0.025000
+{'early_accept_dec': 'accept', 'early_accept_max_batches_requested': 8, 'crash_rc': 73, 'resumed_decision': 'reject', 'double_resume_equal': True, 'changed_prefix_rejected': True, 'spent_after_resume': 0.025, 'ok': True}
+run_2_fresh_10k_strict_vs_breakeven
+  #2 fresh 10k | imp=9249 be=73 strict_harm=2 (after_use=1, max_dE=0.0900) non_imp_sess=75/10000 u95=0.0091 ok=True
+{'sessions': 10000, 'strict_improvements': 9249, 'breakeven_accepts': 73, 'strict_harm_accepts': 2, 'strict_harm_after_useful': 1, 'max_damage_dE': 0.09, 'defers': 11, 'non_imp_sessions': 75, 'non_imp_rate': 0.0075, 'non_imp_u95': 0.00905839252615027, 'ok': True}
+run_3_counterbalanced_orders
+  #3 pos=1 (a=0.02500) beta=0.40 | fixed8=0.275 staged=0.750 (mean_B=23.7)
+  #3 pos=1 (a=0.02500) beta=0.50 | fixed8=0.485 staged=0.977 (mean_B=17.6)
+  #3 pos=1 (a=0.02500) beta=0.80 | fixed8=0.958 staged=1.000 (mean_B=8.9)
+  #3 pos=2 (a=0.00833) beta=0.40 | fixed8=0.102 staged=0.582 (mean_B=27.4)
+  #3 pos=2 (a=0.00833) beta=0.50 | fixed8=0.248 staged=0.928 (mean_B=22.2)
+  #3 pos=2 (a=0.00833) beta=0.80 | fixed8=0.693 staged=1.000 (mean_B=11.5)
+  #3 pos=3 (a=0.00417) beta=0.40 | fixed8=0.052 staged=0.468 (mean_B=28.9)
+  #3 pos=3 (a=0.00417) beta=0.50 | fixed8=0.125 staged=0.902 (mean_B=24.4)
+  #3 pos=3 (a=0.00417) beta=0.80 | fixed8=0.515 staged=1.000 (mean_B=13.0)
+{'n_trials': 600, 'orders_count': 6, 'by_position': {'pos1_beta0.40': {'alpha_j': 0.025, 'fixed8_power': 0.275, 'staged_power': 0.75, 'mean_batches': 23.68}, 'pos1_beta0.50': {'alpha_j': 0.025, 'fixed8_power': 0.485, 'staged_power': 0.9766666666666667, 'mean_batches': 17.613333333333333}, 'pos1_beta0.80': {'alpha_j': 0.025, 'fixed8_power': 0.9583333333333334, 'staged_power': 1.0, 'mean_batches': 8.906666666666666}, 'pos2_beta0.40': {'alpha_j': 0.008333333333333333, 'fixed8_power': 0.10166666666666667, 'staged_power': 0.5816666666666667, 'mean_batches': 27.426666666666666}, 'pos2_beta0.50': {'alpha_j': 0.008333333333333333, 'fixed8_power': 0.24833333333333332, 'staged_power': 0.9283333333333333, 'mean_batches': 22.24}, 'pos2_beta0.80': {'alpha_j': 0.008333333333333333, 'fixed8_power': 0.6933333333333334, 'staged_power': 1.0, 'mean_batches': 11.466666666666667}, 'pos3_beta0.40': {'alpha_j': 0.004166666666666667, 'fixed8_power': 0.051666666666666666, 'staged_power': 0.4683333333333333, 'mean_batches': 28.88}, 'pos3_beta0.50': {'alpha_j': 0.004166666666666667, 'fixed8_power': 0.125, 'staged_power': 0.9016666666666666, 'mean_batches': 24.413333333333334}, 'pos3_beta0.80': {'alpha_j': 0.004166666666666667, 'fixed8_power': 0.515, 'staged_power': 1.0, 'mean_batches': 12.986666666666666}}}
+run_4_recovery_equivalence_30_schedules
+  #4 30-schedule recovery | passed=30/30 outcomes={'v1_first_crashed_recovered': 26, 'v2_first_v1_superseded': 4} crash_cuts={'mem.json': 12, 'idx.npz': 14}
+{'total': 30, 'passed': 30, 'outcomes': {'v1_first_crashed_recovered': 26, 'v2_first_v1_superseded': 4}, 'crash_cuts': {'mem.json': 12, 'idx.npz': 14}, 'ok': True}
+run_5_early_futility_stop
+  #5 beta=0.00 | f16=0.002 st=0.000 (32.0B) fut=0.000 (16.1B, stop=0.66)
+  #5 beta=0.15 | f16=0.026 st=0.028 (31.4B) fut=0.028 (25.4B, stop=0.25)
+  #5 beta=0.50 | f16=0.880 st=0.962 (17.4B) fut=0.962 (17.4B, stop=0.00)
+  #5 beta=0.80 | f16=1.000 st=1.000 (8.9B) fut=1.000 (8.9B, stop=0.00)
+  #5 overall mean batch savings from futility stop: 24.4%
+{'futility_beta_thr': 0.05, 'n_per_level': 500, 'by_beta': {'beta=0.00': {'fixed16': 0.002, 'staged': 0.0, 'staged_mean_B': 32.0, 'futility': 0.0, 'futility_mean_B': 16.112, 'early_stop_rate': 0.662}, 'beta=0.15': {'fixed16': 0.026, 'staged': 0.028, 'staged_mean_B': 31.408, 'futility': 0.028, 'futility_mean_B': 25.36, 'early_stop_rate': 0.252}, 'beta=0.50': {'fixed16': 0.88, 'staged': 0.962, 'staged_mean_B': 17.408, 'futility': 0.962, 'futility_mean_B': 17.408, 'early_stop_rate': 0.0}, 'beta=0.80': {'fixed16': 1.0, 'staged': 1.0, 'staged_mean_B': 8.912, 'futility': 1.0, 'futility_mean_B': 8.912, 'early_stop_rate': 0.0}}, 'overall_batch_savings_pct': 24.4472182596291}
+run_futility_across_rho
+  #5 rho=0.00 beta=0.15 | st=0.022 (31.6B) fut=0.022 (25.9B, save=18.2%, diff=+0.00pp)
+  #5 rho=0.00 beta=0.40 | st=0.862 (21.8B) fut=0.862 (21.7B, save=0.2%, diff=+0.00pp)
+  #5 rho=0.25 beta=0.15 | st=0.014 (31.8B) fut=0.014 (25.8B, save=18.7%, diff=+0.00pp)
+  #5 rho=0.25 beta=0.40 | st=0.760 (23.4B) fut=0.760 (23.3B, save=0.6%, diff=+0.00pp)
+  #5 rho=0.50 beta=0.15 | st=0.020 (31.6B) fut=0.020 (26.1B, save=17.6%, diff=+0.00pp)
+  #5 rho=0.50 beta=0.40 | st=0.650 (24.2B) fut=0.650 (24.0B, save=0.8%, diff=+0.00pp)
+  #5 rho=0.75 beta=0.15 | st=0.016 (31.7B) fut=0.016 (25.5B, save=19.5%, diff=+0.00pp)
+  #5 rho=0.75 beta=0.40 | st=0.586 (25.1B) fut=0.586 (24.5B, save=2.1%, diff=+0.00pp)
+{'futility_beta_thr': 0.05, 'n_trials_per_cell': 500, 'rows': [{'rho': 0.0, 'beta': 0.15, 'staged_rate': 0.022, 'futility_rate': 0.022, 'power_diff_pp': 0.0, 'futility_u95': 0.0356367787552972, 'staged_mean_B': 31.632, 'futility_mean_B': 25.872, 'batch_savings_pct': 18.21, 'early_stop_rate': 0.24}, {'rho': 0.0, 'beta': 0.4, 'staged_rate': 0.862, 'futility_rate': 0.862, 'power_diff_pp': 0.0, 'futility_u95': 0.8854291349984973, 'staged_mean_B': 21.792, 'futility_mean_B': 21.744, 'batch_savings_pct': 0.22, 'early_stop_rate': 0.002}, {'rho': 0.25, 'beta': 0.15, 'staged_rate': 0.014, 'futility_rate': 0.014, 'power_diff_pp': 0.0, 'futility_u95': 0.025623086459163627, 'staged_mean_B': 31.76, 'futility_mean_B': 25.808, 'batch_savings_pct': 18.74, 'early_stop_rate': 0.248}, {'rho': 0.25, 'beta': 0.4, 'staged_rate': 0.76, 'futility_rate': 0.76, 'power_diff_pp': 0.0, 'futility_u95': 0.7899635401382185, 'staged_mean_B': 23.44, 'futility_mean_B': 23.296, 'batch_savings_pct': 0.61, 'early_stop_rate': 0.006}, {'rho': 0.5, 'beta': 0.15, 'staged_rate': 0.02, 'futility_rate': 0.02, 'power_diff_pp': 0.0, 'futility_u95': 0.033173912785839824, 'staged_mean_B': 31.648, 'futility_mean_B': 26.08, 'batch_savings_pct': 17.59, 'early_stop_rate': 0.232}, {'rho': 0.5, 'beta': 0.4, 'staged_rate': 0.65, 'futility_rate': 0.65, 'power_diff_pp': 0.0, 'futility_u95': 0.684193400698798, 'staged_mean_B': 24.224, 'futility_mean_B': 24.032, 'batch_savings_pct': 0.79, 'early_stop_rate': 0.008}, {'rho': 0.75, 'beta': 0.15, 'staged_rate': 0.016, 'futility_rate': 0.016, 'power_diff_pp': 0.0, 'futility_u95': 0.02817142738974982, 'staged_mean_B': 31.696, 'futility_mean_B': 25.504, 'batch_savings_pct': 19.54, 'early_stop_rate': 0.258}, {'rho': 0.75, 'beta': 0.4, 'staged_rate': 0.586, 'futility_rate': 0.586, 'power_diff_pp': 0.0, 'futility_u95': 0.6216743946585823, 'staged_mean_B': 25.056, 'futility_mean_B': 24.528, 'batch_savings_pct': 2.11, 'early_stop_rate': 0.022}], 'all_breakeven_u95_le_05': True}
