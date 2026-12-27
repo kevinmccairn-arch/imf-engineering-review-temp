@@ -1,0 +1,14 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+137 verified parent, manifest, script and result
+137_part2 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.540s
+
+OK
+  #1 migrate prior quarantine (134->135->137) | ok=True cases={'r135_quarantined_neg': {'status': 'invalid_quarantined_repaired', 'mem': 0.3, 'idx': 0.30000001192092896, 'ok': True}, 'r135_quarantined_empty': {'status': 'invalid_quarantined_repaired', 'mem': 0.3, 'idx': 0.30000001192092896, 'ok': True}}
+{'cases': {'r135_quarantined_neg': {'status': 'invalid_quarantined_repaired', 'mem': 0.3, 'idx': 0.30000001192092896, 'ok': True}, 'r135_quarantined_empty': {'status': 'invalid_quarantined_repaired', 'mem': 0.3, 'idx': 0.30000001192092896, 'ok': True}}, 'ok': True}
+  #2 exact FP64 restore (sub-1e-6) | ok=True restored=0.30000050 expected=0.30000050
+{'restored_f64': 0.3000005, 'expected_f64': 0.3000005, 'ok': True}
+  #3 ?2e38 replay & fresh overflow | ok=True cases={'sign_+1': {'r1': 'accept', 'r2_replayed': True, 'fresh_overflow_raised': True, 'ok': True}, 'sign_-1': {'r1': 'accept', 'r2_replayed': True, 'fresh_overflow_raised': True, 'ok': True}}
+{'cases': {'sign_+1': {'r1': 'accept', 'r2_replayed': True, 'fresh_overflow_raised': True, 'ok': True}, 'sign_-1': {'r1': 'accept', 'r2_replayed': True, 'fresh_overflow_raised': True, 'ok': True}}, 'ok': True}

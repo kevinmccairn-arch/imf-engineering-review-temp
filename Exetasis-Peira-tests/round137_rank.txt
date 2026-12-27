@@ -1,0 +1,11 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+137 verified parent, manifest, script and result
+137_part2 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.243s
+
+OK
+original queries 1000 miss16/64/base [0 0 0] base mean 70569.559 incumbent exclusions 0 total unique candidates mean/p95 4486.208 8426.949999999999 rerank disagreements 0
+similar_0.010 queries 1000 miss16/64/base [81  0  0] base mean 100.0 incumbent exclusions 0 total unique candidates mean/p95 100.0 100.0 rerank disagreements 0
+near_dup_0.003 queries 1000 miss16/64/base [436  39   0] base mean 100.0 incumbent exclusions 0 total unique candidates mean/p95 100.0 100.0 rerank disagreements 0

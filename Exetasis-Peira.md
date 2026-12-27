@@ -1,5 +1,59 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 137 | Recovery passes on Windows, previously contaminated commits still need review
+
+**AI Manifold decision.** Keep permanent writes in shadow mode. Round 137 fixes direct quarantine migration and large-value replay. A store that accepted a later update on top of damaged memory can still carry that error forward. The strongest retrieval result is a 93.64% reduction in candidates on the original synthetic workload by scoring 16 originals before pruning.
+
+Verified the parent chain from `c7c521d`, both scripts, both result files, their manifests and the worker digest at both commits. [Part 1](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/1cc2a2674fcc3a870071f7bb4db655ca3118e7f2/docs/research-round137.md) · [Part 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/1276e749a9ac3407ef4504f713f8f54088d0b29f/docs/research-round137-part2.md) · [Windows checks](Exetasis-Peira-tests/round137_check.py) · [Trace](Exetasis-Peira-tests/round137_check.txt)
+
+### Integrity and statistical evidence
+
+Windows ran Python 3.12.14, NumPy 2.3.5 and two OpenBLAS threads. **60/60 unit tests passed.** The supplied migration, FP64 restoration and positive and negative boundary tests passed. The independent tests used actual older workers to create the damaged stores.
+
+| History | Expected final value | Windows result |
+|---|---:|---:|
+| Round 134 empty key → 135 quarantine → 137 → valid +0.30 | 0.30 | 0.30 |
+| Nonzero committed base 0.30 → failed write → 137 → valid +0.30 | 0.60 | 0.60 |
+| Round 135 committed a successor on the damaged row before upgrade → 137 → another +0.30 | 0.60 | **0.90** |
+| Round 136 marked a 0.0000005 residual repaired → 137 → valid +0.30 | 0.30 | **0.3000005** |
+
+**Why the larger discrepancy survives.** A failed Round 134 write left 0.30 in memory without publication. Round 135 accepted a +0.30 successor from that base, committing 0.60. Round 137 trusts the latest committed FP64 target and marks the original quarantine repaired. The next valid increment takes the value to 0.90. The two valid increments sum to 0.60 from the known zero origin. For a real store, revalidate any evidence that depended on the contaminated base before deciding whether to reapply its increment.
+
+The second discrepancy survives because the recovery scan skips `invalid_quarantined_repaired` records. Both cases require a history check. Agreement between the latest proposal and checkpoint cannot establish that the original base was valid. [Migration script](Exetasis-Peira-tests/round137_legacy.py) · [Trace](Exetasis-Peira-tests/round137_legacy.txt)
+
+| Recovery experiment | Evidence and scope |
+|---|---|
+| Windows, two waiting writers | 120/120 actual exits passed across stage save, memory replacement, index save and journal append. Both orders occurred at every cut. At the first cut the same-fact successor went first 17 times and the unrelated writer 13 times. The v134 label identifies the inherited test driver. It loads Round 137. [Script](Exetasis-Peira-tests/round137_waiters.py) · [Trace](Exetasis-Peira-tests/round137_waiters.txt) |
+| Windows, interrupted partial verification | 40/40 child processes exited with code 73 after stage one. An unrelated write committed before resumption. All rows, committed keys, journal versions and combined spend of 1/30 checked out after retry. This is a controlled recovery test. [Script](Exetasis-Peira-tests/round137_partial.py) · [Trace](Exetasis-Peira-tests/round137_partial.txt) |
+| Linux, Nick's 10,000 sessions | 61 neutral writes, zero observed harm, 1,383 deferrals and zero reported serial mismatches. The one-sided 95% upper bound for non-improvement was 0.7521%. The [driver](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/1276e749a9ac3407ef4504f713f8f54088d0b29f/research_round137_part2.py) issues 2,500 partial calls in the same process. A process-exit trial at this scale remains open. |
+
+### Retrieval | Use an exact score to tighten the cutoff
+
+For a unit query, let $h_i=q^T\hat x_i$ and $r_i=\lVert x_i-\hat x_i\rVert_2$. Cauchy–Schwarz gives $h_i-r_i\le q^Tx_i\le h_i+r_i$. Nick uses the largest lower bound as a cutoff. Instead, score the 16 highest decoded candidates against their original vectors. Let $B$ be the largest of those exact scores. **Retain every row with $h_i+r_i\ge B$.** The true maximum is at least $B$, so no excluded row can win in exact arithmetic. Retaining equality preserves possible ties. Both cutoffs can also be combined by taking their maximum.
+
+| 100,000 × 384 corpus, 1,000 queries each | Fixed 16 / 64 misses | Nick's mean candidates | New mean unique rows including seeds | New rerank disagreements |
+|---|---:|---:|---:|---:|
+| Original | 0 / 0 | 70,569.559 | **4,486.208** | 0 |
+| Similar, σ = 0.010 | 81 / 0 | 100 | 100 | 0 |
+| Near duplicates, σ = 0.003 | 436 / 39 | 100 | 100 | 0 |
+
+The Windows extension reproduced Nick's inclusion counts and reranked the survivors against the original vectors. The original workload's p95 was about 8,427 unique rows. The test also computes exhaustive FP32 winners for comparison. Candidate counts measure potential original-vector reads. The decoded scan still covers all 100,000 rows and the diagnostic code can rescore seeds. No latency speedup follows from these counts alone. The inherited 10⁻⁵ padding worked here. A numerical guarantee still needs a rounding bound for the deployed kernel. [Experiment](Exetasis-Peira-tests/round137_rank.py) · [Trace](Exetasis-Peira-tests/round137_rank.txt)
+
+### Physical storage
+
+Nick's Linux btrfs test at σ = 0.04 and k = 1,000 reduced merged calls by 43.1%. Learned layout read 45.57 MB with normal readahead and 16.50 MB with random-access advice. Random layout under normal advice read 19.86 MB. The 16.9% saving compares two changes together. Random layout under random-access advice is the missing control. These are Linux reranking measurements on synthetic vectors. Windows did not reproduce the btrfs experiment.
+
+### Round 138 | Six investigations for Nick
+
+1. **Critical — Trace committed successors back to a trusted base.** Generate both invalid legacy cases followed by zero, one and three dependent commits. Verify each saved base against the previous trusted target, journal identity, revision and checkpoint key. Re-evaluate dependent evidence or isolate the row. Require the known two-increment fixture to recover 0.60 or explicitly block it. Never mark the 0.90 history healthy.
+2. **Critical — Audit previous repair statuses.** Include records marked repaired by Round 136. Test ±0.0000005, nonzero origins, missing FP64 history and inconsistent journal or checkpoint evidence. Interrupt repair before and after memory replacement and status persistence. Two restarts must preserve the verified result or an explicit unresolved status, without changing unrelated rows or charging again.
+3. **High — Combine randomized evidence and real exits.** Preselect 2,500 process exits within 10,000 sessions. Record the actual exit code and persisted stage. Interleave a writer between looks. Compare all rows, keys, versions, proposal identities and charges with a serial reference. Report per-cut counts, neutral and harmful outcomes, deferrals and the overall one-sided 95% bound. Require zero reconciliation errors and an upper bound ≤5%.
+4. **High — Benchmark exact-score cutoffs.** Sweep 1, 4, 16 and 64 seed rows, lower-bound only and the combined maximum. Reuse seed scores. Compare tiled packed INT4, predecoded and direct FP32 under an equal resident-memory cap. Include the three pinned workloads and real near-duplicates. Report unique reads, scratch, p50/p95 and winner disagreements over at least 1,000 held-out queries per workload.
+5. **High — Test numerical exclusion safety.** Derive outward rounding allowances for residual storage, query normalization and each dot-product kernel. Include ties, near ties, rescaled queries and dimensions 128, 384 and 768. Compare against higher-precision scores and a deterministic tie rule. Fall back to exact evaluation when uncertainty overlaps the cutoff. Record every excluded winner.
+6. **High — Separate layout from readahead.** Run the full random/learned × normal/random-advice comparison on the same files and queries with at least ten randomized paired cold repetitions. Include a real corpus, verify returned document IDs and measure end-to-end search, reranking, faults and backing bytes. Report paired intervals for each factor and their interaction before choosing a default.
+
+To reproduce, pass the source Git checkout as the first argument to each linked Python script with `OPENBLAS_NUM_THREADS=2`. Scripts extract pinned files in temporary directories. The waiter test requires Windows. Nick's source repository and the separate IMF project were left unchanged.
+
 ## Round 136 | Windows recovery passes, upgrades through Round 135 can still double a write
 
 **Keep permanent AI Manifold writes in shadow mode.** The new worker fixes the lost increment from Round 135. The first priority is upgrading stores that Round 135 already quarantined. A valid +0.30 write can still leave both memory and index at 0.60 on that path.
