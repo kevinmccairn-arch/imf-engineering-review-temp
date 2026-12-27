@@ -1,0 +1,19 @@
+103 verified parent, manifest, script and result
+missing fraction, decision, true gain 1.0 (False, 'insufficient_coverage', 0.0, 0.0) -0.09
+missing fraction, decision, true gain 0.002 (False, 'insufficient_coverage', 0.0, 0.0) -3.5999999999999994e-07
+missing fraction, decision, true gain 0.0009 (True, 'ok', 4.131e-07, 0.0) -7.29e-08
+missing fraction, decision, true gain 0.0001 (True, 'ok', 5.100000000000001e-09, 0.0) -9e-10
+scale, zero dof 1.0 (False, 'insufficient_dof', 0.0, 0.0)
+scale, zero dof 1e-12 (True, 'ok', 0.51, 0.0)
+nu, accepts /10000 default and matched 1 1669 521
+nu, accepts /10000 default and matched 4 768 500
+nu, accepts /10000 default and matched 16 492 492
+nu, accepts /10000 default and matched 48 447 517
+cur40_uncond {'mean_mse': 0.15260450711134277, 'mean_rank': 1.2654166666666666, 'useful': 1996, 'harmful': 404, 'max_restart_diff': 0.0}
+cur20_uncond {'mean_mse': 0.1544798063858434, 'mean_rank': 1.2654166666666666, 'useful': 2004, 'harmful': 396, 'max_restart_diff': 0.0}
+cur20_ver20_dir {'mean_mse': 0.15228520101566875, 'mean_rank': 1.2583333333333333, 'useful': 1664, 'harmful': 14, 'max_restart_diff': 0.0}
+dir_t4 {'mean_mse': 0.15177176735751952, 'mean_rank': 1.2545833333333334, 'useful': 1630, 'harmful': 7, 'max_restart_diff': 0.0}
+scalar_t64 {'mean_mse': 0.15200104345577226, 'mean_rank': 1.25625, 'useful': 1649, 'harmful': 7, 'max_restart_diff': 0.0}
+identical versions, updates, query scores across paired steps 2400
+  Q4 global             | hot=0.2652 | rare=0.2657
+  Q4 fixed_half         | hot=0.2500 | rare=0.2500

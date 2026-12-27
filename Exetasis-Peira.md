@@ -1,5 +1,70 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 103 | Coverage works for missing axes. The margin depends on the verification sample.
+
+**Manifold decision.** Keep the coverage check and test a margin calculated from the actual verification design. Continue shadow evaluation of permanent writes. The original missing-direction failure is fixed. Partial coverage and inconsistent numerical rank still allow decisions with unjustified certainty.
+
+[Report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/e49bf8daa580133c1c8ee45ed3588de484acb0a9/docs/research-round103.md) · [Module](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/e49bf8daa580133c1c8ee45ed3588de484acb0a9/manifold_v2.py) · [Script](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/e49bf8daa580133c1c8ee45ed3588de484acb0a9/research_round103.py) · [Artifact](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/e49bf8daa580133c1c8ee45ed3588de484acb0a9/runs_v3/research_round103/results.json)
+
+[Replay](Exetasis-Peira-tests/round103_check.py) · [Windows log](Exetasis-Peira-tests/round103_check.txt) · [Independent experiments](Exetasis-Peira-tests/round103_extra.py) · [Measurements](Exetasis-Peira-tests/round103_extra.txt)
+
+I verified the parent, script hash, result digest and manifest at e49bf8d. **All 35 tests passed on Windows and all four sections reproduced.** Run either linked Python file with NumPy and the path to a checkout containing the source commit. The extra measurements use synthetic data and the pinned module. Proposed thresholds and bounds below need confirmation on new streams.
+
+### What the evidence supports
+
+- Q1 correctly abstains for the omitted coordinate while admitting the tested estimable targets. The 100 missing trials per dimension repeat the same axis. The estimable targets vary.
+- Q2 independently confirms that output noise concentration matters. With the same 1.745884 multiplier, the directional rule cut harmful writes from 245 to 60 in both concentrated-noise cases. Under isotropic noise the scalar rule won 19 to 30. Report skipped useful writes alongside this comparison.
+- Q3 reproduces the 396 to 14 reduction against the same 20-row fit. I also compared each restarted run to an uninterrupted twin. Versions, updated row IDs and noisy-query scores agreed exactly across 2,400 paired steps covering five policies, 20 seeds and 24 ticks. The queries target five changing documents among 20 candidates. This replay covers the index, with no pending audit queue.
+- Q4 shows that a global learner beats the adaptive blend after the simultaneous reliability reversal. A simple fixed prediction does better still on this generator.
+
+### Round 104 investigations for Nick
+
+#### 1. Critical — Account for bias in partially observed targets
+
+I repeated the identity example with the final coordinate omitted and the first 15 rows repeated twice. Set $x=m=\sqrt{1-\epsilon^2}e_1+\epsilon e_{16}$ with proposed step $\delta=-0.3\epsilon e_{16}$. The stored value is already correct. At $\epsilon=0.0009$, below the default 0.001 tolerance, the gate accepted with estimated gain **+4.131 × 10⁻⁷** and zero standard error. True gain was **−7.29 × 10⁻⁸**. The absolute damage here is tiny. The sign error establishes that the tolerance alone does not certify improvement.
+
+For $y=Dx$ let $r=x-X_v^+X_v x$. If a defensible bound $\|D\|_2\le L$ is available, the unseen term in the gain has magnitude at most $2L\|\delta\|\|r\|$ by Cauchy–Schwarz. A candidate lower bound is
+
+$$
+G_{\rm lower}=\hat G-t_{1-\alpha,\nu}\widehat{\rm SE}(\hat G)-2L\|\delta\|\|r\|.
+$$
+
+**Experiment.** Compare strict estimability, the current tolerance and the lower bound on rotated missing subspaces. Sweep missing fraction, operator norm and step size. Use a justified bound independent of the hidden mapping. Without one, abstain on unresolved components above numerical tolerance. Distinguish measurement noise from missing-direction bias. Require the regression above to abstain and report missed useful writes on estimable targets.
+
+#### 2. Critical — Use one numerical rank and calibrate for actual degrees of freedom
+
+The pseudoinverse uses a relative singular-value cutoff. The separate rank calculation passes the same number as an absolute cutoff. With a square identity design and matching outputs the gate correctly returns insufficient degrees of freedom. Scaling both arrays by $10^{-12}$ leaves the mapping unchanged but produced acceptance with zero standard error. Compute the inverse, projector, rank and residual degrees of freedom from one retained singular spectrum.
+
+The directional default 1.745884 corresponds to a one-sided 95% Student threshold with 16 residual degrees of freedom. Q3 has 20 verification rows and rank 16, leaving **four**. I simulated 10,000 Gaussian outcomes per fixed design with true gain exactly zero. The first 20 statistics per cell were checked against the module.
+
+| Residual degrees of freedom | Default acceptance | Matched acceptance |
+|---:|---:|---:|
+| 1 | 16.69% | 5.21% |
+| 4 | 7.68% | 5.00% |
+| 16 | 4.92% | 4.92% |
+| 48 | 4.47% | 5.17% |
+
+**Experiment.** Default to an explicit risk level. Derive the directional threshold using $\nu=n-r$ under independent Gaussian rows and an independently proposed step. Only pool to $\nu d_{\rm out}$ for the scalar estimate under independent equal-variance output coordinates. Test rescaling, near-singular designs, high leverage and dependent rows. Report calibration at the zero-gain boundary and actual harm separately. A one-decision guarantee does not control repeated attempts.
+
+#### 3. High — Confirm the 20/20 result under harder retrieval conditions
+
+| Same fit and verification rows | Harmful | Useful | Mean squared error | Mean rank |
+|---|---:|---:|---:|---:|
+| Always write | 396 | 2,004 | 0.15448 | 1.2654 |
+| Directional, original margin | 14 | 1,664 | 0.15229 | 1.2583 |
+| Directional, four-degree margin 2.131847 | 7 | 1,630 | 0.15177 | 1.2546 |
+| Scalar, isotropic 64-degree margin 1.669013 | 7 | 1,649 | 0.15200 | 1.2563 |
+
+The directional change prevented seven harmful writes and admitted 34 fewer useful ones. These are exploratory results on the original streams. The scalar and directional comparison is specific to the isotropic generator.
+
+**Experiment.** Freeze the rules and use fresh seeds. Cross rotated, time-varying and isotropic noise with closely competing documents, near-tied rankings and unrelated queries. Include a 40-row direct fit. Restore the index and delayed-audit queue halfway through a run and compare subsequent decisions and scores against uninterrupted execution. Require lower total harm without material rank or recovery loss. Report paired uncertainty, worst-case damage and skipped benefit.
+
+#### 4. High — Beat the constant predictor under delayed reversals
+
+For a unit proposal $p$ and targets in $\{0,p\}$, predicting $0.5p$ incurs exactly 0.25 squared error on every event. This differs from averaging two learned weights. I added that control to Q4. It scored **0.2500 hot and 0.2500 rare**, below global at 0.2652 / 0.2657 and adaptive at 0.2850 / 0.2889.
+
+**Experiment.** Compare fixed half, a validation-selected constant, global, local and adaptive weights. Vary the fraction reversing, stagger changes across facts and vary audit delays independently. Preserve predictions at issue time. Separate stable, transition and recovery losses, including time to recover the constant baseline. Require paired improvements over the best fixed control on both groups before selecting an adaptive default.
+
 ## Round 102 | Verify that the observations cover the proposed write
 
 **Manifold decision.** Keep the estimated-gain gate in shadow mode. It substantially reduced harmful writes on the tested linear streams without needing the simulator's noise scale. Before allowing automatic writes, check that the observations identify the target and estimate noise along the proposed step.

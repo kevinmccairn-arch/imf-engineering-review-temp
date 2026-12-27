@@ -1,0 +1,15 @@
+103 verified parent, manifest, script and result
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.439s
+
+OK
+............................
+----------------------------------------------------------------------
+Ran 28 tests in 0.456s
+
+OK
+Q1_coverage_check matched
+Q2_directional_uncertainty matched
+Q3_fresh_equal_cost_index matched
+Q4_reliability_reversal_delay matched
