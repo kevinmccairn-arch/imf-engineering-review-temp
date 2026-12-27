@@ -1,0 +1,18 @@
+128M direct_fp32_mmap p50_ms [60.236 59.737 60.31 ] mean 60.094
+128M direct_fp32_mmap p95_ms [70.497 78.152 71.001] mean 73.217
+128M fused_avx2_int8_pread p50_ms [4.924 5.124 5.029] mean 5.026
+128M fused_avx2_int8_pread p95_ms [6.026 7.154 6.251] mean 6.477
+128M fused_avx512_int8_pread p50_ms [4.438 4.477 4.999] mean 4.638
+128M fused_avx512_int8_pread p95_ms [ 5.485  5.54  10.988] mean 7.338
+uncapped direct_fp32_mmap p50_ms [6.476 6.336 6.281] mean 6.364
+uncapped direct_fp32_mmap p95_ms [7.454 7.26  7.215] mean 7.31
+uncapped fused_avx2_int8_pread p50_ms [4.983 4.952 4.911] mean 4.949
+uncapped fused_avx2_int8_pread p95_ms [6.552 6.542 6.156] mean 6.416
+uncapped fused_avx512_int8_pread p50_ms [4.692 4.46  4.849] mean 4.667
+uncapped fused_avx512_int8_pread p95_ms [5.687 5.688 6.258] mean 5.878
+avx2 30 100/100 ordered top ten, max score error vs decoded 1.5943399012119386e-07
+avx2 384 100/100 ordered top ten, max score error vs decoded 3.482005103694341e-08
+avx2 386 100/100 ordered top ten, max score error vs decoded 3.689272418117007e-08
+avx512 30 100/100 ordered top ten, max score error vs decoded 2.0172304815435638e-07
+avx512 384 100/100 ordered top ten, max score error vs decoded 3.4105745450041525e-08
+avx512 386 100/100 ordered top ten, max score error vs decoded 3.0053050298350925e-08

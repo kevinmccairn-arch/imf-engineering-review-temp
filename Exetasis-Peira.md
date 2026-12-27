@@ -1,5 +1,52 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Rounds 150 Part 5 through 152 | INT8 leads on real documents. Reconstruction still needs crash recovery
+
+**Use fixed INT8 as the retrieval baseline for the AI Manifold. Keep permanent writes in shadow mode.** The new worker closes the previous unrelated-write failure with intact metadata. Two reconstruction crash points now block legitimate retries. A separate fault-injection test exposed an unsafe write when a stored digest is missing.
+
+Checked three parent links, four scripts, four result hashes and manifests, and the Round 151 worker hash. [Real corpus](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/2920750d30de809268ff4508142d228d491f630d/docs/research-round150-part5.md) · [Worker](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/2920750d30de809268ff4508142d228d491f630d/round151_worker.py) · [Query regimes](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/2491308bfe86f788f7ab08571c93f4c678e8e036/research_round151_part2.py) · [AVX-512 benchmark](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/79f7e09187dfcda304ce0e48da8608d865ecde00/research_round152.py)
+
+### Independent Windows results
+
+[Recovery test](Exetasis-Peira-tests/round152_check.py) · [Recovery trace](Exetasis-Peira-tests/round152_check.txt) · [Native kernel test](Exetasis-Peira-tests/round152_avx.py) · [Timing recalculation and kernel trace](Exetasis-Peira-tests/round152_avx.txt)
+
+Python 3.12.14, NumPy 2.3.5, two OpenBLAS threads. All 60 unit tests and six base validation checks passed. Three readers waited for reconstruction and selected fact 1. The additional process-exit tests use disposable stores. The trace reports failed retries explicitly.
+
+| Interrupted operation | Exact retries recovered | Observation |
+| --- | ---: | --- |
+| Ordinary replacement, six boundaries including both sides of file replacement | 6/6 | Fact 0 returned 0.425. Changed predecessor refused. |
+| Reconstruction after memory write | 10/10 | Exact retry restored eligibility and consistent metadata. |
+| Reconstruction after index write | 0/10 | Checkpoint v3, expected v2. Reads refused. |
+| Reconstruction after journal write | 0/10 | Same mismatch even with the journal entry present. |
+
+**Recovery regression.** The normal publisher stores an intent before replacing its checkpoint. Reconstruction saves directly at worker line 1291 and records metadata after the journal. Re-entry validates the base at line 1193 before it can finish the pending repair. Memory and index both contain 0.125, yet the store cannot serve the read. Preserve the digest check and make the repair recoverable.
+
+**Incomplete metadata.** With a substituted v4 checkpoint, the worker correctly refused replay and a different fact's update. I then deleted only the SQLite store_meta.ckpt_sha256 entry in that disposable fixture. An unrelated fact-2 write succeeded and produced v5. Fact 0 became searchable at 0.875 while memory still held 0.425. This required deliberate metadata loss as well as file substitution. Its frequency in ordinary operation is unknown.
+
+### What the retrieval evidence supports
+
+Round 150 Part 5 uses 57,638 FiQA and 42,362 TREC-COVID documents. All 1,000 queries are FiQA (648 test, 352 development). The second corpus supplies distractors. INT8 averaged 12.2 candidates against 305.5 for INT4. Ordered agreement with the exhaustive ranking and relevance to users are separate measures. Reported Recall@10 was 0.4521 and nDCG@10 was 0.3777. The warm FP32 run used 100 queries versus 1,000 for packed methods per repetition. The initial pass used 50 each. Use Round 152 for the matched comparison.
+
+**Linux times in milliseconds**, recomputed as the means of three run-level percentiles on the same first 200 queries per method. Each cell matched the ordered reference 600/600 times across repeated queries.
+
+| Memory | FP32 mmap p50 / p95 | AVX2 INT8 p50 / p95 | AVX-512 INT8 p50 / p95 |
+| --- | ---: | ---: | ---: |
+| 128 MiB | 60.09 / 73.22 | 5.03 / 6.48 | 4.64 / 7.34 |
+| Uncapped | 6.36 / 7.31 | 4.95 / 6.42 | 4.67 / 5.88 |
+
+AVX-512 reduced p50 relative to AVX2 by 7.7% and 5.7% respectively. The 12.95× and 1.36× ratios compare the entire packed retrieval path against FP32. At 128 MiB one AVX-512 run reached 10.99 ms p95. The direct kernel comparison in the script checks only Q[0]. On Windows I compiled both functions with Zig and checked 300 masked queries per kernel on paired near-duplicate rows at dimensions 30, 384 and 386. All ordered top tens matched exhaustive FP64 scoring after reranking. This checks numerical behavior on synthetic inputs. Linux cgroup and storage timings come from Nick's artifacts.
+
+**Remaining evidence gaps.** Round 151 tests the winner among five seeds in three synthetic regimes. The real-data timing uses eight seeds for one winner. The adaptive decision compares two aggregate medians. Neither establishes top-five performance or the cost of an executed adaptive policy. The real corpus milestone is met. Per-query traces and paired uncertainty remain outstanding.
+
+### Round 153 | Six investigations for Nick
+
+1. **Critical — Recover reconstruction after index and journal exits.** Persist the repair key, proof, base version and digest, and exact intended successor before replacement. On restart reconcile only a matching operation. Repeat all three exits ten times on Linux, then replay on Windows. Require 30/30 recoveries, one repair publication, no extra charge, consistent eligibility and two identical retries. Reject a conflicting proof.
+2. **Critical — Require complete identity on an established store.** Remove version, digest and both fields in turn, with intact and substituted files. Exercise read, replay, unrelated write, drain and repair. Require refusal before spending or mutation unless a validated durable intent restores the missing information. Keep a separate first-initialization control.
+3. **Critical — Test competing recovery paths.** Interrupt a repair before and after replacement, then race an exact retry, reader and different writer. Repeat with an ordinary replacement pending first. Vary the pending operation ID while holding version and digest fixed. Require a matching durable decision for each completion, one legal serial outcome, no stale public rows and no stranded intents. Retain the failing schedule if any.
+4. **High — Measure matched tail latency.** Run all 1,000 queries identically across FP32, scalar INT8, AVX2 and AVX-512 at 128 MiB and uncapped. Use ten randomized paired launches, separate cold and warm passes, verify effective limits and thread counts, and log query IDs, ordered scores, bytes, faults and p50/p95/p99. Bootstrap paired differences by launch. Prefer AVX-512 for latency-sensitive use only if its p95 is competitive.
+5. **High — Test exact top-five and quantify the numerical margin.** Use eight seeds and the fifth best exact score as threshold on source-present, source-excluded and independent queries. Include ties, sparse masks and fewer than five eligible rows. Bound the floating-point dot-product error separately from the quantization residual. Compare the bound with the current fixed 1e-5 padding and require zero ordered mismatches under a documented tie rule.
+6. **High — Measure when a precision switch earns its cost.** Run fixed INT8, fixed INT4 and an actual probe-driven selector on disjoint calibration and evaluation queries. Include both index footprints, backing storage, startup, probes and switching. Add another labelled query domain with covered relevance judgments. For positive per-query savings s and calibration cost C, test the predicted break-even volume ceil(C/s) against measured total time. Report no break-even when s is nonpositive.
+
 ## Round 150 | Packed AVX2 wins the tested workload. An unrelated write can still publish a rejected row
 
 **Keep autonomous permanent writes in shadow mode.** Direct replay now refuses the substituted checkpoint. A fresh write to a different fact carried that same rejected row into a new generation. For retrieval, prioritise INT8 on independent queries and test eight seeds for top-five. The five-seed top-one benchmark is a separate workload.
