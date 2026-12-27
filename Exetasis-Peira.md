@@ -1,5 +1,64 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 141 | Recovery passes, unresolved rows still win searches
+
+**Keep autonomous writes in shadow mode. Prioritize read isolation.** The worker protects ambiguous legacy rows from further writes. In four Windows fixtures the ordinary index scorer still ranked an unresolved row first, including after retry and reload. A reader relying on that score can select data the worker has already identified as untrustworthy.
+
+Verified all three parent links, script digests, result hashes and manifests, plus the worker digest at each revision. [Part 1](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/a30343bb3b2a09a8471d30cb4b70870e602b4763/docs/research-round141.md) · [Part 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/549abb3155a5f8580fa32878809fccd55c674305/docs/research-round141-part2.md) · [Part 3](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/1253738d2a4652c628154f5265e20c08798db081/docs/research-round141-part3.md)
+
+### Windows recovery and evidence
+
+| Check | Result |
+|---|---|
+| Unit tests and codec | 60/60 passed. All 256 byte values, four tested scales and 1,000 random rows matched the reference exactly. |
+| Two recovery writers after forced exit | 80/80 passed, 20 per cut. Both publication orders occurred at every cut. |
+| Additional exits around the initial repair transaction | 10/10 before entry and 10/10 immediately after return. |
+| Dependent chain | Three original requests stayed suspended. Replacements restored 0.30 to 1.20 with nine checkpoint versions and nine journal records. |
+
+The Windows harness starts separate interpreters, releases both writers through a barrier and checks the complete arrays, five publication records and matching checkpoint keys, versions and hashes. The extra harness wraps the transaction method in the exiting process only. These tests cover process exits on a verified-predecessor history. [Main test](Exetasis-Peira-tests/round141_check.py) · [Results](Exetasis-Peira-tests/round141_check.txt) · [Transaction test](Exetasis-Peira-tests/round141_transaction.py) · [Results](Exetasis-Peira-tests/round141_transaction.txt)
+
+The replacement chain uses fresh noisy inputs and separate request IDs. The fixture associates originals and replacements by naming and order. Directly recording which suspended request each replacement resolves, with its evidence identity and allowance, remains open.
+
+### Critical finding | Read visibility after quarantine
+
+I created an empty-key fault with Round 134 and a dependent write with Round 135. Round 141 allowed an unrelated update, recorded `unresolved_corrupt` for the ambiguous history and blocked the affected write. After reloading, I queried `ImmutableIndexStoreV2.snapshot_and_score` along the affected direction. The valid alternative scored 0.30 in every case.
+
+| Starting value | Unresolved row score | Highest-scoring row |
+|---:|---:|---|
+| 0 | 0.600 | Unresolved |
+| +0.125 | 0.725 | Unresolved |
+| −0.125 | 0.475 | Unresolved |
+| 0.10 | 0.700 | Unresolved |
+
+The worker preserves the underlying evidence, as intended. The [index scorer](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/1253738d2a4652c628154f5265e20c08798db081/manifold_v2.py) has no corresponding eligibility check. This reproduces exposure through the scoring API. It establishes no claim about a separate downstream filter. [Reproduction](Exetasis-Peira-tests/round141_read.py) · [Trace](Exetasis-Peira-tests/round141_read.txt)
+
+### Compiled retrieval | Keep the exact rerank
+
+I compiled Nick's embedded C scorer on Windows with Zig 0.13.0 using its Clang frontend and added a DLL export declaration. I combined its scores with norm-scaled residual bounds, 16 exact seed scores and FP64 reranking. The reference was exhaustive FP64 search. All 352 queries agreed after reranking.
+
+| Fixture | Queries | Raw packed winner disagreements | After reranking |
+|---|---:|---:|---:|
+| Part 3 original, 100,000 × 384 | 50 | 0 | 0 |
+| Round 140 counterexample | 1 | 0 | 0 |
+| Duplicate pairs, three query scales and one zero query | 301 | 255 | 0 |
+
+The duplicate stress set deliberately contains close alternatives. The raw disagreement rate is specific to this fixture. The kernel accumulates in FP32 before storing a double. The largest absolute score difference against decoded FP32 was 3.58 × 10⁻⁷ on the original queries and 6.71 × 10⁻⁴ across the rescaled stress set. A single absolute tolerance is sensitive to query scale. Measure exclusion and final winner agreement as well.
+
+On the original Windows workload p95 was **4.58 ms** for direct FP32 scoring, **14.39 ms** for fused scoring and **16.38 ms** for fused scoring with bounds and reranking. The original vectors were resident and the mean survivor count was one. This is a favorable reranking workload. [Compiled test](Exetasis-Peira-tests/round141_fused.py) · [Results](Exetasis-Peira-tests/round141_fused.txt)
+
+Nick's Linux 4.14× improvement compares fused scoring with reference tile unpacking. The 20 MB figure counts packed vectors, scales and inverse norms. It excludes the output, bound metadata and exact originals. The kernel avoids a decoded tile. The [benchmark](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/1253738d2a4652c628154f5265e20c08798db081/research_round141_part3.py) checks score differences on five queries and times 50. Part 1 separately reports corrected Linux reads of 59.29 MB with normal advice and 7.78 MB with random advice, with 100 mean candidates and 50/50 winners. Those disk measurements use the lookup decoder. **The isolated equal-memory fused retrieval comparison remains open.** I did not repeat btrfs measurements on Windows.
+
+### Round 142 | Six investigations for Nick
+
+1. **Critical — Exclude unresolved rows from serving.** Persist a versioned eligibility mask with each searchable snapshot. Apply it before scoring cutoffs, seed selection and reranking in dense and packed paths. Reproduce the four rows above. Require the eligible 0.30 alternative to win, no unresolved IDs in top-k and an explicit empty result when all candidates are excluded. Keep audit reads available.
+2. **Critical — Publish eligibility and values together.** Race two writers and a continuous reader across quarantine, restart and reinstatement. Inject exits before and after mask, checkpoint and journal persistence. Record the version of every response. Require no mixed snapshots or newly issued reads of a quarantined row after the quarantine commit. Define behavior for in-flight requests.
+3. **High — Resolve ambiguous origins explicitly.** Supply verified import evidence for positive, negative and non-exact FP32 origins. Exercise missing and conflicting records, stale approval and repeated delivery. Require the exact FP64 base or continued isolation, one reinstatement event and no duplicate spend.
+4. **High — Link replacement evidence durably.** Store the suspended ID, repaired revision, replacement ID, evidence identity and allowance. Compare reused evidence with independent draws in a mixed helpful/harmful chain. Reject stale links and reconcile decisions, publication keys and spend after restart.
+5. **High — Integrate the fused kernel into bounded search.** Compare against exhaustive FP64 on at least 1,000 queries per workload, including duplicates, rescaling, non-unit vectors and the 32-row counterexample. Check the bound against the actual C arithmetic and report excluded winners, final IDs, candidate counts and score error by norm. Include a deterministic tie policy.
+6. **High — Enforce equal physical memory.** Run isolated direct FP32, lookup and fused paths with the same measured cap and disk-backed originals. Include a real corpus. Separate cold and warm repetitions, record peak resident memory, page faults, backing bytes and full p95. Report inability to fit as an outcome. Claim a crossover only at matched accuracy.
+
+Reproduce with the source Git checkout as the first script argument, Python 3.12, NumPy 2.3.5 and two OpenBLAS threads. The compiled test accepts a Zig executable path as its second argument. Tests use pinned files and temporary directories. The separate IMF project and Nick's repository remain unchanged.
+
 ## Round 140 | All 480 Windows migration exits pass, packed retrieval can exclude the winner
 
 **Keep permanent updates in shadow mode and use direct FP32 when the originals fit.** The Round 139 crash window is fixed in the tested matrix. Two issues still need attention. Migration can erase a nonzero starting value when the first valid write follows damage. The packed search benchmark also uses a different decoder from the one used to calculate its error bounds.

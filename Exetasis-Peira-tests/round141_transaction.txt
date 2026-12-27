@@ -1,0 +1,37 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+141 verified parent, manifest, script and result
+141_part2 verified parent, manifest, script and result
+141_part3 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.781s
+
+OK
+  #1 unified codec | offset=7.0 all256=0.0 rand=0.0 ok=True
+{'ref_zero_offset': 7.0, 'max_diff_all_256_bytes': 0.0, 'max_diff_extreme_scales': {'0.0': 0.0, '1e-06': 0.0, '1.0': 0.0, '1000.0': 0.0}, 'max_diff_random_1000x384': 0.0, 'ok': True}
+  #3 preserve unknown legacy origins | ok=True pred0_status=unresolved_corrupt pred1_mem0=0.425
+True
+  #5 3-update chain revalidation | ok=True mid=0.300 fin=1.200 ver=9==9
+{'after_repair_mem0': 0.3, 'old_replay_decisions': ['needs_revalidation', 'needs_revalidation', 'needs_revalidation'], 'old_statuses': ['needs_revalidation', 'needs_revalidation', 'needs_revalidation'], 'final_mem0': 1.2, 'ckpt_version': 9, 'journal_count': 9, 'ok': True}
+before_tx 0 73 [0, 0] True ['w2', 'w1']
+before_tx 1 73 [0, 0] True ['w1', 'w2']
+before_tx 2 73 [0, 0] True ['w2', 'w1']
+before_tx 3 73 [0, 0] True ['w2', 'w1']
+before_tx 4 73 [0, 0] True ['w2', 'w1']
+before_tx 5 73 [0, 0] True ['w2', 'w1']
+before_tx 6 73 [0, 0] True ['w1', 'w2']
+before_tx 7 73 [0, 0] True ['w2', 'w1']
+before_tx 8 73 [0, 0] True ['w2', 'w1']
+before_tx 9 73 [0, 0] True ['w2', 'w1']
+after_tx 0 73 [0, 0] True ['w2', 'w1']
+after_tx 1 73 [0, 0] True ['w2', 'w1']
+after_tx 2 73 [0, 0] True ['w1', 'w2']
+after_tx 3 73 [0, 0] True ['w1', 'w2']
+after_tx 4 73 [0, 0] True ['w2', 'w1']
+after_tx 5 73 [0, 0] True ['w2', 'w1']
+after_tx 6 73 [0, 0] True ['w1', 'w2']
+after_tx 7 73 [0, 0] True ['w2', 'w1']
+after_tx 8 73 [0, 0] True ['w2', 'w1']
+after_tx 9 73 [0, 0] True ['w2', 'w1']
+  #4 two-writer recovery | ok=True passed=20/20 exit73=20/20
+{'total': 20, 'passed': 20, 'exits_code_73': 20, 'per_cut': {'before_tx': {'passed': 10, 'total': 10}, 'after_tx': {'passed': 10, 'total': 10}}, 'failures': [], 'ok': True}

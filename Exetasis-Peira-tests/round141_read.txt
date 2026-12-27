@@ -1,0 +1,32 @@
+origin 0.0 valid predecessors 0
+pass 1 status unresolved_corrupt mem0 0.6 scores [0.6000000238418579, 0.30000001192092896, 0.0, 0.0] top 0
+pass 2 status unresolved_corrupt mem0 0.6 scores [0.6000000238418579, 0.30000001192092896, 0.0, 0.0] top 0
+write blocked Fact 0 has unresolved_corrupt history; refusing write
+origin 0.0 valid predecessors 1
+pass 1 status invalid_quarantined_repaired mem0 0.3 scores [0.30000001192092896, 0.30000001192092896, 0.0, 0.0] top 0
+pass 2 status invalid_quarantined_repaired mem0 0.3 scores [0.30000001192092896, 0.30000001192092896, 0.0, 0.0] top 0
+child needs_revalidation
+origin 0.125 valid predecessors 0
+pass 1 status unresolved_corrupt mem0 0.725 scores [0.7250000238418579, 0.30000001192092896, 0.0, 0.0] top 0
+pass 2 status unresolved_corrupt mem0 0.725 scores [0.7250000238418579, 0.30000001192092896, 0.0, 0.0] top 0
+write blocked Fact 0 has unresolved_corrupt history; refusing write
+origin 0.125 valid predecessors 1
+pass 1 status invalid_quarantined_repaired mem0 0.425 scores [0.42500001192092896, 0.30000001192092896, 0.0, 0.0] top 0
+pass 2 status invalid_quarantined_repaired mem0 0.425 scores [0.42500001192092896, 0.30000001192092896, 0.0, 0.0] top 0
+child needs_revalidation
+origin -0.125 valid predecessors 0
+pass 1 status unresolved_corrupt mem0 0.475 scores [0.4749999940395355, 0.30000001192092896, 0.0, 0.0] top 0
+pass 2 status unresolved_corrupt mem0 0.475 scores [0.4749999940395355, 0.30000001192092896, 0.0, 0.0] top 0
+write blocked Fact 0 has unresolved_corrupt history; refusing write
+origin -0.125 valid predecessors 1
+pass 1 status invalid_quarantined_repaired mem0 0.175 scores [0.17499999701976776, 0.30000001192092896, 0.0, 0.0] top 1
+pass 2 status invalid_quarantined_repaired mem0 0.175 scores [0.17499999701976776, 0.30000001192092896, 0.0, 0.0] top 1
+child needs_revalidation
+origin 0.1 valid predecessors 0
+pass 1 status unresolved_corrupt mem0 0.7 scores [0.699999988079071, 0.30000001192092896, 0.0, 0.0] top 0
+pass 2 status unresolved_corrupt mem0 0.7 scores [0.699999988079071, 0.30000001192092896, 0.0, 0.0] top 0
+write blocked Fact 0 has unresolved_corrupt history; refusing write
+origin 0.1 valid predecessors 1
+pass 1 status invalid_quarantined_repaired mem0 0.4 scores [0.4000000059604645, 0.30000001192092896, 0.0, 0.0] top 0
+pass 2 status invalid_quarantined_repaired mem0 0.4 scores [0.4000000059604645, 0.30000001192092896, 0.0, 0.0] top 0
+child needs_revalidation

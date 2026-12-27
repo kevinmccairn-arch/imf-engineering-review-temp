@@ -1,0 +1,10 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+141 verified parent, manifest, script and result
+141_part2 verified parent, manifest, script and result
+141_part3 verified parent, manifest, script and result
+original 50 max score diff 3.5762786865234375e-07 mean candidates 1.0 rerank misses 0 raw misses 0
+ms p50/p95, fused scan, direct scan, fused + bounds + FP64 rerank [[12.888, 4.124, 14.804], [14.385, 4.582, 16.382]]
+counterexample 1 max score diff 1.0728836059570312e-06 mean candidates 1.0 rerank misses 0 raw misses 0
+ms p50/p95, fused scan, direct scan, fused + bounds + FP64 rerank [[0.048, 0.007, 0.133], [0.048, 0.007, 0.133]]
+duplicates 301 max score diff 0.00067138671875 mean candidates 132.89036544850498 rerank misses 0 raw misses 255
+ms p50/p95, fused scan, direct scan, fused + bounds + FP64 rerank [[1.293, 0.295, 1.498], [1.783, 0.455, 2.022]]
