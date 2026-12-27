@@ -1,0 +1,18 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+136 verified parent, manifest, script and result
+136_part2 verified parent, manifest, script and result
+136_part3 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 2.000s
+
+OK
+  #2 legacy repair | ok=True cases={'legacy_neg_fid': {'status': 'invalid_quarantined_repaired', 'repaired_row_val': 0.0, 'fact1_val': 0.3, 'ok': True}, 'legacy_empty_pid': {'status': 'invalid_quarantined_repaired', 'repaired_row_val': 0.0, 'fact1_val': 0.3, 'ok': True}}
+{'cases': {'legacy_neg_fid': {'status': 'invalid_quarantined_repaired', 'repaired_row_val': 0.0, 'fact1_val': 0.3, 'ok': True}, 'legacy_empty_pid': {'status': 'invalid_quarantined_repaired', 'repaired_row_val': 0.0, 'fact1_val': 0.3, 'ok': True}}, 'ok': True}
+  #3 dim & fp32 overflow before reserve | ok=True cases=['delta_width_mismatch', 'fp32_overflow_target']
+{'cases': {'delta_width_mismatch': {'raised': True, 'spent_before': 0.0, 'valid_spent': 0.025, 'ok': True}, 'fp32_overflow_target': {'raised': True, 'spent_before': 0.0, 'valid_spent': 0.025, 'ok': True}}, 'ok': True}
+  #1 same-fact after_stage_saved  | crashes=30/30 passed=30/30 (0.50 verified) ok=True
+  #1 same-fact after_mem_replace  | crashes=30/30 passed=30/30 (0.50 verified) ok=True
+  #1 same-fact after_idx_save     | crashes=30/30 passed=30/30 (0.50 verified) ok=True
+  #1 same-fact after_journal      | crashes=30/30 passed=30/30 (0.50 verified) ok=True
+{'cuts': {'after_stage_saved': {'actual_crashes': 30, 'passed': 30, 'ok': True}, 'after_mem_replace': {'actual_crashes': 30, 'passed': 30, 'ok': True}, 'after_idx_save': {'actual_crashes': 30, 'passed': 30, 'ok': True}, 'after_journal': {'actual_crashes': 30, 'passed': 30, 'ok': True}}, 'total_actual_crashes': 120, 'ok': True}

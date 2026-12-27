@@ -1,0 +1,48 @@
+negative
+IndexError Batch index out of bounds
+memory [0.0, 0.0, 0.0, 0.3] index [0.0, 0.0, 0.0, 0.0] states [('bad', 'pending_apply', 0.025)]
+'independent' {'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': False}
+memory [0.0, 0.3, 0.0, 0.0] index [0.0, 0.30000001192092896, 0.0, 0.0] states [('bad', 'invalid_quarantined_repaired', 0.025), ('independent', 'committed', 0.008333333333333333)]
+'affected' {'decision': 'accept', 'stages': 1, 'spent': 0.0375, 'replayed': False}
+memory [0.0, 0.3, 0.0, 0.3] index [0.0, 0.30000001192092896, 0.0, 0.30000001192092896] states [('bad', 'invalid_quarantined_repaired', 0.025), ('independent', 'committed', 0.008333333333333333), ('affected', 'committed', 0.004166666666666667)]
+empty
+ValueError idempotency_key must be non-empty
+memory [0.3, 0.0, 0.0, 0.0] index [0.0, 0.0, 0.0, 0.0] states [('', 'pending_apply', 0.025)]
+'independent' {'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': False}
+memory [0.0, 0.3, 0.0, 0.0] index [0.0, 0.30000001192092896, 0.0, 0.0] states [('', 'invalid_quarantined_repaired', 0.025), ('independent', 'committed', 0.008333333333333333)]
+'affected' {'decision': 'accept', 'stages': 1, 'spent': 0.0375, 'replayed': False}
+memory [0.3, 0.3, 0.0, 0.0] index [0.30000001192092896, 0.30000001192092896, 0.0, 0.0] states [('', 'invalid_quarantined_repaired', 0.025), ('independent', 'committed', 0.008333333333333333), ('affected', 'committed', 0.004166666666666667)]
+'A' {'decision': 'accept', 'stages': 3, 'spent': 0.025, 'replayed': False}
+ValueError Consumed prefix modified at A stage 2
+memory [0.3, 0.0, 0.0, 0.0] index [0.30000001192092896, 0.0, 0.0, 0.0] states [('A', 'committed', 0.025)]
+width mismatch ValueError Dimension mismatch: delta=1, mem=4, idx=4
+memory [0.0, 0.0, 0.0, 0.0] index [0.0, 0.0, 0.0, 0.0] states []
+'valid' {'decision': 'accept', 'stages': 1, 'spent': 0.025, 'replayed': False}
+direct idempotency_key must be non-empty stranded 0.3
+'other' {'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': False}
+direct after drain 0.0 expected 0.0
+memory [0.0, 0.3, 0.0, 0.0] index [0.0, 0.30000001192092896, 0.0, 0.0] states [('', 'invalid_quarantined_repaired', 0.025), ('other', 'committed', 0.008333333333333333)]
+'next' {'decision': 'accept', 'stages': 1, 'spent': 0.0375, 'replayed': False}
+direct final 0.3 expected 0.3
+via135 idempotency_key must be non-empty stranded 0.3
+'other' {'decision': 'accept', 'stages': 1, 'spent': 0.0375, 'replayed': False}
+via135 after drain 0.3 expected 0.0
+memory [0.3, 0.3, 0.3, 0.0] index [0.0, 0.30000001192092896, 0.30000001192092896, 0.0] states [('', 'invalid_quarantined', 0.025), ('middle', 'committed', 0.008333333333333333), ('other', 'committed', 0.004166666666666667)]
+'next' {'decision': 'accept', 'stages': 1, 'spent': 0.04, 'replayed': False}
+via135 final 0.6 expected 0.3
+small idempotency_key must be non-empty stranded 5e-07
+'other' {'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': False}
+small after drain 5e-07 expected 0.0
+memory [5e-07, 0.3, 0.0, 0.0] index [0.0, 0.30000001192092896, 0.0, 0.0] states [('', 'invalid_quarantined_repaired', 0.025), ('other', 'committed', 0.008333333333333333)]
+'next' {'decision': 'accept', 'stages': 1, 'spent': 0.0375, 'replayed': False}
+small final 0.3000005 expected 0.3
+'base' {'decision': 'accept', 'stages': 1, 'spent': 0.025, 'replayed': False}
+nonzero idempotency_key must be non-empty stranded 0.6
+'other' {'decision': 'accept', 'stages': 1, 'spent': 0.0375, 'replayed': False}
+nonzero after drain 0.30000001192092896 expected 0.3
+memory [0.30000001192092896, 0.3, 0.0, 0.0] index [0.30000001192092896, 0.30000001192092896, 0.0, 0.0] states [('base', 'committed', 0.025), ('', 'invalid_quarantined_repaired', 0.008333333333333333), ('other', 'committed', 0.004166666666666667)]
+'next' {'decision': 'accept', 'stages': 1, 'spent': 0.04, 'replayed': False}
+nonzero final 0.600000011920929 expected 0.6
+large 0 {'decision': 'accept', 'stages': 1, 'spent': 0.025, 'replayed': False}
+large 1 Target overflows finite FP32 range
+memory [2e+38, 0.0, 0.0, 0.0] index [1.9999999360571385e+38, 0.0, 0.0, 0.0] states [('large', 'committed', 0.025)]

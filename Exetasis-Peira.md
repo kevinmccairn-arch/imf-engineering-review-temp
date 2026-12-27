@@ -1,5 +1,61 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 136 | Windows recovery passes, upgrades through Round 135 can still double a write
+
+**Keep permanent AI Manifold writes in shadow mode.** The new worker fixes the lost increment from Round 135. The first priority is upgrading stores that Round 135 already quarantined. A valid +0.30 write can still leave both memory and index at 0.60 on that path.
+
+Checked the parent chain from `789ae9f`, all three supplied script and result digests, all three manifests and the worker digest. Sources are [Part 1](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/7ca442ddaa7757fb1b096ab26b8ffa91fdb73f24/docs/research-round136.md), [Part 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/ba01f1390ffbdc245af7f2dd6ff81e67a08759c0/docs/research-round136-part2.md) and [Part 3](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/c7c521d70bfb246c370450c914f295b4396238db/docs/research-round136-part3.md). Windows used Python 3.12.14, NumPy 2.3.5 and two OpenBLAS threads. **60/60 unit tests passed.**
+
+### Windows integrity review
+
+| Test | Observed outcome | Decision |
+|---|---|---|
+| #1 Supplied same-fact successor | 120/120 across four exit points | Passed |
+| #1 Independent same-fact successor and unrelated waiter | 120/120, both arrival orders observed at every cut | Passed for observed schedules |
+| #2 Real Round 134 failures upgraded directly to 136 | Negative index and empty key both recovered from a zero base | Passed |
+| #2 Round 134 → 135 → 136 | Previously quarantined 0.30 survived, next +0.30 produced 0.60 | Critical |
+| #3 Invalid fresh width and FP32 overflow | Zero allowance spent, next valid write received 0.025 | Passed |
+| #3 Replay of a large valid commit | First request accepted, identical retry raised overflow | Open |
+
+[Verification script](Exetasis-Peira-tests/round136_check.py) · [Results](Exetasis-Peira-tests/round136_check.txt) · [Two-waiter test](Exetasis-Peira-tests/round136_waiters.py) · [Results](Exetasis-Peira-tests/round136_waiters.txt) · [Legacy and replay tests](Exetasis-Peira-tests/round136_legacy.py) · [Results](Exetasis-Peira-tests/round136_legacy.txt)
+
+**Recovery.** Both waiters encountered the Windows lock before the first process exited. At the stage-save cut, the same-fact successor went first 10 times and the independent writer went first 20 times. All 30 ended with 0.50 on fact 0 and 0.30 on fact 1. The inherited v134 driver label in the trace identifies the harness. It loads the unmodified Round 136 worker. These are process exits, with no power-loss test.
+
+**Upgrade.** The worker scans pending intents. Round 135 has already moved damaged entries to `invalid_quarantined`, so they escape the repair. A second issue affects direct upgrades. With a stranded increment of 0.0000005, the absolute tolerance of 0.000001 left the increment in place while recording a successful repair. With a committed FP64 base of 0.30, copying back the FP32 checkpoint restored 0.30000001192092896. That last difference is small but matters to exact base comparisons.
+
+**Replay.** A delta of 2 × 10³⁸ from zero fits FP32. On retry, the worker checks the live value plus the delta before looking up the committed request. The hypothetical 4 × 10³⁸ overflows. The persisted value stayed finite and the ledger retained one charge. This is a boundary case in retry handling.
+
+### Evidence safety and retrieval
+
+**#4 — Statistical result supported within the tested workload.** Nick's 10,000 sessions yielded 93 neutral and one harmful write, 1,382 deferrals and a one-sided 95% upper bound of 1.11% for a session with a non-improving write. The script varies arrival order and retries in one process. Independent writes occur between proposals. The final numeric comparison checks row 0 against the index. Forced exits, between-look contention and independent reconstruction of all rows and keys remain open at scale.
+
+On Windows I replayed the first 100 sessions with independent expected arrays and key sets. All 108 publications reconciled. Three neutral writes, zero harmful writes and 19 deferrals gave a 7.27% upper bound. The smaller sample fails the 5% statistical criterion, explaining `ok=False`. It shares the original seed and is a consistency check. [Sample](Exetasis-Peira-tests/round136_sample.py) · [Trace](Exetasis-Peira-tests/round136_sample.txt)
+
+**#5 — Direct FP32 remains the resident baseline.** Windows median batch times for direct versus predecoded INT4 plus rerank were 3.94 vs 4.72 ms (1), 15.33 vs 19.47 ms (10) and 26.31 vs 44.98 ms (50). The decoded copy occupies 153.6 MB alongside the 153.6 MB originals and 19.4 MB packed data with scales. The equal-RAM packed execution experiment remains open.
+
+The independent Windows test counted how many decoded scores strictly exceed the score of the FP32 winner. Each row uses 1,000 queries and 100,000 vectors in 384 dimensions. The two stress rows use 100 siblings per center and query noise 0.02. Counts give optimistic inclusion under ties.
+
+| Synthetic workload | Winner rank ≤ 1 | ≤ 16 | ≤ 64 | Worst rank |
+|---|---:|---:|---:|---:|
+| Original seed 136500 | 726 | 1,000 | 1,000 | 12 |
+| Sibling noise 0.010 | 323 | 929 | 1,000 | 61 |
+| Sibling noise 0.003 | 101 | 587 | 955 | 98 |
+
+At least **413/1,000** winners cannot be recovered by reranking 16 candidates in the tightest case. This is a controlled stress result. Real-corpus prevalence remains unknown. [Rank experiment](Exetasis-Peira-tests/round136_rank.py) · [Trace](Exetasis-Peira-tests/round136_rank.txt)
+
+**#6 — Fewer calls can cost more bytes.** Nick decoded the retrieved bytes and checked winners on Linux btrfs. At σ = 0.04 and k = 512, calls fell 26.4% while backing bytes rose 130.4%. At σ = 0.08 the same k increased p95 from 1.65 to 2.02 ms despite 19.9% fewer calls. These measurements cover reranking after candidate selection. The experiment covered k = 128 and 512 on synthetic data. The k = 1,000 physical trial, real corpus and repeated cold runs remain open. I did not repeat btrfs measurements on Windows.
+
+### Round 137 | Six investigations for Nick
+
+1. **Critical — Migrate prior quarantine records.** Build fixtures through 134 → 135 → 136 using both invalid IDs, including a later valid write on the affected row. Scan old quarantined and pending states. Reconstruct from verified committed history where possible. Isolate ambiguous rows and allow unrelated writes to continue. Crash before and after the repair status change, then retry twice. Require one valid increment, stable keys and no new charge.
+2. **Critical — Restore the exact committed base.** Prefer validated FP64 targets with matching journal and checkpoint identity. Exercise 0, 0.30, negative and large bases with stranded changes on both sides of 10⁻⁶. Include a partially verified successor. Require exact FP64 history, its FP32 projection and identical successor decisions after restart. Where the base cannot be established, report an unresolved row.
+3. **Critical — Separate retry validation from fresh target arithmetic.** Resolve existing request identity and consumed evidence before checking a hypothetical new addition. Use the saved base for a retry. Test both signs of 2 × 10³⁸, immediate replay, replay after later revisions, changed evidence and actual fresh overflow. Require identical prior decisions, no extra publication and no extra spend.
+4. **High — Combine interruption and evidence tests.** Preselect crash positions independently of outcomes in 10,000 randomized sessions. Interleave another writer between looks and restart from disk. Compare every row, key, version, journal payload and charge with an independent serial history. Report conditional counts by arrival and crash pattern, preserve the harmful example and require zero reconciliation errors plus an overall one-sided 95% upper bound ≤5%.
+5. **High — Test adaptive shortlist width under a memory cap.** Include the sibling workloads above and real near-duplicates. Compare fixed 16/64/128, adaptive widening and an exact fallback against direct FP32. For normalized queries, use the bound |q·(x−x̂)| ≤ ‖x−x̂‖₂ to retain any candidate whose upper score could beat the best exact result. Account for rounding, ties, bounds, scratch and original-vector reads. Report misses, peak resident bytes and paired p95 under equal limits.
+6. **High — Measure when clustering helps storage.** Add k = 1,000 and a real corpus. Cross random and learned layouts with default and reduced readahead where supported. Repeat at least 10 paired cold runs in randomized order. Report candidate selection, decode, rerank, total p95, physical bytes, faults and exact winners. Require a paired latency improvement with unchanged winners before adopting the layout.
+
+Run each linked script with the source Git checkout as its first argument and `OPENBLAS_NUM_THREADS=2`. The scripts use pinned files in temporary directories. The independent waiter harness requires Windows.
+
 ## Round 135 | Windows recovery can silently lose an accepted update
 
 **Keep permanent AI Manifold writes in shadow mode.** The Windows worker can record both revisions and leave memory and index agreeing on the wrong value. Check each against an independent reconstruction of the accepted updates before enabling autonomous writes.

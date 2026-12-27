@@ -1,0 +1,9 @@
+original packed+scales, decoded, original bytes 19400000 153600000 153600000
+FP32 winner rank under decoded scores, max 12 within k [(1, 726), (4, 971), (16, 1000), (32, 1000), (64, 1000), (100, 1000)]
+1 ms p50/p95 direct, predecoded+rerank [[3.941, 4.342], [4.716, 5.336]]
+10 ms p50/p95 direct, predecoded+rerank [[15.331, 17.592], [19.47, 22.32]]
+50 ms p50/p95 direct, predecoded+rerank [[26.308, 28.326], [44.981, 48.537]]
+100 siblings sigma 0.01 packed+scales, decoded, original bytes 19400000 153600000 153600000
+FP32 winner rank under decoded scores, max 61 within k [(1, 323), (4, 640), (16, 929), (32, 988), (64, 1000), (100, 1000)]
+100 siblings sigma 0.003 packed+scales, decoded, original bytes 19400000 153600000 153600000
+FP32 winner rank under decoded scores, max 98 within k [(1, 101), (4, 277), (16, 587), (32, 797), (64, 955), (100, 1000)]

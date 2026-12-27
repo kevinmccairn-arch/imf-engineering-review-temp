@@ -1,0 +1,2 @@
+  #4 100 randomized | ok=False recs=108 imp=100 be=3 harm=0 non_imp=3/100 u95=0.0727 st_err=0 sql_err=0
+{'sessions': 100, 'total_records': 108, 'strict_improvements': 100, 'breakeven': 3, 'strict_harm': 0, 'defers': 19, 'non_imp_sessions': 3, 'non_imp_u95': 0.07271034328690396, 'state_mismatches': 0, 'sql_mismatches': 0, 'ok': False}
