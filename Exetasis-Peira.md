@@ -1,5 +1,56 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 122 | Recovery fixes pass. Deferred work still needs a stable starting point
+
+**AI Manifold decision.** Keep permanent writes in shadow mode. The worker now rejects a second session, rejects a superseded deferred revision and replays the original publication version. The next integrity question is what happens when a deferred revision remains current but its underlying memory changes. For search, measure when pruning saves time before choosing it automatically.
+
+Verified both parents, script digests, manifests and supplied result hashes for [Part 1](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/fcddedbdc9d5684e16b7d8ec702a6eb234b0bd02/docs/research-round122.md) and [Part 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/b2ef00d0f706943c8c3a83ad85a384c12a125226/docs/research-round122-part2.md). [Windows replay](Exetasis-Peira-tests/round122_check.py) · [Results](Exetasis-Peira-tests/round122_check.txt). All 55 unit tests passed with two OpenBLAS threads. The fixes reviewed here live in the experiment worker.
+
+### Integrity and risk
+
+| Items | Independent evidence | What remains |
+|---|---|---|
+| 1–3 | Owner B rejected, A recovered to 0.30 in both copies. Stale v1 left only v2 in the journal. Replaying v1 after v2 returned version 1. | Verify owner persistence through backup and restore, and longer replay histories. |
+| 4 | The standalone JSON cache reproduced 325 unique evaluations for sample 345 at caps 1, 32 and 64. | The worker still starts the interval verifier again. The separate cache test reloads JSON within one process. |
+| 5 | Ten mixed rounds of 16 Windows workers passed, zero process errors. | The check permits any nonempty monotone hot-row history. Require final revision 8, compare all stored rows, inject exits and collect tail waits over 30 rounds per OS. |
+| 6 | Actual verifier gave 26/1,000 null sessions, one-sided 95% Wilson upper bound 3.56%, one deferral. | This covers a fixed design and ten steps. Drift, repeated deferrals, changing targets and power remain unmeasured. |
+| 9 | Interrupted and uninterrupted three-write streams matched on the reported fields at version 3. | Add read-only control, retrieval, delayed feedback, and comparison of complete memory, index, decisions and allowances. |
+
+**Changed-base reproducer.** [Fresh-process test](Exetasis-Peira-tests/round122_continuation.py) · [Trace](Exetasis-Peira-tests/round122_continuation.txt) · [Worker](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/b2ef00d0f706943c8c3a83ad85a384c12a125226/research_round122.py#L181-L260). Defer v2 against zero memory, commit v1, then retry v2. The persisted v2 target changes from 0.30 to 0.51 under the original 0.025 allowance. The final copies agree. This demonstrates a changed statistical test under the same reservation. It does not establish an actual error-rate excess. On unchanged memory three separate cap-one calls all deferred, then a larger cap accepted in two evaluations.
+
+### Item 7 | Measured online search
+
+The reported 2D grid reproduced. The approximate contour $r^2(1+s^2)=1$ locates a change in skippable fraction for this generator. To test actual search, I visited tiles in descending bound order and stopped when the next bound fell below the best score seen so far. Exhaustive scoring supplied the reference only.
+
+[Online pilot](Exetasis-Peira-tests/round122_online.py) · [Output](Exetasis-Peira-tests/round122_online.txt). Twenty fresh seeds per cell, known clusters, 64 tiles of 64 documents, 384D FP64, 64 queries per batch. All 3,840 winners matched. Median times include query bounds and ordering, exclude index construction and alternate method order.
+
+| Document noise r | Query noise s | Mean skipped | Online ms | Exhaustive ms |
+|---:|---:|---:|---:|---:|
+| 0.50 | 0.50 | 98.44% | 1.058 | 2.489 |
+| 0.786 | 0.786 | 58.71% | 7.074 | 2.256 |
+| 0.90 | 1.50 | 0% | 13.977 | 1.916 |
+
+The tightest clusters gave a local 2.35× speedup. Near the theoretical contour, exhaustive search was 3.14× faster. These timings depend on hardware, batching and Python loop overhead. A deployment rule needs a measured cost model.
+
+### Item 8 | INT4 accuracy and memory accounting
+
+[Same-seed diagnostic](Exetasis-Peira-tests/round122_retrieval.py) · [Winner IDs and ranks](Exetasis-Peira-tests/round122_retrieval.txt). Using the exact 100k generator and 16 queries, streamed INT4 agreed with exhaustive FP32 on **11/16** winners. The other FP32 winners ranked 2, 7, 2, 2 and 3. All appeared in the INT4 top eight on this small sample. This motivates reranking and gives no general recall guarantee.
+
+The [benchmark](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/b2ef00d0f706943c8c3a83ad85a384c12a125226/research_round122_part2.py#L149-L189) starts tracing after packing. The 19.4 MB packed arrays remain live alongside 20.76 MB traced additional allocations. Their sum is about **40.16 MB**, 73.9% below a 153.6 MB FP32 matrix alone. This is a partial accounting estimate. Full process peak and an equally instrumented FP32 baseline remain outstanding. SciFact and NFCorpus relevance were not tested here.
+
+### Round 123 | Recommended investigations for Nick
+
+| # | Priority | Experiment and acceptance criterion |
+|---|---|---|
+| 1 | Critical | Persist base revision and tested target with each reservation. Reproduce defer-v2 → commit-v1 → retry-v2. Invalidate the old test on base change and require an explicit new decision identity and risk accounting before publication. Keep the original record immutable. |
+| 2 | Critical | Put the interval cache and pending queue into the actual worker transaction. Restart a fresh process per chunk. Require the two-evaluation fixture to finish in two cap-one calls, and sample 345 to use exactly 325 unique evaluations with its original allowance and fixture parameters. |
+| 3 | Critical | Repeat the null audit over 10k independent sessions per condition, crossing unchanged restarts, changed bases, correlation drift and fresh evidence. Record any false publication per session, one-sided bounds, power, deferrals and spent alpha. |
+| 4 | High | Combine owner restore, competing writers, 100 later publications and exits at each persistence boundary. Require final hot revision 8 for the eight-revision fixture, original replay versions, no orphan entries and parity with a serial history. |
+| 5 | High | Compare FP32, streamed INT4 and streamed top-4/8/16/32 with FP32 reranking on 1,000+ held-out queries. Measure agreement, p95 time, backing reads and whole-process peak in isolated runs. Count any retained FP32 copy. |
+| 6 | High | Fit a routing policy on validation queries using initial tile bounds and the first tile's best score. Include probe cost. On held-out learned clusters and unrelated queries require identical winners and lower paired latency than the best fixed method before adoption. |
+| 7 | High | Estimate the 50% pruning contour separately from the equal-time contour with paired intervals. Sweep tile size, dimension, batch size and cluster imbalance. Report where the current approximation fails. |
+| 8 | High | Replay read-only, uninterrupted and interrupted streams with retrieval and delayed corrections. Measure harmful writes, sparse forecast loss, relevance, recovery time and complete state parity. Keep external SciFact and NFCorpus results pending until labelled data is available. |
+
 ## Round 121 | Windows contention passed. Shared-store recovery remains open
 
 **AI Manifold decision.** Keep autonomous publication in shadow mode. A single session now recovers the original interrupted write correctly. Until ownership is enforced, avoid sharing memory and checkpoints across sessions. No IMF changes.

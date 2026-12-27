@@ -1,0 +1,3 @@
+r,s 0.5 0.5 agree 1280/1280 mean skipped 0.98438 median batch ms online/full [1.058 2.489]
+r,s 0.786 0.786 agree 1280/1280 mean skipped 0.58708 median batch ms online/full [7.074 2.256]
+r,s 0.9 1.5 agree 1280/1280 mean skipped 0.0 median batch ms online/full [13.977  1.916]

@@ -1,0 +1,31 @@
+122 verified parent, manifest, script and result
+122_part2 verified parent, manifest, script and result
+.......................................................
+----------------------------------------------------------------------
+Ran 55 tests in 1.462s
+
+OK
+run_1_2_3_4_integrity
+  #1 cross_session | B_rej=True mem=0.30 idx=0.30 vids=[1]
+  #2 stale_defer | v1=defer v2=accept late_v1=stale_rejected vids=[2]
+  #3 replay_ver | v1=1 v2=2 retry_v1=1
+  #4 persisted cap= 1 | chunks=325 new=325 uniq=325 dec=accept
+  #4 persisted cap=32 | chunks= 11 new=325 uniq=325 dec=accept
+  #4 persisted cap=64 | chunks=  6 new=325 uniq=325 dec=accept
+{'cross_session_owner_guard': {'session_B_rejected': True, 'memory_0_0': 0.3, 'index_0_0': 0.30000001192092896, 'journal_vids': [1], 'ok': True}, 'stale_defer_guard': {'first_v1': 'defer', 'v2': 'accept', 'late_v1': 'stale_rejected', 'journal_vids': [2], 'ok': True}, 'replay_original_version': {'v1_initial_ver': 1, 'v2_ver': 2, 'v1_retry_ver': 1, 'ok': True}, 'persisted_interval_resume': {'cap_1': {'decision': 'accept', 'chunks': 325, 'sum_new': 325, 'unique_evals': 325, 'ok': True}, 'cap_32': {'decision': 'accept', 'chunks': 11, 'sum_new': 325, 'unique_evals': 325, 'ok': True}, 'cap_64': {'decision': 'accept', 'chunks': 6, 'sum_new': 325, 'unique_evals': 325, 'ok': True}}}
+run_7_2d_crossover_grid
+  #7 r=0.500 | s=0.00:0.984 s=0.50:0.984 s=0.79:0.984 s=1.00:0.984 s=1.50:0.860
+  #7 r=0.700 | s=0.00:0.984 s=0.50:0.984 s=0.79:0.952 s=1.00:0.645 s=1.50:0.024
+  #7 r=0.786 | s=0.00:0.984 s=0.50:0.974 s=0.79:0.594 s=1.00:0.147 s=1.50:0.001
+  #7 r=0.900 | s=0.00:0.964 s=0.50:0.533 s=0.79:0.046 s=1.00:0.002 s=1.50:0.000
+  #7 r=1.100 | s=0.00:0.053 s=0.50:0.001 s=0.79:0.000 s=1.00:0.000 s=1.50:0.000
+run_5_mixed_contention
+  #5 mixed-16 x10 rounds | ok=10/10 total_errs=0
+run_6_actual_probe_null_risk
+  #6 actual-probe 1k null sessions | false=26/1000 (0.0260) upper95=0.0356 defers=1
+run_8_streamed_int4_memory
+  #8 streamed INT4 100k | packed=19.4MB peak_traced=20.8MB (vs 153.6MB FP32) ms=237.5
+{'N': 100000, 'd': 384, 'chunk_rows': 4096, 'packed_int4_bytes': 19400000, 'streamed_peak_traced_bytes': 20761672, 'streamed_batch_ms': 237.52870003227144, 'full_fp32_bytes_equiv': 153600000}
+run_9_shadow_stream_parity
+  #9 shadow parity=True | ver=3 log=[(1, 0, 1), (2, 0, 2), (3, 1, 1)]
+{'uninterrupted': {'ver': 3, 'f0': 0.5099999904632568, 'f1': 0.30000001192092896, 'mem0': 0.51, 'log': [(1, 0, 1), (2, 0, 2), (3, 1, 1)]}, 'interrupted': {'ver': 3, 'f0': 0.5099999904632568, 'f1': 0.30000001192092896, 'mem0': 0.51, 'log': [(1, 0, 1), (2, 0, 2), (3, 1, 1)]}, 'exact_parity': True}
