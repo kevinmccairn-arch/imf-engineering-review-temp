@@ -1,0 +1,12 @@
+intact original [[0.0, 1.0]]
+{'update_id': 'd:v1', 'decision': 'reject', 'unique_evals': 2, 'published': False}
+index 0.0
+empty original [[0.0, 1.0]]
+{'update_id': 'd:v1', 'decision': 'defer', 'unique_evals': 0, 'published': False}
+index 0.0
+partial original [[0.0, 1.0]]
+{'update_id': 'd:v1', 'decision': 'accept', 'version': 1, 'published': True, 'replayed': False, 'unique_evals': 2}
+index 0.3
+wrong original [[0.0, 1.0]]
+{'update_id': 'd:v1', 'decision': 'accept', 'version': 1, 'published': True, 'replayed': False, 'unique_evals': 1}
+index 0.3

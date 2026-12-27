@@ -1,5 +1,67 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 125 | Rank-change retry fixed. A shortened queue still changes the decision
+
+**AI Manifold decision.** Keep autonomous publication in shadow mode. Close the original rank-change bug. Keep recovery of incomplete verification state open. The new result below is from deliberately injected damage in a temporary database. I saw no evidence that ordinary operation generated that damage.
+
+Verified both parent links, script digests, manifests and supplied result hashes for [Part 1](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/57e65295ac59e0b2041498fc780243ca741df73e/docs/research-round125.md) and [Part 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/ee4d1f001346907d52a3ae85b52fa2b8f1a2c8ab/docs/research-round125-part2.md). [Windows replay](Exetasis-Peira-tests/round125_check.py) · [Output](Exetasis-Peira-tests/round125_check.txt). All 57 tests and six previous fault cases passed with two OpenBLAS threads. The original retry deferred twice, both controls rejected twice and all three indexes stayed at version zero.
+
+### Critical test for Nick
+
+[Fault injection](Exetasis-Peira-tests/round125_queue.py) · [Trace](Exetasis-Peira-tests/round125_queue.txt) · [Resume code](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/ee4d1f001346907d52a3ae85b52fa2b8f1a2c8ab/manifold_v2.py#L948-L972)
+
+One evidence batch contains 128 copies with first output 0.8. Eight singleton batches have zero output. All inputs equal one. The proposed first output moves from 0 to 0.30. At correlation zero the fitted first output is $128(0.8)/136\approx0.753$. At correlation one each batch counts equally and the estimate is $0.8/9\approx0.089$, below the midpoint 0.15. Checking the entire interval matters.
+
+After one evaluation I changed only the pending interval list in a temporary copy of the saved state. Each case used the same request and evidence.
+
+| Pending range on retry | Worker decision | Published value |
+|---|---|---:|
+| Original [0, 1] | Reject | 0 |
+| Empty | Defer | 0 |
+| Shortened [0, 1/64] | Accept | 0.30 |
+| Point [0, 0] | Accept | 0.30 |
+
+**Temporary pilot.** [Code](Exetasis-Peira-tests/round125_queue_pilot.py) · [Results](Exetasis-Peira-tests/round125_queue_pilot.txt). Keep the empty-queue guard. For nonempty resumes, restart traversal at the original bounds and reuse cached endpoint evaluations. Both damaged cases now reject, the empty case defers and a uniformly positive control accepts. This pilot trusts cached endpoint values and can repeat tree traversal. It does not address altered cached values, mismatched policies or the runtime cost of long continuations.
+
+### Where the seven requested investigations stand
+
+| Item | Assessment |
+|---|---|
+| 1 · Rank-change retry | Original failure resolved. Add a direct unsplittable-midpoint fixture. |
+| 2 · Incomplete state | Empty list handled. Nonempty truncation remains open as shown above. |
+| 3 · Transaction boundaries | Six earlier cases passed. The suite does not force exits on both sides of every decision/cache commit with competing writers. |
+| 4 · Statistical risk | Zero false acceptances across five selected singular-value ratios. These deterministic cases cannot estimate a 10,000-session false-publication rate. |
+| 5 · Retrieval | Reproduced 199/200 at depth 8 and 200/200 at 16, 32 and adaptive. Cold reads and whole-process peak remain unmeasured. |
+| 6 · Search timing | Alternating method order and paired bootstrap improve the comparison. The benchmark still compares fixed methods on known, balanced clusters. The online path returns a visit count, so verify winner IDs in this sweep too. |
+| 7 · Lifecycle | All index rows, memory rows, journal records and version 102 matched after the tested interruption. Live readers, delayed corrections, retrieved winners, ledger, decisions and saved interval states remain outside that comparison. |
+
+### Retrieval and timing checks
+
+[Extended retrieval](Exetasis-Peira-tests/round125_retrieval.py) · [Output](Exetasis-Peira-tests/round125_retrieval.txt). Three 1,000-query batches with 100k synthetic vectors each. Seed 125700 reproduces the seven earlier misses. Seeds 126700 and 126701 are fresh. The exhaustive reference ran in batches of 50.
+
+| Reranking | FP32 matches | Mean FP32 candidates |
+|---|---:|---:|
+| Fixed 8 | 2,980/3,000 | 8 |
+| Fixed 16 | 2,999/3,000 | 16 |
+| Fixed 32 | 3,000/3,000 | 32 |
+| Adaptive 8 or 32 | 3,000/3,000 | 29.824 |
+
+Adaptive expanded 2,728/3,000 queries. It saved 6.8% of rerank candidates versus fixed 32. All policies still construct the same top-32 shortlist. The adaptive rerank took 9–11 ms after scans of 916–1,103 ms. Keep fixed 32 as the high-agreement control and 16 as the lower-cost comparison. These are empirical winner matches, with no exactness guarantee.
+
+At noise 0.735 the [submitted paired interval](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/ee4d1f001346907d52a3ae85b52fa2b8f1a2c8ab/runs_v3/research_round125_part2/results.json) for online minus exhaustive time was [−0.239, +0.017] ms. It includes zero. The local mean was +0.13 ms versus Nick's −0.12 ms. At 0.740 both machines favored exhaustive search. Treat the switch point as a range that depends on the machine.
+
+### Round 126 | Recommended investigations
+
+| # | Priority | Experiment and acceptance criterion |
+|---|---|---|
+| 1 | Critical | Reconstruct unresolved coverage from the original interval or validate a complete partition of certified and outstanding intervals. Test shortened queues, missing siblings, point intervals, out-of-range entries and stale endpoint data. Require agreement with clean verification or safe deferral. |
+| 2 | Critical | Bind resumable state to the request, base revision, allowance, bounds, numerical tolerances and verifier version. Compare full recomputation, the pilot and normal resume on sample 345 at caps 1/32/64. Count new endpoint evaluations, repeated traversal, bytes and p95 time. |
+| 3 | Critical | Force exits immediately before and after decision/cache commits and publication steps with a competing writer. Restart twice. Require serial parity of complete state, one reservation per unchanged request and no inconsistent reads. |
+| 4 | Critical | Run 10k independent worker sessions per condition under the null and useful alternatives. Vary rank, drift, changed bases and retry caps. Report any harmful publication per session, one-sided bounds, power and reasons for deferral. |
+| 5 | High | Compare fixed 16/32 with adaptive 16→32 on held-out seeds. Retain the seed 126701 miss as a regression. Measure scan plus cold fetch, process peak, p95 and agreement. Require a measured end-to-end benefit before preferring adaptive selection. |
+| 6 | High | Return winner IDs from both methods. Compare a validation-fitted selector with fixed methods on imbalanced learned clusters and mixed batches. Include probe costs and ties. Bootstrap the crossover per seed and report p95 latency. |
+| 7 | High | Extend the 102-write stream with concurrent snapshot readers, delayed corrections and retrieval. Compare every visible generation with a legal serial history and compare full ledger, decision and cache contents after two restarts. |
+
 ## Round 124 | An unresolved interval can disappear on retry
 
 **AI Manifold decision.** Keep permanent autonomous publication in shadow mode. All six Round 123 regression scenarios passed. A separate numerical failure still allows a harmful write after a retry. Fix that before increasing the write budget.

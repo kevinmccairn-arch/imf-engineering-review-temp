@@ -1,0 +1,32 @@
+125 verified parent, manifest, script and result
+125_part2 verified parent, manifest, script and result
+.........................................................
+----------------------------------------------------------------------
+Ran 57 tests in 1.117s
+
+OK
+run_1_2_3_fault_matrix
+  #1-#3 before_memory      -> ok=True
+  #1-#3 after_memory       -> ok=True
+  #1-#3 foreign            -> ok=True
+  #1-#3 cache_gap          -> ok=True
+  #1-#3 missing_direction  -> ok=True
+  #1-#3 covered_control    -> ok=True
+{'before_memory': {'ok': True}, 'after_memory': {'ok': True}, 'foreign': {'ok': True}, 'cache_gap': {'ok': True}, 'missing_direction': {'ok': True}, 'covered_control': {'ok': True}}
+run_1_rank_change_worker
+  #1 c=16 eps=2e-10 | decs=['defer', 'defer'] ver=0 iv_cleared=True ok=True
+  #1 c= 1 eps=2e-10 | decs=['reject', 'reject'] ver=0 iv_cleared=True ok=True
+  #1 c=16 eps=1e-08 | decs=['reject', 'reject'] ver=0 iv_cleared=True ok=True
+{'c16_eps2e-10': {'decisions': ['defer', 'defer'], 'version': 0, 'value': 0.0, 'iv_cleared': True, 'ok': True}, 'c1_eps2e-10': {'decisions': ['reject', 'reject'], 'version': 0, 'value': 0.0, 'iv_cleared': True, 'ok': True}, 'c16_eps1e-08': {'decisions': ['reject', 'reject'], 'version': 0, 'value': 0.0, 'iv_cleared': True, 'ok': True}}
+run_2_empty_queue_guard
+  #2 empty_queue_guard | dec=defer st=None ok=True
+run_4_near_cutoff_sweep
+  #4 near_cutoff_sweep | false_accepts=0/5
+run_5_adaptive_100k_rerank
+  #5 100k (200q) | @8=199 @16=200 @32=200 | adapt=200 (exp=185/200, 1.46ms)
+{'N': 100000, 'd': 384, 'n_queries': 200, 'scan_ms': 462.84140000352636, 'fixed': {'top8': {'agree': 199, 'rerank_ms': 1.0913999867625535}, 'top16': {'agree': 200, 'rerank_ms': 1.8207000102847815}, 'top32': {'agree': 200, 'rerank_ms': 2.542499976698309}}, 'adaptive_8_or_32': {'agree': 200, 'expanded_to_32': 185, 'rerank_ms': 1.4618000132031739}}
+run_6_fine_crossover_bootstrap
+  #6 crossover 0.700..0.790 | 0.735=+0.13ms 0.740=+0.69ms 0.745=+1.13ms
+run_7_full_row_parity_lifecycle
+  #7 full row parity | Y=True M=True J=True V=True (ver=102)
+{'index_all_rows_equal': True, 'memory_all_rows_equal': True, 'journal_all_records_equal': True, 'version_equal': True, 'version': 102}
