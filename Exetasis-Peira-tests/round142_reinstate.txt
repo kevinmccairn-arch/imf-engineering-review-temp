@@ -1,0 +1,15 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+142 verified parent, manifest, script and result
+142_part2 verified parent, manifest, script and result
+142_part3 verified parent, manifest, script and result
+quarantined eligible False memory 0.725 index 0.725 version 2 top [{'fact_id': 1, 'score': 0.30000001192092896}]
+wrong session [{'fact_id': 0, 'score': 0.7250000238418579}]
+missing db [{'fact_id': 0, 'score': 0.7250000238418579}]
+exit 73 before memory change eligible True memory 0.725 index 0.725 version 2 top [{'fact_id': 0, 'score': 0.7250000238418579}]
+recovered eligible True memory 0.125 index 0.125 version 3 top [{'fact_id': 1, 'score': 0.30000001192092896}]
+same proof different value ValueError
+after conflict eligible True memory 0.875 index 0.125 version 3 top [{'fact_id': 1, 'score': 0.30000001192092896}]
+replacement eligible True memory 0.425 index 0.425 version 4 top [{'fact_id': 0, 'score': 0.42500001192092896}]
+after old retry eligible True memory 0.125 index 0.425 version 4 top [{'fact_id': 0, 'score': 0.42500001192092896}]
+overlap read [{'fact_id': 0, 'score': 0.7250000238418579}]
+after overlap eligible True memory 0.125 index 0.125 version 3 top [{'fact_id': 1, 'score': 0.30000001192092896}]

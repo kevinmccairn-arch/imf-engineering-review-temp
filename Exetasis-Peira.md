@@ -1,5 +1,62 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 142 | Quarantine works on the tested write path, reinstatement can expose stale data
+
+**Keep permanent updates in shadow mode.** The new reader correctly excludes all four unresolved rows from Round 141 when given the matching session and stage database. Reinstatement can expose an old checkpoint after the eligibility change commits. Make the searchable values and their eligibility visible as one version before relying on this path for the AI Manifold.
+
+Verified the three parent links, worker digest at all three revisions, script digests, result hashes and manifests. [Part 1](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/2fa98fb2de4c75135a42cbeadf77f649521775f4/docs/research-round142.md) · [Part 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/198aa8ff11b9fb2469ce44e33f6a3c5286f06334/docs/research-round142-part2.md) · [Part 3](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/f90f14c3b97b8b00e0fcdeaaa1632424ca3bd6e5/docs/research-round142-part3.md)
+
+### Windows verification
+
+**60/60 unit tests passed** on Python 3.12.14, NumPy 2.3.5 and two OpenBLAS threads. The four original queries returned eligible fact 1 at 0.30. In 20/20 child-process exits immediately after quarantine, the new API excluded fact 0 from top four before retry. The supplied reconstruction and replacement example restored 0.125, rejected the harmful proposal and accepted the helpful one, reaching 0.425 with four journal records. [Replay](Exetasis-Peira-tests/round142_check.py) · [Trace](Exetasis-Peira-tests/round142_check.txt)
+
+### Critical findings | The read and repair paths can disagree
+
+In a temporary legacy store, fact 0 held 0.725 pending restoration to 0.125. Fact 1 scored 0.30. The same query should select fact 1 both before and after reinstatement.
+
+| Independent test | Observed result |
+|---|---|
+| Correct session and metadata while quarantined | Fact 1 won at 0.30 |
+| Unknown session or missing stage database | Fact 0 won at 0.725 in both cases |
+| Forced exit 73 after eligibility commit, before the first memory read | A new read returned fact 0 at 0.725 |
+| Reader loaded the old checkpoint, then reconstruction completed before eligibility lookup | Fact 0 won at 0.725 even though neither valid state permits that result |
+| Same proof identifier with conflicting value 0.875 | The call raised ValueError after memory changed to 0.875. The index remained at 0.125 |
+| Old reconstruction retried after an accepted replacement | Memory rolled back to 0.125 while the version-4 index stayed at 0.425 |
+
+[Reproduction](Exetasis-Peira-tests/round142_reinstate.py) · [Trace](Exetasis-Peira-tests/round142_reinstate.txt)
+
+The [reader](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/f90f14c3b97b8b00e0fcdeaaa1632424ca3bd6e5/round142_worker.py) loads the checkpoint and then looks up blocked rows separately. It creates an empty eligibility table if missing. The [Part 2 experimental helper](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/f90f14c3b97b8b00e0fcdeaaa1632424ca3bd6e5/research_round142_part2.py) enables the row before memory and checkpoint replacement. It accepts a caller-supplied digest and value. The demonstration hashes a fixed label. Independent verification of external origin evidence remains open. Replacement links are recorded separately after the decision using replaceable rows. The ledger, decision and link need a shared recovery protocol.
+
+### Retrieval | Exclude rows before deriving the cutoff
+
+The Windows build of the supplied C kernel matched exhaustive FP64 winners for **1,051/1,051** queries. These comprise the original 50, the Round 140 counterexample and 1,000 duplicate, rescaled and zero queries. On the original workload the mean was 4,579.48 candidates. Windows p95 was 4.75 ms for FP32 scoring, 17.17 ms for the fused scan and 30.35 ms for the full fused path with resident originals. [Compiled replay](Exetasis-Peira-tests/round142_fused.py) · [Trace](Exetasis-Peira-tests/round142_fused.txt)
+
+The fused benchmark has no eligibility input. For eligible IDs $E$, exact seeds $S$ must come from $E$. With conservative score intervals $[L_i,U_i]$, use
+
+$$
+B_E=\max\left(\max_{i\in E} L_i,\max_{j\in S} q^T x_j\right),\qquad
+C=\{i\in E:U_i\ge B_E\}.
+$$
+
+Use a conservative lower bound for each finite-precision seed score. Return an empty result when no row is eligible. This expression covers top-1. For top-k, use the kth largest lower bound across distinct eligible IDs after tightening the seeds. Keep all eligible rows when fewer than k exist.
+
+A 17-row control has 16 blocked perfect matches and one eligible orthogonal row. Filtering only at the end sets a cutoff near 1 and loses the sole valid answer. Filtering before seeds and lower bounds retains row 16. This is an integration test case for the packed implementation. [Control](Exetasis-Peira-tests/round142_mask.py) · [Trace](Exetasis-Peira-tests/round142_mask.txt)
+
+### Physical memory | The equal-limit experiment remains open
+
+Nick's [Linux artifact](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/f90f14c3b97b8b00e0fcdeaaa1632424ca3bd6e5/runs_v3/research_round142_part3/results.json) reports 25/25 winners for each method and advice mode. Under random-access advice, fused reads were 4.10 MB versus 153.60 MB for FP32, **97.3% fewer backing bytes**, with p95 of 25.38 versus 6.98 ms. The packed index and metadata were loaded before the read counter started. This measures query-phase I/O on a clustered synthetic workload. The four identical 1,397.84 MB peak readings do not distinguish method footprints. Separate processes ran without an enforced common cap. The Windows experiment did not reproduce Linux btrfs I/O.
+
+### Round 143 | Six investigations for Nick
+
+1. **Critical — Publish a single searchable version.** Bind checkpoint, eligibility mask, store and session identity to one durable generation. Pin that generation for the entire read. Race a continuous reader against quarantine and reinstatement. Force exits before and after every persistence boundary. In the 0.725 fixture only fact 1 at 0.30 may win, including after restart.
+2. **Critical — Reject missing or mismatched read metadata.** Open metadata read-only. Test wrong session, absent database, empty table, swapped checkpoint and stale mask. Require an explicit unavailable result without creating files or exposing unverified rows. Distinguish an authenticated all-eligible snapshot from missing metadata.
+3. **Critical — Make reconstruction safe to retry.** Verify origin evidence and bind it to the row, exact value, expected revision and store before mutation. Reject conflicting proof reuse without changing any state. Retry after a later valid write and preserve 0.425 in both stores. Crash through the full lifecycle and reconcile every repair key, journal record and charge.
+4. **High — Apply eligibility throughout packed top-k search.** Run the 17-row fixture, all-blocked rows, fewer than k eligible rows, identical vectors and rescaled queries. Test k = 1, 4 and 16. Require exact agreement with exhaustive eligible FP64 results, deterministic ID ordering and zero excluded eligible winners.
+5. **High — Couple provenance to replacement decisions.** Record original and replacement IDs, evidence including batch identities, repaired revision, allowance and outcome in the durable decision path. Interrupt immediately after acceptance and rejection. Require one immutable link per decision, no overwrite on conflict and no duplicate spend. Include a three-update dependent chain with independent and reused evidence.
+6. **High — Enforce the same physical memory limit.** Use an isolated launcher and measured per-run cap covering file-backed pages. Test limits below and above the full index size, include a real corpus and at least 1,000 queries per workload. Separate index loading from warm and cold queries. Report peak memory, faults, reads, paired p95, correctness and explicit failures to fit.
+
+Run each linked test with the Exetasis-Peira checkout as the first argument and `OPENBLAS_NUM_THREADS=2`. The Windows compiled replay takes a Zig executable as the optional second argument. It uses Zig 0.13.0 and adds a DLL export to a temporary C source copy. Nick's repository and the separate IMF project remain unchanged.
+
 ## Round 141 | Recovery passes, unresolved rows still win searches
 
 **Keep autonomous writes in shadow mode. Prioritize read isolation.** The worker protects ambiguous legacy rows from further writes. In four Windows fixtures the ordinary index scorer still ranked an unresolved row first, including after retry and reload. A reader relying on that score can select data the worker has already identified as untrustworthy.

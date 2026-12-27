@@ -1,0 +1,18 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+142 verified parent, manifest, script and result
+142_part2 verified parent, manifest, script and result
+142_part3 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.522s
+
+OK
+  #1 origin=+0.000 | raw_top=f0 -> eligible_top1=f1 (0.300) ok=True
+  #1 origin=+0.125 | raw_top=f0 -> eligible_top1=f1 (0.300) ok=True
+  #1 origin=-0.125 | raw_top=f0 -> eligible_top1=f1 (0.300) ok=True
+  #1 origin=+0.100 | raw_top=f0 -> eligible_top1=f1 (0.300) ok=True
+{'cases': {'origin_0.0': {'raw_top_fact_id': 0, 'eligible_top1': {'fact_id': 1, 'score': 0.30000001192092896}, 'fact0_eligibility': {'eligible': False, 'status': 'unresolved_corrupt', 'reason': 'unknown_or_corrupt_origin'}, 'ok': True}, 'origin_0.125': {'raw_top_fact_id': 0, 'eligible_top1': {'fact_id': 1, 'score': 0.30000001192092896}, 'fact0_eligibility': {'eligible': False, 'status': 'unresolved_corrupt', 'reason': 'unknown_or_corrupt_origin'}, 'ok': True}, 'origin_-0.125': {'raw_top_fact_id': 0, 'eligible_top1': {'fact_id': 1, 'score': 0.30000001192092896}, 'fact0_eligibility': {'eligible': False, 'status': 'unresolved_corrupt', 'reason': 'unknown_or_corrupt_origin'}, 'ok': True}, 'origin_0.1': {'raw_top_fact_id': 0, 'eligible_top1': {'fact_id': 1, 'score': 0.30000001192092896}, 'fact0_eligibility': {'eligible': False, 'status': 'unresolved_corrupt', 'reason': 'unknown_or_corrupt_origin'}, 'ok': True}}, 'ok': True}
+  #3/#4 recon + provenance | ok=True recon_mem0=0.125 harm=reject help=accept fin=0.425 ver=4==4
+{'elig_before': {'eligible': False, 'status': 'unresolved_corrupt', 'reason': 'unknown_or_corrupt_origin'}, 'elig_after': {'eligible': True, 'status': 'reconstructed', 'reason': '00c043a82e1ba22acb0aee65fb778ddb1c7123c0704a0538eb6b637d6bdc7b2a'}, 'reconstructed_mem0': 0.125, 'top1_after_recon': {'fact_id': 0, 'score': 0.125}, 'r_harm': {'decision': 'reject', 'evidence_hash': 'f17a2c110ec3d218df1cdb10096628795ecaaaf3ad6be1619cbf022756166187'}, 'r_help': {'decision': 'accept', 'evidence_hash': '917660471948ddff23998f8cd0b1ef1532206de8571cec4cffb1ad6e682517d0'}, 'replacement_links': [('r_harm', 'succ', 'reject'), ('r_help', 'succ', 'accept')], 'final_mem0': 0.425, 'ckpt_version': 4, 'journal_count': 4, 'ok': True}
+  #2 atomic eligibility exits | ok=True passed=20/20 exit73=20/20
+{'reps': 20, 'passed': 20, 'exits_code_73': 20, 'ok': True}

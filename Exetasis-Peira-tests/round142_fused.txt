@@ -1,0 +1,10 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+142 verified parent, manifest, script and result
+142_part2 verified parent, manifest, script and result
+142_part3 verified parent, manifest, script and result
+  #5 integrated fused+bounds | agree=50/50 cands=4579.5 | dir=4.75ms scan=17.17ms full=30.35ms
+{'n_queries': 50, 'agree': '50/50', 'mean_cands': 4579.48, 'direct_fp32_p95_ms': 4.752185009419918, 'fused_scan_only_p95_ms': 17.17330998799298, 'fused_plus_bounds_rerank_p95_ms': 30.354569962946698, 'ok': True}
+  #5 integrated fused+bounds | agree=1/1 cands=1.0 | dir=0.01ms scan=0.04ms full=0.15ms
+{'n_queries': 1, 'agree': '1/1', 'mean_cands': 1.0, 'direct_fp32_p95_ms': 0.012499978765845299, 'fused_scan_only_p95_ms': 0.039700011257082224, 'fused_plus_bounds_rerank_p95_ms': 0.14950003242120147, 'ok': True}
+  #5 integrated fused+bounds | agree=1000/1000 cands=109.9 | dir=0.46ms scan=2.12ms full=2.38ms
+{'n_queries': 1000, 'agree': '1000/1000', 'mean_cands': 109.9, 'direct_fp32_p95_ms': 0.46332003257703036, 'fused_scan_only_p95_ms': 2.120420019491575, 'fused_plus_bounds_rerank_p95_ms': 2.3785550059983502, 'ok': True}

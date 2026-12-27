@@ -1,0 +1,7 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+142 verified parent, manifest, script and result
+142_part2 verified parent, manifest, script and result
+142_part3 verified parent, manifest, script and result
+late threshold 0.9999769 eligible rows retained []
+early threshold -2.2888707e-05 eligible rows retained [16]
+empty abstain
