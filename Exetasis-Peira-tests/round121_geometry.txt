@@ -1,0 +1,4 @@
+r 0.6 skip mean (center,matched,rq=1.5,independent) [0.98438 0.98438 0.32695 0.     ]
+r 0.8 skip mean (center,matched,rq=1.5,independent) [9.8433e-01 4.6101e-01 7.0000e-05 0.0000e+00]
+r 1.0 skip mean (center,matched,rq=1.5,independent) [0.53035 0.      0.      0.     ]
+matched limiting crossover 0.7861513777574233

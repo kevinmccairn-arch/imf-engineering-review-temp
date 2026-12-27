@@ -1,0 +1,32 @@
+121 verified parent, manifest, script and result
+121_part2 verified parent, manifest, script and result
+.......................................................
+----------------------------------------------------------------------
+Ran 55 tests in 1.135s
+
+OK
+run_1_2_4_recovery_and_defer
+  #1 recover_first | mem=0.51 idx=0.51 vids=[1, 2] res=2 ok=True
+  #1 writer_first  | mem=0.51 idx=0.51 vids=[1, 2] res=2 ok=True
+  #4 defer_resume | first=defer -> resumed=accept res=1 ver=1 ok=True
+{'recover_first': {'memory_0_0': 0.51, 'index_0_0': 0.5099999904632568, 'journal_vids': [1, 2], 'reservations': 2, 'ok': True}, 'writer_first': {'memory_0_0': 0.51, 'index_0_0': 0.5099999904632568, 'journal_vids': [1, 2], 'reservations': 2, 'ok': True}, 'defer_resume': {'first': 'defer', 'resumed': 'accept', 'reservations': 1, 'version': 1, 'ok': True}}
+run_6_geometry_transition
+  #6 d= 64 | cap_skip: r=0.4=0.984 r=0.6=0.974 r=0.8=0.502 r=1.0=0.044 r=1.2=0.001
+  #6 d=128 | cap_skip: r=0.4=0.984 r=0.6=0.984 r=0.8=0.502 r=1.0=0.008 r=1.2=0.000
+  #6 d=384 | cap_skip: r=0.4=0.984 r=0.6=0.984 r=0.8=0.465 r=1.0=0.000 r=1.2=0.000
+  #6 d=768 | cap_skip: r=0.4=0.984 r=0.6=0.984 r=0.8=0.429 r=1.0=0.000 r=1.2=0.000
+run_3_backoff_contention
+  #3 round=0 | errs=0 ver=32 jnl=32 wall=3791.5ms p99=2824.2ms
+  #3 round=1 | errs=0 ver=32 jnl=32 wall=3684.7ms p99=2601.1ms
+  #3 round=2 | errs=0 ver=32 jnl=32 wall=3870.2ms p99=3114.1ms
+{'n_rounds': 3, 'n_workers': 32, 'rounds': [{'round': 0, 'errors': 0, 'version': 32, 'journal_records': 32, 'wall_ms': 3791.4597999770194, 'p95_ms': 2704.8303550021956, 'p99_ms': 2824.1724610124948, 'ok': True}, {'round': 1, 'errors': 0, 'version': 32, 'journal_records': 32, 'wall_ms': 3684.7186000086367, 'p95_ms': 2513.4039500000654, 'p99_ms': 2601.0821399919223, 'ok': True}, {'round': 2, 'errors': 0, 'version': 32, 'journal_records': 32, 'wall_ms': 3870.1667999848723, 'p95_ms': 2865.507045009872, 'p99_ms': 3114.1431420261506, 'ok': True}], 'all_ok': True}
+run_5_cumulative_null_risk
+  #5 10k null sessions | false=446/10000 (0.0446) upper95=0.0481 <=0.05:True
+run_7_100k_retrieval
+  #7 N=100000 | fp32=153.6MB int4=19.4MB | blas=19.5ms dir=144.8ms checks=3308.6 agree=20/20
+{'N': 100000, 'd': 384, 'n_queries': 20, 'fp32_bytes': 153600000, 'int4_bytes': 19400000, 'dir_side_bytes_fp32': 800000, 'fp32_blas_ms': 19.472400017548352, 'dir_batch_ms': 144.80780001031235, 'mean_checks': 3308.55, 'agree': 20}
+run_9_sparse_forecasting
+  #9 sparse reset rate=0.10 | hot_slow hedge=0.1835 decay=0.1531 | rare_fast neut=0.2500 decay=0.3684
+run_10_lifecycle_shadow
+  #10 lifecycle | f0=0.51 f1=0.30 jnl=3 stale=stale_rejected ok=True
+{'f0_index': 0.5099999904632568, 'f1_index': 0.30000001192092896, 'journal_records': 3, 'stale_decision': 'stale_rejected', 'defer_transition': ['defer', 'accept'], 'ok': True}

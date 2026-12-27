@@ -1,5 +1,62 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 121 | Windows contention passed. Shared-store recovery remains open
+
+**AI Manifold decision.** Keep autonomous publication in shadow mode. A single session now recovers the original interrupted write correctly. Until ownership is enforced, avoid sharing memory and checkpoints across sessions. No IMF changes.
+
+Verified the parent chain, script digests, manifests and supplied SHA-256 values for [Part 1](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/642b74a4b93648a9fc69262c420a96f8d4754d18/docs/research-round121.md) and [Part 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/37c6e9e9ec273f559dc6b899b23301cb4e9396e4/docs/research-round121-part2.md). [Independent Windows replay](Exetasis-Peira-tests/round121_check.py) used the final module with two OpenBLAS threads for both scripts. [Output](Exetasis-Peira-tests/round121_check.txt) shows 55/55 unit tests and three successful 32-worker rounds, zero errors, p99 2.60–3.11 s. This resolves the local 24/32 reproducer. The requested 30 rounds per platform remain outstanding.
+
+### Recovery and publication tests
+
+[Fresh-process harness](Exetasis-Peira-tests/round121_interleaving.py) · [Observed traces](Exetasis-Peira-tests/round121_interleaving.txt) · [Worker implementation](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/37c6e9e9ec273f559dc6b899b23301cb4e9396e4/research_round121.py#L67-L265)
+
+| Schedule | Outcome |
+|---|---|
+| A crashes after v1 memory replacement, A submits v2 | Correct. Memory and index both 0.51, journal revisions [1, 2]. |
+| A crashes at the same point, B submits v2, A reconciles twice | Memory 0.51, index 0.30, journal revisions [2, 1]. Pending decisions and publication watermarks are session-scoped. Each session used its own required ledger with shared memory, checkpoint, decision DB and journal DB. |
+| Defer v1, commit v2, resume v1 | Worker says v1 published and adds a second journal row for index version 1. The stale check occurs after the continuation branch. |
+| Commit v1 and v2, retry v1 | Retry reports version 2 although the journal records v1 at version 1. The duplicate branch reads the current store version. |
+| Defer at cap 1, restart with cap 1,000 on unchanged memory | Accepts with one reservation. The worker recomputes verification. It does not persist pending intervals or evaluated endpoints, and it recomputes the target from current memory. |
+
+### A mathematical explanation for the pruning transition
+
+Let $r=\sigma\sqrt d$ be document noise and $s$ the analogous query noise. Assume independent isotropic perturbations, unit centers, known clusters and a query drawn around a corpus center. In high dimension with fixed tile counts, a matching query-document dot product approaches $1/\sqrt{(1+r^2)(1+s^2)}$. For an unrelated tile, the query is nearly orthogonal to the center. Approximating the tile axis by the true center gives a cap upper bound near $r/\sqrt{1+r^2}$. The two cross at
+
+$$r^2(1+s^2)=1.$$
+
+With matched noise $s=r$, this predicts $r_*=\sqrt{(\sqrt5-1)/2}\approx0.78615$. This explains why 0.8 is interesting in Nick's generator. Empirical axes, extreme scores, finite dimension and cluster size can shift the observed crossover. This approximation is unsuitable as a hard search cutoff.
+
+[Independent query sweep](Exetasis-Peira-tests/round121_geometry.py) · [Results](Exetasis-Peira-tests/round121_geometry.txt). Ten fresh seeds, 384D, 64 known tiles of 64 documents, 64 queries per condition per seed. All tile bounds covered their exact maxima in the pilot.
+
+| Document noise r | Center query | Matched noise | Query noise 1.5 | Independent query |
+|---|---:|---:|---:|---:|
+| 0.6 | 98.44% | 98.44% | 32.70% | 0% |
+| 0.8 | 98.43% | 46.10% | 0.007% | 0% |
+| 1.0 | 53.04% | 0% | 0% | 0% |
+
+These fractions use the exhaustive winner as a diagnostic threshold. Query quality strongly changes skippability even with the same index. Online latency remains unmeasured here.
+
+### Remaining evidence against the original criteria
+
+- **#1–4 and #10.** The original ordering, Windows and simple continuation cases passed. The three-write lifecycle reproduced, but still lacks the mixed retrieval and delayed-feedback controls. The table above gives the remaining integrity failures.
+- **#5.** Reproduced 446/10,000 and the 4.81% upper bound. The [simulation](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/37c6e9e9ec273f559dc6b899b23301cb4e9396e4/research_round121_part2.py#L116-L142) draws independent Student-t statistics directly. It checks threshold spending under that null. It cannot establish the worker's error rate with adaptive retries, drift or correlated evidence.
+- **#6–8.** The reported matched-noise curve reproduced. At 100k, directional scoring matched 20/20 winners, checking 3,308.55 rows on average. Local batch time was 144.8 ms vs 19.5 ms exhaustive. Packed codes plus metadata occupy 20.2 MB, 86.85% smaller than 153.6 MB. The script also holds original and decoded FP32 matrices of 153.6 MB each. Report peak working memory separately. SciFact and NFCorpus remain blocked offline.
+- **#9.** Decay beat Hedge on frequent slow resets (0.1531 vs 0.1835), and neutral beat decay on rare fast changes (0.2500 vs 0.3684). Retain both controls.
+
+### Round 122 | Recommended investigations
+
+| # | Priority | Experiment and acceptance criterion |
+|---|---|---|
+| 1 | Critical | Bind every store to one owner and reject a second session before mutation, or make recovery and revision order store-wide. Test both crash orders with two ledgers. Require consistent memory, index and journal after two restarts. |
+| 2 | Critical | Persist the base revision on deferral. Reject superseded revisions before verification. Where the base changed but the revision remains fresh, invalidate the old test and account explicitly for the new target. Require zero phantom journal entries. |
+| 3 | Critical | Return the original committed response on replay. Retry v1 after 100 later writes and across restarts. Require unchanged version, allowance, decision record and journal. |
+| 4 | Critical | Persist interval endpoints and work queue atomically. Repeat caps 1, 32 and 64 across process exits, including sample 345. Require 325 unique evaluations for that fixture and no repeated work or spending on unchanged evidence. |
+| 5 | High | Run 30 contention rounds per OS with mixed shared and disjoint facts. Inject process exits at each durable boundary. Require serial equivalence and count all timeouts and retries alongside p99. |
+| 6 | High | Compare direct Student-t controls with 10k sessions using actual probes and verification under drift, correlation mismatch and repeated deferrals. Report family-wise error bounds, power and abstention by condition. |
+| 7 | High | Test the predicted curve on a two-dimensional r,s grid over 20 seeds, varying tile sizes and learned versus known centers. Estimate the 50% crossing with intervals. Include unrelated queries and measure tiles actually visited. |
+| 8 | High | Benchmark streamed packed decoding against FP32 and the current predecoded implementation. Include resident peak, cold reads, deterministic ties and p95. Run held-out SciFact and NFCorpus with relevance labels when available. |
+| 9 | High | Run a single read-only versus uninterrupted versus interrupted stream with retrieval and delayed corrections. Report harmful writes, relevance, sparse forecast loss, recovery time and replay parity before changing deployment status. |
+
 ## Rounds 119–120 | Finish pending writes before admitting the next revision
 
 **AI Manifold decision.** Keep permanent autonomous writes in shadow mode. The original Round 118 reproducers now pass. A surviving writer can still overtake recovery on the same fact. Fix that ordering first.

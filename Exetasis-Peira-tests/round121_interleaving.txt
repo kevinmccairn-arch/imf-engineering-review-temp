@@ -1,0 +1,26 @@
+same
+A 1 exit 73
+A 2 {'update_id': 'doc:v2', 'decision': 'accept', 'alpha': 0.008333333333333333, 'evals': 2, 'version': 2, 'published': True, 'replayed': False}
+reconciled 0
+reconciled 0
+mem 0.51 index 0.51 journal (version,revision,session) [(1, 1, 'A'), (2, 2, 'A')]
+cross
+A 1 exit 73
+B 2 {'update_id': 'doc:v2', 'decision': 'accept', 'alpha': 0.025, 'evals': 2, 'version': 1, 'published': True, 'replayed': False}
+reconciled 1
+reconciled 0
+mem 0.51 index 0.3 journal (version,revision,session) [(1, 2, 'B'), (2, 1, 'A')]
+stale_defer
+A 1 {'update_id': 'doc:v1', 'decision': 'defer', 'alpha': 0.025, 'evals': 1, 'published': False}
+A 2 {'update_id': 'doc:v2', 'decision': 'accept', 'alpha': 0.008333333333333333, 'evals': 2, 'version': 1, 'published': True, 'replayed': False}
+A 1 {'update_id': 'doc:v1', 'decision': 'accept', 'alpha': 0.025, 'evals': 2, 'version': 1, 'published': True, 'replayed': True}
+mem 0.3 index 0.3 journal (version,revision,session) [(1, 1, 'A'), (1, 2, 'A')]
+retry
+A 1 {'update_id': 'doc:v1', 'decision': 'accept', 'alpha': 0.025, 'evals': 2, 'version': 1, 'published': True, 'replayed': False}
+A 2 {'update_id': 'doc:v2', 'decision': 'accept', 'alpha': 0.008333333333333333, 'evals': 2, 'version': 2, 'published': True, 'replayed': False}
+A 1 {'update_id': 'doc:v1', 'decision': 'accept', 'alpha': 0.025, 'evals': 2, 'version': 2, 'published': True, 'replayed': True}
+mem 0.51 index 0.51 journal (version,revision,session) [(1, 1, 'A'), (2, 2, 'A')]
+resume
+A 1 {'update_id': 'doc:v1', 'decision': 'defer', 'alpha': 0.025, 'evals': 1, 'published': False}
+A 1 {'update_id': 'doc:v1', 'decision': 'accept', 'alpha': 0.025, 'evals': 2, 'version': 1, 'published': True, 'replayed': False}
+mem 0.3 index 0.3 journal (version,revision,session) [(1, 1, 'A')]
