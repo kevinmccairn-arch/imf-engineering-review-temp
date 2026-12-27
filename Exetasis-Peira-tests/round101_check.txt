@@ -1,0 +1,15 @@
+101 verified parent, manifest, script and result
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.455s
+
+OK
+.........................
+----------------------------------------------------------------------
+Ran 25 tests in 0.471s
+
+OK
+Q1_fitted_recalibration matched
+Q2_pre_feedback_retrieval matched
+Q3_imperfect_grouping matched
+Q4_balanced_reliability_freq matched

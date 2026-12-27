@@ -1,0 +1,39 @@
+101 verified parent, manifest, script and result
+lag (0=original) 0 admitted windows 234
+gate_enabled served, rank, useful, harmful 0.179071 1.1928 1170 0
+gate_disabled served, rank, useful, harmful 0.973171 5.0642 1200 5200
+random_exact_count served, rank, useful, harmful 0.481407 2.2614 223 947
+feedback_only served, rank, useful, harmful 0.778067 4.458 0 0
+paired gate minus disabled served -0.7941006211527254 [-0.829994, -0.759177]
+paired gate minus disabled rank -3.8714062499999997 [-4.318906, -3.441711]
+lag (0=original) 1 admitted windows 1157
+gate_enabled served, rank, useful, harmful 0.242334 1.8297 4810 975
+gate_disabled served, rank, useful, harmful 0.241101 1.8297 5098 1302
+random_exact_count served, rank, useful, harmful 0.25649 1.8672 4607 1178
+feedback_only served, rank, useful, harmful 0.480356 4.458 0 0
+paired gate minus disabled served 0.0012328639721077492 [-0.001482, 0.004829]
+paired gate minus disabled rank -2.2204460492503132e-17 [-0.009375, 0.012973]
+lag (0=original) 3 admitted windows 992
+gate_enabled served, rank, useful, harmful 0.479207 2.9481 3979 981
+gate_disabled served, rank, useful, harmful 0.484352 2.9837 4479 1921
+random_exact_count served, rank, useful, harmful 0.531199 3.1306 3478 1482
+feedback_only served, rank, useful, harmful 0.568923 4.458 0 0
+paired gate minus disabled served -0.005144759243673242 [-0.010362, 0.002663]
+paired gate minus disabled rank -0.035624999999999976 [-0.059535, 0.002187]
+[0, 1, 2] rejected
+[1, 0, 2] 4.440892098500626e-16
+[2, 1, 0] rejected
+prediction-time snapshot False {'balanced_hot_mse': 0.21681862976150526, 'balanced_rare_mse': 0.267495831283136}
+blend minus pooled_50 hot -0.009617 [-0.009941, -0.009284]
+blend minus pooled_50 rare -0.002785 [-0.003186, -0.002434]
+blend minus count_weighted hot -0.010097 [-0.011166, -0.00908]
+blend minus count_weighted rare 0.008322 [0.005434, 0.011204]
+blend minus local hot 0.005639 [0.004104, 0.007236]
+blend minus local rare -0.032795 [-0.03687, -0.02877]
+prediction-time snapshot True {'balanced_hot_mse': 0.21840822709027807, 'balanced_rare_mse': 0.2679001557420761}
+blend minus pooled_50 hot -0.008027 [-0.008394, -0.007636]
+blend minus pooled_50 rare -0.00238 [-0.002813, -0.002018]
+blend minus count_weighted hot -0.008507 [-0.009614, -0.007431]
+blend minus count_weighted rare 0.008727 [0.005844, 0.011612]
+blend minus local hot 0.007228 [0.005645, 0.008856]
+blend minus local rare -0.032391 [-0.036462, -0.028385]

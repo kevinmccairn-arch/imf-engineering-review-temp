@@ -1,5 +1,76 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 101 | Estimating the benefit of a write
+
+**Manifold recommendation.** Test a per-document decision that compares the proposed write with the stored value. In a synthetic replay, a separate verification sample cut harmful writes from 1,024 to 19 while preserving mean rank to two decimal places. Keep this rule in shadow mode pending independent validation with unknown noise and realistic data.
+
+[Report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/13aa344a80689128a681681c491add9acd527156/docs/research-round101.md) · [Script](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/13aa344a80689128a681681c491add9acd527156/research_round101.py) · [Module](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/13aa344a80689128a681681c491add9acd527156/manifold_v2.py) · [Artifact](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/13aa344a80689128a681681c491add9acd527156/runs_v3/research_round101/results.json)
+
+| Review work | Code | Windows output |
+|---|---|---|
+| Pinned unit tests and research replay | [Replay](Exetasis-Peira-tests/round101_check.py) | [Log](Exetasis-Peira-tests/round101_check.txt) |
+| Proposal timing, group order and delayed predictions | [Checks](Exetasis-Peira-tests/round101_extra.py) | [Results](Exetasis-Peira-tests/round101_extra.txt) |
+| Estimated write benefit and independent verification | [Experiment](Exetasis-Peira-tests/round101_gain.py) | [Results](Exetasis-Peira-tests/round101_gain.txt) |
+
+I verified the parent, script hash, result digest and manifest at 13aa344. **32/32 unit tests passed on Windows. All four sections reproduced.** Each linked Python script takes a Git checkout containing that commit as its first argument and requires NumPy. The comparisons below reuse Nick's synthetic streams. Intervals are paired, pointwise bootstrap estimates over seeds.
+
+### What the retrieval result establishes
+
+Round 101 fits candidates, uses separate noisy verification observations and scores queries before each delayed audit. At 64 training rows, recalibration accepted 95.8% of current mappings versus 0.6% under the original cutoff. It still accepted 67.7% of 2° rotations versus 0.2% at 5°.
+
+In Q2 the simulator supplies current training data on six selected ticks and the opposite regime on the other 26. All 234 admitted windows came from those six ticks per stream, yielding 1,170 useful and zero harmful writes across five documents. This tests rejection of sharply separated regimes. To test a streaming learner, I fitted each proposal from an earlier completed verification window after an initial warm-up in A. Truth, verification observations, queries and audit schedule stayed fixed.
+
+| Proposal source | Policy | Served squared error | Mean rank | Useful / harmful writes |
+|---|---|---:|---:|---:|
+| Original schedule | Pooled gate | 0.1791 | 1.19 | 1,170 / 0 |
+| Previous window | Unconditional | 0.2411 | 1.83 | 5,098 / 1,302 |
+| Previous window | Pooled gate | 0.2423 | 1.83 | 4,810 / 975 |
+| Three windows ago | Unconditional | 0.4844 | 2.98 | 4,479 / 1,921 |
+| Three windows ago | Pooled gate | 0.4792 | 2.95 | 3,979 / 981 |
+
+With the previous window, the gate reduced harmful writes but the paired error difference was +0.00123 [−0.00148, +0.00483]. The rank difference was effectively zero [−0.00938, +0.01297]. All five writes share one gate decision. The 40 independent streams are the comparison units.
+
+### Round 102 investigations for Nick
+
+#### 1. Critical — Verify the benefit of the actual memory step
+
+Let $m$ denote the current vector, $p$ the proposal, $\delta=0.3(p-m)$ and $y$ the correct target. The reduction in squared error is exactly
+
+$$
+G=\|m-y\|^2-\|m+\delta-y\|^2=2\delta^\top(y-m)-\|\delta\|^2.
+$$
+
+For document input $x$, independent verification rows $X,Y$ give $h=x^\top X^+$ and $\hat y=hY$. With full column rank and independent Gaussian noise of coordinate variance $\sigma^2/d$, conditional on the candidate and design, the standard error of the estimated gain is $2\sigma\|h\|\|\delta\|/\sqrt d$. The pilot accepts when $\hat G$ exceeds 1.645 standard errors. This is a single-decision margin under the assumed model. It does not guarantee a 5% error rate across an adaptive stream.
+
+| Same 64 current observations | Served squared error | Mean rank | Useful / harmful writes |
+|---|---:|---:|---:|
+| Previous proposal, verify benefit on all 64 | 0.2396 | 1.82 | 4,498 / 34 |
+| Fit directly on all 64, always write | 0.1184 | 1.25 | 5,374 / 1,026 |
+| Fit on 32, always write | 0.1188 | 1.25 | 5,376 / 1,024 |
+| Fit on 32, verify benefit on remaining 32 | 0.1179 | 1.25 | 4,326 / 19 |
+
+Fitting on current data accounts for most of the rank improvement. The margin primarily reduces harmful writes and also skips useful ones. The split uses separate least-squares fits and the known simulator noise level. It does not use the previous proposal, so the identical split results at lags one and three are one experiment.
+
+**Confirmation.** Use new seeds, hide the noise scale, estimate uncertainty from independent residuals and compare equal observation budgets. Include badly conditioned inputs, correlated errors, small rotations, gradual changes and nonorthogonal mappings. Compare unconditional writes, pooled T, gain alone and gain with a margin. Record abstentions, harm per accepted write, total damage, skipped benefit and tail error. Require lower damage with no material loss of retrieval or recovery speed against the same-fit control.
+
+#### 2. Critical — Establish pre-audit retrieval on an actual index
+
+Nick's noisy queries are perturbations of target vectors. Ranking uses a direct memory dot product and covers only the five changing rows. Delayed feedback updates the blend, but committed rows have already cleared their provisional values.
+
+**Test.** Use independent held-out queries and relevance labels, a continuous proposal stream with hidden boundaries and an actual index publication path. Measure all 20 documents, then expand to a held-out corpus. Include unrelated queries, soft changes, reversals and restarts with pending audits. Compare with a current-window refit at the same cost. Report paired rank and recall changes, stale answers and recovery delay before and after audits. Require traceable agreement between admission, publication and recovered scores.
+
+#### 3. High — Make repeat validation independent of row order
+
+The new guard catches inconsistent merges, but it compares against the first row. With unit vectors at angles 0, 8 and 16 microradians in one group and tolerance 1e-5, the same group passed when the middle vector came first and failed with either endpoint first. Missing identities also remain significant. At correlation 0.50, splitting six of 128 pairs reduced genuine acceptance from 96.4% to 93.7%.
+
+**Test.** Define a per-coordinate diameter using group maxima minus minima. Reject groups exceeding tolerance and use a permutation-invariant representative for valid groups. Check finite values, malformed IDs, variable group sizes, shuffled rows and mixed split/merge errors. Report invalid-input abstentions separately from false rejection. Require identical decisions under permutations and bounded score differences.
+
+#### 4. High — Score delayed feedback against the predictions actually made
+
+The adaptive rule evaluates global and local weights at audit arrival. I instead saved their prediction-time weights and applied the delayed target to those values. Across 20 seeds, hot/rare errors changed from 0.2168/0.2675 to **0.2184/0.2679**. The latter still beats the equal blend on both groups, but rare error exceeds count weighting by 0.00873 [0.00584, 0.01161]. Local weighting remains strongest on hot facts.
+
+**Test.** Compare both learning objectives explicitly. Sweep 0–500 steps of delay, missing audits, changes in reliability, 100–1,000 facts and fixed blend weights chosen on separate validation streams. Include pending predictions in memory costs. Report per-fact cold start, rare tail damage and paired intervals. Choose a deployment rule only after specifying the tradeoff between frequent and rare facts.
+
 ## Round 100 | Calibrate the gate on the mappings it will evaluate
 
 **Manifold decision.** Keep the checkpoint ancestry fix. Use grouped T as a diagnostic where repeat identities are reliable. Test writes in shadow mode until fitted candidates, small changes and delayed evidence have been evaluated together. The strongest new result is that calibration on fitted candidates restored most of the useful admissions lost when replacing exact mappings with learned ones.

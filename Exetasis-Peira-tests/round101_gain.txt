@@ -1,0 +1,39 @@
+101 verified parent, manifest, script and result
+lag 1
+  Q2 gate_disabled        | served=0.2411 | noisy_rank=1.83 | u/h/n=5098/1302/0
+  Q2 gate_enabled         | served=0.2423 | noisy_rank=1.83 | u/h/n=4810/975/0
+  Q2 gain                 | served=0.2396 | noisy_rank=1.82 | u/h/n=4629/474/0
+  Q2 gain_margin          | served=0.2396 | noisy_rank=1.82 | u/h/n=4498/34/0
+  Q2 both                 | served=0.2423 | noisy_rank=1.83 | u/h/n=4358/455/0
+  Q2 direct_fit           | served=0.1184 | noisy_rank=1.25 | u/h/n=5374/1026/0
+  Q2 split_fit            | served=0.1188 | noisy_rank=1.25 | u/h/n=5376/1024/0
+  Q2 split_gain           | served=0.1179 | noisy_rank=1.25 | u/h/n=4326/19/0
+gain minus pooled served -0.002718 [-0.0063, -1.5e-05]
+gain minus pooled rank -0.005781 [-0.018594, 0.003125]
+gain_margin minus pooled served -0.00272 [-0.006303, -1.8e-05]
+gain_margin minus pooled rank -0.005781 [-0.018438, 0.003125]
+both minus pooled served 2e-06 [-2.5e-05, 2.8e-05]
+both minus pooled rank -0.000156 [-0.000781, 0.000469]
+direct_fit minus pooled served -0.12396 [-0.129514, -0.118629]
+direct_fit minus pooled rank -0.578281 [-0.632656, -0.525777]
+split_gain minus pooled served -0.124427 [-0.129997, -0.119062]
+split_gain minus pooled rank -0.578437 [-0.633438, -0.525781]
+lag 3
+  Q2 gate_disabled        | served=0.4844 | noisy_rank=2.98 | u/h/n=4479/1921/0
+  Q2 gate_enabled         | served=0.4792 | noisy_rank=2.95 | u/h/n=3979/981/0
+  Q2 gain                 | served=0.4739 | noisy_rank=2.93 | u/h/n=4035/518/0
+  Q2 gain_margin          | served=0.4738 | noisy_rank=2.93 | u/h/n=3886/32/0
+  Q2 both                 | served=0.4792 | noisy_rank=2.95 | u/h/n=3581/486/0
+  Q2 direct_fit           | served=0.1184 | noisy_rank=1.25 | u/h/n=5374/1026/0
+  Q2 split_fit            | served=0.1188 | noisy_rank=1.25 | u/h/n=5376/1024/0
+  Q2 split_gain           | served=0.1179 | noisy_rank=1.25 | u/h/n=4326/19/0
+gain minus pooled served -0.005354 [-0.013302, -0.000153]
+gain minus pooled rank -0.015625 [-0.050938, 0.006406]
+gain_margin minus pooled served -0.005378 [-0.013322, -0.000176]
+gain_margin minus pooled rank -0.016563 [-0.052031, 0.005469]
+both minus pooled served 5e-06 [-4.8e-05, 5.7e-05]
+both minus pooled rank -0.000313 [-0.002187, 0.001562]
+direct_fit minus pooled served -0.360833 [-0.379176, -0.344493]
+direct_fit minus pooled rank -1.696719 [-1.860938, -1.536719]
+split_gain minus pooled served -0.3613 [-0.379655, -0.344936]
+split_gain minus pooled rank -1.696875 [-1.861258, -1.536715]
