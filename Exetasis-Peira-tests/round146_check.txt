@@ -1,0 +1,20 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+146 verified parent, manifest, script and result
+146_part2 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.455s
+
+OK
+  #2 stale checkpoint rejected | ok=True expected_min=3
+before {'fact_id': 1, 'score': 0.30000001192092896}
+after {'fact_id': 1, 'score': 0.30000001192092896}
+restored without external version call {'fact_id': 0, 'score': 0.7250000238418579}
+healthy refusal Refusing reconstruction of healthy/unquarantined fact ('S', 1): eligibility=None
+simulated second quarantine, original replay {'repair_key': '__r146_internal__/recon/64ef7ec8f05b7f36c1956b1d', 'ckpt_version': 3, 'replayed': True} {'fact_id': 1, 'score': 0.30000001192092896}
+fresh repair refused Exclusive reconstruction already done for ('S', 0) with proof 'bb
+other checkpoint, version matched, local sidecar (0.125, 0.875, 3) {'fact_id': 0, 'score': 0.875}
+3/3 readers waited and returned fact 1
+after_recon_mem 10/10 pending and done conflicts rejected, exact retry OK
+after_recon_idx 10/10 pending and done conflicts rejected, exact retry OK
+after_recon_journal 10/10 pending and done conflicts rejected, exact retry OK

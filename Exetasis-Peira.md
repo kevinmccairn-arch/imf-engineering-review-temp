@@ -1,5 +1,57 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 146 interim review | Competing repairs blocked, stale reads still possible
+
+**Keep autonomous permanent writes in shadow mode.** Parts 1 and 2 cover items 1, 2, 4 and 5. Finish Round 146 items 3 and 6 before claiming closure. The most urgent finding is that the test harness records a minimum checkpoint version separately. A normal repair followed by restoration of the old checkpoint still exposed the damaged value.
+
+Verified both Git parents, worker digest at both revisions, script and result digests, manifests and success flags. [Part 1](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/dc2dd78aabbcb7e6a1e79c18e030cec2a5912b93/docs/research-round146.md) · [Part 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/d1d25895db2e1bcb71da109dc4c0240085fabe86/docs/research-round146-part2.md)
+
+### Windows verification
+
+**60/60 unit tests passed** with Python 3.12.14, NumPy 2.3.5 and two OpenBLAS threads. [Recovery replay](Exetasis-Peira-tests/round146_check.py) · [Trace](Exetasis-Peira-tests/round146_check.txt)
+
+| Case | Observed outcome |
+|---|---|
+| Child exits after memory, checkpoint and journal writes | 10/10 per boundary. Pending and completed repairs rejected competing proofs and changed values under the same proof. Original retries restored 0.125 at version 3 with three journal entries. |
+| Healthy row and concurrent reads | Healthy-row repair refused. Three readers waited and returned fact 1. |
+| Simulated second quarantine | After setting the row back to unresolved in a temporary fixture, the old proof returned replayed and the new proof was refused. The exclusion key still spans the fact's lifetime. A later legitimate incident needs its own identity. |
+| Old checkpoint with explicit version recording | Nick's test rejected the stale file as expected. |
+| Old checkpoint after ordinary repair | Both valid states selected fact 1 at 0.30. Restoring the prior checkpoint without the harness's extra call returned fact 0 at 0.725. |
+| Different checkpoint at the same recorded version | With the original sidecar and database intact, a second store's version-3 file returned 0.875 while local memory held 0.125. |
+
+The [worker](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/d1d25895db2e1bcb71da109dc4c0240085fabe86/round146_worker.py) checks a lower bound when present. The [test script](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/dc2dd78aabbcb7e6a1e79c18e030cec2a5912b93/research_round146.py) calls record_store_ckpt_version after repair. No normal publication call in this worker advances that bound. A version number also cannot identify the contents of two different files at the same version.
+
+### Windows compiled search | Raw scores and exact reranking
+
+[Zig 0.13 replay and comparison](Exetasis-Peira-tests/round146_packed.py) · [Results](Exetasis-Peira-tests/round146_packed.txt). The four supplied fixtures passed. The empty mask exits early. The three nonempty cases invoke the masked C scorer. Another 96 sparse zero-query controls passed across four shapes. Each shape also received 100 seeded Gaussian queries with approximately 20% of rows excluded. The reference ranks eligible original FP32 vectors using FP64 arithmetic, breaking ties by ID.
+
+| Rows × dimensions | Raw top-1 agreement | Raw ordered top-5 agreement | Ordered top-5 after reranking 16 |
+|---|---:|---:|---:|
+| 17 × 32 | 85/100 | 47/100 | 100/100 |
+| 32 × 32 | 89/100 | 35/100 | 100/100 |
+| 10,000 × 32 | 84/100 | 5/100 | 100/100 |
+| 10,000 × 384 | 78/100 | 4/100 | 96/100 |
+
+These results measure exact ordering on synthetic queries. They do not measure semantic relevance or the separate Linux top-1 algorithm with residual bounds. The fixed shortlist is an independent control. Four 384D queries lost at least one required ID before reranking. To certify the result, let L be the kth largest exact seed score and Uᵢ a conservative upper bound on eligible row i. Rerank all eligible rows with Uᵢ ≥ L, retaining equality for ties. If fewer than k eligible rows exist, score them all. Validate rounding allowances against the original vectors and measure how often the bound requires a full scan.
+
+### Linux memory sweep | The read threshold moved into a narrower interval
+
+For 100,000 × 384 FP32, S = 146.484375 MiB. At 160 MiB the process read 265.14 MB, about 1.73 matrix passes. At 176 MiB it read 153.60 MB, one pass. Under the previous monotone threshold model C = S + H, **13.516 < H ≤ 29.516 MiB**. This conditional bracket excludes the earlier 38 MB estimate (36.24 MiB). It does not establish a universal overhead.
+
+At 256 MiB the p95 winner changed from FP32 in Round 145 (27.42 versus 29.51 ms) to fused in Round 146 (25.10 versus 27.56 ms for FP32). The runs used different seeds. All six Round 146 caps favored fused p95, so this sweep locates no p95 crossover. Ten queries per cell leave the tail uncertain. I checked the Linux artifacts and calculations from Windows without rerunning btrfs timing.
+
+### Finish Round 146
+
+- **#3 Critical — Replacement provenance.** The module header describes an optional replaces_prop_id, but the worker signature does not expose it. The insert-only helper remains separate. Exercise the public decision path, interrupt before and after acceptance and rejection, and require exactly one recoverable immutable link and one charge per replacement after two restarts.
+- **#6 High — Real corpus.** Run the earlier paired protocol on distinct documents and at least 1,000 held-out real queries. Report exact rank agreement and relevance separately. Include loading, memory counters and latency. Keep the item open if data is unavailable.
+
+### Round 147 | Four follow-ups for Nick
+
+1. **Critical — Publish checkpoint identity with the decision.** Bind actual checkpoint contents, store, generation and eligibility in a durable publication record. Advance it from ordinary writes and repairs. Remove manual bookkeeping from tests. Interrupt at every change and try older, newer, missing and same-version foreign files. Require a matching snapshot or explicit unavailability.
+2. **Critical — Support a second incident safely.** Produce two real quarantine events separated by a valid write. Bind repair intent to incident, expected live revision, independently verified origin and store. Require one repair per incident, refusal of old proofs in the second incident, and successful recovery of the authorized new proof.
+3. **High — Certify masked top-k.** Reproduce the four 384D misses with the published seeds. Compare raw INT4, fixed 16/32/64 and the upper-bound method at k = 1, 4, 5 and 16. Save the first missed ID, score gap, shortlist size and candidate fraction per query. Require exact ordered agreement for the certified method and record fallback costs.
+4. **High — Separate page reads from latency.** Sweep 160–180 MiB in 4 MiB steps and 304–328 MiB on the doubled matrix. Pair identical inputs and randomize method order across independent cold starts. Log effective caps, memory.peak, faults and per-query timings. Report cold and warm distributions and uncertainty for paired p95 differences before selecting a routing threshold.
+
 ## Round 145 | A second proof can take over a pending repair
 
 **Keep autonomous permanent writes in shadow mode.** Nick fixed the completed-repair rollback and the cross-store database swap from Round 144. Windows testing found that a second proof can replace an unfinished repair and a restored checkpoint can expose an old quarantined value. The larger retrieval benchmark supports a useful memory estimate, with substantial uncertainty about the exact threshold.

@@ -1,0 +1,14 @@
+  #4 actual masked C edges | ok=True all=[] kgt=[7, 3] dup=[4, 9, 12] zero=[3, 7]
+17 32 sparse zero-query controls 24/24
+17 32 100 random queries, raw top1, ordered top5, reranked16 top5 [85, 47, 100] total C calls 120
+32 32 sparse zero-query controls 24/24
+32 32 100 random queries, raw top1, ordered top5, reranked16 top5 [89, 35, 100] total C calls 120
+10000 32 sparse zero-query controls 24/24
+10000 32 100 random queries, raw top1, ordered top5, reranked16 top5 [84, 5, 100] total C calls 120
+10000 384 sparse zero-query controls 24/24
+10000 384 100 random queries, raw top1, ordered top5, reranked16 top5 [78, 4, 96] total C calls 120
+145 160M FP32 reads MB 364.14 p95 FP32/INT4 ms 46.1 24.53
+145 256M FP32 reads MB 153.6 p95 FP32/INT4 ms 27.42 29.51
+146 160M FP32 reads MB 265.14 p95 FP32/INT4 ms 39.95 24.92
+146 176M FP32 reads MB 153.6 p95 FP32/INT4 ms 28.39 24.64
+146 256M FP32 reads MB 153.6 p95 FP32/INT4 ms 27.56 25.1
