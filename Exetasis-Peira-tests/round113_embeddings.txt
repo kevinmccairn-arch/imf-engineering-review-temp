@@ -1,0 +1,19 @@
+fit and evaluation reports 19 18
+(16, 'original') top1, mean rank, MRR 124 1.875 0.8448959027084026
+(16, 'adapter') top1, mean rank, MRR 124 1.96875 0.834952720890221
+(16, 'centered') top1, mean rank, MRR 122 1.95625 0.8331517440892441
+(16, 'int8 index') top1, mean rank, MRR 124 1.8875 0.8443277208902209
+(32, 'original') top1, mean rank, MRR 131 1.7625 0.8732612526362526
+(32, 'adapter') top1, mean rank, MRR 129 1.775 0.8629041097791099
+(32, 'centered') top1, mean rank, MRR 130 1.76875 0.8692061931124432
+(32, 'int8 index') top1, mean rank, MRR 131 1.75 0.8728520264457764
+(64, 'original') top1, mean rank, MRR 136 1.66875 0.8914978597791098
+(64, 'adapter') top1, mean rank, MRR 135 1.6375 0.8916987526362525
+(64, 'centered') top1, mean rank, MRR 136 1.6625 0.8917061931124431
+(64, 'int8 index') top1, mean rank, MRR 135 1.675 0.8883728597791098
+(128, 'original') top1, mean rank, MRR 141 1.5625 0.9127925026362526
+(128, 'adapter') top1, mean rank, MRR 142 1.56875 0.9174452804140305
+(128, 'centered') top1, mean rank, MRR 141 1.56875 0.9122716693029194
+(128, 'int8 index') top1, mean rank, MRR 140 1.56875 0.9094591693029193
+384D top1, mean rank, MRR 143 1.51875 0.9230008359695858
+384D int8 index top1, mean rank, MRR 143 1.51875 0.9230008359695858

@@ -1,5 +1,63 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 113 | Why all 800 writes were rejected
+
+**Manifold decision.** Retain the binding alpha allowance and watermarked decay. Keep the correlation search in shadow mode. Its decision currently changes when unused input columns are added. For retrieval, benchmark quantized original vectors before investing further in the learned adapter.
+
+I verified the parent, script digest, result SHA-256 and manifest at [fd3643a](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/fd3643ad2b1b3e4dd55fa5677df8f624fba7568f/docs/research-round113.md). All 46 Windows tests passed. Q1, Q2 and Q4 matched. An independent MiniLM ONNX replay matched Q3 retrieval counts and mean ranks. Q5 decisions matched with host-specific timings.
+
+[Replay](Exetasis-Peira-tests/round113_check.py) · [Output](Exetasis-Peira-tests/round113_check.txt) · [Embedding experiment](Exetasis-Peira-tests/round113_embeddings.py) · [Retrieval results](Exetasis-Peira-tests/round113_embeddings.txt) · [Independent tests](Exetasis-Peira-tests/round113_extra.py) · [Measurements](Exetasis-Peira-tests/round113_extra.txt)
+
+### Round 114 Q1 · Critical · Use the retained rank in every correlation margin
+
+In [the new wrapper](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/fd3643ad2b1b3e4dd55fa5677df8f624fba7568f/manifold_v2.py), the probe test uses retained rank, while the margin calculation subtracts the input width from the batch count and floors the result at one. With seven singleton batches, rank one and a fixed statistic of 2.5, I obtained the following.
+
+| Input columns | Correct residual degrees of freedom | Probe | Search margin | Search |
+|---:|---:|---|---:|---|
+| 1 | 6 | Accept | +0.27278 | Accept |
+| 6, including five zeros | 6 | Accept | −1.86835 | Reject |
+
+Share a single internal calculation of rank, residual degrees of freedom, coverage, cutoff and signed margin. Return a distinct failure reason when coverage or degrees of freedom fail. Test zero padding, orthogonal rotations and singular values crossing the cutoff as correlation varies. Require identical decisions and margins under padding. Compare the 101-point search plus one local refinement against dense and independently refined minima across all candidate valleys. Report residual disagreements and defer unresolved cases. The current search is a numerical approximation.
+
+### Round 114 Q2 · Critical · Separate model mismatch from statistical calibration
+
+[Round 113 Q1](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/fd3643ad2b1b3e4dd55fa5677df8f624fba7568f/research_round113.py) assigns the signal only to batch zero. The other six rotated inputs receive zero mean. At equal batch weighting the relative projection residual is 0.802. For target $x=Q_0$, leverage $h=\|x\|^2=0.35708$ attenuates the fitted target from $0.15x$ to $0.15hx$. With $\delta=0.3x$, the noiseless fitted gain is $0.09h(h-1)=-0.02066$. This explains why the published sample offers little opportunity to distinguish the rules.
+
+I kept the design and generated all batch means from $Y_k=\beta Q_k$ plus Gaussian noise at true correlation 0.25. The true gain is $0.6(\beta-0.15)\|x\|^2$. These are 20,000 paired draws per row using vectorized directional statistics, with selected cases cross-checked against the module.
+
+| Beta | Endpoints accept | 101-point grid accepts | Known correlation accepts | Endpoint accepts rejected inside |
+|---:|---:|---:|---:|---:|
+| 0.13 | 0.650% | 0.635% | 1.145% | 3 |
+| 0.15 | 2.965% | 2.905% | 4.850% | 12 |
+| 0.19 | 22.920% | 22.710% | 32.700% | 42 |
+| 0.25 | 81.785% | 81.660% | 91.100% | 25 |
+
+Keep the original as a misspecification test. Repeat the linear design across independent rotations and correlations. Report power, harmful accepts and interval estimates by design. Compare the full range with an independently calibrated narrower interval, accounting for the chance that the interval excludes the true correlation. The 12 cases establish a decision difference. They do not demonstrate a false-acceptance rate above 5%.
+
+### Round 114 Q3 · High · Test the binding allowance through interrupted publication
+
+The weaker margin no longer overrides the allocated alpha. The new test covers one statistic and two thresholds. Now use marginal proposals on both sides of each actual ledger cutoff. Terminate workers after reservation, after memory update and after publication. Restore the predictor, provisional memory, index and ledger from durable state. Retry identical and conflicting payloads. Require one publication per accepted ID, no additional allocation on identical replay and parity with uninterrupted execution. Record episode-level errors and useful-write power. Include the corrected rank-aware gate.
+
+### Round 114 Q4 · High · Compare quantization and projection at equal storage
+
+The 160 held-out paragraphs came from 18 reports, separate from 19 fit reports. I rounded normalized document coordinates to signed bytes at scale 127 and retained floating-point queries. The replay dequantized for scoring.
+
+| Document representation | Payload bytes per vector | Top 1 of 160 | Mean rank |
+|---|---:|---:|---:|
+| 32D original FP32 | 128 | 131 | 1.7625 |
+| 128D original INT8 | 128 | 140 | 1.5688 |
+| 64D original FP32 | 256 | 136 | 1.6688 |
+| 384D original INT8 | 384 | 143 | 1.5188 |
+| 384D original FP32 | 1,536 | 143 | 1.5188 |
+
+The 384D INT8 candidate matched aggregate top-1, mean rank and MRR using one quarter of the vector payload. At 128 bytes, the wider quantized projection gained nine hits. Charge projection matrices, scales, working buffers and index metadata separately. Benchmark actual packed storage and latency, multiple report folds, an independent corpus and different truncation lengths. Save paired rank changes. Compare centered PCA, unmodified vectors and the adapter at each total byte budget. This pilot does not establish a runtime gain.
+
+### Round 114 Q5 · High · Choose temporal and CPU defaults on paired workloads
+
+On the 40 paired streams, blend minus decay MSE was +0.001410 for frequent facts (paired bootstrap 95% interval +0.000339 to +0.002454) and +0.000524 for rare facts (−0.000480 to +0.001485). Use watermarked decay as default. Test per-fact adaptation only after sufficient delayed observations. Freeze the switching rule before evaluation and report rare-fact uncertainty and recovery time separately.
+
+My six local 384D medians ranged from 24.9 to 27.9 ms. Two OpenBLAS threads with four OpenMP threads was fastest here. Nick's host also favored two OpenBLAS threads. Test 1, 2 and 4 workers with 1, 2 and 4 math threads. Measure full correlation-search latency as well as isolated SVD calls, including confirmed accepts, rejects and near-threshold cases. Use at least 100 timed requests per cell. Report throughput, p95 and decision parity before selecting host defaults.
+
 ## Round 112 | Accepted writes survive a planned reload. Two endpoint checks miss an interior rejection
 
 **Manifold decision.** Retain the SQLite ledger, strict probe coverage and issue-time watermark. Use watermarked decay as the temporal baseline. Keep autonomous permanent writes in shadow mode until the confidence rule covers intermediate correlations and the integration test exercises marginal decisions and interrupted publications.

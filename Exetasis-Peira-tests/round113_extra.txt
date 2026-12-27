@@ -1,0 +1,13 @@
+113 verified parent, manifest, script and result
+leverage 0.35707776022134474 relative fit residual 0.8018243197725142
+noiseless published design (False, 'insufficient_gain', -0.02066159100389873, 0.00688622065625201)
+beta, endpoints, grid, known rho, missed interior 0.13 0.0065 0.00635 0.01145 3
+beta, endpoints, grid, known rho, missed interior 0.15 0.02965 0.02905 0.0485 12
+beta, endpoints, grid, known rho, missed interior 0.19 0.2292 0.2271 0.327 42
+beta, endpoints, grid, known rho, missed interior 0.25 0.81785 0.8166 0.911 25
+width, probe, minimax 1 (True, 'ok', 1.224744871391589, 0.48989794855663565) (True, 0.0, 0.27278483829157474)
+width, probe, minimax 6 (True, 'ok', 1.224744871391589, 0.48989794855663565) (False, 0.0, -1.868349043344062)
+  Q4 wm_decay_250   | hot=0.22100 | rare=0.24509
+  Q4 wm_disc_bins   | hot=0.22241 | rare=0.24562
+blend minus decay, hot/rare [0.00141016 0.00052423] paired bootstrap 95 pct [[ 0.00033872 -0.00047995]
+ [ 0.00245392  0.00148506]]

@@ -1,0 +1,26 @@
+113 verified parent, manifest, script and result
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.406s
+
+OK
+.......................................
+----------------------------------------------------------------------
+Ran 39 tests in 0.635s
+
+OK
+  Q1 ep_acc=0 | cont_mm_acc=0 | missed_interior=0 | ex=None
+Q1_interior_corr_search matched
+  Q2 alpha_0.05=True | alpha_dec24=False | weak_override_blocked=True
+Q2_non_overridable_alpha matched
+Q3 separate ONNX replay in round113_embeddings.py
+  Q4 wm_decay_250   | hot=0.22100 | rare=0.24509
+  Q4 wm_disc_bins   | hot=0.22241 | rare=0.24562
+Q4_watermarked_temporal matched
+  Q5 ob=1 omp=1 | med=27.9ms p95=29.9ms
+  Q5 ob=1 omp=4 | med=26.6ms p95=29.2ms
+  Q5 ob=2 omp=1 | med=27.1ms p95=28.0ms
+  Q5 ob=2 omp=4 | med=24.9ms p95=27.1ms
+  Q5 ob=4 omp=1 | med=26.2ms p95=28.5ms
+  Q5 ob=4 omp=4 | med=26.0ms p95=27.2ms
+Q5 decisions matched. Local timings above.
