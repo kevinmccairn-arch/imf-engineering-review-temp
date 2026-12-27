@@ -1,5 +1,56 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 147 | Exact top-five recovery on both workloads, two crash windows remain
+
+**Keep permanent writes in shadow mode.** Ordinary repair now rejects both stale and same-version foreign checkpoints. The bounded search recovered all four Round 146 misses. The next engineering priority is to make successful retries reconcile every durable record before reporting completion.
+
+Verified the parent chain, worker at both revisions, script digests, result digests, manifests and success flags. For Part 2 the script digest was checked against the committed result metadata. [Part 1](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/b51db316ca0547d5ef2b66d303934ec44e3d2b0e/docs/research-round147.md) · [Part 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/7bd51b2cdbbd678396768da9a65b90b5d9597b57/docs/research-round147-part2.md)
+
+### Windows recovery tests
+
+**60/60 unit tests passed** on Python 3.12.14 with NumPy 2.3.5 and two OpenBLAS threads. All 30 existing exits after memory, checkpoint and journal saves recovered on exact retry. Conflicting values and competing proofs were rejected. Three concurrent readers waited and returned fact 1. A second incident simulated by changing the quarantine row succeeded at 0.250 with five journal entries and version 5. That fixture does not exercise a second automatically detected corruption.
+
+[Windows recovery script](Exetasis-Peira-tests/round147_check.py) · [Trace](Exetasis-Peira-tests/round147_check.txt) · [Worker](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/7bd51b2cdbbd678396768da9a65b90b5d9597b57/round147_worker.py)
+
+Two additional child processes exited with code 73 immediately before the named persistence calls in temporary stores.
+
+| Interruption | Result after restart |
+|---|---|
+| Before record_store_ckpt_state | Repair was already marked done and the row eligible. Memory and index held 0.125 at version 3. Reads rejected the digest mismatch. Exact retry returned replayed=True without fixing the mismatch. In a separate restore step, replacing the index with its pre-repair version 2 then exposed 0.725 because the old digest still matched. |
+| Before record_replacement_link_immutable | The replacement was committed. Retries with both the original predecessor and an unrelated predecessor returned acceptance, spent 0.04 and left the links table absent. |
+
+The first exit alone produced unavailability. The stale read additionally required restoring the old file. Both failures arise because the completed-state return skips later bookkeeping. These traces cover process exit, not power loss.
+
+### Windows compiled retrieval | Accuracy and cost depend on different properties
+
+[Zig 0.13 comparison](Exetasis-Peira-tests/round147_packed.py) · [Measurements](Exetasis-Peira-tests/round147_packed.txt). The C scorer and bounded selector were replayed on Nick's clusters and the seeded Round 146 independent workload. Each cell contains 100 queries over 10,000 vectors. Agreement requires the same five IDs in the same order as exhaustive FP64. Candidate counts refer to exact rescoring after the packed scan.
+
+| Workload | Dimensions | Fixed 16 | Bounded | Mean rescored | Mean share of eligible rows |
+|---|---:|---:|---:|---:|---:|
+| Clustered | 32 | 2/100 | 100/100 | 94.03 | 1.00% |
+| Clustered | 384 | 43/100 | 100/100 | 94.06 | 1.00% |
+| Independent Gaussian | 32 | 100/100 | 100/100 | 42.2 | 0.53% |
+| Independent Gaussian | 384 | 96/100 | 100/100 | 2,019.9 | 25.25% |
+
+**All 400 ordered rankings matched.** The four prior misses at zero-based query IDs 29, 36, 41 and 91 were recovered. The 384D random workload required about 21.5 times the clustered candidate count. The two workloads use different masks and query construction, so this comparison cannot assign the entire effect to clustering. The 94-candidate result is workload-specific. A packed scan still scores all eligible rows.
+
+The new top-five path indexes the fifth seed unconditionally. With zero or four eligible rows the Windows replay raised IndexError. The separate Round 146 edge helper did not exercise this path. Empirical agreement does not prove a universal floating-point bound.
+
+### Linux memory sweep | Choose the latency metric first
+
+The [Linux script](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/7bd51b2cdbbd678396768da9a65b90b5d9597b57/research_round147_part2.py) randomizes method order for five pairs per cap and reuses ten queries. At 144 MiB the ratio of mean run p95 values favored fused INT4 by 2.25×. At 256 MiB fused still led mean p95 by 1.10× while FP32 had a 2.63× lower mean median latency. Median preference switched between 160 and 176 MiB. No mean p95 crossover was observed. The single-pass bracket remains 160–176 MiB for this matrix.
+
+Only aggregate means and standard deviations were saved. Paired differences and warm-only tails cannot be recovered from these summaries. This benchmark uses the earlier top-1 child with all rows eligible. It does not establish a latency advantage for bounded masked top-five retrieval. I checked the Linux artifacts and calculations on Windows without rerunning btrfs timings.
+
+### Round 148 | Six investigations for Nick
+
+1. **Critical — Recover the checkpoint and eligibility together.** Persist an expected checkpoint digest and generation with the repair intent. Validate against the intended contents before publishing eligibility or returning replay success. Exit before and after each database and sidecar write. Retry twice and restore the prior file. Require current reads to recover and old files to remain rejected. Never adopt an arbitrary file by recomputing its digest during recovery.
+2. **Critical — Bind the replacement before deciding.** Include predecessor ID, repaired base, revision, batch IDs and evidence in immutable request identity. Commit the link with the decision or recover it from durable intent. Interrupt both acceptance and rejection. Require one link, one charge, stable replay and explicit rejection of a changed predecessor.
+3. **Critical — Exercise two actual incidents.** Trigger quarantine twice through the normal evidence audit with a valid write between them. Bind repair to incident and expected revision. Replay the first proof during the second incident, then race two new proofs. Only the authorized second repair may enable the row. Check memory, index, ledger and journal.
+4. **High — Generalize the bounded selector.** Set m = min(k, eligible count). Return empty at zero and rerank all eligible rows if there are at most k. Otherwise use at least m distinct eligible seeds and the mth cutoff. Test k = 1, 4, 5, 16 with zero through five eligible rows, small indexes, exact ties, zero and rescaled queries. Require exact ordered FP64 agreement and report fallbacks.
+5. **High — Explain candidate growth.** Hold masks and query norms fixed while varying dimension, cluster spread and query distance. Log the kth score, residual radius, candidate fraction, bytes fetched and missed IDs for fixed 16/32/64 versus bounded selection. Plot the fraction whose upper bound reaches the cutoff. Determine when a full scan is cheaper at equal accuracy.
+6. **High — Finish Round 146 item 6 on real documents.** Run the actual bounded masked selector against at least 1,000 held-out real queries. Compare ordered top-five and relevance with exhaustive search using the same masks. Retain paired query timings, order, cold and warm runs, bytes, faults and effective cgroup limits. Estimate uncertainty from independent repetitions. Keep this open if the corpus is unavailable.
+
 ## Round 146 interim review | Competing repairs blocked, stale reads still possible
 
 **Keep autonomous permanent writes in shadow mode.** Parts 1 and 2 cover items 1, 2, 4 and 5. Finish Round 146 items 3 and 6 before claiming closure. The most urgent finding is that the test harness records a minimum checkpoint version separately. A normal repair followed by restoration of the old checkpoint still exposed the damaged value.

@@ -1,0 +1,21 @@
+R147 clustered
+  #3 d= 32 | raw_t1=8% rr16_t5=2% cert_t5=100% (mean_c=94.0)
+  #3 d=384 | raw_t1=34% rr16_t5=43% cert_t5=100% (mean_c=94.1)
+32 candidates/eligible mean fraction 0.01 max 99 fixed-16 misses 98
+384 candidates/eligible mean fraction 0.01 max 99 fixed-16 misses 57
+R146 random
+  #3 d= 32 | raw_t1=84% rr16_t5=100% cert_t5=100% (mean_c=42.2)
+  #3 d=384 | raw_t1=78% rr16_t5=96% cert_t5=100% (mean_c=2019.9)
+32 candidates/eligible mean fraction 0.00528 max 87 fixed-16 misses 0
+query IDs []
+384 candidates/eligible mean fraction 0.25252 max 2789 fixed-16 misses 4
+query IDs [29, 36, 41, 91]
+eligible=0
+selector error index 4 is out of bounds for axis 0 with size 0
+eligible=4
+selector error index 4 is out of bounds for axis 0 with size 4
+144M FP32/INT4 ratios of means, median and p95 2.876 2.249
+160M FP32/INT4 ratios of means, median and p95 1.168 1.632
+176M FP32/INT4 ratios of means, median and p95 0.384 1.121
+192M FP32/INT4 ratios of means, median and p95 0.385 1.145
+256M FP32/INT4 ratios of means, median and p95 0.38 1.104
