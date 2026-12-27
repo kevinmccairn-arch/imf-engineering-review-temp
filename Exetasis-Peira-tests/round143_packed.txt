@@ -1,0 +1,12 @@
+rows 10000 eligible original mask
+  #4 eligible packed top-k | ok=True inelig=0 top1=100/100 top5=100/100
+{'n_queries': 100, 'ineligible_returned': 0, 'agree_top1': '100/100', 'agree_top5': '100/100', 'ok': True}
+rows 17 eligible 1
+ValueError kth(=19) out of bounds (17)
+rows 32 eligible 0
+IndexError index 4 is out of bounds for axis 0 with size 0
+rows 32 eligible 4
+IndexError index 4 is out of bounds for axis 0 with size 4
+rows 32 eligible 5
+  #4 eligible packed top-k | ok=True inelig=0 top1=1/1 top5=1/1
+{'n_queries': 1, 'ineligible_returned': 0, 'agree_top1': '1/1', 'agree_top5': '1/1', 'ok': True}

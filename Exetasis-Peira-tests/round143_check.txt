@@ -1,0 +1,24 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+143 verified parent, manifest, script and result
+143_part2 verified parent, manifest, script and result
+143_part3 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.341s
+
+OK
+  #2 missing eligibility (delete_row) | ok=True returned=[{'fact_id': 1, 'score': 0.30000001192092896}]
+  #2 missing eligibility (drop_table) | ok=True returned=[{'fact_id': 2, 'score': 0.0}]
+  #3 idempotent replay (no rollback) | ok=True replayed=True mem0=0.425 ver=4==4
+  #5 atomic replacement provenance | ok=True links=[('r_harm', 'succ', 'reject'), ('r_help', 'succ', 'accept')] ver=4==4
+baseline {'fact_id': 1, 'score': 0.30000001192092896} wrong session {'fact_id': 0, 'score': 0.7250000238418579} absent {'fact_id': 0, 'score': 0.7250000238418579} created True
+interleaved {'fact_id': 0, 'score': 0.7250000238418579}
+after {'fact_id': 1, 'score': 0.30000001192092896} conflicting completed retry True (0.125, 0.125, 3)
+pending (0.125, 0.125, 3)
+conflict {'repair_key': '__r143_internal__/recon/64ef7ec8f05b7f36c1956b1d', 'ckpt_version': 3, 'replayed': False}
+after conflicting pending retry (0.875, 0.125, 3) {'eligible': True, 'status': 'reconstructed', 'reason': 'bb3219d406612044a1d3584d8abd1ed5e40a90dcb14ede6ff6c3ffd02765c8ca'}
+r_harm reject replacement_links tables 0 (0.125, 0.125, 3)
+r_help accept replacement_links tables 0 (0.425, 0.42500001192092896, 4)
+after_recon_mem 10/10
+after_recon_idx 10/10
+after_recon_journal 10/10

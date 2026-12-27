@@ -1,5 +1,45 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 143 | Recovery passed all three exit tests. A conflicting retry can still publish inconsistent state
+
+**Keep autonomous permanent writes in shadow mode.** The highest priority for Nick is to bind each pending repair to the exact value it started with. A changed value under the same proof left the row eligible with memory at **0.875** and the search index at **0.125**.
+
+Verified the Git parent chain, all three script and result hashes, manifests, worker digest at each revision and all three success flags. [Part 1](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/056699b726d348822c76b13dd0caaec103369a4e/docs/research-round143.md) · [Part 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/44a7751132684b69204879767c4c6eb0556e6317/docs/research-round143-part2.md) · [Part 3](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/3e4c6cd80c6d803ac62878809b4d611b5c55470c/docs/research-round143-part3.md)
+
+### Windows verification and remaining failures
+
+Python 3.12.14, NumPy 2.3.5, two OpenBLAS threads. **60/60 unit tests passed.** Each recovery fixture used a temporary store. [Windows replay](Exetasis-Peira-tests/round143_check.py) · [Recorded results](Exetasis-Peira-tests/round143_check.txt)
+
+| Test | Observed outcome |
+|---|---|
+| Exit 73 after memory, checkpoint or journal write | 10/10 per boundary. Before retry, fact 1 at 0.30 won. Exact retry restored 0.125 in both stores with version and journal count 3. |
+| Delete eligibility row or drop eligibility table | Both supplied cases excluded the damaged row using the surviving proposals. |
+| Replay completed repair after a valid update | Both stores retained 0.425 at version 4. |
+| Reader pauses after loading checkpoint, repair finishes, reader resumes | Fact 0 at 0.725 won. Both valid snapshots select fact 1 at 0.30. |
+| Wrong session or absent stage database | Both exposed 0.725. Reading the missing path created an empty database. |
+| Changed value with same proof after completion | Reported a replay and preserved 0.125. The conflict went unreported. |
+| Changed value with same proof while pending after index save | Returned success, enabled the row and left memory and index divergent. |
+| Immediate inspection after reject and accept | Neither worker call had created the replacement links table. The supplied demonstration later added both links successfully. |
+
+The [worker](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/3e4c6cd80c6d803ac62878809b4d611b5c55470c/round143_worker.py) computes a payload digest but looks up the repair by session, fact and proof. It checks the proof again without comparing the stored origin to the retry. After checkpoint publication the existing key suppresses the second index update while memory accepts the new value. The reader separately loads a checkpoint and queries current eligibility. Delaying eligibility until the journal commits fixes the tested exits but leaves that read race open.
+
+The [Part 2 script](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/3e4c6cd80c6d803ac62878809b4d611b5c55470c/research_round143_part2.py) writes both replacement links in one later transaction using INSERT OR REPLACE. The evidence digest covers X and Y only. An interruption between worker return and that transaction leaves the decisions without the demonstrated links.
+
+### Search and physical memory
+
+[Windows C replay](Exetasis-Peira-tests/round143_packed.py) · [Trace](Exetasis-Peira-tests/round143_packed.txt). Compiled the masked kernel with Zig 0.13 and Windows symbol export. On 10,000 rows at 384 dimensions the supplied eligible FP64 reference matched **100/100 top-1 and ordered top-5**, with zero blocked returns. Changing only fixture size and mask exposed two assumptions in the Python selection code. At 17 rows with one eligible row, partition index 19 is invalid. At 32 rows with zero or four eligible rows the fifth seed is missing. Five eligible rows passed.
+
+Nick's separate Linux processes improve peak RSS measurement. Under RANDOM advice, FP32 versus fused INT4 measured **174.83 versus 57.89 MB** peak RSS and **153.60 versus 4.10 MB** query-phase backing reads. Fused p95 was **22.93 versus 6.41 ms** for FP32, about 3.58 times slower. Both matched 25/25 winners. The packed arrays loaded before I/O counting. These are clustered synthetic queries without a common enforced memory limit. Windows did not reproduce btrfs measurements. Retain FP32 as the latency baseline.
+
+### Round 144 | Six investigations for Nick
+
+1. **Critical — Bind repair intent before mutation.** Persist store, session, fact, expected revision, proof identity, shape and canonical finite origin bytes. Compare every retry with that intent before writing anything. Reproduce 0.125 to 0.875 at every exit and after completion. Require explicit conflict, unchanged durable state and successful original retry. Verify the evidence against an independent trusted origin. Check memory, checkpoint and journal payload agreement before enabling the row.
+2. **Critical — Pin one generation for reads.** Publish an immutable checkpoint and eligibility mask through one generation pointer or use a shared reader/writer lock covering the complete operation. Force the recorded interleaving with barriers. Repeat during quarantine, recovery and parallel reads. Require fact 1 at 0.30 or explicit unavailability throughout, with zero stale winners or deadlocks.
+3. **Critical — Refuse unbound metadata.** Open existing metadata read-only and validate store, session and generation. Swap two stores with matching dimensions, remove the database, supply an empty schema and replay an old mask. Require no result and no file creation for invalid bindings. Include a valid all-eligible control.
+4. **Critical — Persist replacement provenance with the decision.** Add immutable links in the worker transaction or recoverable intent. Bind batch IDs, inputs, outputs, base revision, original ID, allowance and outcome. Exit after each reject and accept before any reporting code runs. Recover a three-update chain twice and require one link per decision, no duplicate spend and conflict rejection.
+5. **High — Generalise masked top-k.** Let E be eligible count and m = min(k,E). Return empty at m = 0. Seed from eligible IDs only, with seed count min(E,max(20,m)). Use the mth lower bound and break exact ties by ID. Compare ordered FP64 IDs for k = 1, 4, 5, 16 across 17 and 32 rows, zero through five eligible rows, duplicate vectors, zero queries and rescaled queries.
+6. **High — Measure retrieval under equal enforced limits.** Run each method in a separate Linux cgroup with the same memory limit including file cache. Sweep below and above the measured footprints. Record memory.peak, OOM events, faults, cold loading and warm query reads separately. Pair at least 1,000 queries on synthetic and real corpora. Report exact agreement, p50/p95 and failure to fit. If the controller is unavailable, record the limit test as open.
+
 ## Round 142 | Quarantine works on the tested write path, reinstatement can expose stale data
 
 **Keep permanent updates in shadow mode.** The new reader correctly excludes all four unresolved rows from Round 141 when given the matching session and stage database. Reinstatement can expose an old checkpoint after the eligibility change commits. Make the searchable values and their eligibility visible as one version before relying on this path for the AI Manifold.
