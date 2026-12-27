@@ -1,5 +1,75 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 99 | A single threshold for correlated repeats
+
+**Manifold decision.** Keep pooled T as a research diagnostic. The evidence for changes of strength 0.20 and 0.30 is strong under the tested synthetic conditions. Use one authoritative checkpoint writer per destination. Keep permanent writes experimental until their evidence comes from the proposed update itself.
+
+[Report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/53417547873653e5e2ef50bb3594f4ceefc73af7/docs/research-round99.md) · [Script](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/53417547873653e5e2ef50bb3594f4ceefc73af7/research_round99.py) · [Module](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/53417547873653e5e2ef50bb3594f4ceefc73af7/manifold_v2.py) · [Artifact](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/53417547873653e5e2ef50bb3594f4ceefc73af7/runs_v3/research_round99/results.json) · [Replay](Exetasis-Peira-tests/round99_check.py) · [Windows log](Exetasis-Peira-tests/round99_check.txt) · [Independent experiments](Exetasis-Peira-tests/round99_extra.py) · [Output](Exetasis-Peira-tests/round99_extra.txt)
+
+I verified the parent, script hash, artifact digest and manifest at 5341754. **All 30 unit tests passed on Windows. All four result sections reproduced.** Run each script with NumPy and the path to a checkout containing that commit. Additional probes use synthetic data. The original loaded-branch rollback and immediate gap retry both passed.
+
+### Round 100 experiments for Nick
+
+#### 1. Critical — Keep recall calibrated when repeat correlation changes
+
+Round 99 fits a different threshold at each correlation. Its 97.5th percentile rises from 0.056 to 0.329. The reported Wilson intervals are pointwise. A deployment may have no reliable correlation estimate.
+
+For unit inputs, the pooled numerator after subtracting residual energy includes the cross term $2r_{g1}^\top r_{g2}$ from every repeated pair. This term has positive expected value under positively correlated noise. Try treating the repeated measurements as one group. Let $s_g=\sum_{i\in g}r_i$ and let $x_g$ be the shared input. Include each singleton as a group of one.
+
+$$
+T_{\rm group}=\frac{\left\|\sum_g x_g s_g^\top\right\|_F^2}{\sum_g\|s_g\|^2}-1.
+$$
+
+The multiplication in the numerator stays the same. The denominator removes the within-group cross terms from the centered statistic. Only cross-group terms remain. Their expected numerator is zero for independent, centered noise across groups. The null distribution can still vary. Guard zero group energy separately and require reliable group IDs.
+
+**Independent test.** I calibrated both scores once on 1,000 zero-correlation episodes. I froze the cutoffs at 0.06199 and 0.05769 and tested 1,000 fresh paired episodes per correlation with 128 pairs and 256 singles. Wrong rates are the maximum across seven angles. Each score uses the same observations.
+
+| Repeat correlation | Genuine accepted, original | Genuine accepted, grouped | Grouped wrong at 0.15 | Grouped wrong at 0.20 |
+|---:|---:|---:|---:|---:|
+| 0 | 98.0% | 97.3% | 6.0% | 0.1% |
+| 0.25 | 2.2% | 97.3% | 11.0% | 0.2% |
+| 0.50 | 0.0% | 97.2% | 16.2% | 0.4% |
+
+The fixed original cutoff is a transfer stress test. Nick's separately calibrated original score retained high genuine acceptance. Grouping kept genuine acceptance stable with one cutoff. Weak changes remain difficult.
+
+**Next run.** Freeze an independently calibrated rule before confirmation. Compare grouped, fixed original, correlation-specific original and a one-observation-per-group control. Vary group sizes, mistaken group assignments and cross-group noise. Include disjoint SciFact and NFCorpus documents, real repeated observations where available and strengths 0.10 through 0.30. Count all rows. Require simultaneous bounds across claimed cells, genuine lower above 95% and wrong upper below 5%. Report the smallest passing change and abstentions.
+
+#### 2. Critical — Derive verification residuals from the candidate
+
+Round 99 computes a measured score. Its generator still uses the scheduled genuine flag to choose pure noise or noise plus a fixed directional signal. That signal is independent of candidate error. The decision function sees the resulting residuals. The feedback target and ranking query are the exact truth, and the random arm matches a preliminary pass probability rather than the realized acceptance count.
+
+I retained proposals, seeds and the cutoff and varied only the signal injected into false windows.
+
+| Injected strength | Served squared error | Harmful writes | Mean target rank |
+|---:|---:|---:|---:|
+| 0.12 | 0.2101 | 46 | 1.44 |
+| 0.08 | 0.4366 | 516 | 2.89 |
+| 0.04 | 0.7726 | 1,291 | 6.89 |
+
+At 0.04 the gate lost to feedback-only (0.5705 and rank 5.31). This identifies the dependence on the generator's separation between classes.
+
+**Next run.** Generate observed input-output pairs from a changing mapping. Fit each candidate on a separate sample. On held-out evidence compute residuals as observed outputs minus candidate predictions using the same formula for all proposals. Hide the schedule from proposal verification. Rank independently sampled queries before feedback and after delayed audits. Compare against feedback-only, forced rejection, unrestricted writes and random admission with exactly the same number of writes on each replay. Require paired improvement in retrieval and no regression in served error or worst-5% damage. Include reversals and unrelated facts.
+
+#### 3. High — Close the uninitialized checkpoint case
+
+Both stores loaded from disk now reject all ten stale attempts. In a separate test I initialized two stores independently from identical arrays. A saved a row 0 edit at version 1. B edited rows 1 and 2 and saved version 2 to the same destination. **A's row 0 edit was lost.** B had no parent digest, so the higher-version branch skipped the ancestry check.
+
+**Next run.** Separate creation of an empty destination from updating an existing one. Require a matching durable parent for updates, including fresh instances. Preserve exact retries. Test fresh and loaded writers in both orders, missing destinations, independent paths and restart. Reject unparented overwrites without changing the durable file. Report any cross-process support separately.
+
+#### 4. High — Test delayed audits with genuinely infrequent facts
+
+The gap sequence 1, 2, 3, 4, 5, 5 now records one duplicate, zero expirations and five updates. The 100-fact pooling test applies sampled feedback in the same step. Each of 90 hot IDs has probability 0.90/90 and each of 10 rare IDs has probability 0.10/10. Both are 1% per fact. The experiment separates reliability, while individual exposure is equal.
+
+I reproduced that baseline, then used 50 IDs in each group with the same 90/10 traffic split and delayed feedback by 100 steps. Each hot fact was nine times as frequent. With 20 seeds, 1,500 steps and 25% audit probability, errors were as follows.
+
+| Policy | Hot | Rare |
+|---|---:|---:|
+| Global | 0.2778 | 0.2337 |
+| Equal blend | 0.3294 | 0.1166 |
+| Local | 0.3899 | 0.0410 |
+
+**Next run.** Cross reliability and frequency independently. Include reliable rare and unreliable hot facts. Compare global, local and count-weighted pooling using only arrived audit counts. Sweep 0, 10 and 100 steps of delay, add missing feedback, and measure memory at 100 and 1,000 facts. Report event-weighted and per-fact errors, tail loss, cold-start duration and bytes. Require a clear tradeoff against the strongest fixed blend at the same audit and memory cost.
+
 ## Round 98 | A recall test that uses all 512 observations
 
 **Manifold decision.** Keep the equal-version conflict check and one authoritative writer per destination. Keep permanent writes experimental. Test a normalized cross-moment score on the full observation budget alongside the learned projection. It improved the worst angle in a synthetic pilot, but the validation interval still crosses the 5% wrong-restore limit.

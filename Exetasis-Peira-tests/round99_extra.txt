@@ -1,0 +1,18 @@
+99 verified parent, manifest, script and result
+independently initialized v2, version and A edit retained 2 False
+injected strength 0.12
+  Q2 gate_enabled         | served=0.2101 | perm=0.2101 | u/h=338/46 | rank=1.44
+injected strength 0.08
+  Q2 gate_enabled         | served=0.4366 | perm=0.4366 | u/h=377/516 | rank=2.89
+injected strength 0.04
+  Q2 gate_enabled         | served=0.7726 | perm=0.7726 | u/h=757/1291 | rank=6.89
+rare IDs, delay, hot/rare MSE 10 0 {'global': [0.2531, 0.2474], 'pooled_50': [0.3343, 0.1097], 'local': [0.4307, 0.0283]}
+rare IDs, delay, hot/rare MSE 50 0 {'global': [0.2531, 0.2474], 'pooled_50': [0.3056, 0.1215], 'local': [0.367, 0.0403]}
+rare IDs, delay, hot/rare MSE 50 100 {'global': [0.2778, 0.2337], 'pooled_50': [0.3294, 0.1166], 'local': [0.3899, 0.041]}
+rho=0 frozen thresholds [0.06198543 0.05768627]
+rho, statistic, accepted/1000 (genuine, worst .15, worst .20) 0 pooled 980 54 1
+rho, statistic, accepted/1000 (genuine, worst .15, worst .20) 0 grouped 973 60 1
+rho, statistic, accepted/1000 (genuine, worst .15, worst .20) 0.25 pooled 22 0 0
+rho, statistic, accepted/1000 (genuine, worst .15, worst .20) 0.25 grouped 973 110 2
+rho, statistic, accepted/1000 (genuine, worst .15, worst .20) 0.5 pooled 0 0 0
+rho, statistic, accepted/1000 (genuine, worst .15, worst .20) 0.5 grouped 972 162 4
