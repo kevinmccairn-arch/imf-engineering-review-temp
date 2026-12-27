@@ -1,0 +1,27 @@
+105 verified parent, manifest, script and result
+K=1 published t, implied alpha, independent episode risk, corrected t, corrected risk 1.745884 0.049999971 0.05 1.74588368 0.05
+K=5 published t, implied alpha, independent episode risk, corrected t, corrected risk 2.583487 0.010000004 0.04901 2.58348719 0.04901
+K=20 published t, implied alpha, independent episode risk, corrected t, corrected risk 3.196574 0.002809004 0.0547058 3.25199287 0.0488301
+K=100 published t, implied alpha, independent episode risk, corrected t, corrected risk 3.849516 0.000708385 0.068411 4.01499633 0.0487825
+singleton target rho, unweighted, known-variance weighted 0 0.11045 0.05105
+singleton target rho, unweighted, known-variance weighted 0.25 0.0841 0.04885
+singleton target rho, unweighted, known-variance weighted 0.5 0.07215 0.051
+singleton target rho, unweighted, known-variance weighted 1 0.04895 0.04895
+period flip stagger 750 0 False hot/rare by learned, decay [[0.21391 0.18555]
+ [0.24548 0.24111]] learned bootstrap 95% limits [[0.21279 0.24442]
+ [0.21504 0.24652]]
+period flip stagger 750 0.1 False hot/rare by learned, decay [[0.229   0.20629]
+ [0.24717 0.24379]] learned bootstrap 95% limits [[0.22795 0.24629]
+ [0.23002 0.24801]]
+period flip stagger 250 0 False hot/rare by learned, decay [[0.23226 0.32048]
+ [0.24387 0.26102]] learned bootstrap 95% limits [[0.23139 0.2431 ]
+ [0.23315 0.24464]]
+period flip stagger 750 0.1 True hot/rare by learned, decay [[0.23375 0.23078]
+ [0.24662 0.24922]] learned bootstrap 95% limits [[0.23293 0.24595]
+ [0.23458 0.24731]]
+period flip stagger 250 0.1 True hot/rare by learned, decay [[0.23492 0.31834]
+ [0.24543 0.26113]] learned bootstrap 95% limits [[0.23416 0.24483]
+ [0.23566 0.24602]]
+period flip stagger 1500 0 False hot/rare by learned, decay [[0.10144 0.13403]
+ [0.21374 0.22651]] learned bootstrap 95% limits [[0.10067 0.2126 ]
+ [0.10222 0.21491]]

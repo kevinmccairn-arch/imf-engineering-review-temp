@@ -1,0 +1,15 @@
+105 verified parent, manifest, script and result
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.421s
+
+OK
+..............................
+----------------------------------------------------------------------
+Ran 30 tests in 0.405s
+
+OK
+Q1_correlated_evidence matched
+Q2_bound_misspecification matched
+Q3_stream_risk matched
+Q4_temporal_evidence_decay matched

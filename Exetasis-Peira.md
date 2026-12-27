@@ -1,5 +1,67 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 105 | How often will the Manifold accept a bad write?
+
+**Decision for Nick.** Keep permanent autonomous writes in shadow mode. Keep the group diameter check and bound validation. Correct the repeated-test thresholds first. At 100 independent zero-gain attempts, the published cutoff implies a **6.84%** chance of at least one false acceptance against a 5% budget.
+
+I checked the parent, script digest, result digest and manifest at [9461ff2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/9461ff233fc13e74dab85914a5026fb8d15c2c8e/docs/research-round105.md). All 37 tests passed on Windows and all four result sections reproduced. The replay reproduces the published constants too. The separate analysis below checks their statistical meaning.
+
+[Replay](Exetasis-Peira-tests/round105_check.py) · [Replay output](Exetasis-Peira-tests/round105_check.txt) · [Independent experiments](Exetasis-Peira-tests/round105_extra.py) · [Measurements](Exetasis-Peira-tests/round105_extra.txt)
+
+### Round 106 Q1 · Critical · Set a risk budget across write attempts
+
+For the fixed Gaussian design in Round 105 Q3, let $p=P(T_{16}>t)$. Independent attempts give episode risk $1-(1-p)^K$. I integrated the Student density using $t=4\tan\theta$ and inverted its upper tail at $0.05/K$.
+
+| Attempts | Published cutoff | Implied episode risk | Correct cutoff | Corrected risk |
+|---:|---:|---:|---:|---:|
+| 1 | 1.745884 | 5.00% | 1.745884 | 5.00% |
+| 5 | 2.583487 | 4.90% | 2.583487 | 4.90% |
+| 20 | 3.196574 | 5.47% | 3.251993 | 4.88% |
+| 100 | 3.849516 | 6.84% | 4.014996 | 4.88% |
+
+The 500-episode estimates of 3.8% and 5.4% at 20 and 100 attempts can mask this error. Generate cutoffs from actual residual degrees of freedom. Regression-test tail probabilities to absolute error below $10^{-8}$ using unrounded cutoffs. Replay the original seeds and add 20,000 vectorized episodes with independent, overlapping and fully shared evidence. Report episode risk with intervals and useful-write power.
+
+For unknown session length, test $\alpha_j=0.05/[j(j+1)]$ against a fixed horizon. Persist the attempt counter across restarts. Bonferroni allows dependence when each test is valid. Separately test selecting the best update on the verification rows versus confirming it on fresh rows. Selection can invalidate the individual tests.
+
+### Round 106 Q2 · Critical · Calibrate unequal evidence groups
+
+Grouping equal pairs cut false acceptance from 25.97% to 4.25% at perfect correlation. I tested 40 rows in 20 groups of sizes 1, eighteen pairs and 3. Only the singleton observes the target direction. With four residual degrees of freedom and 20,000 Gaussian draws per cell, I obtained the following rates. The first 50 decisions per cell matched the module.
+
+| Within-group correlation | Group means | Known-variance weighting |
+|---:|---:|---:|
+| 0 | 11.05% | 5.11% |
+| 0.25 | 8.41% | 4.89% |
+| 0.50 | 7.22% | 5.10% |
+| 1 | 4.90% | 4.90% |
+
+For common marginal variance and equicorrelation, scale both centroid rows by $[\rho+(1-\rho)/n_g]^{-1/2}$. This is an oracle control. Estimate correlation on independent historical groups, then freeze it. Compare equal weights, oracle, estimated weights and one randomly selected row per group. Move the target direction between small and large groups, include random designs and vary correlation by group. Report false acceptance, power and abstention by cell. Require a one-sided 95% upper limit below 6% per prespecified null cell before recommending a candidate for further testing.
+
+### Round 106 Q3 · Critical · Acquire missing evidence before writing
+
+Round 105 Q2 reproduces a harmful write with true gain $-2.916\times10^{-7}$. Both the default tolerance and an understated bound of 1 accept it. A valid bound of 2 and strict coverage each block it. A finite bound can still be wrong.
+
+Construct two operators agreeing on all observed rows with opposite gains on the target. When the bound lacks independent justification, defer and request measurements along the normalized missing component of the target. Compare against probing the target directly, random extra rows and strict abstention with budgets of 0, 1, 2, 4 and 8 observations. Use fresh noisy confirmations and charge retries to Q1. Report harmful accepts, helpful writes recovered, unresolved cases and cost. With zero probes and no credible bound, require abstention on both indistinguishable cases.
+
+### Round 106 Q4 · High · Learn when old evidence reverses sign
+
+Exponential decay can only move an old label toward neutral. I tested whether delayed feedback can also teach the predictor when the old label points the wrong way. For last audited label $z$, predict
+
+$$
+\hat p=\tfrac12+(z-\tfrac12)c_b,\qquad
+c_b=\frac{\sum (2z_{\rm old}-1)(2z_{\rm new}-1)}{8+n_b}.
+$$
+
+Save the 100-step age bin at prediction time. Update it only when the audit arrives. The pilot pools across facts and uses no reversal labels. Across 200 fresh synthetic seeds with 25% audits and 100-step delay, lower mean squared error is better. The neutral predictor scores 0.25 throughout.
+
+| Regime | Frequent facts, signed / decay | Rare facts, signed / decay |
+|---|---:|---:|
+| No reversal | 0.1014 / 0.1340 | 0.2137 / 0.2265 |
+| Reversal every 750 steps | 0.2139 / 0.1856 | 0.2455 / 0.2411 |
+| Reversal every 250 steps | 0.2323 / 0.3205 | 0.2439 / 0.2610 |
+| Staggered 250, 10% label noise | 0.2349 / 0.3183 | 0.2454 / 0.2611 |
+
+The signed predictor loses on slower synchronized changes. Isolate the benefit of negative weights by clipping the same estimator at zero. Compare both versions with neutral, decay and a causal mixture scored on delayed labels. Mix stable and changing facts in one stream, randomize reversal intervals and vary audit delay. Freeze settings before evaluation. Report paired seed intervals, bin counts, calibration and frequent/rare losses separately. Keep the model advisory until it beats neutral under fast changes and stays within 0.005 of decay under slow changes.
+
 ## Round 104 | Count independent evidence and discount old audits
 
 **Manifold decision.** Keep the single-SVD implementation and automatic Student threshold for independent verification rows. Require either numerical coverage or a justified bound on the missing component. Continue shadow evaluation of permanent writes. Repeated observations from the same source can make the current gate overconfident.
