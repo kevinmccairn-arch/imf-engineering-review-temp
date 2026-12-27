@@ -1,0 +1,3 @@
+accepted proposal numbers by session, reconstructed from seed Counter({'1': 9201, '': 712, '12': 79, '2': 6, '13': 2})
+predicted sessions with fid mismatch 81
+predicted mismatched records 81

@@ -1,0 +1,1 @@
+Three-look simulation only, no persistent writes, 10000 sessions {'reached 8': 30000, 'accepted at 8': 8691, 'useful': 10000, 'final accept': 10075, 'reached 16': 21309, 'reached 32': 19941, 'final reject': 19923, 'nonimproving sessions': 75, 'accepted at 16': 1368, 'neutral': 74, 'accepted at 32': 16, 'final defer': 2, 'harmful': 1}

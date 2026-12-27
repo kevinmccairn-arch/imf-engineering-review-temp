@@ -1,0 +1,10 @@
+R130 prefix 8 ('awaiting_evidence', 1, 0.025)
+R130 prefix 32 ('accept', 3, 0.025)
+fresh ('accept', 3, 0.025)
+batch multiplicities [2 2 2 2 2 2 3 1] ('awaiting_evidence', 1, 0.025)
+worker 7 {'decision': 'awaiting_evidence', 'stages': 0, 'spent': 0.025}
+worker 8 ValueError Conflicting payload_hash for P: d560b33e032b != 05990cbe3e0f
+start 0.0 attempt 1 {'decision': 'accept', 'stages': 3, 'spent': 0.025} memory 0.3 index 0.3 version 1 parity True
+start 0.0 attempt 2 {'decision': 'accept', 'stages': 3, 'spent': 0.025} memory 0.3 index 0.3 version 1 parity True
+start 0.625 attempt 1 {'decision': 'accept', 'stages': 3, 'spent': 0.025} memory 0.625 index 0.3 version 1 parity False
+start 0.625 attempt 2 {'decision': 'accept', 'stages': 3, 'spent': 0.025} memory 0.625 index 0.3 version 1 parity False

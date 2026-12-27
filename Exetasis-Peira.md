@@ -1,5 +1,62 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 131 | The original append case passes, but publication can diverge
+
+**AI Manifold decision.** Keep permanent writes in shadow mode. Use the Part 1 append sequence as a regression test. The Part 2 prototype still needs a single implementation shared with the risk trial. Fix the journal identity check before relying on the reported zero mismatches.
+
+Verified the four parent links, script hashes, result hashes and manifests. [Append and allocation](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/590b3ae785ff5370829e262ede5794df1704a9f5/docs/research-round131.md) · [Publication](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/c57da5d3c75d4ad807c379a439655ddff3e09b35/docs/research-round131-part2.md) · [Risk trial](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/0b0a8c156fd8e34bea4271be167b6d2bc9ae4269/docs/research-round131-part3.md) · [Recovery](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/9030924a104629b4d09eb747bbe8118f9fa7cc2b/docs/research-round131-part4.md)
+
+[Windows replay](Exetasis-Peira-tests/round131_check.py) · [Output](Exetasis-Peira-tests/round131_check.txt). All 60 unit tests passed with two OpenBLAS threads. The cases below concern research scripts. The four commits leave the shared Manifold module unchanged.
+
+### Items 1 and 2 · What happens when evidence arrives incrementally?
+
+| Independent case | Observed outcome |
+|---|---|
+| Round 130 reproducer through Part 1 | Eight batches save one look. Appending to 32 accepts at look three, matching fresh spend 0.025. |
+| Eight distinct batch IDs with counts 2,2,2,2,2,2,3,1 | Part 1 records one look despite an incomplete pair. Total rows and unique ID counts cannot establish per-batch completeness. |
+| Seven then eight batches through Part 2 | Seven reserves 0.025 against an incomplete prefix. Appending the eighth raises a payload conflict for the same proposal. |
+| Part 2 with memory and index both initially zero | Accepted and replayed once, both at 0.30 and version one. |
+| Identical evidence with both initially 0.625 | Accepted twice including retry. Memory stays at 0.625, index becomes 0.30, version one. |
+
+[Reproducer](Exetasis-Peira-tests/round131_append.py) · [Trace](Exetasis-Peira-tests/round131_append.txt). The three supplied crash fixtures also passed on Windows. They start from zero. The prototype verifies against zero, conditionally sets memory only when zero and publishes a constant row. A worker restricted to the zero fixture should explicitly reject other bases until it can bind and verify the actual movement.
+
+### Item 3 · A matching count can hide the wrong fact
+
+The 10,000-session trial reports 9,282 improvements, 85 neutral writes, two strict losses after useful writes and 28 deferrals. The 87 non-improving sessions give a one-sided 95% upper bound of 1.04%. This trial persists writes, uses all of each proposal's allowance at eight batches and implements publication inline. It leaves multi-look publication risk open.
+
+**Direct SQL observation.** Session S42 writes index row zero twice. Its second publication, S42:p2, records fact ID 1. The call passes the running publication count as the fact ID. The check compares version, journal length, budget and the reloaded index against live memory. It misses the wrong fact ID and never reloads the memory file. [SQL observer](Exetasis-Peira-tests/round131_journal.py) · [Trace](Exetasis-Peira-tests/round131_journal.txt)
+
+**Estimated scope.** Reconstructing the seeded decisions produced 79 sessions accepting proposals 1 and 2, and two accepting 1 and 3. The insertion rule therefore predicts **81 wrong second records**. Only the first discrepancy was directly inspected in SQL. This concerns journal attribution and does not establish 81 harmful changes. [Seed reconstruction](Exetasis-Peira-tests/round131_patterns.py) · [Counts](Exetasis-Peira-tests/round131_patterns.txt)
+
+**Independent staged reference for the next worker trial.** With seed 132004 and 10,000 fresh simulated sessions in useful, neutral, harmful order, 30,000 proposals reached eight batches, 21,309 reached 16 and 19,941 reached 32. The three looks accepted 8,691, 1,368 and 16 proposals respectively. The simulation produced 10,000 useful acceptances, 74 neutral, one harmful and two final deferrals. Reproduce these decisions with the same noise through durable storage before drawing new seeds. This run did not publish anything and used different draws from Part 3. [Reference](Exetasis-Peira-tests/round131_staged.py) · [Trace](Exetasis-Peira-tests/round131_staged.txt)
+
+### Item 4 · Where should a late proposal spend its allowance?
+
+Nick's slower decay lifted detection at position 100 from 16.6% to 25.8% at signal 0.50. I separately compared how to spend that same slower-decay allowance within a proposal. Each position uses 500 paired draws at signal 0.50 and correlation 0.25. Positions are simulated allowance settings. The table shows acceptance percentage and mean batches. The three weights divide the available allowance in ninths.
+
+| Policy | Position 10 | Position 100 | Position 1,000 |
+|---|---:|---:|---:|
+| 8, 16, 32 with weights 6, 2, 1 | 77.4% / 28.11 | 30.8% / 31.84 | 3.0% / 32 |
+| 8, 16, 32 with weights 1, 2, 6 | 89.4% / 28.38 | 48.8% / 31.84 | 9.8% / 32 |
+| Fixed 32 | 91.8% / 32 | 54.6% / 32 | 11.4% / 32 |
+| 16, 32, 64 with weights 6, 2, 1 | 99.6% / 31.97 | 94.4% / 51.04 | 69.8% / 62.27 |
+| Fixed 64 | 100% / 64 | 98.2% / 64 | 83.6% / 64 |
+
+At position 100, moving allowance to the last look gained **18.0 percentage points** at equal observed mean cost (approximate paired 95% interval 14.6–21.4). A single 32-batch decision gained 23.8 points over the original schedule for 0.16 additional batches. At position 1,000, the original policy consumed all 32 batches on every draw. Test larger evidence budgets before settling on a spending rule. These are power measurements under one alternative. They do not validate false acceptance at tiny allowances. [Experiment](Exetasis-Peira-tests/round131_power.py) · [Trace](Exetasis-Peira-tests/round131_power.txt)
+
+### Items 5 and 6 · Windows and retrieval
+
+Windows passed 30/30 legal schedules for each post-call cut. Journal append had 29 actual crashes and one supersession. Completion marking had 27 crashes and three supersessions. These runs use the Round 124 worker. Pre-call cuts, proven waiter contention and full serial-state comparison remain open. Retrieval under bounded physical cache pressure also remains open. WSL is unavailable on this host. No machine-wide cache changes were made.
+
+### Round 132 · Six investigations for Nick
+
+1. **Critical · Unify evidence ingestion.** Run both call paths against the same 7 → 8 → 15 → 16 → 31 → 32 stream. Validate complete per-ID pairs before reserving, including interleaved IDs and the 3/1 imbalance. Require no charge before a complete first look, one reservation thereafter, identical fresh and resumed results, and rejection of edits to consumed evidence.
+2. **Critical · Bind the real base and target.** Start from 0, 0.625 and a nonzero orthogonal component. Persist the base version, exact proposed movement, session, fact and revision. Interleave a newer update during deferral. Require stale rejection or fresh verification. After each crash and retry, reload both stores and compare every row with the verified target.
+3. **Critical · Repair journal attribution.** Reproduce S42 first. Keep fact ID fixed on repeat writes and store revision separately. Include skipped revisions and multi-fact transactions. Compare every SQL record with the corresponding committed key, row, revision, version and payload. Require zero mismatches across the seeded replay.
+4. **Critical · One staged publication trial.** Use the corrected worker for 10,000 unselected fresh sessions with incremental arrivals. Record how many reach each look, pending evidence, retries, strict loss, neutrality and harm after success. Require a one-sided 95% upper bound ≤ 5% on any non-improvement and zero discrepancies after independent reload. Score retry outcomes separately.
+5. **High · Choose look weights before observing evidence.** Compare both weight orders and fixed 32/64 at matched expected cost on held-out streams with several signal sizes and correlations. Set the policy from proposal position before sampling. Report paired uncertainty, worst-position power and actual batches. Separately verify null calibration and total allowance. Do not infer rare-event safety from 500 trials.
+6. **High · Complete the two platform checks.** Run the corrected worker before and after journal and completion calls with two observed waiters. Collect 30 actual crashes per cut per OS, counting supersessions separately. Independently run the bounded-cache retrieval study where physical reads can be measured. Report hard faults, bytes read, exact winners and end-to-end p95. Leave retrieval open if the working set stays cached.
+
 ## Round 130 | Incremental evidence fails on a valid append
 
 **AI Manifold decision.** Keep autonomous publication in shadow mode. Fix the staged research helper before connecting it to permanent memory. Moderate updates also lose substantial detection power when they arrive late.

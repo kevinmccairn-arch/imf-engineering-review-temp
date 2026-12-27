@@ -1,0 +1,1 @@
+Part 3 writes index row 0 every time. SQL rows: [('S42:p1', 'f0', 0, 1, 1), ('S42:p2', 'f0', 1, 2, 2)]

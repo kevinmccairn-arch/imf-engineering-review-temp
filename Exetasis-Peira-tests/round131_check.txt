@@ -1,0 +1,35 @@
+131 verified parent, manifest, script and result
+131_part2 verified parent, manifest, script and result
+131_part3 verified parent, manifest, script and result
+131_part4 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.468s
+
+OK
+run_1_append_safe_stages
+  #1 append-safe 7->8->15->16->31->32 | ok=True final={'B_supplied': 32, 'decision': 'accept', 'stages_saved': 2, 'spent': 0.025} fresh=(accept,2,0.025) edit_rej=True
+{'trace': [{'B_supplied': 7, 'decision': 'awaiting_evidence', 'stages_saved': 0, 'spent': 0.0}, {'B_supplied': 8, 'decision': 'awaiting_evidence', 'stages_saved': 1, 'spent': 0.025}, {'B_supplied': 8, 'decision': 'awaiting_evidence', 'stages_saved': 1, 'spent': 0.025}, {'B_supplied': 15, 'decision': 'awaiting_evidence', 'stages_saved': 1, 'spent': 0.025}, {'B_supplied': 16, 'decision': 'accept', 'stages_saved': 2, 'spent': 0.025}, {'B_supplied': 31, 'decision': 'accept', 'stages_saved': 2, 'spent': 0.025}, {'B_supplied': 32, 'decision': 'accept', 'stages_saved': 2, 'spent': 0.025}], 'fresh': {'decision': 'accept', 'stages_saved': 2, 'spent': 0.025}, 'edit_rejected': True, 'ok': True}
+run_4_power_over_time
+  #4 3-horizon pos=1 | old(0.02500)=0.740 vs equal(0.0125)=0.650
+  #4 3-horizon pos=2 | old(0.00833)=0.548 vs equal(0.0125)=0.608
+  #4 3-horizon pos=3 | old(0.00417)=0.464 vs equal(0.0125)=0.628
+  #4 stream j=  1 (beta=0.50) | old(0.025000)=0.966 vs slow(0.012500)=0.948
+  #4 stream j=  2 (beta=0.50) | old(0.008333)=0.906 vs slow(0.007500)=0.902
+  #4 stream j=  3 (beta=0.50) | old(0.004167)=0.882 vs slow(0.005000)=0.900
+  #4 stream j= 10 (beta=0.50) | old(0.000455)=0.690 vs slow(0.000962)=0.794
+  #4 stream j= 30 (beta=0.50) | old(0.000054)=0.420 vs slow(0.000142)=0.526
+  #4 stream j=100 (beta=0.50) | old(0.000005)=0.166 vs slow(0.000014)=0.258
+{'n_trials': 500, 'finite_3_horizon_beta040': [{'pos': 1, 'old_alpha': 0.025, 'old_power': 0.74, 'equal_alpha': 0.0125, 'equal_power': 0.65, 'equal_mean_B': 25.84}, {'pos': 2, 'old_alpha': 0.008333333333333333, 'old_power': 0.548, 'equal_alpha': 0.0125, 'equal_power': 0.608, 'equal_mean_B': 25.856}, {'pos': 3, 'old_alpha': 0.004166666666666667, 'old_power': 0.464, 'equal_alpha': 0.0125, 'equal_power': 0.628, 'equal_mean_B': 26.432}], 'continuing_stream_beta050': [{'j': 1, 'old_alpha': 0.025, 'old_power': 0.966, 'slow_alpha': 0.012500000000000002, 'slow_power': 0.948, 'slow_mean_B': 20.784}, {'j': 2, 'old_alpha': 0.008333333333333333, 'old_power': 0.906, 'slow_alpha': 0.0075000000000000015, 'slow_power': 0.902, 'slow_mean_B': 22.32}, {'j': 3, 'old_alpha': 0.004166666666666667, 'old_power': 0.882, 'slow_alpha': 0.005000000000000001, 'slow_power': 0.9, 'slow_mean_B': 24.0}, {'j': 10, 'old_alpha': 0.00045454545454545455, 'old_power': 0.69, 'slow_alpha': 0.0009615384615384617, 'slow_power': 0.794, 'slow_mean_B': 28.24}, {'j': 30, 'old_alpha': 5.3763440860215054e-05, 'old_power': 0.42, 'slow_alpha': 0.00014204545454545457, 'slow_power': 0.526, 'slow_mean_B': 30.688}, {'j': 100, 'old_alpha': 4.950495049504951e-06, 'old_power': 0.166, 'slow_alpha': 1.4277555682467164e-05, 'slow_power': 0.258, 'slow_mean_B': 31.808}]}
+run_2_stage_recovery_and_publication
+  #2 after_stage_1 | ok=True rc=73 ver=1 jnl=1 spent=0.025000
+  #2 before_publish | ok=True rc=73 ver=1 jnl=1 spent=0.025000
+  #2 after_mem_replace | ok=True rc=73 ver=1 jnl=1 spent=0.025000
+{'reference': {'decision': 'accept', 'stages': 2, 'spent': 0.025}, 'cases': {'after_stage_1': {'crash_rc': 73, 'stages': 2, 'spent': 0.025, 'version': 1, 'journal_len': 1, 'mem_val': 0.3, 'idx_val': 0.30000001192092896, 'ok': True}, 'before_publish': {'crash_rc': 73, 'stages': 2, 'spent': 0.025, 'version': 1, 'journal_len': 1, 'mem_val': 0.3, 'idx_val': 0.30000001192092896, 'ok': True}, 'after_mem_replace': {'crash_rc': 73, 'stages': 2, 'spent': 0.025, 'version': 1, 'journal_len': 1, 'mem_val': 0.3, 'idx_val': 0.30000001192092896, 'ok': True}}, 'ok': True}
+run_5_journal_and_completion_cuts
+  #5 journal_append | passed=30/30 outcomes={'v1_first_crashed_recovered': 29, 'v2_first_v1_superseded': 1}
+  #5 completion_mark | passed=30/30 outcomes={'v1_first_crashed_recovered': 27, 'v2_first_v1_superseded': 3}
+{'cuts': {'journal_append': {'total': 30, 'passed': 30, 'outcomes': {'v1_first_crashed_recovered': 29, 'v2_first_v1_superseded': 1}, 'ok': True}, 'completion_mark': {'total': 30, 'passed': 30, 'outcomes': {'v1_first_crashed_recovered': 27, 'v2_first_v1_superseded': 3}, 'ok': True}}, 'ok': True}
+#3 unselected 1k durable worker | ok=True imp=9282 be=85 strict_harm=2 (after_use=2) non_imp=87/10000 u95=0.0104 recon_err=0
+
+{'sessions': 10000, 'strict_improvements': 9282, 'breakeven_accepts': 85, 'strict_harm_accepts': 2, 'strict_harm_after_useful': 2, 'max_damage_dE': 0.09, 'defers': 28, 'non_imp_sessions': 87, 'non_imp_rate': 0.0087, 'non_imp_u95': 0.010365979853435226, 'reconcile_mismatches': 0, 'ok': True}
