@@ -1,5 +1,70 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 132 | Windows verification and the remaining publication failures
+
+**AI Manifold decision.** Keep autonomous permanent writes in shadow mode. The unified research worker now handles the previous incomplete-pair and nonzero-base cases. It still needs recoverable publication and writer coordination. The supplied crash matrix runs the older Round 124 worker.
+
+Verified all three parent links, script and result hashes and manifests. [Part 1](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/0ba75de2d8226c516417cdc1eb896074ec65c331/docs/research-round132.md) · [Part 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/d910c5a4298102dda61cce8166e60f9b807cca1b/docs/research-round132-part2.md) · [Part 3](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/486acb3d560a21fbedd4356b3963d61ef6f6dde1/docs/research-round132-part3.md)
+
+### What passed on Windows
+
+[Windows runner](Exetasis-Peira-tests/round132_check.py) · [Output](Exetasis-Peira-tests/round132_check.txt). Windows x64, Python 3.12.14, NumPy 2.3.5, two OpenBLAS threads. All 60 unit tests passed. The replay excludes the Linux resource import and replaces the Linux-only retrieval experiment with a separate Windows measurement below.
+
+| Test | Result |
+|---|---|
+| Incomplete pairs and seven to eight batches | No premature charge. The eighth complete batch unlocked verification. |
+| Nonzero memory with orthogonal component | Both stores reached (0.925, 0.25, 0, 0) within FP32 precision. |
+| 10,000 independent staged sessions | 10,000 improvements, 75 break-even acceptances, zero strict losses and six deferrals. Session non-improvement 0.75%, one-sided 95% upper bound 0.91%. |
+| Four supplied Round 124 crash cuts | 30/30 each before and after journal append and completion marking. All 120 processes exited at the intended cuts. |
+
+I repeated all four cuts with the 30 ms sleep replaced by a handshake that requires both Windows waiters to encounter a lock conflict before the owner exits. All 120 additional runs passed. [Confirmed contention](Exetasis-Peira-tests/round132_waiters.py) · [Trace](Exetasis-Peira-tests/round132_waiters.txt)
+
+The 10,000-session replay splits independent sessions into eight contiguous ranges of 1,250. Each process advances the original random stream to its starting session. Aggregate outcome counts and final stage counts (4,248 / 5,765 / 19,987) match the artifact. The trial supplies all 32 batches at entry and checks journal JSON. It does not exercise interrupted writes or validate the SQL fact column.
+
+### Why the new worker still needs recovery
+
+[Independent worker cases](Exetasis-Peira-tests/round132_worker.py) · [Trace](Exetasis-Peira-tests/round132_worker.txt). Each row below starts with empty state and forces process exit 73 in the Round 132 unified worker, followed by two identical retries.
+
+| Exit after | Memory | Index | Journal rows | Outcome |
+|---|---:|---:|---:|---|
+| Stage saved | 0.30 | 0.30 | 1 | Recovered |
+| Memory replaced | 0.30 | 0 | 0 | Both retries report a conflicting payload because the base changed |
+| Index checkpoint saved | 0.30 | 0.30 | 0 | Both retries return success without repairing the journal |
+| Journal recorded | 0.30 | 0.30 | 1 | Recovered |
+
+**Two different facts can interfere.** I paused writer 0 after its stage decision. Writer 1 committed fact 1. Writer 0 resumed with its old memory image, replaced memory, then hit the expected checkpoint version conflict. Memory retained only fact 0 while the index and journal retained fact 1. Replaying writer 1 returned success without restoring the row. [Two-process test](Exetasis-Peira-tests/round132_race.py) · [Trace](Exetasis-Peira-tests/round132_race.txt)
+
+**Journal identity.** Three writes to fact 2 produced SQL fid values 0, 1, 2 while all JSON fact IDs were 2. The worker passes cur_rev to record_once in the fid slot. A separate replay of the original trial directly confirmed the first mismatch at S418:p2, where SQL says 1 and JSON says 0. [SQL observer](Exetasis-Peira-tests/round132_sql.py) · [Trace](Exetasis-Peira-tests/round132_sql.txt) For the Part 2 schedule, 75 second writes to fact zero imply 75 SQL mismatches. This is inferred from the insertion rule and counts. The fact-2 example was directly observed.
+
+**Replay and evidence identity.** Changing both fact and delta on a committed key still returned replayed acceptance. The worker also accepted a future base and a non-advancing revision. Completing a lower numbered batch after IDs 1–8 changed the consumed prefix because selection sorts IDs. These cases need explicit contracts before enabling concurrent producers.
+
+### A policy change can exceed the reserved allowance
+
+Start a proposal with weights (6, 2, 1)/9 and eight batches. Resume with (1, 2, 6)/9 and 32 batches. The saved look keeps 6/9 and the following looks use 2/9 and 6/9. The three stored allowances sum to **0.038889 against a reservation of 0.025**. That is a budget accounting failure. It does not measure the realised false acceptance probability.
+
+With policy fixed, the results are encouraging. At position 100 the reversed weights gained 17.0, 18.6 and 14.2 percentage points at correlations 0, 0.25 and 0.50. Nick's 2,000-trial reversed-weight upper bound of 3.09% clears the 5% session threshold but leaves the 2.5% proposal threshold uncertain. I ran 30,000 fresh break-even trials at correlation 0.25. There were 651 acceptances (2.17%), with a one-sided 95% Wilson upper bound of **2.313%**. This supports that particular fixed policy and noise model. [Calibration](Exetasis-Peira-tests/round132_null.py) · [Trace](Exetasis-Peira-tests/round132_null.txt)
+
+### Windows retrieval with and without buffered mapping
+
+[Windows I/O test](Exetasis-Peira-tests/round132_io.py) · [Trace](Exetasis-Peira-tests/round132_io.txt). Reused the upstream 100,000 × 384 corpus, INT4 candidate generation and 250-query FP32 oracle. Rotated policy order. Each method matched 250/250 winners in both modes. Times cover reranking only.
+
+| Candidates | Mapped p95 | Unbuffered p95 | Unbuffered bytes returned |
+|---|---:|---:|---:|
+| 16 | 0.042 ms | 5.006 ms | 20,623,360 |
+| 32 | 0.074 ms | 8.878 ms | 41,275,392 |
+| Adaptive | 0.072 ms | 8.635 ms | 37,552,128 |
+
+Keep fixed 16 for this workload. The unbuffered path uses synchronous aligned Windows reads per candidate and includes Python call overhead. The byte count measures completed file reads. It cannot establish device-cache misses or hard page faults. Linux reported zero physical read bytes. The bounded-cache mapped study remains open.
+
+### Round 133 · Six investigations for Nick
+
+1. **Critical · Recover the unified worker.** Persist the accepted intent with original base, target, consumed evidence and policy before replacing memory. Drain unfinished writes before admitting new work. Force exits on each side of the four operations above. Require two replays to yield one matching memory row, checkpoint key, journal entry and charge.
+2. **Critical · Coordinate competing writers.** Reproduce the paused two-fact case and a same-fact race. Validate the live generation before replacing any file under a cross-process lock. Require both independent writes to survive, stale same-fact proposals to be reverified or rejected, and every successful retry to restore missing state. Run 30 confirmed crashes per cut with two observed waiters on the unified worker on both platforms.
+3. **Critical · Compare both journal representations.** Pass fact_id to the SQL fid slot. Write facts 0, 2 and 7 repeatedly, including skipped revisions. Compare SQL columns, JSON, checkpoint key, verified target and ledger identity for every publication. Repeat seed 132400 and require zero discrepancies across all 10,075 records.
+4. **Critical · Freeze identity and risk policy.** Bind query, session, fact, base, target, stage sizes, weights and repeat count to the reservation. Require exact base equality and increasing revisions. Reject changed requests before returning replay success. Test the mixed-policy case, missing weights, negative values and non-unit sums. Require cumulative stored allowance ≤ reservation after every restart.
+5. **High · Preserve incremental evidence.** Persist batch consumption order. Complete lower-numbered IDs late, interleave pairs, retry duplicates and edit previously consumed rows. Require immutable consumed prefixes, no charge before eight complete batches and fresh-versus-resumed parity for identical arrival order. Repeat the staged risk trial using actual incremental arrivals.
+6. **High · Measure retrieval cost at equal accuracy.** Include candidate construction and compare fixed 16, adaptive, fixed 32 and page-coalesced reads. Report paired end-to-end p95, hard faults and backing-store bytes under a bounded cache. Keep synchronous direct reads as a separate control.
+
 ## Round 131 | The original append case passes, but publication can diverge
 
 **AI Manifold decision.** Keep permanent writes in shadow mode. Use the Part 1 append sequence as a regression test. The Part 2 prototype still needs a single implementation shared with the risk trial. Fix the journal identity check before relying on the reported zero mismatches.

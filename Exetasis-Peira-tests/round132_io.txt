@@ -1,0 +1,6 @@
+mapped 16 250 exact p50/95/99 ms [0.0068 0.0422 0.053 ] unbuffered bytes 0
+mapped 32 250 exact p50/95/99 ms [0.0368 0.0742 0.0801] unbuffered bytes 0
+mapped adaptive 250 exact p50/95/99 ms [0.0075 0.0718 0.0805] unbuffered bytes 0
+unbuffered 16 250 exact p50/95/99 ms [2.3904 5.0055 6.4038] unbuffered bytes 20623360
+unbuffered 32 250 exact p50/95/99 ms [ 5.2131  8.8778 10.7701] unbuffered bytes 41275392
+unbuffered adaptive 250 exact p50/95/99 ms [ 4.6235  8.6349 11.1229] unbuffered bytes 37552128

@@ -1,0 +1,1 @@
+held out 1:2:6 beta=.15 rho=.25 alpha=.025 30000 Counter({'reject': 29318, 'accept': 651, 32: 418, 16: 150, 8: 83, 'defer': 31}) rate 0.0217 one-sided Wilson 95 upper 0.023127411207187823

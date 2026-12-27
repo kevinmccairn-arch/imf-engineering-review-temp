@@ -1,0 +1,26 @@
+stage retry 1 {'decision': 'accept', 'stages': 1, 'spent': 0.025, 'replayed': False}
+stage retry 2 {'decision': 'accept', 'stages': 1, 'spent': 0.025, 'replayed': True}
+memory [0.3, 0.0, 0.0, 0.0] index [0.3 0.  0.  0. ] version 1 journal 1
+memory retry 1 Conflicting payload_hash for p
+memory retry 2 Conflicting payload_hash for p
+memory [0.3, 0.0, 0.0, 0.0] index [0. 0. 0. 0.] version 0 journal 0
+index retry 1 {'decision': 'accept', 'stages': 1, 'spent': 0.025, 'replayed': True}
+index retry 2 {'decision': 'accept', 'stages': 1, 'spent': 0.025, 'replayed': True}
+memory [0.3, 0.0, 0.0, 0.0] index [0.3 0.  0.  0. ] version 1 journal 0
+journal retry 1 {'decision': 'accept', 'stages': 1, 'spent': 0.025, 'replayed': True}
+journal retry 2 {'decision': 'accept', 'stages': 1, 'spent': 0.025, 'replayed': True}
+memory [0.3, 0.0, 0.0, 0.0] index [0.3 0.  0.  0. ] version 1 journal 1
+changed fact and delta on same key {'decision': 'accept', 'stages': 1, 'spent': 0.025, 'replayed': True}
+memory [0.0, 0.0, 0.3, 0.0] index [0.  0.  0.3 0. ] version 1 journal 1
+next {'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': False}
+next {'decision': 'accept', 'stages': 1, 'spent': 0.0375, 'replayed': False}
+doc f2 SQL fid 0 vid 1 JSON fact_id 2
+doc f2 SQL fid 1 vid 2 JSON fact_id 2
+doc f2 SQL fid 2 vid 3 JSON fact_id 2
+future base {'decision': 'accept', 'stages': 1, 'spent': 0.025, 'replayed': False}
+repeated revision {'decision': 'accept', 'stages': 1, 'spent': 0.025, 'replayed': False}
+late prefix {'decision': 'awaiting_evidence', 'stages': 1, 'spent': 0.025}
+append low ID Conflicting payload_hash for p
+policy first {'decision': 'awaiting_evidence', 'stages': 1, 'spent': 0.025}
+policy resumed {'decision': 'reject', 'stages': 3, 'spent': 0.025, 'replayed': False}
+stored looks [(1, 0.016666666666666666), (2, 0.005555555555555556), (3, 0.016666666666666666)] sum 0.03888888888888889

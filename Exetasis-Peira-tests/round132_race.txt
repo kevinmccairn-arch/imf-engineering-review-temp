@@ -1,0 +1,6 @@
+exit 0 writer 1 {'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': False}
+memory [0.  0.3 0.  0. ] index [0.  0.3 0.  0. ] journal ['p1']
+exit 1 ValueError: Divergent checkpoint conflict at version 1: disk=6dec08d79f49 != current=c7e1654b636c
+memory [0.3 0.  0.  0. ] index [0.  0.3 0.  0. ] journal ['p1']
+exit 0 writer 1 {'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': True}
+memory [0.3 0.  0.  0. ] index [0.  0.3 0.  0. ] journal ['p1']

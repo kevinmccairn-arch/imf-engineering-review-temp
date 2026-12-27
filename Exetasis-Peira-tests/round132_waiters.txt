@@ -1,0 +1,6 @@
+Windows both waiters observed
+  #6a pre_journal     | crashes=30/30 passed=30/30 ok=True
+  #6a post_journal    | crashes=30/30 passed=30/30 ok=True
+  #6a pre_completion  | crashes=30/30 passed=30/30 ok=True
+  #6a post_completion | crashes=30/30 passed=30/30 ok=True
+{'cuts': {'pre_journal': {'total': 30, 'actual_crashes': 30, 'passed': 30, 'ok': True}, 'post_journal': {'total': 30, 'actual_crashes': 30, 'passed': 30, 'ok': True}, 'pre_completion': {'total': 30, 'actual_crashes': 30, 'passed': 30, 'ok': True}, 'post_completion': {'total': 30, 'actual_crashes': 30, 'passed': 30, 'ok': True}}, 'total_actual_crashes': 120, 'ok': True}
