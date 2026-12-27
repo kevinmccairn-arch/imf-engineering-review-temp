@@ -1,5 +1,66 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 116 | Sequential recovery holds. Concurrent retries can duplicate the log
+
+**Manifold decision.** Retain the tighter interval bound for shadow evaluation. Keep autonomous permanent writes disabled pending concurrent recovery and enforcement of the actual ledger allowance. The INT4 shortlist merits a larger test with measured backing-store costs.
+
+I verified the parent, script digest, manifest and result hash at [6eddd54](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/6eddd54a07dfac42fcfad8823029a8d614b2ec50/docs/research-round116.md). All 52 Windows tests passed. Q1, Q2, Q3 and Q5 reproduced excluding timing. Independent MiniLM ONNX scoring reproduced Q4's top-four agreement and gold counts. The additional retrieval experiment used precomputed exact scores and measures accuracy only.
+
+[Replay](Exetasis-Peira-tests/round116_check.py) · [Output](Exetasis-Peira-tests/round116_check.txt) · [Concurrency, allowance and temporal tests](Exetasis-Peira-tests/round116_extra.py) · [Measurements](Exetasis-Peira-tests/round116_extra.txt) · [Embedding replay](Exetasis-Peira-tests/round116_embeddings.py) · [Retrieval results](Exetasis-Peira-tests/round116_embeddings.txt)
+
+### Round 117 Q1 · Critical · Make publication and log reconciliation safe under concurrent retries
+
+The original interruption now survives two sequential retries at one version, one reservation and one log entry. I repeated the checkpoint-to-log interruption and started two recovery processes. A barrier paused both after checking for a missing log entry and before appending. Both completed. The index stayed at version 1 and the ledger held one reservation, but the log contained **two records**.
+
+A second reproduction opens two snapshots from the same parent. Writers A and B publish identical arrays under different keys. Both saves return version 1. Only A's key survives reload. The [checkpoint comparison](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/6eddd54a07dfac42fcfad8823029a8d614b2ec50/manifold_v2.py) checks the arrays and version without including the committed-key map.
+
+**Test for Nick.** Make a transactional publication record authoritative with a unique session and operation key. Derive the append-only export from committed records. Include the canonical key map in snapshot identity and serialize the read, compare and replace across processes. Specify how equal-content writes with different keys merge or conflict. Require every acknowledged key to survive reload. Run 2 and 8 workers with identical retries, competing distinct writes, stale parents and interruptions before and after log reconciliation. Assert one record per logical publication and no acknowledged key loss. Preserve loading of older checkpoints explicitly.
+
+### Round 117 Q2 · Critical · Reserve before evaluating the committed update
+
+The memory and index both expose 0.3 in the published case. The [driver](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/6eddd54a07dfac42fcfad8823029a8d614b2ec50/research_round116.py) evaluates that example with default alpha 0.05 and passes a fixed acceptance flag to the worker. The worker then reserves its allocation. The first allowance is 0.025. With five singleton probes, four residual degrees of freedom and a statistic of 2.5, I reproduced acceptance at 0.05 and rejection at 0.025.
+
+**Test for Nick.** Reserve first, derive the intended committed vector from the versioned prior, then evaluate that exact delta using the returned allowance. Persist the decision, evidence identity and prior version. Distinguish the document ID from the update ID so two legitimate revisions of one document can both commit. Exercise accept, reject, defer and a stale-version race. Require zero publications for rejection or deferral, no fresh test on replay and equality between the verified value and the served value.
+
+### Round 117 Q3 · High · Characterize the remaining deferral and numerical limits
+
+The tighter bound reduced deferrals from 50 to 1 across 3,000 draws. No interval acceptance was denied by the 2,001-point diagnostic grid. This comparison is directional. At beta 0.19 on the rotated design the grid accepted 82, the tighter verifier accepted 81 and one case deferred. The grid cannot establish continuous correctness.
+
+**Test for Nick.** Save the unresolved sample and replay with evaluation caps of 100, 300, 1,000 and 3,000. Record interval widths, rank, smallest retained singular value, slack, endpoint margins and the two drift bounds. Check near-singular and zero-padded designs at actual ledger alphas. Use higher precision on ambiguous cases. Report accept versus reject, reject versus accept and defer separately. Retain deferral where coverage, rank or numerical sign remains uncertain.
+
+### Round 117 Q4 · High · Find the smallest reliable INT4 shortlist
+
+I held the original 160 queries per prefix fixed and expanded the candidate pool to all 560 eligible held-out paragraphs from the same report collection. These are 480 queries from 160 source paragraphs.
+
+| Prefix | INT4 agrees at rank 1 | FP32 winner in top 2 | In top 4 | Correct after reranking |
+|---|---:|---:|---:|---:|
+| 30% | 155 | 159 | 160 | 123 |
+| 60% | 145 | 160 | 160 | 142 |
+| 90% | 160 | 160 | 160 | 146 |
+
+Top-four FP32 agreement was **480/480**. Correct source retrieval was **411/480**. Storing both formats takes 1,730 bytes per document before metadata, versus 1,536 for FP32 alone. The 194-byte candidate representation saves hot memory when the FP32 backing is accounted for separately.
+
+**Test for Nick.** Compare fixed K of 1, 2, 4 and 8 with a shortlist selected by score uncertainty. For unit query $q$, decoded vector $\hat d_i$ and original $d_i$, the dot-product error is bounded by $\|d_i-\hat d_i\|_2$. Store an upward-rounded bound per document. Rerank candidates whose upper score can still exceed or tie the best exact score seen. Count all extra bytes, reads, candidate comparisons and fallback scans. Compare with a calibrated score-gap heuristic on a separate corpus with distinct documents. Report FP32 agreement, gold accuracy, cold and warm p95, and memory by tier. Round 116 timed only reranking after the shortlist was built.
+
+### Round 117 Q5 · High · Condition delayed evidence on age
+
+I added a per-fact predictor to the same crossed simulator. It saves the last label $z$ and its age bin at prediction time. Each returning audit contributes signed agreement with that saved label, even if it arrives too late to replace current state. With 50-step bins and eight neutral prior observations, predict
+
+$$
+p=\tfrac12+(z-\tfrac12)\frac{\sum(2z-1)(2y_{\rm audit}-1)}{8+n}.
+$$
+
+The pilot uses no period labels. The first two numeric columns are pooled MSE on the original 40 streams. The final column gives the new predictor's mean and approximate 95% half-width across 100 fresh streams.
+
+| Cell | Last-label decay | Age predictor | Fresh streams |
+|---|---:|---:|---:|
+| Frequent, 150 | 0.31288 | 0.24161 | 0.23285 ± 0.00395 |
+| Rare, 150 | 0.37473 | 0.24885 | 0.24952 ± 0.00277 |
+| Frequent, 750 | 0.14774 | 0.17608 | 0.15969 ± 0.00676 |
+| Rare, 750 | 0.14975 | 0.22066 | 0.22089 ± 0.00572 |
+
+There is a promising fast, frequent regime. The fast rare interval includes neutral 0.25, and decay still wins on both slow cells. Compare neutral, age, signed and decay experts using only delayed feedback. Score each unique audit once. Test unseen periods, drift, duplicate deliveries and changing label noise. Freeze selection on development streams and require a paired improvement over neutral on fast facts while preserving the better slow baseline within 0.005.
+
 ## Round 115 | The interval bound works on the narrow dip. Publication retries still need protection
 
 **Manifold decision.** Retain the interval verifier for shadow evaluation. Keep autonomous permanent writes disabled. The ledger deduplicates reservations, but the Round 115 worker can publish the same accepted request repeatedly. Prioritize recovery before optimizing latency.

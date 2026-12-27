@@ -1,0 +1,28 @@
+116 verified parent, manifest, script and result
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.402s
+
+OK
+.............................................
+----------------------------------------------------------------------
+Ran 45 tests in 0.649s
+
+OK
+  Q1 gap/r1/r2 ver=[1, 1, 1] log=[0, 1, 1] conflict_fail=True
+  Q2 gate=accept mem[0,0]=0.300 idx[0,0]=0.300 exact_parity=True
+Q1_idempotent_recovery matched excluding timing
+Q2_committed_memory_parity matched excluding timing
+  Q3 stress beta=0.15 | orig a/r/d=18/480/2 (p95ev=2.0) | tight a/r/d=20/480/0 (p95ev=2.0, denied=0)
+  Q3 stress beta=0.19 | orig a/r/d=147/337/16 (p95ev=127.1) | tight a/r/d=162/338/0 (p95ev=32.0, denied=0)
+  Q3 stress beta=0.25 | orig a/r/d=423/68/9 (p95ev=89.3) | tight a/r/d=432/68/0 (p95ev=31.0, denied=0)
+  Q3 rot beta=0.15 | orig a/r/d=8/492/0 (p95ev=2.0) | tight a/r/d=8/492/0 (p95ev=2.0, denied=0)
+  Q3 rot beta=0.19 | orig a/r/d=71/418/11 (p95ev=74.1) | tight a/r/d=81/418/1 (p95ev=28.0, denied=0)
+  Q3 rot beta=0.25 | orig a/r/d=302/186/12 (p95ev=121.5) | tight a/r/d=314/186/0 (p95ev=32.0, denied=0)
+Q3_tighter_interval_bound matched excluding timing
+Q4 separate ONNX replay in round116_embeddings.py
+  Q5 hot_150  | last=0.3129 neut=0.2500 r115_d=0.3144 r115_s=0.3162 sel=0.3152
+  Q5 hot_750  | last=0.1477 neut=0.2500 r115_d=0.1660 r115_s=0.1183 sel=0.1282
+  Q5 rare_150 | last=0.3747 neut=0.2500 r115_d=0.3544 r115_s=0.3502 sel=0.3802
+  Q5 rare_750 | last=0.1497 neut=0.2500 r115_d=0.1994 r115_s=0.1746 sel=0.1521
+Q5_matched_temporal_baselines matched excluding timing

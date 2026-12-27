@@ -1,0 +1,37 @@
+candidate paragraphs 560
+prefix, pool, FP32 gold, INT4 gold, INT8 gold 0.3 160 125 124 125
+K, FP32 agreement, gold hits 1 156 124
+K, FP32 agreement, gold hits 2 159 125
+K, FP32 agreement, gold hits 4 160 125
+K, FP32 agreement, gold hits 8 160 125
+K, FP32 agreement, gold hits 16 160 125
+prefix, pool, FP32 gold, INT4 gold, INT8 gold 0.3 560 123 121 122
+K, FP32 agreement, gold hits 1 155 121
+K, FP32 agreement, gold hits 2 159 123
+K, FP32 agreement, gold hits 4 160 123
+K, FP32 agreement, gold hits 8 160 123
+K, FP32 agreement, gold hits 16 160 123
+prefix, pool, FP32 gold, INT4 gold, INT8 gold 0.6 160 142 143 142
+K, FP32 agreement, gold hits 1 145 143
+K, FP32 agreement, gold hits 2 160 142
+K, FP32 agreement, gold hits 4 160 142
+K, FP32 agreement, gold hits 8 160 142
+K, FP32 agreement, gold hits 16 160 142
+prefix, pool, FP32 gold, INT4 gold, INT8 gold 0.6 560 142 143 142
+K, FP32 agreement, gold hits 1 145 143
+K, FP32 agreement, gold hits 2 160 142
+K, FP32 agreement, gold hits 4 160 142
+K, FP32 agreement, gold hits 8 160 142
+K, FP32 agreement, gold hits 16 160 142
+prefix, pool, FP32 gold, INT4 gold, INT8 gold 0.9 160 147 147 147
+K, FP32 agreement, gold hits 1 160 147
+K, FP32 agreement, gold hits 2 160 147
+K, FP32 agreement, gold hits 4 160 147
+K, FP32 agreement, gold hits 8 160 147
+K, FP32 agreement, gold hits 16 160 147
+prefix, pool, FP32 gold, INT4 gold, INT8 gold 0.9 560 146 146 146
+K, FP32 agreement, gold hits 1 160 146
+K, FP32 agreement, gold hits 2 160 146
+K, FP32 agreement, gold hits 4 160 146
+K, FP32 agreement, gold hits 8 160 146
+K, FP32 agreement, gold hits 16 160 146
