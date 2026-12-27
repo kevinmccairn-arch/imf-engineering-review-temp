@@ -1,0 +1,14 @@
+112 verified parent, manifest, script and result
+alpha, margin, decision 8.333333333333334e-05 None (False, 'insufficient_gain', 1.469693845669907, 0.7348469228349535)
+alpha, margin, decision 8.333333333333334e-05 1.746 (True, 'ok', 1.469693845669907, 0.7348469228349535)
+search attempt, sample, cutoff 0 231 2.0150483733328386
+assumed rho, statistic, accept 0.0 2.1255555129571984 True
+assumed rho, statistic, accept 0.25 1.767027119648643 False
+assumed rho, statistic, accept 1.0 2.148594107757064 True
+decisions changed by allowance 0 of 24
+  Q4 arrival_overwrite  | hot=0.22161 rare=0.24460 | blocked=0
+  Q4 monotonic_wm       | hot=0.22034 rare=0.24471 | blocked=1576
+blend watermark minus arrival hot/rare, mean and 1.96 SE [-0.00127374  0.00010846] [0.00038552 0.00012398]
+  Q4 arrival_overwrite  | hot=0.21900 rare=0.24441 | blocked=0
+  Q4 monotonic_wm       | hot=0.21763 rare=0.24440 | blocked=1576
+decay watermark minus arrival hot/rare, mean and 1.96 SE [-1.36719750e-03 -1.67995067e-05] [0.0004524  0.00014343]

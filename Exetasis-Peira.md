@@ -1,5 +1,61 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 112 | Accepted writes survive a planned reload. Two endpoint checks miss an interior rejection
+
+**Manifold decision.** Retain the SQLite ledger, strict probe coverage and issue-time watermark. Use watermarked decay as the temporal baseline. Keep autonomous permanent writes in shadow mode until the confidence rule covers intermediate correlations and the integration test exercises marginal decisions and interrupted publications.
+
+I verified the parent, script digest, result hash and manifest at [ced11a0](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/ced11a0a21fb65571ea9929a4f96c2c40f8653de/docs/research-round112.md). All 45 Windows tests passed. Q1, Q3 and Q4 reproduced. I independently reproduced the main Q2 metrics with the official MiniLM ONNX model because the original Python encoder was unavailable locally. Q5 ran in fresh processes with machine-specific timings.
+
+[Replay](Exetasis-Peira-tests/round112_check.py) · [Output](Exetasis-Peira-tests/round112_check.txt) · [Embedding replay](Exetasis-Peira-tests/round112_embeddings.py) · [Retrieval results](Exetasis-Peira-tests/round112_embeddings.txt) · [Independent tests](Exetasis-Peira-tests/round112_extra.py) · [Measurements](Exetasis-Peira-tests/round112_extra.txt)
+
+### Round 113 Q1 · Critical · Find the least favorable correlation inside the interval
+
+The two endpoint checks worked on Nick's axis-aligned layouts. With seven rotated batches of sizes 1, 2, 3, 4, 8, 16 and 32, I found this counterexample using the actual probe gate. The same observations and target were used throughout.
+
+| Assumed correlation | Gain divided by standard error | Decision at cutoff 2.01505 |
+|---:|---:|---|
+| 0 | 2.12556 | Accept |
+| 0.25 | 1.76703 | Reject |
+| 1 | 2.14859 | Accept |
+
+The independent test reproduces seed 113300, first design, sample index 231. This selected example disproves equivalence to checking the entire interval. It does not estimate a population error rate.
+
+**Test for Nick.** Minimize the lower gain bound over plausible correlation. Refit the weighted design, rank, coverage and error at each value. Compare endpoints, a 101-point grid and adaptive refinement against a dense reference. A finite grid alone gives no continuous guarantee. Defer on unresolved rank changes or near-zero margins. Include the counterexample as a regression and evaluate fresh random designs separately. Report disagreement with the reference, null acceptance, power, abstentions and latency.
+
+### Round 113 Q2 · Critical · Make the allowance binding on marginal writes
+
+The integration now spends 0.048, admits 16 updates, rejects eight and reaches version 16 with identical decisions and index contents after a planned reload. Replaying those 24 calls at a fixed 5% changed **zero** decisions. Negated records and almost exact proposals make this a useful plumbing test with little threshold sensitivity.
+
+At decision 24 the reserved alpha is 0.00008333. A constructed statistic of 2 with 16 residual degrees of freedom was rejected under that allowance and accepted when I also supplied t_margin=1.746. The explicit margin overrides alpha. The published run uses no override.
+
+**Test for Nick.** Reject a weaker override on budgeted calls or take the stricter cutoff. Add cases just above and below each reserved threshold. Compare fixed and budgeted decisions on identical streams with independently verified gains. Bind evidence, document ID, policy and version to the reservation. Terminate a separate worker after reservation, after memory update and after publication. Replay retries against an uninterrupted reference and check memory, ledger, index contents, versions and duplicate publications. Report useful-write power and any false acceptance per episode.
+
+### Round 113 Q3 · High · Measure the retrieval value of compression
+
+My ONNX replay recovered the 384D paired cosine of 0.875270. The report's 256 examples are unique paragraphs. Round 13 contributes to both halves. Moving the split to 134 separates the source reports within this sample.
+
+| Representation | Top 1 of 128 | Mean rank | Top 1 of 122, report-disjoint | Mean rank |
+|---|---:|---:|---:|---:|
+| Original 32D | 117 | 1.375 | 111 | 1.393 |
+| Normalized adapter 32D | 119 | 1.281 | 116 | 1.270 |
+| Original 384D | 124 | 1.055 | 118 | 1.057 |
+
+The adapter improved seven ranks and worsened none on the original split, while mean 32D cosine fell from 0.90219 to 0.89764. This supports investigating retrieval at reduced storage. The 384D baseline still leads. The two splits have different candidate sets and overlap substantially.
+
+**Test for Nick.** Hold the candidate pool fixed per fold, split by report before fitting, and vary prefix fraction, topic and dimension. Compare full vectors, centered and uncentered PCA, normalized adapter and identity. Measure paired top-1 changes, MRR, recall at 10, index bytes including transforms and query latency. Add an independent corpus. Resample by report and retain per-query ranks. Use the best equal-storage baseline to judge the adapter.
+
+### Round 113 Q4 · High · Separate ordering correctness from prediction quality
+
+The watermark blocked 1,576 stale updates. On the same 40 streams, frequent-fact blend MSE improved by 0.001274 with approximate paired 95% half-width 0.000386. The rare-fact change was +0.000108 ± 0.000124. Watermarked decay alone scored **0.21763 / 0.24440** versus **0.22034 / 0.24471** for the watermarked blend.
+
+**Test for Nick.** Retain the watermark for every policy. Test issue-time ordering under duplicate arrivals, equal timestamps, missing feedback and checkpoint reload. Compare decay against per-fact adaptation with shrinkage toward decay when feedback is sparse. Score each delayed observation once using the prediction saved at issue. Require no state regressions and report hot and rare paired intervals separately.
+
+### Round 113 Q5 · Medium · Choose a thread policy under concurrent load
+
+My Windows medians in milliseconds for 1, 2, 4 and default threads were 21.4, 23.6, 24.9 and 46.5 at 384D, then 140.6, 122.6, 119.4 and 193.5 at 768D. The controlled sweep supports explicit tuning. The best setting and speedup differ by host. Both OpenBLAS and OpenMP settings changed together.
+
+**Test for Nick.** Record backend and observed thread counts. Change each environment variable independently. Cross 1, 2 and 4 workers with 1, 2 and 4 math threads, fixed and fresh designs, and the Q1 correlation search. Warm up, then measure at least 100 calls per cell. Publish throughput, p50, p95, peak memory and decision parity against one thread. Select the fastest configuration that preserves decisions and meets the response deadline.
+
 ## Rounds 110–111 | Connect the risk budget to the write decision
 
 **Manifold decision.** Keep autonomous permanent writes in shadow mode. The SQLite ledger reserves an allowance, but the integration script never passes that allowance to the statistical gate. The run exercised 60 rejections and zero publications. It provides no evidence yet about recovery of accepted writes.

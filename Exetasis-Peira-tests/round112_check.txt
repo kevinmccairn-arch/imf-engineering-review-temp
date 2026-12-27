@@ -1,0 +1,25 @@
+112 verified parent, manifest, script and result
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.407s
+
+OK
+......................................
+----------------------------------------------------------------------
+Ran 38 tests in 0.588s
+
+OK
+  Q1 adm=16 rej=8 ver=16 | spent=0.048000 | restart_exact_match=True
+Q1_enforced_budget_e2e matched
+Q2 fit and eval report counts, overlap 16 11 ['docs/research-round13.md']
+Q2 corpus and metric checks only No module named 'sentence_transformers'
+  Q3 singleton_target_vs_6x8  | rho=0.0: u0=0.0447 u1=0.2500 mm=0.0447 | rho=0.9: u0=0.0020 u1=0.0507 mm=0.0020
+  Q3 8rep_target_vs_6x1       | rho=0.0: u0=0.0517 u1=0.0010 mm=0.0010 | rho=0.9: u0=0.2477 u1=0.0390 mm=0.0390
+Q3_conservative_rho_failure matched
+  Q4 arrival_overwrite  | hot=0.22161 rare=0.24460 | blocked=0
+  Q4 monotonic_wm       | hot=0.22034 rare=0.24471 | blocked=1576
+Q4_monotonic_watermark_temporal matched
+  Q5 threads=1       | d=384 med=21.4ms | d=768 med=140.6ms
+  Q5 threads=2       | d=384 med=23.6ms | d=768 med=122.6ms
+  Q5 threads=4       | d=384 med=24.9ms | d=768 med=119.4ms
+  Q5 threads=default | d=384 med=46.5ms | d=768 med=193.5ms
