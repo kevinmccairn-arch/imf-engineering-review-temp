@@ -1,0 +1,14 @@
+109 verified parent, manifest, script and result
+before persisted False retry (1, 0.025)
+after persisted True retry (2, 0.008333333333333333)
+8 workers plus crash tests 1003 distinct IDs, spent 0.04995019920318725
+two open handles (1004, 4.9553031654476623e-08) (1005, 4.945451668100848e-08)
+fractional split accepted (1006, 4.935629519802733e-08)
+rho, unweighted, known variance 0 0.25355 0.05115
+rho, unweighted, known variance 0.25 0.14635 0.0501
+rho, unweighted, known variance 0.5 0.09655 0.0483
+rho, unweighted, known variance 0.9 0.056 0.05045
+post shift [start,end), mean ICC, null rate 0 10 0.17045650944862253 0.18074
+post shift [start,end), mean ICC, null rate 10 25 0.36534185899614935 0.12414666666666667
+post shift [start,end), mean ICC, null rate 25 50 0.6856335127967701 0.0722
+post shift [start,end), mean ICC, null rate 50 100 0.8966914708676779 0.05032

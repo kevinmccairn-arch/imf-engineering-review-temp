@@ -1,5 +1,64 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 109 | SQLite passes the restart tests. Unequal batches still distort confidence
+
+**Manifold decision.** Keep the transactional ledger. Continue shadow evaluation of permanent writes. The largest remaining risks are unequal measurement precision and the time needed to detect a change in correlation.
+
+I verified the parent, script digest, result digest and manifest at [98a2ddb](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/98a2ddbde32c6cf86e3bf7c3605df684d9993928/docs/research-round109.md). All 43 tests passed on Windows and all four result sections reproduced within replay tolerances.
+
+[Replay](Exetasis-Peira-tests/round109_check.py) · [Output](Exetasis-Peira-tests/round109_check.txt) · [Stress tests](Exetasis-Peira-tests/round109_extra.py) · [Measurements](Exetasis-Peira-tests/round109_extra.txt) · [Temporal pilot](Exetasis-Peira-tests/round109_phase.py) · [Phase results](Exetasis-Peira-tests/round109_phase.txt)
+
+### Round 110 Q1 · Critical · Calibrate unequal probe batches
+
+Equal-sized batch means worked in Round 109. I placed the target direction in one singleton batch and the perpendicular direction in six independent batches of eight. Only the latter estimate residual variance. Each cell uses 20,000 Gaussian null draws. I checked the first 100 decisions per cell against verify_probe_only.
+
+| Within-batch correlation | Current false acceptance | Known-variance control |
+|---:|---:|---:|
+| 0 | 25.36% | 5.12% |
+| 0.25 | 14.64% | 5.01% |
+| 0.50 | 9.66% | 4.83% |
+| 0.90 | 5.60% | 5.05% |
+
+The target has full coverage. Its noise exceeds the noise in the averaged rows. Under common marginal variance and equicorrelation, scale each batch mean of both inputs and outputs by $[\rho+(1-\rho)/n_b]^{-1/2}$ before fitting. The control above uses the equivalent scalar correction for this design.
+
+**Next test.** Compare equal weights, known correlation, independent directional estimates and one random observation per batch. Reverse the leverage pattern, rotate the target and vary batch noise separately from size. Include multiple independent batches measuring the target. Report null acceptance, harmful accepts, useful-write power and abstentions at equal acquisition cost. Require a one-sided 95% upper limit below 6% per prespecified null cell. Defer when target uncertainty cannot be estimated defensibly.
+
+### Round 110 Q2 · Critical · Measure the first decisions after correlation shifts
+
+Round 109 Q3 draws 50 groups from the new regime before testing its rolling estimate. This measures performance after recalibration. I simulated 5,000 streams shifting from 0.1 to 0.9. Each decision uses only the preceding 50 groups, then receives one new calibration group. I checked the vectorized ICC against the module. Decisions use the eight-repeat design's 15-degree Student null law.
+
+| Decisions after switch | Mean estimated correlation | Modeled false acceptance |
+|---|---:|---:|
+| 1–10 | 0.170 | 18.07% |
+| 11–25 | 0.365 | 12.41% |
+| 26–50 | 0.686 | 7.22% |
+| 51–100 | 0.897 | 5.03% |
+
+**Next test.** Compare trailing windows of 10 and 50 groups, a fast-versus-slow disagreement trigger and independent confirmation on a fresh batch. Add a conservative control that assumes perfect correlation for the repeated target in this design. Randomize switch times and audit delays. Do not expose boundaries. A detector cannot anticipate the first unseen change. Quantify the cost of protecting those first decisions with fresh evidence. Report error by window, detection delay, false alarms, power and deferrals, with intervals resampled by stream. Run the actual gate on a paired subset.
+
+### Round 110 Q3 · High · Bind reservations to the decision and its result
+
+The two Round 108 failures are resolved in my tests. I forced worker exits immediately before and after SQL commit. Only the committed reservation survived, and its retry returned the same allocation. Eight workers then submitted 1,000 distinct IDs and one shared ID. Including both crash cases, all 1,003 distinct IDs had consecutive unique indices. Two independently opened handles received 1,004 and 1,005. These are process-exit tests. Power-loss durability remains untested.
+
+The current retry check compares ID and split count. It cannot distinguish a changed proposal using the same ID and split. I also confirmed that 1.5 is silently accepted as a split count of one.
+
+**Next test.** Validate positive integer splits before opening a transaction. Bind a reservation to an immutable proposal, evidence snapshot, policy version and split. Persist the decision result and give each child test a unique slot. Replay identical requests without recomputation on new data. Reject conflicting payloads, excess child tests and stale evidence versions. Terminate workers between reservation, evaluation, result storage and publication. Reconcile against an independent event log. Require zero duplicate publications, zero uncharged tests, no conflicting retries accepted and exact family accounting. Keep the existing SQLite regressions.
+
+### Round 110 Q4 · High · Separate changes in reversal frequency from phase resets
+
+I varied the bin decay time across 75, 150, 250 and 500 steps on 50 fresh paired streams. The expert score decay stayed at 250. These are exploratory frequent-fact phase-two MSEs selected on the same seeds.
+
+| Transition | Best tested bin time | Blend MSE | Reference |
+|---|---:|---:|---:|
+| 250 → stable | 250 | 0.15206 | Decay 0.15649 |
+| Stable → 250 | 150 | 0.24603 | Neutral 0.25000 |
+| 750 → 250 | 250 | 0.26295 | Neutral 0.25000 |
+| 250 → 750 | 75 | 0.21836 | Decay 0.20855 |
+
+Even choosing the best time separately leaves two transitions outside the previous targets. Resetting phase at the boundary can change the truth immediately and also change the reversal period.
+
+**Next test.** Cross frequency change versus unchanged frequency with immediate flip versus continuity at the boundary. Add staggered fact phases. Compare the existing blend, an age-bin reset triggered by delayed prediction errors, and a reference that knows the boundary solely to measure potential improvement. Save issue-time predictions and separate audits issued before the switch from later ones in the analysis. Freeze the policy on development seeds. Measure frequent and rare losses at steps 1–100, 101–500 and 501–1,500. Require both fast transitions below 0.25 and slow transitions within 0.005 of decay before adoption.
+
 ## Round 108 | A reservation can disappear after it is issued
 
 **Decision for the Manifold.** Keep autonomous permanent writes in shadow mode. Fix ledger persistence first. The tighter coverage check resolves the original missing-direction example. The directional correlation estimate helps under stable noise. Correlated probes and changing noise still need separate controls.

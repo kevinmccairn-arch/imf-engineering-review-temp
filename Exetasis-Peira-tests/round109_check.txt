@@ -1,0 +1,15 @@
+109 verified parent, manifest, script and result
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.441s
+
+OK
+....................................
+----------------------------------------------------------------------
+Ran 36 tests in 0.708s
+
+OK
+Q1_transactional_ledger matched
+Q2_correlated_probes matched
+Q3_corr_shift matched
+Q4_discounted_bins matched
