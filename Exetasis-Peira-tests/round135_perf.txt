@@ -1,0 +1,10 @@
+decode ms 218.45480002230033 packed+scales bytes 19400000 decoded bytes 153600000 original bytes 153600000
+1 predecoded+rerank exact 1 p50/p95 ms [5.86  8.636]
+1 original+rerank exact 1 p50/p95 ms [5.963 6.988]
+1 original-matmul exact 1 p50/p95 ms [4.048 4.638]
+10 predecoded+rerank exact 10 p50/p95 ms [18.343 21.805]
+10 original+rerank exact 10 p50/p95 ms [19.03  21.814]
+10 original-matmul exact 10 p50/p95 ms [13.46  15.352]
+50 predecoded+rerank exact 50 p50/p95 ms [49.693 54.377]
+50 original+rerank exact 50 p50/p95 ms [48.52  61.589]
+50 original-matmul exact 50 p50/p95 ms [24.312 28.403]

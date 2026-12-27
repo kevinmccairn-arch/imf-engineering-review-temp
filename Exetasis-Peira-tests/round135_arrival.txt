@@ -1,0 +1,5 @@
+sessions 200 {'useful': 200, 'reject': 400, 'non_improving_sessions': 0, 'records': 220}
+sessions 400 {'useful': 400, 'reject': 800, 'non_improving_sessions': 0, 'records': 440}
+sessions 600 {'useful': 600, 'reject': 1195, 'non_improving_sessions': 4, 'records': 664, 'neutral': 4, 'defer': 1}
+sessions 800 {'useful': 800, 'reject': 1591, 'non_improving_sessions': 7, 'records': 887, 'neutral': 7, 'defer': 2}
+sessions 1000 {'useful': 1000, 'reject': 1989, 'non_improving_sessions': 9, 'records': 1109, 'neutral': 9, 'defer': 2}

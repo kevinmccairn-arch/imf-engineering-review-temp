@@ -1,0 +1,8 @@
+sigma 0.15 mean distinct true clusters per top16 12.304
+random calls/pages (3999, 5029) label control (3795, 4914)
+k 128 fit seconds 0.399 calls/pages (3996, 4970)
+k 1000 fit seconds 1.058 calls/pages (3940, 4981)
+sigma 0.04 mean distinct true clusters per top16 1.0
+random calls/pages (3997, 5005) label control (2079, 4185)
+k 128 fit seconds 0.335 calls/pages (3751, 4939)
+k 1000 fit seconds 1.001 calls/pages (2248, 4236)

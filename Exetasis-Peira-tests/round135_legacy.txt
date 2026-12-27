@@ -1,0 +1,20 @@
+negative
+IndexError Batch index out of bounds
+memory [0.0, 0.0, 0.0, 0.3] index [0. 0. 0. 0.] states [('bad', 'pending_apply', 0.025)]
+'independent' {'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': False}
+memory [0.0, 0.3, 0.0, 0.3] index [0.  0.3 0.  0. ] states [('bad', 'invalid_quarantined', 0.025), ('independent', 'committed', 0.008333333333333333)]
+'affected' {'decision': 'accept', 'stages': 1, 'spent': 0.0375, 'replayed': False}
+memory [0.0, 0.3, 0.0, 0.6] index [0.  0.3 0.  0.6] states [('bad', 'invalid_quarantined', 0.025), ('independent', 'committed', 0.008333333333333333), ('affected', 'committed', 0.004166666666666667)]
+empty
+ValueError idempotency_key must be non-empty
+memory [0.3, 0.0, 0.0, 0.0] index [0. 0. 0. 0.] states [('', 'pending_apply', 0.025)]
+'independent' {'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': False}
+memory [0.3, 0.3, 0.0, 0.0] index [0.  0.3 0.  0. ] states [('', 'invalid_quarantined', 0.025), ('independent', 'committed', 0.008333333333333333)]
+'affected' {'decision': 'accept', 'stages': 1, 'spent': 0.0375, 'replayed': False}
+memory [0.6, 0.3, 0.0, 0.0] index [0.6 0.3 0.  0. ] states [('', 'invalid_quarantined', 0.025), ('independent', 'committed', 0.008333333333333333), ('affected', 'committed', 0.004166666666666667)]
+'A' {'decision': 'accept', 'stages': 3, 'spent': 0.025, 'replayed': False}
+ValueError Consumed prefix modified at A stage 2
+memory [0.3, 0.0, 0.0, 0.0] index [0.3 0.  0.  0. ] states [('A', 'committed', 0.025)]
+width mismatch ValueError shapes (1,) and (4,) not aligned: 1 (dim 0) != 4 (dim 0)
+memory [0.0, 0.0, 0.0, 0.0] index [0. 0. 0. 0.] states [('width', 'verifying', 0.025)]
+'valid' {'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': False}

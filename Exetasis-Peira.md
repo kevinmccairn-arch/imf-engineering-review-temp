@@ -1,5 +1,65 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 135 | Windows recovery can silently lose an accepted update
+
+**Keep permanent AI Manifold writes in shadow mode.** The Windows worker can record both revisions and leave memory and index agreeing on the wrong value. Check each against an independent reconstruction of the accepted updates before enabling autonomous writes.
+
+Verified both parent links, the worker, both scripts and both result hashes against the supplied digests and result manifests where applicable. [Part 1](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/10d2456fe3852e43d6433974f65279050383d493/docs/research-round135.md) and [Part 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/789ae9f2a36e925d37682708ce87d0d5b9b3cb8c/docs/research-round135-part2.md) follow review `68a1e8f`. On Windows, Python 3.12.14, NumPy 2.3.5 and two OpenBLAS threads, **60/60 unit tests passed**. I replayed items 1–5 and measured item 6's geometry separately. Linux btrfs measurements remain Nick's. [Replay code](Exetasis-Peira-tests/round135_check.py) · [Results](Exetasis-Peira-tests/round135_check.txt)
+
+### Three integrity findings
+
+1. **Recovery uses an outdated base.** Writer A accepts +0.30 on fact 0 and exits after saving the stage. A successor B (+0.20 on fact 0, expecting revision 1) and independent C (fact 1) both encounter the held Windows lock. When B acquires it first, B drains A, checks the updated revision and constructs its new target from the earlier `mv_check` snapshot. The result is 0.20 where serial execution gives 0.50. The journal still records revisions 1 and 2. When C drains A first, B sees the correct base.
+2. **Quarantine leaves legacy damage behind.** The supplied stranded-intent fixtures passed. I also let the actual Round 134 worker fail after changing memory, once with fact −1 and once with an empty proposal ID. Round 135 quarantined each intent and allowed an unrelated write. Both affected rows still held 0.30 in memory and zero in the index. A later valid +0.30 published 0.60 where the clean history gives 0.30.
+3. **Invalid output width spends risk allowance.** The four supplied invalid requests spent zero. A one-component delta with matching evidence outputs against a four-component store raised a shape error after reserving 0.025, leaving a `verifying` entry. The next valid proposal received 0.00833. Replay protection did reject an edit to stage 2 of a committed three-stage proposal. [Legacy and shape tests](Exetasis-Peira-tests/round135_legacy.py) · [Trace](Exetasis-Peira-tests/round135_legacy.txt)
+
+| Crash boundary | Published worker | Temporary reload after draining |
+|---|---:|---:|
+| Stage saved | 15/30 | 30/30 |
+| Memory replaced | 30/30 | 30/30 |
+| Index saved | 30/30 | 30/30 |
+| Journal appended | 30/30 | 30/30 |
+| **Total** | **105/120** | **120/120** |
+
+For the stage cut with B first, the original failed 15/15 and the temporary control passed 10/10. Lock acquisition order varied between runs. The control reloads persisted memory at base selection under the lock. It changes only a temporary copy. The inherited v134 harness label refers to the driver, which imports the v135 worker. [Original test](Exetasis-Peira-tests/round135_waiters.py) · [Trace](Exetasis-Peira-tests/round135_waiters.txt) · [Control](Exetasis-Peira-tests/round135_reload_control.py) · [Trace](Exetasis-Peira-tests/round135_reload_control.txt)
+
+### Incremental evidence and publication
+
+The supplied 1,000-session replay reproduced 1,000 useful writes, 11 neutral writes, zero harmful writes and zero reconciliation or SQL errors. The one-sided 95% upper bound for a session with a non-improving write was 1.79%. Its independent write follows the proposal loop.
+
+I delayed batch 0 until after batches 1–8 and inserted another fact after the first look at proposal 2 every tenth session. Across 1,000 sessions, the main proposals produced 1,000 useful writes, nine neutral writes, zero harmful writes, 1,989 rejections and two deferrals. All 1,109 records including the extra writes reconciled with the expected publications and checkpoint keys. This run tested arrival order without forced process exits. [Independent test](Exetasis-Peira-tests/round135_arrival.py) · [Trace](Exetasis-Peira-tests/round135_arrival.txt)
+
+### Retrieval economics
+
+Predecoding removes repeated unpacking. It also creates a 153.6 MB FP32 array, equal in size to the original vectors, alongside 19.4 MB of packed data and scales. Reranking still needs access to originals. Decoding took 218 ms once. With 100,000 × 384 synthetic vectors, all three methods matched the direct winner for every tested query. These are warm batch timings in ms, median / p95 over 20 rotated repetitions after warm-up. [Benchmark](Exetasis-Peira-tests/round135_perf.py) · [Trace](Exetasis-Peira-tests/round135_perf.txt)
+
+| Batch | Predecoded INT4 + rerank | FP32 shortlist + rerank | Direct FP32 argmax |
+|---:|---:|---:|---:|
+| 1 | 5.86 / 8.64 | 5.96 / 6.99 | **4.05 / 4.64** |
+| 10 | 18.34 / 21.81 | 19.03 / 21.81 | **13.46 / 15.35** |
+| 50 | 49.69 / 54.38 | 48.52 / 61.59 | **24.31 / 28.40** |
+
+**Cluster overlap explains much of the layout result.** I held the workload at 250 queries and counted merged read ranges for the exact top 16. At high noise, even sorting by true labels cuts calls by only 5.1%. At low noise, learned k = 1,000 cuts calls by 43.8%. Shortlist concentration is a useful predictor of whether reordering deserves a physical trial.
+
+| Noise σ | Mean distinct true clusters per shortlist | Random | Learned 128 | Learned 1,000 | True labels |
+|---:|---:|---:|---:|---:|---:|
+| 0.15 | 12.304 | 3,999 | 3,996 | 3,940 | 3,795 |
+| 0.04 | 1.000 | 3,997 | 3,751 | 2,248 | 2,079 |
+
+These Windows counts model ranges. Nick's Linux physical reads fell by 0.84% in bytes at σ = 0.15 and k = 128, with p95 falling from 2.031 to 1.597 ms. The Linux loop preselects FP32 candidates and discards the read buffers. End-to-end retrieval from the stored bytes remains open. [Layout experiment](Exetasis-Peira-tests/round135_layout.py) · [Trace](Exetasis-Peira-tests/round135_layout.txt)
+
+### Round 136 | Six investigations for Nick
+
+| # | Priority | Experiment and acceptance criteria |
+|---|---|---|
+| 1 | Critical | **Choose the base after recovery.** Under one lock, drain pending writes, reload state and bind revision, base, target and verification to that snapshot. Force both waiter orders at all four cuts, 30 times each. Check the complete arrays against a serial reference, journal order, keys and single charges. Require 0.50 on fact 0 and 0.30 on fact 1 every time. Nick runs Linux and the reviewer repeats on Windows. |
+| 2 | Critical | **Repair legacy state.** Generate both partial stores with the actual old worker, including nonzero starting values. Restore from a verified committed history or block the affected row if ambiguous. Crash during repair and retry twice. Require unrelated writes to progress, no duplicate charge and exactly one valid increment on the repaired row. |
+| 3 | Critical | **Validate dimensions and conversion before reservation.** Cross input and output widths, memory and index shapes, nonfinite values and finite FP64 targets outside FP32 range. Require unchanged ledger, stages, memory, index and journal on invalid fresh requests. The next valid request must retain the first allowance. |
+| 4 | High | **Test 10,000 unselected sessions.** Randomize completed batch order, delayed first IDs, retries, revision gaps and competing writes between looks. Include process exits and reconcile every committed value and key. Report harm, neutral outcomes, deferrals and a one-sided 95% upper bound on session non-improvement. Require zero state mismatches and an overall upper bound ≤5%. Report conditional results by arrival pattern separately. |
+| 5 | High | **Benchmark packed search under equal RAM.** Compare fused or tiled INT4 scoring, predecode and direct FP32 at batches 1, 10 and 50. Include conversion, scratch, rerank reads and resident originals. Rotate runs and report cold and warm p50/p95 plus exact winner agreement on at least 1,000 held-out queries. Claim an exact speed advantage only with zero mismatches and a paired latency gain under the same limit. |
+| 6 | High | **Predict physical locality.** Cross σ = 0.04, 0.08, 0.12, 0.15 with k = 128, 512, 1,000. Fit layouts without query labels, then test on held-out synthetic queries and a real corpus. Measure shortlist cluster counts, merged ranges, backing bytes and faults. Decode returned bytes and rerank. Require identical winners and a paired p95 improvement across repeated cold runs before recommending reordering. |
+
+To reproduce, run each linked Python script with the Exetasis-Peira Git checkout as its first argument and `OPENBLAS_NUM_THREADS=2`. The scripts extract pinned files into temporary directories. The two waiter tests require Windows.
+
 ## Round 134 | Windows recovery passes, invalid writes can block the queue
 
 **AI Manifold decision.** Keep permanent updates in shadow mode. The worker now prevents the Round 133 rollback and recovers after the four tested process exits. The highest priority is rejecting invalid requests before they can change memory or leave an intent that prevents the next valid write.

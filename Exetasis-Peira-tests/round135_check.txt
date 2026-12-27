@@ -1,0 +1,25 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+135 verified parent, manifest, script and result
+135_part2 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.416s
+
+OK
+run_1_validate_before_mutation
+  #1 validate before mutation | ok=True cases=['neg_fact_id', 'oob_fact_id', 'empty_prop_id', 'zero_weight']
+{'cases': {'neg_fact_id': {'raised': True, 'spent_before': 0.0, 'valid_spent': 0.025, 'ok': True}, 'oob_fact_id': {'raised': True, 'spent_before': 0.0, 'valid_spent': 0.025, 'ok': True}, 'empty_prop_id': {'raised': True, 'spent_before': 0.0, 'valid_spent': 0.025, 'ok': True}, 'zero_weight': {'raised': True, 'spent_before': 0.0, 'valid_spent': 0.025, 'ok': True}}, 'ok': True}
+run_2_quarantine_stranded_intents
+  #2 quarantine stranded intents | ok=True cases={'stranded_neg_fid': {'bad_status': 'invalid_quarantined', 'valid_dec': 'accept', 'ok': True}, 'stranded_empty_pid': {'bad_status': 'invalid_quarantined', 'valid_dec': 'accept', 'ok': True}}
+{'cases': {'stranded_neg_fid': {'bad_status': 'invalid_quarantined', 'valid_dec': 'accept', 'ok': True}, 'stranded_empty_pid': {'bad_status': 'invalid_quarantined', 'valid_dec': 'accept', 'ok': True}}, 'ok': True}
+run_3_replay_revalidates_evidence
+  #3 replay evidence validation | ok=True append_ok=True edit_rejected=True
+{'append_allowed': True, 'edit_rejected': True, 'ok': True}
+run_5_shortlist_batch_latency
+  #5 batch= 1 | int4=330.1ms (330.14/q) vs predec=5.4ms (5.42/q) speedup=60.9x
+  #5 batch=10 | int4=347.0ms (34.70/q) vs predec=17.6ms (1.76/q) speedup=19.7x
+  #5 batch=50 | int4=369.0ms (7.38/q) vs predec=42.1ms (0.84/q) speedup=8.8x
+{'batch_1': {'int4_unpack_batch_ms': 330.1367999811191, 'int4_amort_ms': 330.1367999811191, 'predecoded_batch_ms': 5.422549991635606, 'predecoded_amort_ms': 5.422549991635606, 'speedup': 60.882204957144126}, 'batch_10': {'int4_unpack_batch_ms': 347.01805000077, 'int4_amort_ms': 34.701805000077, 'predecoded_batch_ms': 17.585549998329952, 'predecoded_amort_ms': 1.7585549998329952, 'speedup': 19.733136014155104}, 'batch_50': {'int4_unpack_batch_ms': 368.99865002487786, 'int4_amort_ms': 7.379973000497557, 'predecoded_batch_ms': 42.10995000903495, 'predecoded_amort_ms': 0.8421990001806989, 'speedup': 8.762742533432288}}
+run_4_interrupted_incremental_replay
+  #4 incremental 1k | ok=True imp=1000 be=11 harm=0 non_imp=11/1000 u95=0.0179 recon=0 sql=0
+{'sessions': 1000, 'strict_improvements': 1000, 'breakeven': 11, 'strict_harm': 0, 'defers': 0, 'non_imp_sessions': 11, 'non_imp_u95': 0.01789574013014561, 'recon_err': 0, 'sql_err': 0, 'ok': True}
