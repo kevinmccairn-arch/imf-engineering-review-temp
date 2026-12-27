@@ -1,0 +1,27 @@
+nfcorpus_per_query.json.gz 433e2f3b16d710e297a906372d6eaf721ef1c9078286cd4398d946a411132f31
+results.json 484821fd93e3e522e36612c9a32af45f646225b02b4b9b211ff3c31c0d1e11c8
+scifact_per_query.json.gz a27ba57db830290d4b6c6459d3da1c1e52e7c050ef8b44f66124b94b3d6f48c7
+scifact 1109 distinct query IDs 5183 documents
+fp32_cold mean/max 5183.0 5183 ms p50/95/99 [0.7726 1.1887 1.5756]
+fp32_warm mean/max 5183.0 5183 ms p50/95/99 [0.7781 1.2077 1.4414]
+int4_cold mean/max 115.324 871 ms p50/95/99 [0.3182 1.0567 1.4878]
+int4_warm mean/max 115.324 871 ms p50/95/99 [0.3144 1.0839 1.5895]
+int8_cold mean/max 16.0 16 ms p50/95/99 [0.1655 0.2242 0.2637]
+int8_warm mean/max 16.0 16 ms p50/95/99 [0.1596 0.2182 0.2425]
+INT8 faster warm than fp32 label / int4 1109 1033
+first10 / full INT4 fractions 0.03606019679722169 0.022250379135367808
+10 queries, INT8 choices / 10000 5866 fraction p5/50/95 [0.01198 0.02157 0.03593]
+50 queries, INT8 choices / 10000 7446 fraction p5/50/95 [0.01725 0.02203 0.02773]
+100 queries, INT8 choices / 10000 8426 fraction p5/50/95 [0.01863 0.02221 0.02613]
+nfcorpus 3237 distinct query IDs 3633 documents
+fp32_cold mean/max 3633.0 3633 ms p50/95/99 [0.4802 0.6825 0.823 ]
+fp32_warm mean/max 3633.0 3633 ms p50/95/99 [0.4822 0.7587 1.078 ]
+int4_cold mean/max 159.859 2044 ms p50/95/99 [0.3075 1.3247 2.2032]
+int4_warm mean/max 159.859 2044 ms p50/95/99 [0.3089 1.373  2.1467]
+int8_cold mean/max 16.0 16 ms p50/95/99 [0.1343 0.2011 0.3022]
+int8_warm mean/max 16.0 16 ms p50/95/99 [0.123  0.1767 0.1997]
+INT8 faster warm than fp32 label / int4 3237 3077
+first10 / full INT4 fractions 0.02876410679878888 0.04400179217367044
+10 queries, INT8 choices / 10000 9670 fraction p5/50/95 [0.02152 0.04159 0.07548]
+50 queries, INT8 choices / 10000 10000 fraction p5/50/95 [0.03291 0.04363 0.05676]
+100 queries, INT8 choices / 10000 10000 fraction p5/50/95 [0.03606 0.04385 0.05278]

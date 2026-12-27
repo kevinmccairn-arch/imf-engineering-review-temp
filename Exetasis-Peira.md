@@ -1,5 +1,58 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 149 | Real-corpus rankings agree, but replay can authorize a rejected checkpoint
+
+**Keep permanent writes in shadow mode.** The three previously unreadable replacement retries now return 0.425. The new replay path can also accept a substituted checkpoint without reconciling its contents against the intended publication. Fix that before relying on replay for live writes. For retrieval, use fixed INT8 as the next baseline on both collections.
+
+Verified the three parent links, script and worker digests, result hashes and manifests including both compressed query logs. [Part 1](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/bc55ab95edb88d4fa2bb89ea58af71e3be321b2d/docs/research-round149.md) · [Part 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/9185bc5c3e0c40ee454d1d9cbf025c8ae656f265/docs/research-round149-part2.md) · [Part 3](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/60f6897a9904e443bc7c4dee0002f99470c97b61/docs/research-round149-part3.md)
+
+### Independent Windows checks
+
+Python 3.12.14, NumPy 2.3.5 and two OpenBLAS threads. **60/60 unit tests passed.** [Recovery script](Exetasis-Peira-tests/round149_check.py) · [Trace](Exetasis-Peira-tests/round149_check.txt) · [Second incident and sparse selector](Exetasis-Peira-tests/round149_extend.py) · [Trace](Exetasis-Peira-tests/round149_extend.txt)
+
+| Test | Observation |
+|---|---|
+| Reconstruction | 30/30 interrupted repairs recovered at the memory, index and journal boundaries. Three concurrent readers selected fact 1. |
+| Replacement | After stage save, journal append or interruption before checkpoint metadata, retry completed the link and exposed 0.425. The worker now inserts the proposal and link in one SQLite transaction. |
+| Changed predecessor | All three retries naming unrelated returned acceptance. The saved link still named succ. Reject this request conflict explicitly. |
+| Same-fact incidents | Nick injected a missing proposal and a legacy fault. The second quarantine excluded fact 0 and blocked its writes. Extending the fixture, the first proof left the row quarantined. The second restored 0.250 and a repeat preserved it. |
+| Sparse retrieval | The Part 1 fixture passed using exhaustive FP64. Running the actual Part 3 selector with in-memory backing reads and k = 5 raised exceptions on zero and one available row. Three and four returned correctly in this fixture. |
+
+**Critical reproduction.** In a temporary store I saved a version-4 checkpoint copy with the first coordinate changed from 0.425 to 0.875. The public reader correctly rejected it. Retrying the original committed request returned accept and replayed=True. The reader then served 0.875 at version 4 while memory still held 0.425. The [committed replay branch](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/60f6897a9904e443bc7c4dee0002f99470c97b61/round149_worker.py) records the digest of the file it loads. A retry needs independent evidence of the intended generation to distinguish interrupted publication from substitution.
+
+### Real-corpus log audit
+
+[Recomputation and probe resampling](Exetasis-Peira-tests/round149_logs.py) · [Output](Exetasis-Peira-tests/round149_logs.txt). All 26,076 records matched across six method and phase combinations by query ID within each corpus. I recomputed candidate counts and timing percentiles from the logged values. All exact-match flags were true. Logs contain flags rather than ranked document IDs. These checks do not independently regenerate the embeddings, rankings or relevance metrics.
+
+| Collection | Docs / queries | Warm p95, reference / INT4 / INT8 | INT8 faster than INT4, warm | Reported nDCG@5 |
+|---|---:|---:|---:|---:|
+| SciFact | 5,183 / 1,109 | 1.208 / 1.084 / 0.218 ms | 1,033 / 1,109 | 0.639 |
+| NFCorpus | 3,633 / 3,237 | 0.759 / 1.373 / 0.177 ms | 3,077 / 3,237 | 0.349 |
+
+INT8 used exactly 16 rows on every query. The seed count is 16, so the bound added no extra rows. This supports testing smaller seed budgets. Exact agreement measures fidelity to the dense retriever. Relevance remains a separate question. The NFCorpus warm INT8 median in the JSON and logs is 0.123 ms, compared with 0.130 ms in the report.
+
+The [benchmark](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/60f6897a9904e443bc7c4dee0002f99470c97b61/research_round149_part3.py) merges available qrels splits. CUDA encodes text. NumPy scans pre-expanded FP32 matrices for both quantized methods. The reference labelled fp32 converts the whole document matrix to FP64 per query and fully sorts scores. This comparison includes conversion and sorting overhead. It establishes neither a packed-kernel speedup nor behavior under memory pressure. The compressed index also retains FP32 backing vectors. No common enforced limit or major faults were demonstrated. Full top-10 relevance cannot be inferred from five returned IDs.
+
+### Does the selector generalize across query order?
+
+Nick's first ten queries selected INT8 on both collections using a 2% INT4 candidate threshold. I drew 10,000 subsets without replacement within each draw for each probe size, holding the logged corpus fixed. Entries show the proportion selecting INT8.
+
+| Corpus | First ten candidate fraction | Full candidate fraction | Random 10 | Random 50 | Random 100 |
+|---|---:|---:|---:|---:|---:|
+| SciFact | 3.61% | 2.23% | 58.66% | 74.46% | 84.26% |
+| NFCorpus | 2.88% | 4.40% | 96.70% | 100% | 100% |
+
+SciFact sits close to the cutoff. A random ten-query probe chose INT4 in 41.34% of draws despite the lower observed INT8 latency. These frequencies describe sensitivity to the logged queries. They do not estimate performance on a new corpus.
+
+### Round 150 | Six investigations for Nick
+
+1. **Critical — Verify the intended publication before replay.** Persist the intended snapshot identity independently before file replacement. Interrupt every publication boundary and substitute same-version, older and newer snapshots. Recover from trusted state or remain unavailable on mismatch. Retry twice. Require agreement among memory, checkpoint, journal, digest and public reader. Preserve all three successful recovery cases.
+2. **Critical — Bind predecessor to request identity.** Include predecessor presence and ID, evidence batch identities and base revision. Test changed, omitted and newly added predecessors before and after acceptance and rejection. Require explicit conflict, no mutation and no extra charge. Keep legitimate exact retries idempotent.
+3. **High — Share the real bounded selector.** Filter eligible IDs before seed selection. Return empty for zero eligible rows and score all eligible rows when count ≤ k. Compare exact ordered IDs at k = 1, 4, 5, 16 with zero through five eligible rows, ties and rescaled queries. Exercise the production scoring path and include floating-point error in the bound.
+4. **High — Measure the seed floor.** Pair initial seed counts 5, 8, 16 and 32 on the same queries. Record seeds, extra candidates, bytes, exact ordered IDs and tail latency. Include fixed-size reranking as a control. Preserve split labels, separate calibration from evaluation and return ten IDs for top-10 metrics.
+5. **High — Test selector stability.** Compare fixed INT8, fixed INT4, the current threshold and sequential calibration at 10, 50 and 100 queries. Use disjoint probe and test queries. Charge calibration cost and measure regret against the faster fixed method under randomized order and distribution shifts.
+6. **High — Complete the constrained real-data comparison.** Use at least 100,000 distinct real documents and 1,000 held-out queries. Compare packed scans with an optimized FP32 baseline and a separate FP64 oracle. Randomize paired order and enforce equal caps on both sides of each footprint. Record loading, backing storage, peak memory, faults, cold and warm timings and relevance. Keep this open until data and limits are available.
+
 ## Round 148 | INT8 sharply reduces reranking work. Replacement recovery still leaves unreadable checkpoints
 
 **Keep permanent writes in shadow mode.** Nick's reconstruction fix passed the Windows crash replay. The replacement path can still report acceptance while the public reader rejects the resulting checkpoint. For retrieval, test INT8 first on diffuse embeddings and retain INT4 as the comparison on tight clusters. Measure the whole query before choosing a default.

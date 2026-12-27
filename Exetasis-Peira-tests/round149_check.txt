@@ -1,0 +1,37 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+149 verified parent, manifest, script and result
+149_part2 verified parent, manifest, script and result
+149_part3 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.430s
+
+OK
+  #3 same-fact 2 genuine incidents | ok=True e1=unresolved_corrupt healthy_blk=True e2=unresolved_corrupt top1=1 f0_blk=True
+  #4 unified sparse-mask top-k | ok=True counts=[0, 1, 3, 5]
+  #5 s_0.01     | probe4= 100.0 -> INT4 | cands=100.0 exact=50/50
+  #5 s_0.05     | probe4=  98.1 -> INT4 | cands= 98.5 exact=50/50
+  #5 s_0.06     | probe4=  94.9 -> INT4 | cands= 95.7 exact=50/50
+  #5 s_0.07     | probe4=  90.8 -> INT4 | cands= 91.7 exact=50/50
+  #5 s_0.08     | probe4=  88.6 -> INT4 | cands= 89.5 exact=50/50
+  #5 s_0.10     | probe4= 109.7 -> INT4 | cands=133.5 exact=50/50
+  #5 s_0.20     | probe4=1808.6 -> INT8 | cands=  7.6 exact=50/50
+  #5 isotropic  | probe4=2138.5 -> INT8 | cands=  8.0 exact=50/50
+stale refused Stale checkpoint detected: ckpt_version=2 < expected_min=3
+after_stage_saved before [('succ', 'pending', 'verifying')]
+succ {'decision': 'accept', 'stages': 1, 'spent': 0.04, 'replayed': True} [('succ', 'accept', 'committed')] {'fact_id': 0, 'score': 0.42500001192092896}
+unrelated {'decision': 'accept', 'stages': 1, 'spent': 0.04, 'replayed': True} [('succ', 'accept', 'committed')] {'fact_id': 0, 'score': 0.42500001192092896}
+after_journal before [('succ', 'pending', 'verifying')]
+succ {'decision': 'accept', 'stages': 1, 'spent': 0.04, 'replayed': True} [('succ', 'accept', 'committed')] {'fact_id': 0, 'score': 0.42500001192092896}
+unrelated {'decision': 'accept', 'stages': 1, 'spent': 0.04, 'replayed': True} [('succ', 'accept', 'committed')] {'fact_id': 0, 'score': 0.42500001192092896}
+record_store_ckpt_state before [('succ', 'pending', 'verifying')]
+succ {'decision': 'accept', 'stages': 1, 'spent': 0.04, 'replayed': True} [('succ', 'accept', 'committed')] {'fact_id': 0, 'score': 0.42500001192092896}
+unrelated {'decision': 'accept', 'stages': 1, 'spent': 0.04, 'replayed': True} [('succ', 'accept', 'committed')] {'fact_id': 0, 'score': 0.42500001192092896}
+ordinary {'decision': 'accept', 'stages': 1, 'spent': 0.04, 'replayed': False} (0.425, 0.42500001192092896, 4)
+substitution detected Checkpoint digest mismatch (same-version foreign checkpoint): 0961fcbbaecf != a45450ad776f
+retry {'decision': 'accept', 'stages': 1, 'spent': 0.04, 'replayed': True}
+after retry (0.425, 0.875, 4) {'fact_id': 0, 'score': 0.875}
+3/3 readers waited and returned fact 1
+after_recon_mem 10/10 pending and done conflicts rejected, exact retry OK
+after_recon_idx 10/10 pending and done conflicts rejected, exact retry OK
+after_recon_journal 10/10 pending and done conflicts rejected, exact retry OK

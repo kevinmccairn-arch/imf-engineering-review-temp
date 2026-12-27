@@ -1,0 +1,9 @@
+0.125 replay True eligible False read [{'fact_id': 1, 'score': 0.0}]
+0.25 replay False eligible True read [{'fact_id': 0, 'score': 0.25}]
+0.25 replay True eligible True read [{'fact_id': 0, 'score': 0.25}]
+eligible 0 IndexError index -5 is out of bounds for axis 0 with size 0
+eligible 1 ValueError kth(=-3) out of bounds (1)
+eligible 3 k=5 (array([2, 1, 0]), 3)
+eligible 4 k=5 (array([3, 2, 1, 0]), 4)
+eligible 5 k=5 (array([4, 3, 2, 1, 0]), 5)
+eligible 16 k=5 (array([15, 14, 13, 12, 11]), 16)
