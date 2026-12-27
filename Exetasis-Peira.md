@@ -1,5 +1,55 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 118 | Concurrent writers passed. Identical retries can leave memory and index apart
+
+**AI Manifold decision.** Keep permanent autonomous writes in shadow mode. Fix replay in the integrated worker before adding more writers. Continue retrieval and forecasting independently. This review covers Exetasis-Peira only.
+
+### Independent checks
+
+Verified [2a77236](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/2a77236314833c9928b90b16ff48351d6d571d94/docs/research-round118.md), its parent, the script digest and the result against the supplied digest and manifest. [Replay](Exetasis-Peira-tests/round118_check.py) and [output](Exetasis-Peira-tests/round118_check.txt) reproduce 54/54 unit tests and Q1, Q2, Q3 and Q5 excluding timing and allowing either writer to go first. The two distinct writes survived in reverse order here. Only acceptance published in the clean three-decision test.
+
+**Recovery failure in [the integrated worker](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/2a77236314833c9928b90b16ff48351d6d571d94/research_round118.py#L66-L144).** The [fault test](Exetasis-Peira-tests/round118_extra.py) uses temporary stores and exits a child immediately after file replacement. With proposal e₁ and probe targets 0.3X, the initial move from 0 to 0.3 passes. Retry starts at 0.3 and tests a different destination, 0.7 × 0.3 + 0.3 = 0.51. The gate rejects before the idempotent publication code runs. A file lock serializes writers but cannot finish an interrupted transaction.
+
+| Intervention | Observed after retry | Consequence |
+|---|---|---|
+| Exit after memory replacement | Memory 0.3, index 0, version 0, empty journal | Persistent divergence |
+| Exit after checkpoint replacement | Both 0.3, version 1, empty journal | Missing publication record |
+| Ordinary successful call then retry | Accept then reject, version 1, one record | Conflicting response for one request |
+| Separate stale test with targets 0.8X, v2 then v1 | Journal revisions [2, 1], index version 2, value unchanged | Older revision earned a publication without applying its update |
+
+[Observed traces](Exetasis-Peira-tests/round118_extra.txt). These are deterministic process-exit and ordering tests on Windows. Power-loss durability and other platforms remain untested.
+
+**Interval verification.** Two-sided pruning saved 188 of 2,934 evaluations (6.4%) at equal acceptance counts (82/500). Sample 345 still needed 325. Local wall time increased from 132.5 to 141.6 ms in one replay. Timing needs replication and equal counts alone cannot establish identical decisions.
+
+**Retrieval.** [CPU ONNX replay](Exetasis-Peira-tests/round118_embeddings.py) on the parent corpus of 567 paragraphs [reproduced](Exetasis-Peira-tests/round118_embeddings.txt) 2,662 → 2,114 FP32 checks, maximum 53 → 45 and 480/480 FP32 winners. Only 410/480 winners were the source paragraph. Fixed top four also matched every winner with 1,920 checks here, without a stopping guarantee. Fixed top two missed one. Three prefixes share each source. The directional calculation uses decoded vectors, FP64 metadata and a numerical cushion.
+
+**Forecasting.** Hedge wins 2 of 16 cells against all four alternatives, both frequent irregular cells. Periodic wins six, neutral four, decay three and the half blend one. On frequent slow resets, Hedge improves periodic loss from 0.35447 to 0.15927 but decay reaches 0.14047. Preserve all controls.
+
+### Round 119 research recommendations for Nick
+
+Start with 1–4. Run 7–18 independently on frozen inputs. These are proposed tests and pass criteria. Save per-case decisions, seeds, timings, environment, script and result hashes. Use paired comparisons with uncertainty over independent streams or source documents.
+
+| # | Priority and question | Experiment and decision criterion |
+|---|---|---|
+| 1 | Critical · Durable decision | Persist the accepted target, base version, payload identity and allowance before changing memory. Replay the three retry cases above twice. Require the same response, one reservation, one version and one journal row. |
+| 2 | Critical · Stale revisions | Check the existing request first and enforce a per-fact revision watermark under lock for new requests. Shuffle v1–v5 with duplicates and concurrent writers. Require zero stale publications and monotone accepted revisions. |
+| 3 | Critical · Recovery before reads | Stop workers at every durable boundary and restart without client retries. Reconcile pending decisions before exposing reads. Compare memory, index, journal and ledger with a serial reference after a second restart. |
+| 4 | Critical · Request identity | Derive the identity inside the worker from canonical typed inputs including fact, revision, proposal, probes, groups and policy. Vary each field under a reused ID. Require conflict before mutation and stable replay for identical inputs. |
+| 5 | High · Contention | Cross 2, 8 and 32 workers with hot-row and disjoint workloads on Windows and Linux. Record p99 waits, starvation and throughput. Every acknowledged write must appear in a legal serial history. |
+| 6 | High · Deferred evidence | Retry identical capped evaluations and separately add fresh probes. Freeze the original evidence for resume. Require no double spending on continuation and separately accounted risk on new tests. Measure family-wise false acceptance. |
+| 7 | High · Resumable intervals | Persist pending intervals and evaluated endpoints at caps 32, 64 and 128. Resume sample 345 and fresh rotations. Match uninterrupted decisions with no repeated endpoint work. |
+| 8 | High · Pruning cost | Compare right-only, two-sided and widest-uncertainty-first splitting over 30 randomized paired runs. Require per-draw agreement, report deferrals, p95 evaluations and p95 wall time separately. |
+| 9 | High · Numerical boundaries | Sweep nearly dependent probe columns, rescalings and correlations approaching one. Compare margins against high-precision checks near rank changes. Defer unresolved intervals and retain every false acceptance as a regression. |
+| 10 | High · Correlation mismatch | Simulate batch-specific and drifting correlations with unequal group sizes under null and alternative. Report false accepts with binomial bounds, power and deferral by layout. Explicitly identify where the common-correlation assumption fails. |
+| 11 | High · Retrieval cost | Compare FP32, fixed top four and both adaptive bounds at 567, 10k and 100k distinct documents. Include packed codes, side data, backing store, decoding, sorting and cold reads. Require measured latency gains at matched agreement. |
+| 12 | High · Block pruning | Compute conservative tile maxima and visit promising tiles first. Sweep 32–512 rows per tile. Compare skipped blocks, bytes read and p95 time against full bound sorting with identical tie handling. |
+| 13 | High · Finite precision | Test duplicate vectors, near ties, small norms and rounded scales. Derive an outward error allowance for each accumulation mode. Require zero upper-bound violations and deterministic smallest-ID ties against exhaustive search. |
+| 14 | High · Relevance transfer | Freeze choices on reports and evaluate full SciFact and NFCorpus queries with relevance labels. Separate exact agreement from Recall@10 and nDCG@10. Stratify by FP32 winner gap and bootstrap by query. |
+| 15 | High · Strongest forecast baseline | Compare all five predictors on every cell over fresh seeds. Track excess Brier loss against each fixed expert and a validation-selected policy. Require improvement on held-out streams before changing defaults. |
+| 16 | High · Phase recovery | Compare fixed-share Hedge and a periodic bank with partial weight resets driven by observed delayed losses. Hide reset times. Measure recovery steps and false resets on stable off-grid periods. |
+| 17 | Medium · Sparse feedback | Cross audit rates, missing labels and out-of-order delays. Score saved issue-time predictions. Require identical predictions under changes to future labels and report rare-fast loss relative to neutral 0.25. |
+| 18 | Medium · Integrated shadow run | Combine accepted writes, delayed corrections, retrieval and forced restarts on one event stream. Compare with read-only and uninterrupted controls. Require replay parity and report relevance, harmful writes, tail latency and total bytes before any deployment decision. |
+
 ## Round 117 | Identical retries recover. Distinct concurrent writes can still be lost
 
 **Manifold decision.** Keep permanent autonomous writes in shadow mode. The SQLite journal resolves the duplicate-log case. The next requirement is that every acknowledged update remains visible when different workers write at the same time.

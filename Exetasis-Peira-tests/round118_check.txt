@@ -1,0 +1,28 @@
+118 verified parent, manifest, script and result
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.389s
+
+OK
+...............................................
+----------------------------------------------------------------------
+Ran 47 tests in 0.713s
+
+OK
+  Q1 ver=2 keys=['s118:doc0:v1', 's118:doc1:v1'] jnl_vers=[1, 2] both_ok=True
+  Q2 acc=accept/pub=True rej=reject/pub=False def=defer/pub=False | jnl=1 ver=1
+version [2, 1]
+alpha [0.008333333333333333, 0.025]
+version [1, 2]
+alpha [0.025, 0.008333333333333333]
+Q1_concurrent_distinct_writers matched excluding timing
+Q2_integrated_pipeline matched excluding timing
+  Q3 right_only | acc=82 tot_ev=2934 p95_ev=28.0 s345=335 wall=132.5ms
+  Q3 two_sided  | acc=82 tot_ev=2746 p95_ev=25.0 s345=325 wall=141.6ms
+Q3_two_sided_interval_bound matched excluding timing
+Q4 separate ONNX replay in round118_embeddings.py
+  Q5 original  | hot_slow: d=0.11883 p=0.06940 hedge=0.08369 | hot_fast: d=0.28678 p=0.23814 hedge=0.26413
+  Q5 unseen    | hot_slow: d=0.14183 p=0.09509 hedge=0.11837 | hot_fast: d=0.23748 p=0.11036 hedge=0.14433
+  Q5 reset     | hot_slow: d=0.14047 p=0.35447 hedge=0.15927 | hot_fast: d=0.29666 p=0.35654 hedge=0.27570
+  Q5 irregular | hot_slow: d=0.11415 p=0.21518 hedge=0.11044 | hot_fast: d=0.25155 p=0.33422 hedge=0.23608
+Q5_periodic_adaptive_mixture matched excluding timing

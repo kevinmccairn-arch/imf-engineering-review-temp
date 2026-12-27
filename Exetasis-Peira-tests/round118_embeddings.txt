@@ -1,0 +1,22 @@
+candidate paragraphs 567
+prefix, FP32 gold 0.3 122
+fixed K, agreement 1 155
+fixed K, agreement 2 159
+fixed K, agreement 4 160
+fixed K, agreement 8 160
+Cauchy agreement, gold, total, mean, p95, max, bound violations 160 122 1127 7.04375 30.0 53 0
+directional agreement, gold, total, mean, p95, max, bound violations 160 122 959 5.99375 30.0 45 0
+prefix, FP32 gold 0.6 142
+fixed K, agreement 1 146
+fixed K, agreement 2 160
+fixed K, agreement 4 160
+fixed K, agreement 8 160
+Cauchy agreement, gold, total, mean, p95, max, bound violations 160 142 772 4.825 26.0 29 0
+directional agreement, gold, total, mean, p95, max, bound violations 160 142 602 3.7625 26.0 26 0
+prefix, FP32 gold 0.9 146
+fixed K, agreement 1 160
+fixed K, agreement 2 160
+fixed K, agreement 4 160
+fixed K, agreement 8 160
+Cauchy agreement, gold, total, mean, p95, max, bound violations 160 146 763 4.76875 26.0 29 0
+directional agreement, gold, total, mean, p95, max, bound violations 160 146 553 3.45625 26.0 26 0

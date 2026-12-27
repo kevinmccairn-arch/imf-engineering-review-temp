@@ -1,0 +1,9 @@
+118 verified parent, manifest, script and result
+mem.json 1 exit 73 memory 0.3 index 0.0 version 0 journal vids []
+mem.json 1 {"update_id": "doc:v1", "decision": "reject", "alpha": 0.025, "evals": 1, "published": false} memory 0.3 index 0.0 version 0 journal vids []
+idx.npz 1 exit 73 memory 0.3 index 0.3 version 1 journal vids []
+idx.npz 1 {"update_id": "doc:v1", "decision": "reject", "alpha": 0.025, "evals": 1, "published": false} memory 0.3 index 0.3 version 1 journal vids []
+normal 1 {"update_id": "doc:v1", "decision": "accept", "alpha": 0.025, "evals": 2, "version": 1, "published": true} memory 0.3 index 0.3 version 1 journal vids [1]
+normal 1 {"update_id": "doc:v1", "decision": "reject", "alpha": 0.025, "evals": 1, "published": false} memory 0.3 index 0.3 version 1 journal vids [1]
+stale 2 {"update_id": "doc:v2", "decision": "accept", "alpha": 0.025, "evals": 2, "version": 1, "published": true} memory 0.3 index 0.3 version 1 journal vids [2]
+stale 1 {"update_id": "doc:v1", "decision": "accept", "alpha": 0.008333333333333333, "evals": 2, "version": 2, "published": true} memory 0.3 index 0.3 version 2 journal vids [2, 1]
