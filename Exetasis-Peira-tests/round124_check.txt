@@ -1,0 +1,35 @@
+124 verified parent, manifest, script and result
+124_part2 verified parent, manifest, script and result
+........................................................
+----------------------------------------------------------------------
+Ran 56 tests in 1.284s
+
+OK
+run_1_2_3_fault_matrix
+  #1-#3 before_memory      -> ok=True
+  #1-#3 after_memory       -> ok=True
+  #1-#3 foreign            -> ok=True
+  #1-#3 cache_gap          -> ok=True
+  #1-#3 missing_direction  -> ok=True
+  #1-#3 covered_control    -> ok=True
+{'before_memory': {'ok': True}, 'after_memory': {'ok': True}, 'foreign': {'ok': True}, 'cache_gap': {'ok': True}, 'missing_direction': {'ok': True}, 'covered_control': {'ok': True}}
+run_5_6_cached_routing_sweep
+  #5/#6 r=0.700 | skip=0.979 on=1.15ms blas=1.89ms win=True
+  #5/#6 r=0.710 | skip=0.972 on=1.20ms blas=1.83ms win=True
+  #5/#6 r=0.720 | skip=0.960 on=1.43ms blas=1.77ms win=True
+  #5/#6 r=0.730 | skip=0.938 on=1.87ms blas=1.93ms win=True
+  #5/#6 r=0.740 | skip=0.907 on=2.76ms blas=2.20ms win=False
+  #5/#6 r=0.750 | skip=0.861 on=3.47ms blas=1.97ms win=False
+  #5/#6 r=0.760 | skip=0.800 on=3.84ms blas=2.06ms win=False
+  #5/#6 r=0.770 | skip=0.725 on=5.32ms blas=2.03ms win=False
+  #5/#6 r=0.780 | skip=0.641 on=5.41ms blas=1.80ms win=False
+  #5/#6 r=0.790 | skip=0.550 on=6.63ms blas=1.88ms win=False
+run_4_resumable_null_risk
+  #4 stationary     | false=68/2000 (0.0340) upper95=0.0413 defers=0
+  #4 repeated_caps  | false=44/2000 (0.0220) upper95=0.0281 defers=44
+  #4 missing_dir    | accepts=0/1000 defers=1000/1000 ok=True
+run_7_100k_streamed_rerank
+  #7 100k streamed | scan=346.2ms extra_peak=23.1MB | @8=50/50 @16=50/50 @32=50/50
+run_8_full_lifecycle
+  #8 full lifecycle | parity=True ver=103 jnl=103 replay_v1=1 amb=defer
+{'read_only': {'ver': 0, 'f0': 0.0, 'f1': 0.0, 'jnl_n': 0}, 'uninterrupted': {'ver': 103, 'f0': 0.5099999904632568, 'f1': 0.30000001192092896, 'mem0': 0.51, 'mem1': 0.3, 'jnl_n': 103, 'stale': 'stale_rejected', 'amb': 'defer', 'd1': 'defer', 'd2': 'accept', 'replay_v1_ver': 1}, 'interrupted': {'ver': 103, 'f0': 0.5099999904632568, 'f1': 0.30000001192092896, 'mem0': 0.51, 'mem1': 0.3, 'jnl_n': 103, 'stale': 'stale_rejected', 'amb': 'defer', 'd1': 'defer', 'd2': 'accept', 'replay_v1_ver': 1}, 'exact_parity': True}

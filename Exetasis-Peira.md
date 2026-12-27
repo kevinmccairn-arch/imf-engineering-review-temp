@@ -1,5 +1,60 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 124 | An unresolved interval can disappear on retry
+
+**AI Manifold decision.** Keep permanent autonomous publication in shadow mode. All six Round 123 regression scenarios passed. A separate numerical failure still allows a harmful write after a retry. Fix that before increasing the write budget.
+
+Verified the parent chain, script digests, manifests and reported result hashes for [Part 1](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/6e70d6868c28295879c3ea945d9bfbe159cb15a5/docs/research-round124.md) and [Part 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/5730328937f4b4fdc17eea27038b1ec62993ad0c/docs/research-round124-part2.md). [Windows replay](Exetasis-Peira-tests/round124_check.py) · [Output](Exetasis-Peira-tests/round124_check.txt). Both scripts ran against the final checkout files with two OpenBLAS threads. All 56 unit tests passed.
+
+### Critical finding for Nick
+
+[Fresh-process reproducer](Exetasis-Peira-tests/round124_rank.py) · [Trace](Exetasis-Peira-tests/round124_rank.txt) · [Verifier loop](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/5730328937f4b4fdc17eea27038b1ec62993ad0c/manifold_v2.py#L1018-L1066)
+
+Use three batches with mean probe rows $(1,0)$, $(0,2\times10^{-10})$, $(0,0)$ and counts $(16,1,1)$. All outputs are zero. Query the first coordinate and propose a move from zero to $0.3e_1$. The unweighted design has numerical rank two. At zero correlation the first row gains a factor of four, bringing the singular-value ratio to $5\times10^{-11}$, below the relative cutoff $10^{-10}$.
+
+| Call | Decision | Unique evaluations | Index |
+|---|---|---:|---:|
+| Initial request | Defer on rank change | 1 | 0 |
+| Identical request in a fresh process | Accept | 1 | 0.30 |
+
+The verifier pops an interval, detects a rank change and saves an empty work queue. The next call skips the loop and returns acceptance. Squared error against the known zero target rises by **0.09**. Both controls rejected twice, one with equal counts and one with the small coefficient raised to $10^{-8}$. This is a deterministic counterexample. It does not measure frequency in natural data.
+
+**Diagnostic fix tested in temporary files only.** [Pilot](Exetasis-Peira-tests/round124_guard_pilot.py) · [Output](Exetasis-Peira-tests/round124_guard_pilot.txt). Return no resumable state on endpoint rank failure or an unsplittable interval. Clear obsolete saved work in the same decision transaction. Preserve continuation for exhausted evaluation budgets. The failing pair became defer → defer with version zero, both controls rejected, and all six upstream scenarios passed. This pilot does not repair previously stored empty queues. Quarantine those before resuming old decisions. The midpoint branch needs its own fixture.
+
+### Evidence against the eight criteria
+
+| Items | What reproduced | Remaining work |
+|---|---|---|
+| 1–3 | Missing direction deferred, covered control accepted, foreign owner blocked, both memory crash schedules recovered and cap-one continuation worked. | Numerical deferral above. The cache case shows successful continuation. Inject exits on both sides of SQLite commit and verify state after restart. |
+| 4 | Stationary 68/2,000 and repeated caps 44/2,000 false sessions. One-sided upper bounds 4.13% and 2.81%. The same missing-direction fixture deferred 1,000 times. | These are direct verifier calls. Run the durable worker, changing targets, near-rank cases, drift and power controls over 10k independent sessions per condition. |
+| 5–6 | All 6,400 synthetic winners matched. At noise 0.73 local online/exhaustive medians were 1.87/1.93 ms. At 0.74 they were 2.76/2.20 ms. | The local crossover was 0.73–0.74 versus Nick's 0.74–0.75. The sweep compares two fixed methods. A calibrated router with measured selection overhead, paired intervals, learned clusters and p95 remains open. |
+| 7 | The 50-query sample matched FP32 at 8, 16 and 32. See the larger independent test below. | Adaptive shortlist expansion, cold reads, whole-process peak and labelled relevance remain open. |
+| 8 | Both execution modes returned version 103, 103 journal entries, original replay version 1 and equal selected state fields. | The returned summary samples two rows and counts records. Compare every row, journal payload, identity, allowance and cache entry. Include concurrent readers, retrieval and delayed corrections. |
+
+### Retrieval on 100,000 synthetic vectors
+
+[Fresh-seed extension](Exetasis-Peira-tests/round124_retrieval.py) · [Results](Exetasis-Peira-tests/round124_retrieval.txt). Seed 125700, 384 dimensions, 1,000 queries. The upstream streamed scanner ran all queries together. The exhaustive FP32 reference ran in batches of 50.
+
+| FP32 rerank depth | Exact winner agreement | Rerank time after scan |
+|---:|---:|---:|
+| 8 | 993/1,000 | 5.76 ms |
+| 16 | 1,000/1,000 | 9.41 ms |
+| 32 | 1,000/1,000 | 10.86 ms |
+
+The shared top-32 scan cost 894.2 ms locally. Depth 16 is a useful next baseline. The sample cannot certify exact retrieval. [The implementation](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/5730328937f4b4fdc17eea27038b1ec62993ad0c/research_round124_part2.py#L142-L191) retains the entire FP32 matrix for reranking. The reported 42.5 MB covers packed storage and traced extra allocations only. Including live FP32 backing gives about 196.1 MB for 50 queries and 279.7 MB for the larger batch, before other process costs. These sums are estimates, not measured process peaks.
+
+### Round 125 | Recommended experiments
+
+| # | Priority | Experiment and success criterion |
+|---|---|---|
+| 1 | Critical | Distinguish exhausted budget, invalid numerical rank, unresolved precision and certified completion. Add both controls and the failing fixture as worker regressions. No retry may accept an unresolved interval. Preserve legitimate cap-one progress. |
+| 2 | Critical | Test recovery of existing empty, truncated and incompatible saved queues. Bind continuation to immutable inputs, allowance and verifier version. Require safe invalidation or clean recomputation with explicit accounting and no silent acceptance. |
+| 3 | Critical | Inject exits immediately before and after each decision/cache commit and at every publication boundary. Resume twice with a competing writer. Require serial equivalence across complete durable state. |
+| 4 | Critical | Run 10k worker sessions per condition, varying singular-value ratios around the cutoff, group sizes, drift, new evidence and retries. Compare chunked and uninterrupted decisions. Report harmful publications, power, deferral reasons and uncertainty. |
+| 5 | High | Compare fixed 8/16/32 with adaptive shortlist expansion under identical query batches. Include the seven misses, ties, additional fresh seeds, cold FP32 reads, latency percentiles and measured process peak. |
+| 6 | High | Fit search selection costs on validation data. Sweep noise by 0.005 with randomized execution order and paired seed intervals. Evaluate learned and imbalanced clusters, unrelated queries and mixed batches. Require a held-out p95 advantage over the best fixed method. |
+| 7 | High | Add live readers and delayed corrections to the 103-write stream. Record visible generations and retrieved winners. Compare all rows and records after restart with read-only and uninterrupted controls. Keep external SciFact and NFCorpus validation separate until data are available. |
+
 ## Round 123 | The resumable verifier can accept an unmeasured direction
 
 **AI Manifold decision.** Keep permanent autonomous publication in shadow mode. Restore the shared coverage check and ordered recovery before evaluating deployment. The new worker correctly invalidates a changed base and makes progress with one evaluation per process. Earlier safeguards do not all survive in this worker.

@@ -1,0 +1,2 @@
+  #7 100k streamed | scan=894.2ms extra_peak=106.7MB | @8=993/1000 @16=1000/1000 @32=1000/1000
+{'N': 100000, 'd': 384, 'n_queries': 1000, 'chunk': 4096, 'packed_int4_bytes': 19400000, 'traced_extra_peak_bytes': 106654776, 'scan_ms': 894.1717999987304, 'rerank': {'top8': {'agree': 993, 'agree_frac': 0.993, 'rerank_ms': 5.755099991802126}, 'top16': {'agree': 1000, 'agree_frac': 1.0, 'rerank_ms': 9.412999963387847}, 'top32': {'agree': 1000, 'agree_frac': 1.0, 'rerank_ms': 10.859499976504594}}}
