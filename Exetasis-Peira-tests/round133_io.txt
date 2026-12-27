@@ -1,0 +1,6 @@
+INT4 candidate batch 250 ms 437.5962999765761
+mapped16 250 exact p50/95/99 ms [0.0737 0.1221 0.1809] unbuffered bytes 0 calls 0
+original16 250 exact p50/95/99 ms [1.5343 2.6436 4.1834] unbuffered bytes 20525056 calls 4000
+sorted16 250 exact p50/95/99 ms [1.2899 2.6553 6.2227] unbuffered bytes 20525056 calls 4000
+merged16 250 exact p50/95/99 ms [1.0583 2.7173 3.4203] unbuffered bytes 20508672 calls 3995
+merged32 250 exact p50/95/99 ms [ 3.6367  5.7888 10.2443] unbuffered bytes 41062400 calls 7990

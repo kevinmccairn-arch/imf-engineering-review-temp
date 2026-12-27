@@ -1,0 +1,28 @@
+after_stage_saved exit 73
+B {'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': False}
+memory 0.5 index 0.5 journal [('S', 'B', 0, 2, 1)]
+A {'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': False}
+A {'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': True}
+memory 0.3 index 0.30000001192092896 journal [('S', 'B', 0, 2, 1), ('S', 'A', 0, 1, 2)]
+monotone False
+after_mem_replace exit 73
+B {'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': False}
+memory 0.8 index 0.800000011920929 journal [('S', 'A', 0, 1, 1), ('S', 'B', 0, 2, 2)]
+A {'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': True}
+A {'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': True}
+memory 0.8 index 0.800000011920929 journal [('S', 'A', 0, 1, 1), ('S', 'B', 0, 2, 2)]
+monotone True
+after_idx_save exit 73
+B {'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': False}
+memory 0.8 index 0.800000011920929 journal [('S', 'A', 0, 1, 1), ('S', 'B', 0, 2, 2)]
+A {'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': True}
+A {'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': True}
+memory 0.8 index 0.800000011920929 journal [('S', 'A', 0, 1, 1), ('S', 'B', 0, 2, 2)]
+monotone True
+after_journal exit 73
+B {'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': False}
+memory 0.8 index 0.800000011920929 journal [('S', 'A', 0, 1, 1), ('S', 'B', 0, 2, 2)]
+A {'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': True}
+A {'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': True}
+memory 0.8 index 0.800000011920929 journal [('S', 'A', 0, 1, 1), ('S', 'B', 0, 2, 2)]
+monotone True

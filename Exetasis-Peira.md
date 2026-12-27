@@ -1,5 +1,72 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 133 | A delayed proposal can roll back a newer fact
+
+**AI Manifold decision.** Keep autonomous permanent writes in shadow mode. Round 133 repairs the tested different-fact recovery paths and SQL attribution. A same-fact update can still publish revision 1 after revision 2, even though the memory and index agree. Protect the revision history as well as the stored values.
+
+Verified the parent chain, three script and result hashes, manifests and worker SHA-256 at all three commits. [Unified worker](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/4e6076cff883fcd8b4bd1190ad9dfd65d32dd06e/round133_worker.py) · [Part 1](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/e85bbe99a60cfdbf3dc60c929de6085d65fcaf7d/docs/research-round133.md) · [Part 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/9fcb318355e8553f6812dd1cefe6f0f5d0c92757/docs/research-round133-part2.md) · [Linux storage report](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/4e6076cff883fcd8b4bd1190ad9dfd65d32dd06e/docs/research-round133-part3.md)
+
+### Windows verification
+
+Windows x64, Python 3.12.14, NumPy 2.3.5 and two OpenBLAS threads. All 60 module tests passed. The independent sessions ran in ten contiguous ranges of 1,000, advancing the original random stream to each starting point. [Runner](Exetasis-Peira-tests/round133_check.py) · [Output](Exetasis-Peira-tests/round133_check.txt)
+
+| Check | Result and scope |
+|---|---|
+| Original crash cases | All four recovered with matching rows, one journal record and one charge of 0.025. |
+| Supplied two-writer matrix | 120/120 actual crashes recovered across four cuts, 30 per cut. The writers updated different facts. |
+| Three writers with two observed waiters | 120/120 additional crashes recovered. Both waiters had to encounter the Windows lock before exit 73. All rows matched the three expected writes. [Runner](Exetasis-Peira-tests/round133_waiters.py) · [Output](Exetasis-Peira-tests/round133_waiters.txt) |
+| Seed 132400 | 10,000 sessions, 10,075 SQL records, zero mismatches on the checked fields. 10,000 useful acceptances, 75 neutral, zero strict losses and six deferrals. |
+| Earlier defects | Mixed weights, non-advancing revisions and the tested changed request were rejected. Late arrival of ID 0 preserved consumed IDs 1–8. |
+
+The observed non-improvement rate was 0.75% with a one-sided 95% Wilson upper bound of 0.91%. The seeded trial supplies all evidence at entry and uses a fixed proposal order. Its score uses the planned movement. It cannot establish correct recovery when another writer changes the same fact between looks.
+
+### Critical finding · Revision order can reverse
+
+I let A save one look against revision 0, then committed B at revision 2. A resumed with more evidence. The current-revision check runs only when the proposal is first created. A reused its saved base and published a stale target.
+
+| Event | Journal revisions in publication order | Memory and index, rounded |
+|---|---|---:|
+| B commits while A awaits evidence | 2 | 0.50 |
+| A resumes and commits | 2, 1 | 0.30 |
+| C requests base revision 2 and adds 0.10 | 2, 1, 3 | 0.40 |
+
+The worker finds revision 2 by taking the maximum revision, then reads the value written at revision 1. A correct continuation from B would yield 0.60. [Delayed evidence test](Exetasis-Peira-tests/round133_resume.py) · [Trace](Exetasis-Peira-tests/round133_resume.txt)
+
+**The same rollback occurs after process loss.** I forced exit 73 immediately after the accepting stage was saved, before the proposal became pending. B published revision 2 and A's retry subsequently published revision 1. The three later cuts recovered in order. The gap between the stage commit and the pending intent matters. [Same-fact crash test](Exetasis-Peira-tests/round133_samefact.py) · [Trace](Exetasis-Peira-tests/round133_samefact.txt)
+
+### Three more publication checks
+
+- **Query identity.** With eight batches the first query waited for evidence. Switching the query from the first to the second coordinate on resume led to acceptance and publication at 0.30. The original query with all the same evidence rejected. A committed retry also returned success for changed consumed evidence. The worker stores a hash of the initial query but uses the supplied query during later verification without validating it against the original. [Query and ownership test](Exetasis-Peira-tests/round133_query.py) · [Trace](Exetasis-Peira-tests/round133_query.txt)
+- **Session ownership.** After interruption following memory or index replacement, a call from a different session drained A's intent into that caller's journal before the caller was rejected as stale. The original owner's retry returned success with the record still assigned to the other session. This requires two sessions accessing the same files.
+- **Small updates.** After a 0.30 write I submitted a useful 0.000002 increment. The journal reached revision 2 and the FP32 index held 0.3000020087. Memory stayed at 0.30. The default relative tolerance in the memory comparison skipped a representable movement. The same tolerance accepted a changed delta on retry. See the delayed evidence trace above.
+
+### Storage · The Linux result establishes backing reads
+
+Nick measured 54 major faults and 153,456,640 bytes read for evicted mapped top 16. Page-coalesced top 16 read 22,978,560 bytes. Its reranking p99 fell from 11.867 to 1.911 ms while p95 rose from 0.672 to 1.721 ms. This supports a tail-latency and read-volume tradeoff for that run. The nominal warm top-32 case incurred 53 major faults. Treat it as partially cached. The reported end-to-end p95 adds mean per-query batch construction time to rerank p95. Individual request latency still needs direct timing.
+
+**Independent Windows control.** Reused seed 133600, the upstream 100,000 × 384 corpus, INT4 shortlist and FP32 oracle. All five paths matched 250/250 winners. Used aligned synchronous Windows reads with OS file buffering disabled for the four read paths. These byte counts measure returned data. They cannot establish device-cache misses. [Runner](Exetasis-Peira-tests/round133_io.py) · [Output](Exetasis-Peira-tests/round133_io.txt)
+
+The final measurement followed the publication runs. Candidate construction for 250 queries took 437.60 ms in one batch. Reranking times are separate.
+
+| Windows path | Calls | Unbuffered bytes | p95 ms | p99 ms |
+|---|---:|---:|---:|---:|
+| Mapped 16 | — | — | 0.122 | 0.181 |
+| Original 16 | 4,000 | 20,525,056 | 2.644 | 4.183 |
+| Sorted 16 | 4,000 | 20,525,056 | 2.655 | 6.223 |
+| Merged 16 | 3,995 | 20,508,672 | 2.717 | 3.420 |
+| Merged 32 | 7,990 | 41,062,400 | 5.789 | 10.244 |
+
+The top-16 list allowed just five merges across 4,000 candidate reads. Linux mapped versus positional reads changes the access method as well as the ordering. Isolate the effect of sorting and merging before attributing the full 6.68-fold reduction to merging.
+
+### Round 134 · Six investigations for Nick
+
+1. **Critical · Prevent stale resumption.** Under the transaction lock, recheck the persisted base revision and value on every continuation and immediately before publication. Invalidate superseded proposals or verify a fresh proposal against the new base. Run the A/B/C fixture with contiguous and skipped revisions. Require strictly increasing revisions per fact, one predecessor per record and final value 0.60 in the delayed case.
+2. **Critical · Close the stage-to-intent gap.** Commit an accepting stage and recoverable intent together. Force exits immediately before and after that transaction and at every existing cut. Run 30 actual crashes per cut with a same-fact waiter and an independent writer. Verify the legal serial result after two restarts. An accepted intent must either drain before the next revision or be explicitly superseded under a documented rule.
+3. **Critical · Validate immutable requests before replay.** Store the original query and canonical request metadata. Recompute identity on every call, including committed retries. Validate all consumed prefixes while allowing newly appended rows. Require changed queries, consumed responses, targets and policies to fail without a publication or additional spend. Include the first-coordinate to second-coordinate reproducer.
+4. **Critical · Bind recovery to the owner.** Validate ownership before draining any intent. Persist owner identity on each proposal and use it for recovery. Test foreign calls after both interrupted writes against shared files. Require no foreign journal rows, no foreign effects and exactly one correctly attributed record after owner recovery.
+5. **High · Preserve representable movements.** Compare the stored FP64 target exactly when deciding whether to replace memory, then compare the index with its explicit FP32 cast. Sweep signed steps around FP32 rounding thresholds and several base magnitudes. Score actual reloaded deltas and repeat seed 132400 with these checks, including every committed key and source proposal.
+6. **High · Separate read ordering, merging and cache state.** Randomise policy order over at least 20 paired runs. Compare original order, sorted only, sorted and merged, and mapped reads at fixed candidate count. Log calls, bytes, major faults, unique pages and latency from request arrival to result. Test random and clustered layouts. Report genuinely warm, cold-start and sustained cache pressure separately.
+
 ## Round 132 | Windows verification and the remaining publication failures
 
 **AI Manifold decision.** Keep autonomous permanent writes in shadow mode. The unified research worker now handles the previous incomplete-pair and nonzero-base cases. It still needs recoverable publication and writer coordination. The supplied crash matrix runs the older Round 124 worker.

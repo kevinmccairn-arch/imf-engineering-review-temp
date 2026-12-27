@@ -1,0 +1,23 @@
+A {'decision': 'awaiting_evidence', 'stages': 1, 'spent': 0.025, 'replayed': False}
+B {'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': False}
+memory 0.5 index 0.5 journal [('S', 'B', 0, 2, 1)]
+A {'decision': 'accept', 'stages': 3, 'spent': 0.03333333333333333, 'replayed': False}
+memory 0.3 index 0.30000001192092896 journal [('S', 'B', 0, 2, 1), ('S', 'A', 0, 1, 2)]
+C {'decision': 'accept', 'stages': 1, 'spent': 0.0375, 'replayed': False}
+memory 0.4 index 0.4000000059604645 journal [('S', 'B', 0, 2, 1), ('S', 'A', 0, 1, 2), ('S', 'C', 0, 3, 3)]
+A {'decision': 'accept', 'stages': 1, 'spent': 0.025, 'replayed': False}
+query
+A {'decision': 'accept', 'stages': 1, 'spent': 0.025, 'replayed': True}
+consumed evidence
+A {'decision': 'accept', 'stages': 1, 'spent': 0.025, 'replayed': True}
+session
+rejected Ledger session mismatch: disk=S != arg=other
+delta
+A {'decision': 'accept', 'stages': 1, 'spent': 0.025, 'replayed': True}
+memory 0.3 index 0.30000001192092896 journal [('S', 'A', 0, 1, 1)]
+A {'decision': 'accept', 'stages': 1, 'spent': 0.025, 'replayed': False}
+B {'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': False}
+memory 0.3 index 0.30000200867652893 journal [('S', 'A', 0, 1, 1), ('S', 'B', 0, 2, 2)]
+A {'decision': 'accept', 'stages': 1, 'spent': 0.025, 'replayed': False}
+rejected Ledger session mismatch: disk=S != arg=other
+memory 0.3 index 0.30000001192092896 journal [('S', 'A', 0, 1, 1)]

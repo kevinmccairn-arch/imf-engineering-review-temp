@@ -1,0 +1,19 @@
+original query, 8 batches
+A {'decision': 'awaiting_evidence', 'stages': 1, 'spent': 0.025, 'replayed': False}
+resume same proposal with a different query
+A {'decision': 'accept', 'stages': 3, 'spent': 0.025, 'replayed': False}
+memory 0.3 index 0.30000001192092896 journal [('S', 'A', 0, 1, 1)]
+fresh original query, all batches
+A {'decision': 'reject', 'stages': 3, 'spent': 0.025, 'replayed': False}
+after_mem_replace interrupted, other session arrives
+B {'decision': 'stale_rejected', 'stages': 0, 'spent': 0.0, 'replayed': False}
+memory 0.3 index 0.30000001192092896 journal [('other', 'A', 0, 1, 1)]
+retry as owner
+A {'decision': 'accept', 'stages': 1, 'spent': 0.025, 'replayed': True}
+memory 0.3 index 0.30000001192092896 journal [('other', 'A', 0, 1, 1)]
+after_idx_save interrupted, other session arrives
+B {'decision': 'stale_rejected', 'stages': 0, 'spent': 0.0, 'replayed': False}
+memory 0.3 index 0.30000001192092896 journal [('other', 'A', 0, 1, 1)]
+retry as owner
+A {'decision': 'accept', 'stages': 1, 'spent': 0.025, 'replayed': True}
+memory 0.3 index 0.30000001192092896 journal [('other', 'A', 0, 1, 1)]

@@ -1,0 +1,41 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+133 verified parent, manifest, script and result
+133_part2 verified parent, manifest, script and result
+133_part3 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.419s
+
+OK
+run_1_four_boundary_recovery
+  #1 after_stage_saved  | ok=True rc=73 mem=0.30 idx=0.30 jnl=1
+  #1 after_mem_replace  | ok=True rc=73 mem=0.30 idx=0.30 jnl=1
+  #1 after_idx_save     | ok=True rc=73 mem=0.30 idx=0.30 jnl=1
+  #1 after_journal      | ok=True rc=73 mem=0.30 idx=0.30 jnl=1
+{'cases': {'after_stage_saved': {'rc': 73, 'mem': 0.3, 'idx': 0.30000001192092896, 'jnl': 1, 'spent': 0.025, 'ok': True}, 'after_mem_replace': {'rc': 73, 'mem': 0.3, 'idx': 0.30000001192092896, 'jnl': 1, 'spent': 0.025, 'ok': True}, 'after_idx_save': {'rc': 73, 'mem': 0.3, 'idx': 0.30000001192092896, 'jnl': 1, 'spent': 0.025, 'ok': True}, 'after_journal': {'rc': 73, 'mem': 0.3, 'idx': 0.30000001192092896, 'jnl': 1, 'spent': 0.025, 'ok': True}}, 'ok': True}
+run_2_concurrent_unified_writers
+  #2 concurrent unified writers | two_fact_ok=True stale_ok=True
+{'two_fact_both_survive': True, 'stale_same_fact_rejected': True, 'ok': True}
+run_3_sql_json_journal_parity
+  #3 SQL/JSON journal parity | rows=5 mismatches=0 ok=True
+{'records': 5, 'mismatches': 0, 'ok': True}
+run_4_immutable_policy_guards
+  #4 immutable policy guards | ok=True checks={'negative': True, 'non_unit': True, 'empty': True, 'non_advancing_rev': True, 'mixed_policy_rejected': True, 'changed_committed_rejected': True}
+{'checks': {'negative': True, 'non_unit': True, 'empty': True, 'non_advancing_rev': True, 'mixed_policy_rejected': True, 'changed_committed_rejected': True}, 'ok': True}
+run_5_ooo_batch_arrival
+  #5 out-of-order arrival | ok=True ord1=[1, 2, 3, 4, 5, 6, 7, 8] ord2=[1, 2, 3, 4, 5, 6, 7, 8]
+{'ord1': [1, 2, 3, 4, 5, 6, 7, 8], 'ord2': [1, 2, 3, 4, 5, 6, 7, 8], 'ok': True}
+run_120_crashes_unified_worker
+  #1/#2 after_stage_saved  | crashes=30/30 passed=30/30 ok=True
+  #1/#2 after_mem_replace  | crashes=30/30 passed=30/30 ok=True
+  #1/#2 after_idx_save     | crashes=30/30 passed=30/30 ok=True
+  #1/#2 after_journal      | crashes=30/30 passed=30/30 ok=True
+{'cuts': {'after_stage_saved': {'total': 30, 'actual_crashes': 30, 'passed': 30, 'ok': True}, 'after_mem_replace': {'total': 30, 'actual_crashes': 30, 'passed': 30, 'ok': True}, 'after_idx_save': {'total': 30, 'actual_crashes': 30, 'passed': 30, 'ok': True}, 'after_journal': {'total': 30, 'actual_crashes': 30, 'passed': 30, 'ok': True}}, 'total_actual_crashes': 120, 'ok': True}
+strict_improvements 10000
+breakeven_accepts 75
+strict_harm_accepts 0
+defers 6
+non_imp_sessions 75
+total_sql_records 10075
+sql_json_mismatches 0
+10000 Windows sessions matched
