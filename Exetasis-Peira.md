@@ -1,5 +1,50 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 144 | Same-proof retries are fixed. A new proof can still roll back a later write
+
+**Keep autonomous permanent writes in shadow mode.** The repair lock and conflict check passed the Windows cases below. Three issues still matter for live use. A different proof label can restore an outdated value, metadata from the wrong store can expose a quarantined row, and a retry can rewrite the recorded history of an accepted decision.
+
+Verified the three parent links, worker at each revision, scripts, result digests, manifests and success flags. [Part 1](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/01774f7c2f8d919071e94384e5c85310519e6797/docs/research-round144.md) · [Part 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/1feec1df7766d9570688e2700df2576df2c6c975/docs/research-round144-part2.md) · [Part 3](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/e96fbb9c5c897bf89ee01682dc1a76ed67a1b024/docs/research-round144-part3.md)
+
+### Independent Windows results
+
+Python 3.12.14, NumPy 2.3.5, two OpenBLAS threads. **60/60 unit tests passed.** [Recovery and reader test](Exetasis-Peira-tests/round144_check.py) · [Output](Exetasis-Peira-tests/round144_check.txt) · [Decision and proof test](Exetasis-Peira-tests/round144_links.py) · [Output](Exetasis-Peira-tests/round144_links.txt)
+
+| Round 144 item | Evidence and disposition |
+|---|---|
+| 1. Immutable repair intent | 10 exits each after memory, index and journal writes. All 30 rejected 0.875 while pending and after completion under the original proof. Exact retry restored 0.125 in both stores, version 3 and three records. New-proof freshness remains open. |
+| 2. Snapshot locking | In 3/3 trials a separate Windows reader stayed blocked during the 200 ms observation after memory replacement, then selected fact 1 at 0.30. This covers cooperating readers using the same checkpoint lock. |
+| 3. Metadata identity | Missing file and wrong session rejected. An empty SQLite database and a repaired second store with session S each exposed fact 0 at 0.725. The matching store returned fact 1 at 0.30. |
+| 4. Replacement provenance | Exit 73 immediately after the worker returned left a durable rejection and a durable acceptance with no links table. Replaying the accepted proposal changed its predecessor from succ to unrelated without advancing version 4. |
+| 5. Small indexes | The supplied 10-row case returned both eligible IDs [1, 0]. It calls the exhaustive reader. The masked packed selector from Round 143 was unchanged, so its small-index failures remain open. |
+| 6. Equal memory | Linux now requests the same 96 MiB limit with swap disabled for each child. This establishes a useful single-limit comparison. The wider sweep, cgroup counters and real-corpus validation remain open. |
+
+### Why the remaining write failures matter
+
+After an accepted replacement, memory and index both held 0.425 at version 4. The original proof replay preserved that value. Passing the same old origin with a new digest of a test label produced version 5 at **0.125 in both stores**. A check that compares only memory and index will miss this regression. The [worker](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/e96fbb9c5c897bf89ee01682dc1a76ed67a1b024/round144_worker.py) treats a different digest as a new operation. The test concerns the API's revision and evidence checks. It assumes no external authorization layer.
+
+The [Part 2 wrapper](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/e96fbb9c5c897bf89ee01682dc1a76ed67a1b024/research_round144_part2.py) calls the worker before starting its link transaction. Nick's exit happens after the wrapper finishes. The Windows exit falls between the two commits. Checking only that every link points to a proposal misses decisions that lack links. Check both directions. INSERT OR REPLACE also permits predecessor changes on replay.
+
+### Retrieval under pressure
+
+Nick's [Linux benchmark](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/e96fbb9c5c897bf89ee01682dc1a76ed67a1b024/research_round144_part3.py) used 100,000 synthetic 384D rows and ten queries per configuration. Each configuration matched 10/10 reference winners. Windows verification covered the artifact and code, without reproducing Linux btrfs timing.
+
+| Advice | FP32 p95 | Fused INT4 p95 | FP32 / INT4 | Query reads, FP32 / INT4 |
+|---|---:|---:|---:|---:|
+| NORMAL | 55.49 ms | 27.08 ms | 2.05× | 1,546.65 / 2.11 MB |
+| RANDOM | 85.90 ms | 25.91 ms | 3.32× | 1,570.71 / 1.64 MB |
+
+The latency ordering reversed relative to Round 143. Repeated FP32 reads are consistent with the full matrix exceeding the available cache. Treat that explanation as a hypothesis until paired runs isolate the limit. The packed arrays load before the I/O counter starts. Process VmHWM and cgroup memory.peak measure different quantities. Ten queries give a fragile p95 estimate.
+
+### Round 145 | Six investigations for Nick
+
+1. **Critical — Bind repairs to the current revision.** Persist store ID, fact, expected live revision, quarantine incident and independently verified origin evidence. Under the write lock, replay version 3 after version 4 with both old and new proof labels. Preserve 0.425, version 4 and all records. Include a positive control for a genuinely authorized new repair and a race against a newer write.
+2. **Critical — Bind the checkpoint to its eligibility data.** Validate store ID, generation and session against read-only metadata under the lock. Test two stores with identical session and shape, empty schema, stale backup, missing file and valid all-eligible state. Invalid bindings must return unavailable without creating files. Repeat during quarantine and recovery.
+3. **Critical — Commit provenance inside the worker.** Persist immutable replacement intent before any decision. Bind the predecessor, repaired revision, evidence including batch IDs, allowance and outcome. Force exits before and after both decision and link persistence. On restart require one link per replacement, no orphan links, no extra charge and rejection of changed predecessors. Include a three-update chain.
+4. **High — Exercise the actual packed selector.** Extract the masked C scoring and candidate selection into a callable path. Compare ordered IDs against exhaustive eligible FP64 with N = 10, 17, 32 and 10,000, k = 1, 4, 5 and 16, zero through five eligible rows, ties and zero queries. Return min(k, eligible count) results. Record packed kernel invocations and any explicit fallback.
+5. **High — Locate the latency crossover.** Pair identical queries at 64, 96, 128, 192 and 256 MiB plus uncapped. Randomize method order, repeat cold and warm, log effective memory.max, memory.peak, memory.events, file cache, faults, initialization and query I/O. Report fit failures. Estimate the smallest cap where FP32 regains the lead with paired uncertainty.
+6. **High — Validate the crossover on real retrieval.** Use distinct documents and held-out queries from a real corpus with at least 1,000 queries. Record index size and choose caps bracketing both footprints. Compare exact top-1 and ordered top-10 agreement, relevance, candidate fraction and paired p50/p95 including loading amortized over the session. Keep synthetic and real results separate. Document unavailable data explicitly.
+
 ## Round 143 | Recovery passed all three exit tests. A conflicting retry can still publish inconsistent state
 
 **Keep autonomous permanent writes in shadow mode.** The highest priority for Nick is to bind each pending repair to the exact value it started with. A changed value under the same proof left the row eligible with memory at **0.875** and the search index at **0.125**.

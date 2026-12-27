@@ -1,0 +1,16 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+144 verified parent, manifest, script and result
+144_part2 verified parent, manifest, script and result
+144_part3 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.915s
+
+OK
+  #3 missing DB & wrong session | ok=True missing=True wrong_sess=True
+  #5 heavily quarantined small index | ok=True returned=[1, 0]
+correct {'fact_id': 1, 'score': 0.30000001192092896} empty DB {'fact_id': 0, 'score': 0.7250000238418579} swapped same session {'fact_id': 0, 'score': 0.7250000238418579}
+3/3 readers waited and returned fact 1
+after_recon_mem 10/10 pending and done conflicts rejected, exact retry OK
+after_recon_idx 10/10 pending and done conflicts rejected, exact retry OK
+after_recon_journal 10/10 pending and done conflicts rejected, exact retry OK
