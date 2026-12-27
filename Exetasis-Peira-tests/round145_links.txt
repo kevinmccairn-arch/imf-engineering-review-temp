@@ -1,0 +1,17 @@
+exit 73 r_harm reject [('reject',)] link tables 0 (0.125, 0.125, 3)
+exit 73 r_help accept [('committed',)] link tables 0 (0.425, 0.42500001192092896, 4)
+FP32 MiB 146.484375 cap, passes, p50 and p95 ratios FP32/fused
+80M 10.18 2.918 2.027
+96M 10.181 3.006 2.071
+128M 7.449 3.311 2.38
+160M 2.371 1.724 1.88
+192M 1.0 0.365 1.199
+256M 1.0 0.318 0.929
+cumulative overhead bounds MiB 13.515625 45.515625
+FP32 MiB 292.96875 cap, passes, p50 and p95 ratios FP32/fused
+128M 10.088 6.097 0.962
+192M 9.902 5.771 1.011
+256M 6.331 7.834 1.237
+384M 1.0 0.351 0.513
+512M 1.0 0.195 0.433
+cumulative overhead bounds MiB 13.515625 45.515625

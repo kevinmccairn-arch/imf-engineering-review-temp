@@ -1,0 +1,26 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+145 verified parent, manifest, script and result
+145_part2 verified parent, manifest, script and result
+145_part3 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.425s
+
+OK
+  #1 new-proof rollback blocked | ok=True same_replayed=True diff_blocked=True mem0=0.425
+  #2 swapped/empty DB rejected | ok=True empty=True swapped=True no_sidecar=True
+  #3 immutable provenance | ok=True conflict_rejected=True kept_decision=accept
+  #4 packed top-k edge cases | ok=True all=[] kgt=[7, 3] dup=[4, 9, 12] zero=[3, 7]
+before {'fact_id': 1, 'score': 0.30000001192092896}
+after {'fact_id': 1, 'score': 0.30000001192092896}
+old checkpoint restored with current sidecar and DB {'fact_id': 0, 'score': 0.7250000238418579}
+pending before (0.125, 0.125, 3)
+after second proof (0.875, 0.875, 4) {'fact_id': 0, 'score': 0.875}
+original retry Fact ('S', 0) already reconstructed with proo
+intents [('pending', '[0.125, 0.0, 0.0, 0.0]'), ('done', '[0.875, 0.0, 0.0, 0.0]')]
+healthy fact 1 before {'fact_id': 1, 'score': 0.30000001192092896}
+healthy fact 1 after unsolicited repair {'fact_id': 1, 'score': 0.875}
+3/3 readers waited and returned fact 1
+after_recon_mem 10/10 pending and done conflicts rejected, exact retry OK
+after_recon_idx 10/10 pending and done conflicts rejected, exact retry OK
+after_recon_journal 10/10 pending and done conflicts rejected, exact retry OK

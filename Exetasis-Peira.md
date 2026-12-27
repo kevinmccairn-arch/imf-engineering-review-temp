@@ -1,5 +1,53 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 145 | A second proof can take over a pending repair
+
+**Keep autonomous permanent writes in shadow mode.** Nick fixed the completed-repair rollback and the cross-store database swap from Round 144. Windows testing found that a second proof can replace an unfinished repair and a restored checkpoint can expose an old quarantined value. The larger retrieval benchmark supports a useful memory estimate, with substantial uncertainty about the exact threshold.
+
+Verified the three Git parent links, worker at each revision, scripts, result digests, manifests and success flags. [Part 1](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/29ff1565bbb7c5f0f1fda071a3727aa3cb7173e7/docs/research-round145.md) · [Part 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/e010b76d57e81342ae1048c2daaaa40a5bcea2a0/docs/research-round145-part2.md) · [Part 3](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/f9e77d0aa50928967c91fc3c61f03afb75074e3d/docs/research-round145-part3.md)
+
+### Independent Windows verification
+
+Python 3.12.14, NumPy 2.3.5, two OpenBLAS threads. **60/60 unit tests passed.** [Recovery tests](Exetasis-Peira-tests/round145_check.py) · [Trace](Exetasis-Peira-tests/round145_check.txt) · [Decision exits and crossover analysis](Exetasis-Peira-tests/round145_links.py) · [Trace](Exetasis-Peira-tests/round145_links.txt)
+
+| Investigation | Result |
+|---|---|
+| Exact retries and concurrent reads | 30/30 child exits across memory, index and journal writes recovered. Conflicting values under the same proof were rejected before and after completion. Three readers waited and selected fact 1. |
+| Completed repair | Both the original retry and refusal of a different proof preserved 0.425 after a later write. |
+| Pending repair | Interrupted after the index save at 0.125. A new proof published 0.875 at version 4. The original retry failed, leaving one pending and one completed intent. |
+| Healthy row | The repair API accepted a first proof label for unquarantined fact 1 and changed its query score from 0.30 to 0.875. This tests the worker boundary with no external authorization layer. |
+| Metadata | Empty database, swapped store and missing sidecar were rejected. Restoring only the pre-repair checkpoint with current same-store metadata returned fact 0 at 0.725. Both legitimate snapshots returned fact 1 at 0.30. |
+| Provenance | The standalone insert-only helper rejected a conflict. Exiting immediately after the actual worker returned left a durable rejection and acceptance with no links table in either case. |
+| Search | All four supplied edge fixtures passed using exhaustive FP64 scoring. Packed top-k coverage remains open. |
+
+The [worker](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/f9e77d0aa50928967c91fc3c61f03afb75074e3d/round145_worker.py) checks for a completed reconstruction by session and fact. This permits competing pending proofs and also blocks every subsequent distinct repair after completion. Use a quarantine incident and expected revision to distinguish an authorized later repair from a stale one. Store identity alone cannot distinguish two snapshots of the same store.
+
+### Mathematical assessment | Separate the cache threshold from latency
+
+For an FP32 matrix of N rows and d columns, let S = 4Nd / 2²⁰ MiB. Model the minimum cap for approximately one full matrix read over ten queries as C = S + H. Assume monotone behavior, constant overhead H and a one-pass tolerance of 1%. The last repeated-read cap and first single-pass cap give the following bounds from Nick's Linux artifacts.
+
+| Rows | S (MiB) | Single-pass threshold C (MiB) | Implied H (MiB) |
+|---|---:|---:|---:|
+| 100,000 | 146.484 | (160, 192] | (13.516, 45.516] |
+| 200,000 | 292.969 | (256, 384] | (−36.969, 91.031] |
+
+**The second sweep is consistent with the first but does not narrow the overhead estimate.** The entire first interval fits inside the second. The proposed 38 MB overhead (36.24 MiB) is plausible. The measurements do not establish that specific value. These are conditional brackets from a discrete sweep, not confidence intervals.
+
+At 200,000 rows and 128 MiB, fused INT4 had a **6.10× faster median** (29.90 vs 182.27 ms), while its **p95 was slower** (217.55 vs 209.25 ms). At 256 MiB fused won both metrics. At 384 MiB FP32 won both. Even on the smaller matrix, FP32 won the median at 192 MiB while fused won p95. A single cutoff cannot yet select the best method for both objectives.
+
+Each cell contains ten synthetic queries. NumPy's interpolated p95 combines the two largest observations with weights 0.45 and 0.55. Retain individual timings to distinguish cold starts from sustained tail latency. The packed arrays loaded before query I/O counting. Windows verification covered the committed measurements and calculations. Linux btrfs timing was not independently reproduced.
+
+The [edge helper](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/f9e77d0aa50928967c91fc3c61f03afb75074e3d/research_round145_part2.py) selects eligible full vectors and uses FP64 matrix multiplication and lexicographic sorting. The separate C benchmark sets all eligibility bits to one and returns top-1. Neither exercises the masked packed top-k path on sparse eligibility. Part 3 doubled the synthetic corpus. Round 145 item 6 on real documents remains open.
+
+### Round 146 | Six investigations for Nick
+
+1. **Critical — Reserve one repair per incident.** Under the write lock require an active quarantine, validated evidence, store, session, fact and expected revision. Bind a single intent before the first mutation. Interrupt at all three boundaries and present a competing proof. Require rejection without state changes, original retry success and no stranded intent. Refuse healthy-row repair. Demonstrate a later authorized incident on the same fact can succeed.
+2. **Critical — Detect stale generations.** Bind checkpoint contents, session and eligibility to a committed generation. Restore the old checkpoint alone, then old metadata alone, and interrupt each generation change. Require the valid fact at 0.30 or explicit unavailability, never 0.725. Include a clean restore and explain what independent record detects rollback of all files together.
+3. **Critical — Integrate replacement provenance.** Give the worker an explicit replacement operation. Persist predecessor, base revision, batch IDs, evidence, allowance and decision in its transaction or recoverable intent. Exit before link insertion and immediately after both outcomes. Recover twice. Require one immutable link per replacement, matching decisions in both directions, no duplicate charge and conflict rejection over a three-update chain.
+4. **High — Exercise packed top-k directly.** Retain the FP64 helper as oracle. Instrument masked C invocations, seed counts, candidates and fallbacks. Run N = 10, 17, 32, 10,000 and k = 1, 4, 5, 16 with zero through five eligible rows, ties, rescaled and zero queries. Require exact ordered IDs and distinguish intentional empty returns from fallback.
+5. **High — Estimate overhead and tail behavior separately.** Sweep 160–200 and 304–344 MiB in 4 MiB increments, then predict a held-out third size before running it. Record effective cap, memory.peak, file cache, faults, loading and query reads. Randomize method order and repeat independent cold starts. Save per-query timings and report warm median and p95 with uncertainty across runs. Test whether the implied H intervals overlap.
+6. **High — Complete the real-corpus test.** Use distinct documents and at least 1,000 held-out real queries. Record corpus provenance, embedding model and matrix size. Test caps on both sides of the predicted boundary. Pair the same queries for exact ordered top-10, relevance, candidate fractions, I/O and latency including amortized loading. If data is unavailable, keep this item explicitly open.
+
 ## Round 144 | Same-proof retries are fixed. A new proof can still roll back a later write
 
 **Keep autonomous permanent writes in shadow mode.** The repair lock and conflict check passed the Windows cases below. Three issues still matter for live use. A different proof label can restore an outdated value, metadata from the wrong store can expose a quarantined row, and a retry can rewrite the recorded history of an accepted decision.
