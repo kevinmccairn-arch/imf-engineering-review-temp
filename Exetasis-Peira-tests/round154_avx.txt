@@ -1,0 +1,15 @@
+uncapped direct_fp32_mmap p50_ms [6.559 6.042 6.363 6.683 7.064 6.48  6.518 6.508 6.617 6.726] mean 6.556
+uncapped direct_fp32_mmap p95_ms [7.771 7.055 7.675 7.853 7.832 7.822 7.692 7.626 7.801 7.884] mean 7.701
+uncapped direct_fp32_mmap p99_ms [8.722 7.502 9.814 8.544 8.294 9.299 8.24  8.037 8.771 9.15 ] mean 8.637
+uncapped fused_avx2_int8_pread p50_ms [3.694 3.773 3.678 3.923 3.771 3.757 3.793 3.804 3.771 3.773] mean 3.774
+uncapped fused_avx2_int8_pread p95_ms [4.394 4.61  4.394 5.203 4.612 4.493 4.525 4.592 4.475 4.561] mean 4.586
+uncapped fused_avx2_int8_pread p99_ms [4.702 4.984 4.946 6.271 5.321 4.88  4.999 5.189 5.024 5.307] mean 5.162
+uncapped fused_avx512_int8_pread p50_ms [3.33  3.248 3.264 3.378 3.407 3.4   3.489 3.49  3.507 3.373] mean 3.389
+uncapped fused_avx512_int8_pread p95_ms [3.996 3.947 4.023 4.066 4.193 4.219 4.359 4.254 4.391 4.159] mean 4.161
+uncapped fused_avx512_int8_pread p99_ms [4.309 4.561 4.543 4.456 4.738 4.712 4.823 4.748 4.773 4.767] mean 4.643
+p50_ms 512-2 wins 10 of 10, bootstrap 50000 [-0.44107144 -0.3350469 ]
+p95_ms 512-2 wins 10 of 10, bootstrap 50000 [-0.61690189 -0.27405458]
+p99_ms 512-2 wins 10 of 10, bootstrap 50000 [-0.83608643 -0.3094292 ]
+avx2 300/300 ordered top five, worst absolute decoded error 2.837101939490161e-08
+avx512 300/300 ordered top five, worst absolute decoded error 2.5144366588847333e-08
+int4 300/300 ordered top five, worst absolute decoded error 2.6836986855016676e-08

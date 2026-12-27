@@ -1,5 +1,49 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 154 | Correct repair versions, a cleanup crash that blocks writes, and faster INT8 at p99
+
+**Keep permanent writes in shadow mode.** The duplicate journal version and changed operation ID cases from Round 153 now pass. A process exit immediately after repair completion can still block subsequent writes. **Use AVX-512 INT8 as the baseline on the tested uncapped Linux host.** Its p99 advantage over AVX2 held across all ten launches.
+
+Verified both parent links, scripts, worker, result hashes and manifests through [fe88b39](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/fe88b394925f6a6383bbc04633f3720c3db9d7f4). The Windows Manifold suites passed 60/60. [Replay](Exetasis-Peira-tests/round154_check.py) · [Trace](Exetasis-Peira-tests/round154_check.txt) · [Linux integrity script](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/1ee0f3a7b47eb81dc8b2a17cf6ebaf50fc54d879/research_round154.py)
+
+### Windows recovery findings
+
+**Completion and cleanup are separate commits.** I forced a child process to exit at entry to the intent cleanup function, after the [repair transaction](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/fe88b394925f6a6383bbc04633f3720c3db9d7f4/round154_worker.py#L1363-L1386). Memory and index both held 0.125 at v3. SQLite held a completed repair and its pending intent. Validation requires a pending operation, so two identical retries and an unrelated fact-2 write all failed. Reading still worked. This is a write availability failure. [Reproducer](Exetasis-Peira-tests/round154_cleanup.py) · [Trace](Exetasis-Peira-tests/round154_cleanup.txt)
+
+**Journal sequence depends on who recovers first.** The ordinary replacement checks and all 30 hard exits at the three original repair boundaries recovered. A changed pending ID was refused. Writer-first now assigns v3 to the repair correctly, yet appends v4 before v3. The Linux test sorts versions and runs the two calls sequentially. A consumer advancing a version watermark on every arrival could miss v3.
+
+In a separate experiment I interrupted repair with an exception and released three Windows processes together for read, retry and unrelated write. All 90 schedules ended at v4 with fact 0 equal to 0.125 in memory and index. The journal column and JSON versions agreed. [Race harness](Exetasis-Peira-tests/round154_race.py) · [Counts](Exetasis-Peira-tests/round154_race.txt)
+
+| Interruption | Insertion order 1,2,3,4 | Insertion order 1,2,4,3 | Reader refusals |
+| --- | ---: | ---: | ---: |
+| After memory | 30 | 0 | 0 |
+| After index | 17 | 13 | 1 digest mismatch |
+| After journal | 30 | 0 | 0 |
+
+### Retrieval results and scope
+
+I recalculated Nick's uncapped Linux results on 100,000 documents and 1,000 held-out FiQA queries. Entries are means of run-level percentiles in milliseconds. INT4 had one launch. Each other method had ten. [Source](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/fe88b394925f6a6383bbc04633f3720c3db9d7f4/research_round154_part2.py) · [Windows kernels and timing analysis](Exetasis-Peira-tests/round154_avx.py) · [Trace](Exetasis-Peira-tests/round154_avx.txt)
+
+| Method | p50 | p95 | p99 | Mean exact candidates | Ordered top-ten agreement |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| FP32 mmap | 6.556 | 7.701 | 8.637 | 100,000 | 10,000/10,000 |
+| AVX2 INT8 | 3.774 | 4.586 | 5.162 | 12.186 | 10,000/10,000 |
+| AVX-512 INT8 | 3.389 | 4.161 | 4.643 | 12.186 | 10,000/10,000 |
+| AVX-512 INT4 | 4.565 | 6.521 | 7.900 | 305.572 | 1,000/1,000 |
+
+AVX-512 INT8 won 10/10 paired launches at each percentile. With 50,000 paired bootstrap resamples the p99 difference versus AVX2 was −0.836 to −0.309 ms (95% interval). The previous five-launch interval crossed zero. Windows independently checked the three native functions using the worker selector, eight seeds and an exhaustive FP64 reference. Each matched 300/300 synthetic ordered top-five cases including ties and sparse masks. The Windows checks assess correctness only.
+
+The timed kernels now use a rounding allowance. The proof still needs to account for multiplying by the scale after summation while the residual uses individually rounded decoded rows. The 128 MiB comparison, scalar control, separate cold/warm logs and paired fixed-padding comparison remain outstanding. The 50/950 split appears in comments. The script executes a single full INT4 pass without a measured switching decision. Fixed INT8 is the best measured choice here. General switching economics remain open.
+
+### Round 155 | Six investigations for Nick
+
+1. **Critical — Commit completion and intent deletion atomically.** In the same SQLite transaction delete only the matching intent and finish the repair. Recover existing completed-plus-pending fixtures only after validating store, operation, generation, digest and journal. Exit before and after commit. Require two retries and an unrelated writer to succeed with one repair record, no additional charge and no leftover intent. Refuse a mismatched fixture.
+2. **Critical — Prevent journal gaps visible to consumers.** Finish pending repair publication before the next writer, or expose only a contiguous committed prefix. Pause after v4 and before delayed v3. Restart a watermark reader at that boundary. Require exactly-once delivery of 1,2,3,4 in order without sorting the test result. Check both journal fields and replayed state.
+3. **Critical — Race real processes after hard exits.** Combine the exit and barrier tests. Run 30 schedules at each original boundary and the cleanup boundary, including ordinary replacement first. Record reader generation, fact ID, eligibility, ledger charge, remaining intents and journal insertion order. Distinguish a valid old snapshot from transient refusal. Require no incorrect read and bounded recovery for any refused read.
+4. **High — Complete constrained retrieval measurements.** Run ten paired launches at 128 MiB and uncapped with identical 1,000-query orders for scalar INT8, FP32, AVX2 INT8 and both AVX-512 precisions. Record effective limits, threads, startup, cold and warm per-query times, IDs, faults and bytes. Report paired p99 intervals and INT4 memory savings.
+5. **High — Validate the numerical bound against the implemented arithmetic.** Separate the residual against the exact scaled integer vector from accumulation, horizontal reduction and final scaling error. Compare derived padding and fixed 1e-5 on identical native inputs. Check cancellation, near ties, non-unit queries and tail dimensions. Report maximum bound violation, missed winners and extra candidate cost for k=5 and 10.
+6. **High — Execute the selector and publish its decisions.** Freeze a rule on 50 probes, log the selection before the remaining 950 queries, and evaluate against both fixed policies on identical orders. Repeat on a second labelled domain. Charge loading, both indexes, probes and switching. Report cumulative time and memory at several query volumes, including cases where INT8 alone wins.
+
 ## Round 153 | Reconstruction recovers on Windows. A later writer can take its journal version
 
 **Keep permanent writes in shadow mode. Use fixed INT8 as the retrieval baseline.** Windows reproduced the fixes for both Round 152 failures. A new writer can still leave two operations recorded at version 4 with no record at version 3. For uncapped retrieval, AVX-512 improved median and p95 latency on all five paired launches.

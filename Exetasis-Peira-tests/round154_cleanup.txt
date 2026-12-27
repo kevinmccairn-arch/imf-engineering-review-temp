@@ -1,0 +1,14 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+154 verified parent, manifest, script and result
+154_part2 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.396s
+
+OK
+(0.125, 0.125, 3) [('done', 3)]
+blocked Invalid pending_ckpt_intents op_id='__r149_internal__/recon/64ef7ec8f05b7f36c1956b1d': does not match any pending durable operation
+blocked Invalid pending_ckpt_intents op_id='__r149_internal__/recon/64ef7ec8f05b7f36c1956b1d': does not match any pending durable operation
+blocked Invalid pending_ckpt_intents op_id='__r149_internal__/recon/64ef7ec8f05b7f36c1956b1d': does not match any pending durable operation
+{'fact_id': 1, 'score': 0.30000001192092896}
+(0.125, 0.125, 3) [('done', 3)]
