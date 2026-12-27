@@ -1,0 +1,22 @@
+117 verified parent, manifest, script and result
+index version, keys, first two values 1 ['test:doc1'] [0.  0.3]
+memory first two values [0.3 0.3]
+journal [{'alpha': 0.025, 'fid': 0, 'idempotency_key': 'test:doc0', 'idx': 1, 'update_id': 'doc0', 'ver': 1, 'vid': 1}, {'alpha': 0.008333333333333333, 'fid': 1, 'idempotency_key': 'test:doc1', 'idx': 2, 'update_id': 'doc1', 'ver': 1, 'vid': 1}]
+original rows hot fast/slow, rare fast/slow; neutral, decay, periodic, half blend [[0.25    0.28678 0.23814 0.19034]
+ [0.25    0.11883 0.0694  0.07977]
+ [0.25    0.37549 0.2803  0.2838 ]
+ [0.25    0.15605 0.12251 0.12583]]
+unseen rows hot fast/slow, rare fast/slow; neutral, decay, periodic, half blend [[0.25    0.23748 0.11036 0.13849]
+ [0.25    0.14183 0.09509 0.10134]
+ [0.25    0.33489 0.20383 0.24088]
+ [0.25    0.18957 0.14568 0.15652]]
+reset rows hot fast/slow, rare fast/slow; neutral, decay, periodic, half blend [[0.25    0.29666 0.35654 0.26949]
+ [0.25    0.14047 0.35447 0.18849]
+ [0.25    0.35962 0.31787 0.3038 ]
+ [0.25    0.18379 0.33471 0.22318]]
+irregular rows hot fast/slow, rare fast/slow; neutral, decay, periodic, half blend [[0.25    0.25155 0.33422 0.24158]
+ [0.25    0.11415 0.21518 0.1262 ]
+ [0.25    0.28117 0.28577 0.26095]
+ [0.25    0.14093 0.24779 0.16716]]
+manifold_v2 sample 345 ('accept', 0.052978515625, 335, 2.0623352204457435e-06) accept, p95 evals, total evals 82 28.0 2934
+left_right sample 345 ('accept', 0.050537109375, 325, 8.250497750952879e-06) accept, p95 evals, total evals 82 25.0 2746

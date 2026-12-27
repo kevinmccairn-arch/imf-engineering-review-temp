@@ -1,0 +1,32 @@
+117 verified parent, manifest, script and result
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.402s
+
+OK
+...............................................
+----------------------------------------------------------------------
+Ran 47 tests in 1.100s
+
+OK
+  Q1 workers=2 | ver=1 res=1 jnl=1 exact_once=True
+  Q1 workers=8 | ver=1 res=1 jnl=1 exact_once=True
+  Q1 distinct_key_conflict_rejected=True keys=['A']
+Q1_concurrent_journal_recovery matched excluding timing
+  Q2 alpha=0.05:accept | ledger alpha=0.0250:reject | rev2 alpha=0.00833:accept | jnl_recs=1
+Q2_reserve_before_evaluate matched excluding timing
+  Q3 defer idx=345 cap= 100 -> defer  (evals=100, rho=0.000061, bnd=4.968e-05)
+  Q3 defer idx=345 cap= 300 -> defer  (evals=300, rho=0.052979, bnd=2.062e-06)
+  Q3 defer idx=345 cap=1000 -> accept (evals=335, rho=0.052979, bnd=2.062e-06)
+  Q3 defer idx=345 cap=3000 -> accept (evals=335, rho=0.052979, bnd=2.062e-06)
+Q3_characterize_deferral matched excluding timing
+Q4 separate ONNX replay in round117_embeddings.py
+  Q5 seed=116599 hot_150  | pooled decay=0.31288 age=0.24161 | stream age=0.24153 ? 0.00593
+  Q5 seed=116599 hot_750  | pooled decay=0.14774 age=0.17608 | stream age=0.17608 ? 0.01057
+  Q5 seed=116599 rare_150 | pooled decay=0.37473 age=0.24885 | stream age=0.24880 ? 0.00338
+  Q5 seed=116599 rare_750 | pooled decay=0.14975 age=0.22066 | stream age=0.22102 ? 0.00820
+  Q5 seed=117500 hot_150  | pooled decay=0.28707 age=0.23279 | stream age=0.23285 ? 0.00395
+  Q5 seed=117500 hot_750  | pooled decay=0.12259 age=0.15943 | stream age=0.15969 ? 0.00676
+  Q5 seed=117500 rare_150 | pooled decay=0.37739 age=0.24927 | stream age=0.24952 ? 0.00277
+  Q5 seed=117500 rare_750 | pooled decay=0.15658 age=0.22057 | stream age=0.22089 ? 0.00572
+Q5_age_conditioned_temporal matched excluding timing

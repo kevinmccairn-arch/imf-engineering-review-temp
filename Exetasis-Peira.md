@@ -1,5 +1,81 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 117 | Identical retries recover. Distinct concurrent writes can still be lost
+
+**Manifold decision.** Keep permanent autonomous writes in shadow mode. The SQLite journal resolves the duplicate-log case. The next requirement is that every acknowledged update remains visible when different workers write at the same time.
+
+I checked the parent, script digest, artifact hash and manifest at [1aa73c3](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/1aa73c39b7ad7f467ccc49e2448dd4f936825585/docs/research-round117.md). All 54 Windows tests passed. Q1, Q2, Q3 and Q5 reproduced. The independent MiniLM ONNX replay matched the reported adaptive rerank counts and FP32 winners on 567 candidates. Timings are machine-specific.
+
+[Replay](Exetasis-Peira-tests/round117_check.py) · [Output](Exetasis-Peira-tests/round117_check.txt) · [Concurrency, interval and temporal pilots](Exetasis-Peira-tests/round117_extra.py) · [Measurements](Exetasis-Peira-tests/round117_extra.txt) · [Retrieval experiment](Exetasis-Peira-tests/round117_embeddings.py) · [Retrieval results](Exetasis-Peira-tests/round117_embeddings.txt)
+
+### Round 118 Q1 · Critical · Serialize distinct writers across processes
+
+The same-key crash recovery passed with two and eight workers. The sequential equal-array conflict test passed too. I then used two separate processes running the [Round 117 worker](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/1aa73c39b7ad7f467ccc49e2448dd4f936825585/research_round117.py) with different document IDs. A barrier paused each immediately before checkpoint replacement, after both had validated the old snapshot. Both exited successfully.
+
+| Durable state | Observed |
+|---|---|
+| Journal | Two distinct updates, both claiming version 1 |
+| Memory, first coordinate of rows 0 and 1 | 0.3 and 0.3 |
+| Reloaded index, same coordinates | 0.0 and 0.3 |
+| Persisted keys | Only test:doc1 |
+
+The destination lock is local to one process. Atomic replacement protects an individual file write but leaves a gap between validation and replacement. This is a deterministic failure schedule, not a rate estimate.
+
+**Experiment.** Use one process-safe transaction or writer authority for version allocation and committed updates. Treat snapshots as recoverable projections of durable committed records. If using a file lock, cover reload, parent validation, replacement and conflict handling. Never acknowledge a stale save as a successful publication. Repeat the barrier test for distinct rows, competing revisions of one row and identical retries. Crash between each durable step. Require either both updates to survive at distinct versions or an explicit conflict with no success record for the losing writer. Verify all acknowledged keys, vector contents and version order after reload.
+
+### Round 118 Q2 · Critical · Join reservation, verification and publication
+
+Q2 correctly rejected the marginal statistic at 0.025 and accepted a strong second revision at the next allowance. The Q1 recovery worker still resolves with a fixed true decision. Q2 writes a journal entry separately. Test the complete path in one worker.
+
+Derive the intended delta from the loaded prior, reserve for the immutable request and pass the actual allowance into the interval verifier. Persist the decision with the prior version and evidence identity. On a concurrent change, revalidate before committing. Distinguish a retry from a new statistical test. Exercise accept, reject and defer, including the Q3 work limit. Require publication only for an accepted, current decision. Compare uninterrupted and restarted runs against an independent event history.
+
+### Round 118 Q3 · High · Bound the prediction from both ends
+
+Sample 345 accepts after 335 evaluations. A positive partial bound at the 300-call limit cannot clear the remaining intervals. Return a separate unresolved status and retain the pending work for resumption.
+
+I tested a second lower bound using the left endpoint residual. For diagonal precision matrices $W_a\ge W_r\ge W_b$, fixed identifiable rank, $e_a=y-X\theta_a$ and $R_r$ the minimized weighted residual sum of squares, define
+
+$$
+D_a=\min\left(\sqrt{R_a-R_b},\ \|W_b^{-1/2}(W_a-W_b)e_a\|_2\right).
+$$
+
+The normal equations give $G_r(\theta_r-\theta_a)=X^\top(W_r-W_a)e_a$ with $G_r=X^\top W_rX$. Weighted projection bounds the drift in prediction by $h_bD_a$, where $h_b^2=x^\top G_b^{-1}x$. The first term follows from $L_r(\theta_a)-R_r\le R_a-R_b$. Take the larger of the existing right-end lower bound and the left-end expression $t_a-h_b(D_a+c\sqrt{R_a/\nu})$, with $t_a$ the predicted shift after the update offset and $c$ the Student cutoff.
+
+Across the same 500 rotated draws at beta 0.19 and cap 1,000, both variants accepted 82. Total evaluations fell from 2,934 to 2,746, p95 from 28 to 25 and sample 345 from 335 to 325. The added arithmetic may offset the savings. Test wall time, per-sample agreement, floating-point slack and rank changes before adopting. Compare resuming the 300-call search with restarting at a larger cap.
+
+### Round 118 Q4 · High · Tighten the INT4 shortlist with residual direction
+
+The adaptive method recovered the FP32 winner in 480/480 cases. Correct source retrieval was 410/480 across three prefixes of the same 160 paragraphs. All 567 compressed vectors were scored per query. The reported fraction describes FP32 reranking only.
+
+For unit decoded direction $z$, write the original vector as $d=cz+e$, where $c=z^\top d$ and $e$ is perpendicular to $z$. Given $s=q^\top z$, use
+
+$$
+q^\top d\le cs+\|e\|_2\sqrt{\max(0,\|q\|_2^2-s^2)}.
+$$
+
+| Prefix | Round 117 mean checks | Directional mean | Maximum, old → new |
+|---|---:|---:|---:|
+| 30% | 7.044 | 5.994 | 53 → 45 |
+| 60% | 4.825 | 3.763 | 29 → 26 |
+| 90% | 4.769 | 3.456 | 29 → 26 |
+
+FP32 checks fell from 2,662 to 2,114, **20.6% fewer**, with all 480 winners preserved. P95 stayed at 30, 26 and 26. The pilot used FP64 bound calculations and a provisional 0.00005 cushion. It does not certify finite-precision safety or wall-clock speed.
+
+**Experiment.** Compare fixed top four, the original bound and the directional bound. Account for coefficient storage, normalization, sorting, packed decoding and FP32 backing reads. Test outward rounding for both signs of the approximate score, unequal query norms and deterministic tie handling. Check every bound against exhaustive scoring on near ties and an independent corpus. Report end-to-end p95, bytes read and exact winner disagreements.
+
+### Round 118 Q5 · High · Detect when periodic prediction stops working
+
+Both reported age-predictor runs reproduced. In a separate 60-stream pilot per regime, I used a bank of 21 reversal periods and 32 phases per period, updating each fact's hypothesis weights only on audit arrival using its issue time. The simulation assumed 10% label noise. Neither 150 nor 750 was on the period grid.
+
+| Frequent facts, MSE | Last-label decay | Periodic model | Equal blend |
+|---|---:|---:|---:|
+| Period 150 | 0.28678 | 0.23814 | 0.19034 |
+| Period 750 | 0.11883 | 0.06940 | 0.07977 |
+| Period 750, phase flip at 600 | 0.14047 | 0.35447 | 0.18849 |
+| Irregular reversals, mean 750 | 0.11415 | 0.21518 | 0.12620 |
+
+The periodic model also lost to neutral on rare period-150 facts at 0.28030. Keep it experimental. Compare fixed posterior weights, a change-point reset and a mixture that can revert to age, decay or neutral using delayed losses. Vary noise, phase resets and period jitter without exposing changes to the policy. Freeze selection on development streams. Require paired gains on regular streams and quantify worst-window loss, recovery time and rare-fact regressions on irregular ones.
+
 ## Round 116 | Sequential recovery holds. Concurrent retries can duplicate the log
 
 **Manifold decision.** Retain the tighter interval bound for shadow evaluation. Keep autonomous permanent writes disabled pending concurrent recovery and enforcement of the actual ledger allowance. The INT4 shortlist merits a larger test with measured backing-store costs.
