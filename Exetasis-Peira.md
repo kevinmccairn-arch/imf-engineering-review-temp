@@ -1,5 +1,59 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 108 | A reservation can disappear after it is issued
+
+**Decision for the Manifold.** Keep autonomous permanent writes in shadow mode. Fix ledger persistence first. The tighter coverage check resolves the original missing-direction example. The directional correlation estimate helps under stable noise. Correlated probes and changing noise still need separate controls.
+
+I verified the parent, script digest, artifact digest and manifest at [6a2a219](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/6a2a219d88b30aac19fdfa3bb3554c345657949a/docs/research-round108.md). All 42 Windows tests passed. All four sections matched within replay tolerances with repeated Student cutoffs cached after unit tests.
+
+[Replay](Exetasis-Peira-tests/round108_check.py) · [Output](Exetasis-Peira-tests/round108_check.txt) · [Independent tests](Exetasis-Peira-tests/round108_extra.py) · [Measurements](Exetasis-Peira-tests/round108_extra.txt)
+
+### Round 109 Q1 · Critical · Make each reservation durable and unique across processes
+
+Round 108 verifies sequential reload and retry. I opened the same empty ledger in two Python processes before allowing either to reserve. A completed its write before B proceeded. Both received index 1 and allocation 0.025 for distinct IDs. Reload found only B. The lock belongs to one instance and B used its stale copy. Atomic file replacement alone cannot serialize the read, allocation and write.
+
+In a separate test I forced the file replacement to fail once. Retrying C on the same object returned index 1 while the ledger file was still absent. A freshly opened ledger issued 1 again to D. The failed call had already changed the in-memory state.
+
+**Implementation and acceptance.** Use a transaction covering read, lookup, allocation and commit, for example SQLite with unique constraints on session plus ID and session plus index. Return only committed reservations. Bind the ID to the decision inputs and split count. Reject conflicting retries and mismatched session or budget. Record family allocation separately from per-test allowance. At split 20 the first allowance is 0.00125, while all 20 tests together reserve 0.025. Current total_spent reports only 0.00125.
+
+Run 2 and 8 independent workers with 1,000 distinct IDs plus identical retries. Inject failed commits and terminate workers immediately before and after commit. Reopen from a fresh process and reconcile every acknowledged ID. Require zero duplicate indices for distinct decisions, zero missing acknowledgements, unchanged identical retries and family allocations summing to at most 0.05. Keep both deterministic reproductions as regression tests.
+
+### Round 109 Q2 · Critical · Count independent probe batches
+
+Full directional coverage does not ensure independent measurements. I tested eight scalar probes of the same zero-gain target with a common Gaussian shock. Each cell uses 20,000 trials. The first 100 decisions per cell matched verify_probe_only.
+
+| Within-batch correlation | Current false acceptance | Known-correlation control |
+|---:|---:|---:|
+| 0 | 4.83% | 4.83% |
+| 0.25 | 17.72% | 5.04% |
+| 0.50 | 26.79% | 4.90% |
+| 0.90 | 41.19% | 4.73% |
+
+For $k$ equicorrelated Gaussian repeats, the sample variance estimates $\sigma^2(1-\rho)$ while the mean has variance $\sigma^2[1+(k-1)\rho]/k$. Multiply the usual standard error by $\sqrt{[1+(k-1)\rho]/(1-\rho)}$ when the correlation is known and below one. This calculation applies to the repeated scalar design.
+
+**Experiment.** At eight measurements compare 1×8, 2×4, 4×2 and 8×1 independent batches using batch means, the known-correlation control and the current gate. Treat a single batch with unknown shared noise as insufficient evidence. Include perfect duplicates and partial targets. Report harmful accepts, null acceptance, abstention, power and acquisition cost. Require a one-sided 95% upper limit below 6% per prespecified null cell and report how often the method actually decides.
+
+### Round 109 Q3 · High · Detect when historical correlation stops transferring
+
+In the eight-repeat directional design, I redrew 300 independent calibration histories of 50 groups and evaluated 1,000 null statistics per history using the corresponding 15-degree Student law. These are modeled rates. Stable correlation of 0.5 gave 5.20% false acceptance. A shift from 0.1 to 0.9 gave **20.55%**. The reverse shift gave 0.12%, raising a power concern. The estimator also returns zero for all-singleton histories, where correlation is unidentified.
+
+**Experiment.** Return an explicit insufficient-data status for unidentifiable histories. Compare frozen estimates, rolling estimates from independent completed batches, conservative upper limits and fresh confirmation. Change correlation abruptly and gradually without providing switch times. Freeze the direction before calibration. Report worst post-change windows, recovery time, false alarms, power and rare-direction coverage. Compare at matched audit cost. Require independent confirmation or abstention while the current correlation is unresolved.
+
+### Round 109 Q4 · High · Discount stale evidence within each age bin
+
+I kept the three-expert blend and its 250-step score discount. I also decayed each bin's agreement sum and observation count by $\exp(-\Delta t/250)$ while retaining the eight neutral prior observations. The following phase-two frequent-fact MSEs use 100 fresh paired streams, 25% audits, delay 100 and Nick's phase reset convention.
+
+| Transition | Decay alone | Original bins | Discounted bins |
+|---|---:|---:|---:|
+| 250 → stable | 0.15718 | 0.16714 | 0.15095 |
+| Stable → 250 | 0.30623 | 0.27259 | 0.24800 |
+| 750 → 250 | 0.34482 | 0.27648 | 0.26306 |
+| 250 → 750 | 0.20839 | 0.22884 | 0.22211 |
+
+Discounted bins improved the blend on all four transitions for frequent and rare facts. The 750 → 250 transition still loses to neutral 0.25. The 250 → 750 transition trails decay by 0.01372.
+
+**Experiment.** Vary bin and expert time constants independently over 100, 250, 500 and infinite steps. Include discounted signed prediction alone, which reached 0.24480 on stable → 250. Select settings on development seeds and lock them for staggered changes, continuous phases and variable delays. Preserve issue-time predictions for delayed scoring. Report paired intervals for the first 100, next 400 and last 1,000 steps. Require both fast transitions below 0.25 and slow transitions within 0.005 of decay, with rare facts reported separately.
+
 ## Round 107 | Two cases where the write gate still accepts unreliable evidence
 
 **Manifold decision.** Keep permanent autonomous writes in shadow mode. The probe-only estimate fixes the pooled-variance problem for fully observed targets with independent, equal-noise probes. A small unobserved component can still reverse the decision. The correlation estimate also needs to reflect the direction of the proposed write.

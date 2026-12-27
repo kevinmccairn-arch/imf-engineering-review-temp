@@ -1,0 +1,28 @@
+108 verified parent, manifest, script and result
+A (1, 0.025)
+B (1, 0.025)
+reloaded {'B': (1, 0.025)}
+replace failed
+retry (1, 0.025) on disk False new process state via reload (1, 0.025)
+split20 (1, 0.00125) spent 0.00125 changed split (1, 0.00125)
+session on mismatched reopen default
+rho, null acceptance raw, known-rho adjusted 0 0.04825 0.04825
+rho, null acceptance raw, known-rho adjusted 0.25 0.1772 0.05035
+rho, null acceptance raw, known-rho adjusted 0.5 0.2679 0.04895
+rho, null acceptance raw, known-rho adjusted 0.9 0.4119 0.0473
+all singleton ICC 0.0
+train rho, test rho, mean ICC, null acceptance 0.1 0.9 0.10446036680722173 0.20553
+train rho, test rho, mean ICC, null acceptance 0.9 0.1 0.8961568061160414 0.0012166666666666667
+train rho, test rho, mean ICC, null acceptance 0.5 0.5 0.49247915793227964 0.05201
+phase 2 hot/rare, decay, old bins blend, discounted bins blend, discounted signed (250, 100000) [[0.15718 0.16714 0.15095 0.1538 ]
+ [0.23093 0.23326 0.22821 0.22996]]
+paired delta and 1.96 SE [-0.01619162 -0.00504317] [0.00054551 0.00065725]
+phase 2 hot/rare, decay, old bins blend, discounted bins blend, discounted signed (100000, 250) [[0.30623 0.27259 0.248   0.2448 ]
+ [0.25962 0.25436 0.24776 0.24826]]
+paired delta and 1.96 SE [-0.02459057 -0.00660007] [0.00086335 0.00093731]
+phase 2 hot/rare, decay, old bins blend, discounted bins blend, discounted signed (750, 250) [[0.34482 0.27648 0.26306 0.26162]
+ [0.26664 0.25414 0.25092 0.25097]]
+paired delta and 1.96 SE [-0.01342304 -0.00321628] [0.000823   0.00063021]
+phase 2 hot/rare, decay, old bins blend, discounted bins blend, discounted signed (250, 750) [[0.20839 0.22884 0.22211 0.23769]
+ [0.2459  0.24844 0.24653 0.24918]]
+paired delta and 1.96 SE [-0.0067225  -0.00190334] [0.00051133 0.00056451]
