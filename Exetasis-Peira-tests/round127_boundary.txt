@@ -1,0 +1,12 @@
+  #4 drifting sweep | accepted=9/2000 u95=0.0077 defers=0 rank_defer=True ok=True
+beta 0.0 {'sessions': 2000, 'steps_per_session': 5, 'accepted_sessions': 9, 'rate': 0.0045, 'one_sided_95_upper': 0.0077188985149072974, 'defers': 0, 'rank_transition_durable_defer_ok': True, 'ok': True}
+  #4 drifting sweep | accepted=82/2000 u95=0.0489 defers=2 rank_defer=True ok=True
+beta 0.14 {'sessions': 2000, 'steps_per_session': 5, 'accepted_sessions': 82, 'rate': 0.041, 'one_sided_95_upper': 0.04893460857926986, 'defers': 2, 'rank_transition_durable_defer_ok': True, 'ok': True}
+  #4 drifting sweep | accepted=91/2000 u95=0.0538 defers=1 rank_defer=True ok=False
+beta 0.15 {'sessions': 2000, 'steps_per_session': 5, 'accepted_sessions': 91, 'rate': 0.0455, 'one_sided_95_upper': 0.05379828487011752, 'defers': 1, 'rank_transition_durable_defer_ok': True, 'ok': False}
+  #4 drifting sweep | accepted=101/2000 u95=0.0592 defers=2 rank_defer=True unused_null_check=False
+beta 0.16 {'sessions': 2000, 'steps_per_session': 5, 'accepted_sessions': 101, 'rate': 0.0505, 'one_sided_95_upper': 0.059178568328149786, 'defers': 2, 'rank_transition_durable_defer_ok': True, 'unused_null_check': False}
+  #4 drifting sweep | accepted=1991/2000 u95=0.9974 defers=35 rank_defer=True unused_null_check=False
+beta 0.8 {'sessions': 2000, 'steps_per_session': 5, 'accepted_sessions': 1991, 'rate': 0.9955, 'one_sided_95_upper': 0.9973801128048602, 'defers': 35, 'rank_transition_durable_defer_ok': True, 'unused_null_check': False}
+  #4 drifting sweep | accepted=410/10000 u95=0.0444 defers=2 rank_defer=True ok=True
+beta 0.15 {'sessions': 10000, 'steps_per_session': 5, 'accepted_sessions': 410, 'rate': 0.041, 'one_sided_95_upper': 0.04438765547169329, 'defers': 2, 'rank_transition_durable_defer_ok': True, 'ok': True}

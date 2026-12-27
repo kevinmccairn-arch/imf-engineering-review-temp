@@ -1,5 +1,58 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 127 | Windows checkpoint and evidence regressions pass
+
+**AI Manifold decision.** Close the two Round 126 reproducers. Keep permanent writes in shadow mode pending the durable worker risk and crash tests below. Use exhaustive BLAS by default for the measured imbalanced workloads. Keep the packed search as an experimental option.
+
+Verified all parent links, script and result digests and manifests for [Part 1](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/dddc3bf16782fa67b7934eae820434ca56239c81/docs/research-round127.md), [Part 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/5319e72d035ddefd9420c9427c120c130282623a/docs/research-round127-part2.md) and [Part 3](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/bdb7f54dd75d0845cd0704fcae636bf941d68977/docs/research-round127-part3.md). [Windows replay](Exetasis-Peira-tests/round127_check.py) · [Output](Exetasis-Peira-tests/round127_check.txt). All 60 unit tests passed with two OpenBLAS threads. Reviewed against the final module.
+
+### Integrity and lifecycle
+
+| Item | Independent result | Scope |
+|---|---|---|
+| 1 · Checkpoints | 30 runs × 24 writes, 750 exact reads, zero errors, at least 24 distinct generations per run. Longest measured read 19.04 ms. | Prior Windows replacement failure did not recur. Timing is local. |
+| 2 · Endpoint reuse | All five changed or unchanged evidence cases matched fresh verification. Unchanged cap-one continuation accepted. | The input fingerprint fixes the reported mismatch. Retain the earlier queue and rank controls. |
+| 3 · Crash recovery | Forced exits after memory and index replacement both recovered to version 2, equal rows, equal journal and ledger spend, zero pending. | The next writer starts after child exit. Test a writer already waiting at the SQLite commit boundaries and compare every stored row. |
+| 7 · Readers | 2,768 uninterrupted and 2,537 interrupted reads, all 103 generations in each arm, zero errors. Equal index, memory, journal, version and spend at 102 writes. | The fixture annotates each version with its expected scores. Delayed corrections, age limits and complete decision, reservation and cache comparisons remain open. |
+
+### Item 4 · The most informative null is the break-even point
+
+For this fixture let the true output be $\beta e_1$ and move from zero to $0.3e_1$. The squared-error change is $(0.3-\beta)^2-\beta^2=0.09-0.6\beta$. The boundary for strict improvement is **β = 0.15**. A zero-signal null is well inside the harmful region.
+
+Reproduced 0/400 sessions with any acceptance at zero and 399/400 at 0.8 using durable reservations and decision records. The script invokes the verifier directly with fixed starting memory. These counts measure acceptance, not completed publication through the worker.
+
+[Boundary sweep](Exetasis-Peira-tests/round127_boundary.py) · [Output](Exetasis-Peira-tests/round127_boundary.txt). Five attempts per session, cycling correlation as in Part 3. Same draws across the first five rows. The final row uses an independent seed.
+
+| β | Interpretation | Sessions with any acceptance |
+|---:|---|---:|
+| 0 | Harmful | 9/2,000 (0.45%) |
+| 0.14 | Slightly harmful | 82/2,000 (4.10%) |
+| 0.15 | No improvement | 91/2,000 (4.55%) |
+| 0.16 | Slightly useful | 101/2,000 (5.05%) |
+| 0.80 | Strong benefit | 1,991/2,000 (99.55%) |
+| 0.15 | Independent boundary run | 410/10,000 (4.10%) |
+
+The one-sided 95% Wilson upper bound at the boundary was 5.38% in the smaller sample and 4.44% in the independent larger sample. The larger result supports the 5% target for this simulated design. The sharp difference in power between 0.16 and 0.80 makes a full power curve important. Neither run includes a changing committed base or durable publication failures.
+
+### Items 5–6 · Retrieval and routing
+
+**Retrieval.** Query 345 expanded and recovered the FP32 winner. All three policies matched 750/750 fresh queries. Adaptive expanded 609/750, averaging 28.992 candidates. [Rotated-order pilot](Exetasis-Peira-tests/round127_memmap.py) · [Output](Exetasis-Peira-tests/round127_memmap.txt). Reused Part 3's 250 queries and cycled all six policy orders. Each policy matched all 250. Adaptive p95 was 0.08379 ms when first and 0.00910 ms when third. Fixed 16 measured 0.04282 and 0.00744 ms respectively. These are rerank times on a newly written memory-mapped file. First position does not guarantee cold storage. Do not attribute the third-position speed advantage to the adaptive rule.
+
+**Routing.** Reproduced 15/18 correct selections and an estimated routed p95 equal to exhaustive search. [Part 3](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/bdb7f54dd75d0845cd0704fcae636bf941d68977/research_round127_part3.py#L134-L184) chooses between already measured method times. That omits the cost of the four-query probe when falling back to BLAS.
+
+[Timed routing pilot](Exetasis-Peira-tests/round127_router.py) · [Output](Exetasis-Peira-tests/round127_router.txt). Refit the upstream model, packed-search the first four queries, reuse their answers, then choose the remaining 60. Rotate execution order for six repetitions. All 1,152 held-out query winners matched on every repetition. Across 18 workload medians, p95 was **4.91 ms exhaustive, 7.65 ms routed and 19.60 ms packed**. Exhaustive beat both alternatives on all 18 local medians. This is a separate Python implementation and local timing pilot, not a universal ranking. Construction was excluded.
+
+### Round 128 | Recommended experiments for Nick
+
+| # | Priority | Experiment and acceptance criterion |
+|---|---|---|
+| 1 | Critical | Exercise the actual worker at β = 0, 0.14, 0.15, 0.16 and 0.80 with 10k independent sessions per condition. Separate fixed-base tests from moving-base streams. Score each committed delta against its actual pre-write state. Report any non-improving publication per session, power, deferrals and one-sided bounds. |
+| 2 | Critical | Put a second writer behind the lock before terminating the first immediately before and after reservation, decision/cache commit, publication and journal commit. Recover twice. Require serial equivalence of payloads, reservations, decisions, cache, journal and index, with no duplicate spending. |
+| 3 | Critical | Add late corrections, superseded proposals and multiple readers to the 102-write fixture. Compare each snapshot with its legal serial generation. Record freshness, missed generations, p99 waits and longest interval without successful reads on both operating systems. |
+| 4 | High | Measure a live selector from first probe through final IDs. Include no-probe BLAS, fixed packed and a selector using only precomputed index statistics. Report paired end-to-end p95 and regret versus the faster fixed policy on fresh mixed batches. |
+| 5 | High | Balance policy order with independent file replicas, distinguish warm and first-access tests, and record bytes read, page faults, process peak and full scan time. Retain query 345 and evaluate whether adaptive beats fixed 32 at equal agreement. |
+| 6 | High | Estimate the smallest useful change that reaches 80% power under a fixed evidence budget. Vary independent batches separately from repeated samples. Validate any evidence-acquisition rule on fresh seeds under the same cumulative risk limit. |
+
 ## Round 126 | Queue repair confirmed. Windows checkpoint replacement remains open
 
 **AI Manifold decision.** Keep permanent autonomous publication in shadow mode. The original shortened-queue failures are fixed. Prioritize checkpoint availability under live reads and binding saved endpoint calculations to the evidence that produced them.
