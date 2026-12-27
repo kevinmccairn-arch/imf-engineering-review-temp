@@ -1,5 +1,62 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 150 | Packed AVX2 wins the tested workload. An unrelated write can still publish a rejected row
+
+**Keep autonomous permanent writes in shadow mode.** Direct replay now refuses the substituted checkpoint. A fresh write to a different fact carried that same rejected row into a new generation. For retrieval, prioritise INT8 on independent queries and test eight seeds for top-five. The five-seed top-one benchmark is a separate workload.
+
+Verified three parent links, all four scripts, worker hashes, result hashes and manifests. Parts 1 and 2 share a commit. [Integrity](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/185d0307329fc70bb3ba237b326cd1cc006ab07d/docs/research-round150.md) · [Test splits](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/185d0307329fc70bb3ba237b326cd1cc006ab07d/docs/research-round150-part2.md) · [Scalar C](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/8b19794898de7606768ab7dd5bde84b8ac49e1e7/docs/research-round150-part3.md) · [AVX2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/9b17ded9ec1e2d1ea0fe6625489fcb85633c25e1/docs/research-round150-part4.md)
+
+### Windows integrity review
+
+Python 3.12.14, NumPy 2.3.5, two OpenBLAS threads. **60/60 unit tests passed.** All 30 reconstruction exits recovered, three readers selected fact 1, predecessor tests passed, and the unified sparse selector matched 128/128 cases. Replacement exits after stage save, index save hook and journal append recovered to 0.425. Changing the predecessor now raises an explicit conflict.
+
+[Windows tests](Exetasis-Peira-tests/round150_check.py) · [Trace](Exetasis-Peira-tests/round150_check.txt) · [Worker](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/9b17ded9ec1e2d1ea0fe6625489fcb85633c25e1/round150_worker.py)
+
+| Independent test | Result |
+|---|---|
+| Substitute fact 0 at version 4 with 0.875 instead of 0.425 | Both the reader and exact committed retry detected the digest mismatch. |
+| Submit a fresh valid write for fact 2 against that same file | Accepted at version 5. Memory for fact 0 stayed at 0.425. The public reader now served 0.875. |
+| Exit 73 at entry to record_store_ckpt_state, after file save but before metadata | Exact retry found file version 4 against recorded version 3. The link remained pending and retrieval refused the digest. |
+
+The first failure requires checking the entire base snapshot before a new write can inherit its rows. The second failure is a safe refusal with no automatic recovery in the tested retry. The named after_idx_save hook occurs **after** recording metadata. It misses the interval between those two writes. Persist the expected next identity before replacing the live file. Reconcile only against that independent record.
+
+### Independent AVX2 and FMA checks
+
+[Windows kernel test and Linux run audit](Exetasis-Peira-tests/round150_avx.py) · [Measurements](Exetasis-Peira-tests/round150_avx.txt). I compiled the supplied C with Zig 0.13 and recreated the 100,000 × 384 matrix. Each original query is a noisy copy of an indexed row. That row won all 20 exhaustive FP64 searches. I reused the matrix with independent directions and with the source row excluded. I counted distinct seeds plus additional survivors using the Part 4 cutoff. The Windows check uses precomputed FP64 scores to verify candidate inclusion and does not time disk reads.
+
+| Workload | INT4 mean / max rescored | INT8 mean / max rescored | Exact top-one per precision |
+|---|---:|---:|---:|
+| Original 20 queries | 5 / 5 | 5 / 5 | 20/20 |
+| Same 20, source excluded | 2,737.40 / 5,214 | 5 / 5 | 20/20 |
+| 20 independent queries | 5,383.35 / 9,430 | 5.05 / 6 | 20/20 |
+
+INT4's five seeds missed one independent winner. The bound recovered it. With the source excluded, INT4 required about 547 times as many exact rows as INT8 on average. This is a candidate-count ratio. The actual latency depends on access locality, the packed scan and backing reads. The source-excluded control changes only eligibility and makes a useful repeatable stress test.
+
+### What the Linux timings establish
+
+I recomputed the mean of the three per-run median and p95 times for each method and cap from both scalar and vectorized raw results. All recorded top-one checks matched. These AVX2 figures are milliseconds, shown as mean median / mean p95.
+
+| Linux cap | FP32 mmap | INT4 | INT8 |
+|---|---:|---:|---:|
+| 128 MiB | 66.14 / 87.19 | 5.17 / 10.20 | 4.85 / 9.98 |
+| 160 MiB | 25.91 / 59.07 | 5.46 / 10.70 | 6.79 / 12.29 |
+| 192 MiB | 6.22 / 11.07 | 5.13 / 9.64 | 4.59 / 8.38 |
+
+Both packed methods beat FP32 on both aggregate metrics at all three caps. At 192 MiB INT8 achieved 1.36× the FP32 median speed. The process still had a 192 MiB limit. A genuinely uncapped control remains open. The 60 checks per cell repeat the same 20 queries three times. At 160 MiB INT8 run medians were 4.52, 10.79 and 5.06 ms, so the choice between INT4 and INT8 deserves more repetitions. Linux btrfs timing was not reproduced on Windows.
+
+### Real retrieval and precision selection
+
+Nick's Part 2 reports 300 SciFact and 323 NFCorpus test queries with separate training probes. INT8 with eight seeds matched all 623 ordered top-five references and had lower p95 than five or sixteen seeds on both collections (0.132 and 0.094 ms). The top-ten sweep uses at least ten seeds even when the requested count is five or eight. The SciFact selector chose INT8 on 57.6% of ten-query samples and 87.6% of hundred-query samples. Reported regret compares fixed test medians and excludes calibration wall time. These CUDA embedding results were reviewed from the artifacts. The large packed benchmark still uses synthetic documents.
+
+### Round 151 | Six investigations for Nick
+
+1. **Critical — Validate the base before every mutation.** Repeat the fact-0 substitution, then attempt an unrelated fact-2 write, pending-work drain and reconstruction. Refuse an unrecognized base before changing ledger, journal, eligibility or checkpoint. Confirm that the substituted row never becomes searchable. Include a valid unchanged control.
+2. **Critical — Recover between file and metadata publication.** Persist expected next version, digest and operation identity before live replacement. Exit on both sides of each persistence operation, including before the metadata call. Retry twice. Require one link, one charge, matching memory and public reads. Reject an unrelated file even when it has the expected version.
+3. **High — Time all three query regimes.** Reuse the Windows controls on Linux, then expand to at least 1,000 distinct queries per regime. Save masks, winner IDs, exact seed hits, extra candidates, bytes and query latencies. Report cold and warm distributions separately for top-one and top-five.
+4. **High — Establish an uncapped baseline.** Run matched FP32, scalar C and AVX2 at 128, 160, 192 MiB and without a finite cap. Verify effective limits and thread counts. Randomize paired runs, record memory.peak and faults, and retain per-query logs. Estimate paired uncertainty across independent launches.
+5. **High — Compare fixed INT8 against adaptive precision.** Use fixed INT8 with eight seeds for top-five as the control. Include probe wall time, storage for both precisions, and actual packed execution. Test whether a short probe predicts extra backing bytes and latency on disjoint queries. Report the query volume at which calibration pays for itself.
+6. **High — Complete the large real-corpus test.** Stage at least 100,000 distinct documents and 1,000 held-out real queries. Use the same eligibility rules and relevance labels across methods. Save ordered top-ten IDs and reference scores, latency, backing reads and complete storage cost. Keep this open until the external corpus is available.
+
 ## Round 149 | Real-corpus rankings agree, but replay can authorize a rejected checkpoint
 
 **Keep permanent writes in shadow mode.** The three previously unreadable replacement retries now return 0.425. The new replay path can also accept a substituted checkpoint without reconciling its contents against the intended publication. Fix that before relying on replay for live writes. For retrieval, use fixed INT8 as the next baseline on both collections.

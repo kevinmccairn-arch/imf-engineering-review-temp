@@ -1,0 +1,35 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+150 verified parent, manifest, script and result
+150_part2 verified parent, manifest, script and result
+150_part3 verified parent, manifest, script and result
+150_part4 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.450s
+
+OK
+  #2 predecessor identity binding | ok=True checks={'acc_changed_rejected': True, 'acc_omitted_rejected': True, 'acc_exact_idempotent': True, 'acc_no_extra_charge': True, 'rej_added_pred_rejected': True, 'rej_no_extra_charge': True}
+  #3 unified sparse bounded selector | ok=True matched=128/128 paths={'empty': 16, 'score_all_le_k': 64, 'bounded_certified': 48}
+stale refused Stale checkpoint detected: ckpt_version=2 < expected_min=3
+after_stage_saved before [('succ', 'pending', 'verifying')]
+succ {'decision': 'accept', 'stages': 1, 'spent': 0.04, 'replayed': True} [('succ', 'accept', 'committed')] {'fact_id': 0, 'score': 0.42500001192092896}
+unrelated ValueError Immutable predecessor conflict for rep: got 'unrelated', expected 'succ' [('succ', 'accept', 'committed')] {'fact_id': 0, 'score': 0.42500001192092896}
+after_idx_save before [('succ', 'pending', 'verifying')]
+succ {'decision': 'accept', 'stages': 1, 'spent': 0.04, 'replayed': True} [('succ', 'accept', 'committed')] {'fact_id': 0, 'score': 0.42500001192092896}
+unrelated ValueError Immutable predecessor conflict for rep: got 'unrelated', expected 'succ' [('succ', 'accept', 'committed')] {'fact_id': 0, 'score': 0.42500001192092896}
+after_journal before [('succ', 'pending', 'verifying')]
+succ {'decision': 'accept', 'stages': 1, 'spent': 0.04, 'replayed': True} [('succ', 'accept', 'committed')] {'fact_id': 0, 'score': 0.42500001192092896}
+unrelated ValueError Immutable predecessor conflict for rep: got 'unrelated', expected 'succ' [('succ', 'accept', 'committed')] {'fact_id': 0, 'score': 0.42500001192092896}
+record_store_ckpt_state before [('succ', 'pending', 'verifying')]
+succ ValueError Checkpoint version mismatch during replay/verify: got 4, expected 3 [('succ', 'pending', 'verifying')] Checkpoint digest mismatch (same-version foreign checkpoint): 0562c9e5d5bc != 3fc83221d99c
+unrelated ValueError Immutable predecessor conflict for rep: got 'unrelated', expected 'succ' [('succ', 'pending', 'verifying')] Checkpoint digest mismatch (same-version foreign checkpoint): 0562c9e5d5bc != 3fc83221d99c
+ordinary {'decision': 'accept', 'stages': 1, 'spent': 0.04, 'replayed': False} (0.425, 0.42500001192092896, 4)
+substitution detected Checkpoint digest mismatch (same-version foreign checkpoint): efa52fa55f48 != 0562c9e5d5bc
+refused Checkpoint digest mismatch during replay/verify (refusing foreign checkpoint): efa52fa55f48 != 0562c9e5d5bc
+after retry (0.425, 0.875, 4) Checkpoint digest mismatch (same-version foreign checkpoint): efa52fa55f48 != 0562c9e5d5bc
+unrelated update {'decision': 'accept', 'stages': 1, 'spent': 0.04166666666666667, 'replayed': False}
+after unrelated update (0.425, 0.875, 5) {'fact_id': 0, 'score': 0.875}
+3/3 readers waited and returned fact 1
+after_recon_mem 10/10 pending and done conflicts rejected, exact retry OK
+after_recon_idx 10/10 pending and done conflicts rejected, exact retry OK
+after_recon_journal 10/10 pending and done conflicts rejected, exact retry OK

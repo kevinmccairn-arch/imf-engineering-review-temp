@@ -1,0 +1,27 @@
+Part 3
+128M direct_fp32_mmap p50/p95 52.557 66.761 p50 by rep [52.56, 49.97, 55.13]
+128M fused_c_int4_pread p50/p95 14.279 15.741 p50 by rep [14.91, 14.05, 13.88]
+128M fused_c_int8_pread p50/p95 25.246 27.465 p50 by rep [25.42, 25.08, 25.24]
+160M direct_fp32_mmap p50/p95 27.092 41.202 p50 by rep [25.57, 26.75, 28.96]
+160M fused_c_int4_pread p50/p95 13.71 15.439 p50 by rep [13.64, 14.0, 13.49]
+160M fused_c_int8_pread p50/p95 25.526 27.355 p50 by rep [25.35, 25.64, 25.59]
+192M direct_fp32_mmap p50/p95 5.932 8.525 p50 by rep [5.6, 6.02, 6.17]
+192M fused_c_int4_pread p50/p95 13.965 17.688 p50 by rep [13.82, 14.67, 13.4]
+192M fused_c_int8_pread p50/p95 25.739 27.771 p50 by rep [26.11, 25.96, 25.15]
+Part 4
+128M direct_fp32_mmap p50/p95 66.143 87.191 p50 by rep [71.34, 63.21, 63.88]
+128M fused_avx2_int4_pread p50/p95 5.172 10.196 p50 by rep [4.89, 5.44, 5.19]
+128M fused_avx2_int8_pread p50/p95 4.852 9.976 p50 by rep [4.88, 4.89, 4.78]
+160M direct_fp32_mmap p50/p95 25.913 59.066 p50 by rep [27.67, 23.6, 26.47]
+160M fused_avx2_int4_pread p50/p95 5.459 10.7 p50 by rep [5.06, 5.95, 5.36]
+160M fused_avx2_int8_pread p50/p95 6.788 12.288 p50 by rep [4.52, 10.79, 5.06]
+192M direct_fp32_mmap p50/p95 6.219 11.07 p50 by rep [6.92, 6.28, 5.46]
+192M fused_avx2_int4_pread p50/p95 5.132 9.635 p50 by rep [5.64, 4.88, 4.88]
+192M fused_avx2_int8_pread p50/p95 4.585 8.384 p50 by rep [4.92, 4.65, 4.19]
+source row wins 20
+4 source seed wins 20 bounded wins 20 mean/max candidates 5.0 5
+4 independent seed wins 19 bounded wins 20 mean/max candidates 5383.35 9430
+4 source excluded seed wins 20 bounded wins 20 mean/max candidates 2737.4 5214
+8 source seed wins 20 bounded wins 20 mean/max candidates 5.0 5
+8 independent seed wins 20 bounded wins 20 mean/max candidates 5.05 6
+8 source excluded seed wins 20 bounded wins 20 mean/max candidates 5.0 5
