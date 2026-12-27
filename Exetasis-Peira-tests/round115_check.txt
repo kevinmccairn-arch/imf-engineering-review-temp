@@ -1,0 +1,25 @@
+115 verified parent, manifest, script and result
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.417s
+
+OK
+...........................................
+----------------------------------------------------------------------
+Ran 43 tests in 0.649s
+
+OK
+  Q1 grid_101=True direct_002=False grid_1001=False interval_bound=reject (evals=9) | zero_pad_match=True
+Q1_interval_bound_counterexample matched excluding timing
+  Q2 stress beta=0.15 | IB a/r/d=18/480/2 (ev med=1.0 p95=2.0, lat p50=0.16ms p95=0.32ms) | MM101=20 (lat p50=15.35ms) | known=26
+  Q2 stress beta=0.19 | IB a/r/d=147/337/16 (ev med=2.0 p95=127.1, lat p50=0.18ms p95=2.82ms) | MM101=162 (lat p50=15.10ms) | known=218
+  Q2 stress beta=0.25 | IB a/r/d=423/68/9 (ev med=9.0 p95=89.3, lat p50=0.36ms p95=2.36ms) | MM101=432 (lat p50=16.17ms) | known=484
+  Q2 r114 beta=0.15 | IB a/r/d=12/488/0 (ev med=1.0 p95=1.0, lat p50=0.09ms p95=0.17ms) | MM101=12 (lat p50=6.22ms) | known=17
+  Q2 r114 beta=0.19 | IB a/r/d=87/410/3 (ev med=1.0 p95=29.0, lat p50=0.13ms p95=0.91ms) | MM101=90 (lat p50=7.30ms) | known=161
+  Q2 r114 beta=0.25 | IB a/r/d=376/118/6 (ev med=6.0 p95=75.1, lat p50=0.23ms p95=1.99ms) | MM101=382 (lat p50=6.62ms) | known=455
+Q2_power_abstention_cost matched excluding timing
+Q3 separate ONNX replay in round115_embeddings.py
+  Q4 acc=4/6 | idx=True ver=True mem=True ledger=True one_pub=True conflict_rej=True
+Q4_interrupted_publication_recovery matched excluding timing
+  Q5 frozen_th=0.030 | decay=0.2412/0.2952 | signed=0.2111/0.3070 | sel=0.2365/0.2969 | stale_blocked=5756
+Q5_selective_temporal_switching matched excluding timing

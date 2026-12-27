@@ -1,0 +1,34 @@
+fit and evaluation reports 20 18
+prefix 0.6 top1, mean rank, MRR | vector plus projection bytes | top1 wins/losses vs full precision
+32 32 raw/normalized hits 128 128 bytes 69632 normalized wins/losses 2 16
+128 8 raw/normalized hits 139 139 bytes 217088 normalized wins/losses 2 5
+64 32 raw/normalized hits 135 135 bytes 139264 normalized wins/losses 2 9
+384 8 raw/normalized hits 143 142 bytes 61440 normalized wins/losses 1 1
+384 32 raw/normalized hits 142 142 bytes 245760 normalized wins/losses 0 0
+384 4 raw/normalized hits 142 143 bytes 31040 normalized wins/losses 3 2
+shortlist, FP32 winner present, reranked gold hits 1 145 143
+shortlist, FP32 winner present, reranked gold hits 2 160 142
+shortlist, FP32 winner present, reranked gold hits 4 160 142
+shortlist, FP32 winner present, reranked gold hits 8 160 142
+prefix 0.3 top1, mean rank, MRR | vector plus projection bytes | top1 wins/losses vs full precision
+32 32 raw/normalized hits 98 98 bytes 69632 normalized wins/losses 3 30
+128 8 raw/normalized hits 117 117 bytes 217088 normalized wins/losses 0 8
+64 32 raw/normalized hits 113 113 bytes 139264 normalized wins/losses 2 14
+384 8 raw/normalized hits 125 125 bytes 61440 normalized wins/losses 0 0
+384 32 raw/normalized hits 125 125 bytes 245760 normalized wins/losses 0 0
+384 4 raw/normalized hits 125 124 bytes 31040 normalized wins/losses 0 1
+shortlist, FP32 winner present, reranked gold hits 1 156 124
+shortlist, FP32 winner present, reranked gold hits 2 159 125
+shortlist, FP32 winner present, reranked gold hits 4 160 125
+shortlist, FP32 winner present, reranked gold hits 8 160 125
+prefix 0.9 top1, mean rank, MRR | vector plus projection bytes | top1 wins/losses vs full precision
+32 32 raw/normalized hits 145 145 bytes 69632 normalized wins/losses 0 2
+128 8 raw/normalized hits 146 146 bytes 217088 normalized wins/losses 0 1
+64 32 raw/normalized hits 146 146 bytes 139264 normalized wins/losses 0 1
+384 8 raw/normalized hits 147 147 bytes 61440 normalized wins/losses 0 0
+384 32 raw/normalized hits 147 147 bytes 245760 normalized wins/losses 0 0
+384 4 raw/normalized hits 144 147 bytes 31040 normalized wins/losses 0 0
+shortlist, FP32 winner present, reranked gold hits 1 160 147
+shortlist, FP32 winner present, reranked gold hits 2 160 147
+shortlist, FP32 winner present, reranked gold hits 4 160 147
+shortlist, FP32 winner present, reranked gold hits 8 160 147

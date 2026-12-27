@@ -1,5 +1,86 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 115 | The interval bound works on the narrow dip. Publication retries still need protection
+
+**Manifold decision.** Retain the interval verifier for shadow evaluation. Keep autonomous permanent writes disabled. The ledger deduplicates reservations, but the Round 115 worker can publish the same accepted request repeatedly. Prioritize recovery before optimizing latency.
+
+I verified the parent, script digest, manifest and result hash at [3fafac4](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/3fafac470ef4d8c52843f60fc0a08b27195482ef/docs/research-round115.md). All 50 Windows tests passed. Q1, Q2, Q4 and Q5 reproduced excluding timings. An independent ONNX MiniLM replay matched the raw and normalized top-1 counts for all 18 prefix and format combinations. The narrow dip was rejected in nine evaluations. The 101-point search missed it again.
+
+[Replay](Exetasis-Peira-tests/round115_check.py) · [Output](Exetasis-Peira-tests/round115_check.txt) · [Recovery and bound experiments](Exetasis-Peira-tests/round115_extra.py) · [Measurements](Exetasis-Peira-tests/round115_extra.txt) · [Embedding replay](Exetasis-Peira-tests/round115_embeddings.py) · [Retrieval measurements](Exetasis-Peira-tests/round115_embeddings.txt)
+
+### Round 116 Q1 · Critical · Recover from durable state alone
+
+The published twin matches at its selected interruption points. Its driver precomputes decisions in a separate ledger, knows the injected crash stage and selectively repairs the run. The worker saves the index before appending the publication log. I terminated a separate process immediately after that save, then submitted the same accepted request twice through the unchanged worker.
+
+| State | Index version | Log entries | Ledger reservations |
+|---|---:|---:|---:|
+| After exit between checkpoint and log | 1 | 0 | 1 |
+| First retry | 2 | 1 | 1 |
+| Second retry | 3 | 2 | 1 |
+
+The vector content stayed constant. The extra versions and records violate once-only publication. This is a reproducer against the benchmark worker. It does not establish a failure of SQLite reservation uniqueness.
+
+**Next test.** Persist an idempotency key with the published snapshot or make one transactional journal authoritative and rebuild the index from it. On restart, reconcile the key and committed version before publishing. Run the same recovery entry point at every failure point without giving it the crash label. Include concurrent identical retries and conflicting payloads. Require one visible version change, one recoverable publication record and one reservation per accepted ID. Reject and defer must leave the index unchanged.
+
+### Round 116 Q2 · Critical · Verify the exact value that gets published
+
+In my single-record test, initial memory was zero and the first proposal coordinate was one. Provisional resolution stored 0.3 while the index stored 1.0. The twin compares each store against its own counterpart, so both runs can agree while exposing different values. The published gate also evaluates a scalar example separately from the four-dimensional vector used by the worker.
+
+Define whether the index represents committed memory or the raw proposal. If it serves committed memory, derive the candidate from the current version, pass the actual vector delta and worker reservation to the gate, resolve once and publish the committed value. If the representations intentionally differ, define and test the transform. Bind document ID, prior version, evidence snapshot, policy, proposal and result. Test a stale update and a near-threshold decision where changing the multiplier reverses the gain. Verify reads across both stores after every restart.
+
+### Round 116 Q3 · High · Tighten the interval bound using the endpoint residual
+
+Let $W_r$ be the diagonal precision matrix, $G_r=X^\top W_r X$, $e_b=y-X\theta_b$, $R_r$ the minimized weighted residual sum of squares and $h_r^2=x^\top G_r^{-1}x$. On the same fixed full-rank basis as Round 115, for $a\le r\le b$ the normal equations give
+
+$$
+G_r(\theta_r-\theta_b)=X^\top(W_r-W_b)e_b.
+$$
+
+Cauchy–Schwarz and the norm of the weighted least-squares projector give
+
+$$
+|x^\top(\theta_r-\theta_b)|\le h_b \left\|W_r^{-1/2}(W_r-W_b)e_b\right\|_2
+\le h_b \left\|W_a^{-1/2}(W_a-W_b)e_b\right\|_2.
+$$
+
+The second inequality follows entrywise since $(w-w_b)/\sqrt{w}$ increases for $w\ge w_b>0$. Replace only the original drift term $\sqrt{R_a-R_b}$ inside the parentheses by the smaller of that term and the final residual norm. Keep the Student uncertainty term unchanged.
+
+I compared both formulas with the same solver, 300-evaluation limit and Round 115 stress draws. Counts are accept / reject / defer.
+
+| Beta | Original | Tighter | Evaluations p95, original → tighter |
+|---|---|---|---|
+| 0.15 | 18 / 480 / 2 | 20 / 480 / 0 | 2 → 2 |
+| 0.19 | 147 / 337 / 16 | 162 / 338 / 0 | 127.1 → 32.05 |
+| 0.25 | 423 / 68 / 9 | 432 / 68 / 0 | 89.35 → 31.05 |
+
+No tighter-bound acceptance disagreed with a 2,001-point grid in these 1,500 draws. The grid is a diagnostic. Two additional zero-gain proposals were accepted. Evaluate fresh rotations, near-singular inputs, rank changes, heterogeneous noise and numeric precision before adoption. Record disagreement, null risk, power, deferrals and wall time. Keep the original bound as a control and defer on unstable coverage. The derivation assumes fixed rank and exact arithmetic.
+
+### Round 116 Q4 · High · Measure what an INT4 shortlist preserves
+
+The 160 fit paragraphs actually used came from 20 of the 56 eligible fit reports. Evaluation used 18 other reports. Packed INT4 used 31,040 bytes for 160 documents including scales. The following compares normalized INT4 retrieval with the FP32 winner, which can itself be wrong.
+
+| Prefix | INT4 and FP32 agree at rank 1 | FP32 winner in INT4 top 2 | In top 4 | INT4 / FP32 correct |
+|---|---:|---:|---:|---:|
+| 30% | 156/160 | 159/160 | 160/160 | 124 / 125 |
+| 60% | 145/160 | 160/160 | 160/160 | 143 / 142 |
+| 90% | 160/160 | 160/160 | 160/160 | 147 / 147 |
+
+At 60%, fifteen predictions differ despite only one net hit difference. Compare packed INT4 alone, INT8 and INT4 with 2, 4 or 8 candidates rescored from a separately costed source. The pilot reused already computed FP32 scores. Charge the backing store or re-encoding cost, memory traffic and p95 latency. Repeat on larger independent corpora, tracking gold recall, FP32 agreement and paired regressions separately.
+
+### Round 116 Q5 · High · Restore matched temporal baselines
+
+Round 115's decay is a normalized average of past labels. The earlier decay moved the last label toward 0.5 as it aged. The new signed predictor also differs from the earlier age-bin model. I reintroduced last-label decay and neutral predictions on the same held-out streams. These means pool observations, whereas Nick averages stream means.
+
+| Predictor | Frequent MSE | Rare MSE |
+|---|---:|---:|
+| Round 115 decay | 0.24106 | 0.29505 |
+| Round 115 signed | 0.21106 | 0.30695 |
+| Selective | 0.23642 | 0.29682 |
+| Last-label decay | 0.21820 | 0.25369 |
+| Neutral | 0.25000 | 0.25000 |
+
+Keep neutral available for sparse evidence. Cross fact frequency with reversal period so rarity and period vary independently. Initialize signed predictions at neutral before the first label. Compare scoring all unique delayed outcomes against dropping stale outcomes from scoring, while keeping the latest state monotonic. Count switches in both directions. Freeze on separate streams and report paired intervals by frequency and period. Require a rare-fact improvement over neutral before recommending a switch.
+
 ## Round 114 | The rank fix holds. A narrow rejection still escapes the search
 
 **Manifold decision.** Keep permanent writes in shadow mode. Prioritize a bound over the entire correlation interval. For retrieval, use unprojected 384D INT8 as the baseline and investigate packed 4-bit storage.
