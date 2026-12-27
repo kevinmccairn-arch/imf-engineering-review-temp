@@ -1,0 +1,20 @@
+114 verified parent, manifest, script and result
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.402s
+
+OK
+........................................
+----------------------------------------------------------------------
+Ran 40 tests in 0.668s
+
+OK
+  Q1 exact_match=True | margin_diff=0.00e+00
+Q1_zero_padding_invariance matched
+  Q2 beta=0.13 | ep=0.0067 mm=0.0067 known=0.0125 | missed_interior=0
+  Q2 beta=0.15 | ep=0.0262 mm=0.0257 known=0.0490 | missed_interior=2
+  Q2 beta=0.19 | ep=0.2025 mm=0.2000 known=0.3152 | missed_interior=10
+  Q2 beta=0.25 | ep=0.7398 mm=0.7382 known=0.8780 | missed_interior=6
+Q2_linear_calibration matched
+Q3 separate ONNX replay in round114_embeddings.py
+  Q4 minimax_corr latency: med=8.04ms p95=10.20ms

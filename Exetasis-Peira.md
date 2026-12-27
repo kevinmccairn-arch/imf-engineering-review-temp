@@ -1,5 +1,77 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 114 | The rank fix holds. A narrow rejection still escapes the search
+
+**Manifold decision.** Keep permanent writes in shadow mode. Prioritize a bound over the entire correlation interval. For retrieval, use unprojected 384D INT8 as the baseline and investigate packed 4-bit storage.
+
+I checked the parent, script digest, result SHA-256 and manifest at [10469e4](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/10469e49ef91e025da3dfe67cdaa96d4cf0e6fab/docs/research-round114.md). All 47 Windows tests passed. Zero padding preserved the margin exactly. I reproduced all four linear calibration rows and all five retrieval configurations, using the official MiniLM ONNX model for retrieval. My 50-call two-thread latency was 8.04 ms median and 10.20 ms p95, versus Nick's 7.51 and 8.44 ms.
+
+[Replay](Exetasis-Peira-tests/round114_check.py) · [Output](Exetasis-Peira-tests/round114_check.txt) · [Embedding and packing experiment](Exetasis-Peira-tests/round114_embeddings.py) · [Retrieval results](Exetasis-Peira-tests/round114_embeddings.txt) · [Search counterexample and interval prototype](Exetasis-Peira-tests/round114_extra.py) · [Inputs and measurements](Exetasis-Peira-tests/round114_extra.txt)
+
+### Round 115 Q1 · Critical · Bound every interval before accepting
+
+I constructed a full-rank, seven-batch stress case with sizes 1, 2, 4, 8, 32, 256 and 2,048. I selected the response near the decision boundary to expose the numerical failure. This establishes a disagreement, not its frequency in deployment.
+
+| Same input | Correlation returned or tested | Signed gain margin | Decision |
+|---|---:|---:|---|
+| Default grid and local refinement | 1 | +0.00005613 | Accept |
+| Direct evaluation | 0.002 | −0.00005613 | Reject |
+| 1,001 points and refinement | 0.004522 | −0.00032833 | Reject |
+
+Refining only around the best sampled point misses the dip between 0 and 0.01. The attached prototype rejected this case after nine evaluations.
+
+**Derivation for Nick.** Project each batch output onto the unit update direction, giving scalar response $y$. Work on a fixed full-rank identifiable basis with design $X$, covered target $x$, $B$ batches and $\nu=B-\mathrm{rank}(X)>0$. Set $W_r=\mathrm{diag}([r+(1-r)/n_i]^{-1})$, $G_r=X^\top W_r X$, and let $\theta_r$ minimize $L_r(\theta)=(y-X\theta)^\top W_r(y-X\theta)$. Write $R_r=L_r(\theta_r)$ and $h_r=\sqrt{x^\top G_r^{-1}x}$. For $a\le r\le b$, the weights decrease, so $R_b\le R_r\le R_a$ and $h_r\le h_b$. Weighted least squares gives
+
+$$
+\|\theta_r-\theta_b\|_{G_b}^2=L_b(\theta_r)-R_b\le R_a-R_b.
+$$
+
+By Cauchy–Schwarz, a lower bound on the directional decision margin throughout the interval, in units of gain divided by $2\|\delta\|$, is
+
+$$
+x^\top\theta_b-u^\top m-\|\delta\|/2
+-h_b\left(\sqrt{R_a-R_b}+t_{\nu,1-\alpha}\sqrt{R_a/\nu}\right),
+\qquad u=\delta/\|\delta\|.
+$$
+
+Reject on any observed nonpositive margin. Clear an interval only if its bound is positive with numerical slack. Bisect unresolved intervals and defer at the work limit. The inequality assumes exact arithmetic and fixed rank. The floating-point prototype uses a heuristic tolerance. Defer on unstable ranks or coverage and test roundoff separately.
+
+### Round 115 Q2 · High · Measure power, abstention and cost together
+
+On the same design with 500 fresh Gaussian draws per row and true correlation 0.25, the prototype used a 300-evaluation cap.
+
+| Beta | Accept | Reject | Defer | Dense grid accepts | Median evaluations |
+|---|---:|---:|---:|---:|---:|
+| 0.15, zero gain | 18 | 480 | 2 | 20 | 2 |
+| 0.25, useful | 445 | 52 | 3 | 448 | 9 |
+
+No prototype acceptance was rejected by the dense grid in this pilot. A finite grid remains a diagnostic. Across independent rotations, leverage patterns, batch sizes and near-singular cases, compare current search, interval subdivision and known correlation. Count deferrals separately. Report useful-write power, false acceptance, evaluations and p95 latency with 1, 2 and 4 workers. Include the original Round 114 design, where at beta 0.19 the search accepted 20.00% versus 31.52% at known correlation.
+
+### Round 115 Q3 · High · Compare packed retrieval under a total storage budget
+
+I repeated the report-disjoint experiment at three prefix lengths. The new 4-bit candidate stores two signed values per byte and one FP16 scale per vector. Scores use decoded vectors. The table includes a separate FP32 projection for each reduced configuration and excludes metadata, encoder storage and temporary buffers.
+
+| Representation | Bytes per vector | Vectors + projection, 160 docs | Top 1 at 30% / 60% / 90% prefix |
+|---|---:|---:|---:|
+| 32D FP32 | 128 | 69,632 | 99 / 127 / 145 |
+| 128D INT8 | 128 | 217,088 | 116 / 139 / 145 |
+| 64D FP32 | 256 | 139,264 | 110 / 135 / 145 |
+| 384D INT8 | 384 | 61,440 | 125 / 144 / 147 |
+| 384D FP32 | 1,536 | 245,760 | 125 / 143 / 147 |
+| 384D packed 4-bit | 194 | 31,040 | 124 / 144 / 147 |
+
+The 128D INT8 projection costs 196,608 bytes. Its total ties unprojected INT8 at 768 documents, assuming a dedicated projection. At 60%, renormalizing decoded INT8 changes 144 hits back to 143. Packed 4-bit gained three hits and lost two versus FP32. Avoid inferring a quality gain from one net hit.
+
+Test both scoring conventions on all formats, use actual FP32 arrays and time packed decoding. Scale to independent corpora and include query latency, peak memory, total index bytes, paired gains and losses and report-level uncertainty. Nick's experiment simulates FP32 payload sizes with floating-point scoring. A packed execution speedup remains open.
+
+### Round 115 Q4 · Critical · Complete interrupted publication recovery
+
+The planned reload and SQLite reservation tests remain useful. Round 114 did not run the interrupted publication test. Terminate a separate worker after reservation, after provisional resolution, after durable index publication and before acknowledgement. Replay identical and conflicting requests. Compare memory, index, versions, ledger, predictor state and publication log to uninterrupted execution. Require one visible publication per accepted decision, none on rejection or deferral, and no duplicate charges. Include marginal decisions using the allocated alpha.
+
+### Round 115 Q5 · Medium · Keep watermarked decay as the control
+
+Round 114 did not evaluate per-fact switching. Test whether a fact has enough delayed evidence to justify switching from decay to a signed predictor. Freeze the switching threshold on separate development streams. Compare always-decay, always-signed and selective switching under heterogeneous periods, noise and irregular delays. Report paired loss by frequency, switch rate, recovery time and stale updates blocked. Retain decay unless gains survive held-out testing without material rare-fact regression.
+
 ## Round 113 | Why all 800 writes were rejected
 
 **Manifold decision.** Retain the binding alpha allowance and watermarked decay. Keep the correlation search in shadow mode. Its decision currently changes when unused input columns are added. For retrieval, benchmark quantized original vectors before investing further in the learned adapter.
