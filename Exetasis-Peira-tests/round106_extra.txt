@@ -1,0 +1,28 @@
+106 verified parent, manifest, script and result
+nu, cutoff, independent tail, delta 16 1.7458836762738819 0.050000000000211396 2.113934027825337e-13
+nu, cutoff, independent tail, delta 128 1.6568452258967827 0.05000000001871412 1.8714120531004852e-11
+nu, cutoff, independent tail, delta 1024 1.6463430242743713 0.05000000142137255 1.4213725474387928e-09
+nu, cutoff, independent tail, delta 4096 1.645225494947113 0.050000023772060184 2.3772060181448396e-08
+nu, cutoff, independent tail, delta 16384 1.6449430539473942 0.05000036935919668 3.6935919667940853e-07
+null probes, pooled, probe-only (abstain n=1) 1 0.4991 0.0
+null probes, pooled, probe-only (abstain n=1) 2 0.36685 0.0479
+null probes, pooled, probe-only (abstain n=1) 4 0.26835 0.05295
+null probes, pooled, probe-only (abstain n=1) 8 0.1833 0.0514
+two probe exact pooled risk 0.36900070267901475
+true rho, assumed, false acceptance 0.0 0.0 0.0537
+true rho, assumed, false acceptance 0.0 0.5 0.00095
+true rho, assumed, false acceptance 0.0 1.0 0.0
+true rho, assumed, false acceptance 0.5 0.0 0.2118
+true rho, assumed, false acceptance 0.5 0.5 0.04975
+true rho, assumed, false acceptance 0.5 1.0 0.016
+true rho, assumed, false acceptance 1.0 0.0 0.27665
+true rho, assumed, false acceptance 1.0 0.5 0.1054
+true rho, assumed, false acceptance 1.0 1.0 0.04955
+period (0=mixed), hot/rare, signed decay mixture 10000 [[0.10071 0.1337  0.10718]
+ [0.21372 0.22587 0.21547]]
+period (0=mixed), hot/rare, signed decay mixture 750 [[0.21293 0.18499 0.18954]
+ [0.24487 0.24071 0.24152]]
+period (0=mixed), hot/rare, signed decay mixture 250 [[0.23184 0.32063 0.23696]
+ [0.24377 0.26174 0.24481]]
+period (0=mixed), hot/rare, signed decay mixture 0 [[0.23733 0.22823 0.23009]
+ [0.24798 0.24598 0.24643]]

@@ -1,0 +1,15 @@
+106 verified parent, manifest, script and result
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.405s
+
+OK
+...............................
+----------------------------------------------------------------------
+Ran 31 tests in 0.499s
+
+OK
+Q1_exact_risk_thresholds matched
+Q2_unequal_groups matched
+Q3_active_acquisition matched
+Q4_signed_temporal_evidence matched

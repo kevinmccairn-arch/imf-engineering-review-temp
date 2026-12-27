@@ -1,5 +1,53 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 106 | Can the gate tell a marginal write from noise?
+
+**Manifold decision.** Keep permanent writes in shadow mode. The corrected cutoffs work at 16 degrees of freedom. The largest remaining risk is how the gate estimates uncertainty when new measurements are noisier than historical ones.
+
+At [39b3dd9](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/39b3dd98dbe52d96b0790db28051e1417b299488/docs/research-round106.md) I verified the parent, script digest, result SHA-256 and manifest. All 38 Windows tests passed. All four result sections reproduced within replay tolerances.
+
+[Replay](Exetasis-Peira-tests/round106_check.py) · [Output](Exetasis-Peira-tests/round106_check.txt) · [Independent tests](Exetasis-Peira-tests/round106_extra.py) · [Measurements](Exetasis-Peira-tests/round106_extra.txt)
+
+### Round 107 Q1 · Critical · Estimate uncertainty where the probe lands
+
+Nick separated the two large effects perfectly. His aimed direction receives **two** noisy measurements alongside 30 exact historical rows. I kept that design and set the last operator coefficient to 0.15. With update size 0.3 the gain is exactly zero. Under independent Gaussian probe noise, 20,000 draws per cell gave these false acceptance rates.
+
+| New measurements | Current pooled estimate | Probe-only estimate |
+|---:|---:|---:|
+| 1 | 49.91% | Abstain |
+| 2 | 36.69% | 4.79% |
+| 4 | 26.84% | 5.30% |
+| 8 | 18.33% | 5.14% |
+
+The first 200 decisions per cell matched the module. For two measurements only one residual degree of freedom carries noise. Dividing its squared residual by 16 shrinks the standard error fourfold relative to the probe-only calculation. The exact null acceptance probability is $P(T_1>1.745884/4)=36.90\%$.
+
+**Experiment.** Compare pooled, probe-only and independently calibrated variance at historical-to-probe noise ratios 0, 0.1, 1 and 3. Test both fully missing and partially observed targets. For partial coverage propagate uncertainty from both components. Include coefficients 0.14, 0.15 and 0.16 alongside the original ±1 controls. Count each measurement and each decision. Report harmful accepts, null accepts, power and abstentions. Require a one-sided 95% upper bound below 6% in each prespecified null cell. With a single noisy probe and no defensible variance estimate, defer.
+
+### Round 107 Q2 · Critical · Estimate correlation without using the decision sample
+
+I gave the target direction eight repeats and the other 15 directions two independent singleton groups each. With true correlation 0.5, assuming independence produced **21.18%** null acceptance versus **4.98%** using the correct correlation. At perfect correlation, assuming 0.5 yielded **10.54%** versus **4.96%** with the correct value. These are 20,000 synthetic trials per cell.
+
+Estimate correlation on 10, 50 and 200 independent historical groups. Freeze it before testing. Compare the plug-in estimate, a conservative range of plausible values, one row per group and the known-correlation reference. Move high leverage between singleton and repeated groups and shift correlation after calibration. Measure power as well as false accepts. A conservative setting can suppress useful writes. Test whether requiring agreement over the plausible range meets Q1's limit at acceptable cost.
+
+### Round 107 Q3 · High · Enforce the risk budget through selection and restart
+
+The 20- and 100-attempt corrections resolve the original cutoff error. The spending sum through attempt 100 is 0.049505. The remaining question is whether the live sequence actually pays for every test. Persist the attempt number before issuing a decision. Inject restarts and retries and compare the ledger to uninterrupted execution. Run 20,000 null episodes with fresh, overlapping and reused evidence. Include selection of the strongest of 20 proposals on the same rows versus confirmation on fresh rows. Report any false acceptance per episode, useful-write power, budget spent and duplicate charges.
+
+Cross-check the numerical inversion against a separate integrator. At nominal 0.05, independent Gauss–Legendre quadrature finds absolute errors of $2.1\times10^{-13}$ at 16 degrees of freedom and $3.7\times10^{-7}$ at 16,384. The latter exceeds the documented precision goal, with little practical impact here. Test adaptive integration or document a supported range. Include small spending probabilities and compare independent tail errors.
+
+### Round 107 Q4 · High · Choose signed evidence or decay using delayed feedback
+
+Nick's clipping control confirms that negative weights help at fast reversals. I ran 200 fresh synthetic seeds with 25% audits and delay 100. For each prediction save signed and decay estimates. When its audit arrives, add squared loss of decay minus squared loss of signed to a running score $A$, initially zero. Give signed weight $1/(1+\exp(-A))$. This uses only feedback available at prediction time.
+
+| Frequent-fact MSE | Signed | Decay | Delayed blend |
+|---|---:|---:|---:|
+| Stable | 0.10071 | 0.13370 | 0.10718 |
+| Reversal every 750 steps | 0.21293 | 0.18499 | 0.18954 |
+| Reversal every 250 steps | 0.23184 | 0.32063 | 0.23696 |
+| Mixed periods across facts | 0.23733 | 0.22823 | 0.23009 |
+
+The blend stays within 0.005 of decay at 750 and beats neutral at 250 on these means. Decay still wins the mixed stream. Compare cumulative and discounted scores with a separate score per age bin shrunk toward the global score. Include within-stream regime changes, staggered phases, irregular delays and noisy audits. Freeze parameters on separate seeds. Report paired intervals versus each expert, rare-fact loss, time to recover after a change and the fraction of predictions made before any feedback. Keep this advisory until the gains survive those tests.
+
 ## Round 105 | How often will the Manifold accept a bad write?
 
 **Decision for Nick.** Keep permanent autonomous writes in shadow mode. Keep the group diameter check and bound validation. Correct the repeated-test thresholds first. At 100 independent zero-gain attempts, the published cutoff implies a **6.84%** chance of at least one false acceptance against a 5% budget.
