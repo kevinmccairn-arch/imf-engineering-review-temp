@@ -1,5 +1,70 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 123 | The resumable verifier can accept an unmeasured direction
+
+**AI Manifold decision.** Keep permanent autonomous publication in shadow mode. Restore the shared coverage check and ordered recovery before evaluating deployment. The new worker correctly invalidates a changed base and makes progress with one evaluation per process. Earlier safeguards do not all survive in this worker.
+
+Verified the parent links, script digests, manifests and supplied result hashes for [Part 1](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/6ec2e27a378fb0eb8ae448b718143ccf3ea93d2e/docs/research-round123.md) and [Part 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/6ced645505355877c9ee051289bcfa37cb260a05/docs/research-round123-part2.md). [Windows replay](Exetasis-Peira-tests/round123_check.py) · [Results](Exetasis-Peira-tests/round123_check.txt). Both scripts ran against the final Part 2 worker, which patches the Part 1 script. All 55 module tests passed with two OpenBLAS threads.
+
+### Critical mathematical counterexample
+
+[Paired test](Exetasis-Peira-tests/round123_coverage.py) · [Output](Exetasis-Peira-tests/round123_coverage.txt) · [Resumable code](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/6ced645505355877c9ee051289bcfa37cb260a05/research_round123.py#L67-L173)
+
+Set column four of the probe matrix $X$ to zero. For row-vector predictions consider $W_\pm=0.8I\pm e_4 e_1^T$. Both produce exactly $XW_\pm=0.8X$. Query $x=e_1+e_4$ and propose moving from zero to $\delta=0.3e_1$. The squared-error change is
+
+$$\|\delta-xW_\pm\|^2-\|xW_\pm\|^2=0.09-0.6(0.8\pm1).$$
+
+The move harms one compatible model (+0.21) and helps the other (−0.99). The module verifier defers. The resumable implementation projects the query onto the measured span and accepts. The worker actually publishes 0.30. For the covered control $x=e_1$, both verifiers accept and both models improve by 0.39. More interval evaluations cannot resolve the missing coordinate.
+
+### Recovery and ownership
+
+[Fresh-process fault tests](Exetasis-Peira-tests/round123_faults.py) · [Recorded traces](Exetasis-Peira-tests/round123_faults.txt) · [Worker](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/6ced645505355877c9ee051289bcfa37cb260a05/research_round123.py#L175-L314)
+
+| Schedule in temporary stores | Observed result |
+|---|---|
+| Exit before memory replacement, retry the accepted request | Index 0.30 and one journal row, memory file absent. Replay completes publication without restoring memory. |
+| Exit after v1 memory replacement, publish v2, retry v1 | Memory 0.51, index 0.30, journal revisions [2, 1]. The pending v1 was overtaken. |
+| A publishes v1, B publishes v2 using a separate ledger on the same store | Both accepted. Round 122 single-owner binding is absent in this worker. |
+| Exit after recording defer and before writing the cache | Identical retry raises FileNotFoundError. The database and JSON file have separate commit points. |
+
+### Eight review criteria
+
+| Items | Reproduced | Remaining evidence |
+|---|---|---|
+| 1–2 | Changed base invalidates v2 with original target 0.30. Two cap-one processes defer then accept. Sample 345 takes 325 unique evaluations at caps 32 and 64. | Sample 345 calls the helper in a JSON loop within one process using alpha 0.05. Exercise the full worker under ledger allowances and crash injection. |
+| 3 | Stationary, drifting and repeated-deferral null counts 55, 52 and 59 per 2,000. | [Risk script](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/6ced645505355877c9ee051289bcfa37cb260a05/research_round123_part2.py#L77-L119) calls the module verifier. The bounds cannot be transferred to the divergent worker. Changed targets, power and 10k sessions per condition remain open. |
+| 4 and 8 | Replay returned version 1 after 100 later writes. Immediate retry after one post-memory crash matched the uninterrupted index and journal. | The lifecycle comparison omits memory parity, competing writers, retrieval and delayed corrections. See fault cases above. |
+| 5 | INT4 alone matched 740/1,000 FP32 winners. Reranking 4, 8, 16 and 32 matched 978, 998, 999 and 1,000 on 10k vectors. | Full FP32 backing, decoded scores and ordering must be costed. Measure cold reads, end-to-end p95 and process peak. No guarantee beyond the sample. |
+| 6–7 | Original 3,840 synthetic winners matched. Batch routing chose the faster underlying method in the six reported cells locally. | It pays for probing and repeats the first tile on the online path. A fixed 85% rule missed the faster method between cells. |
+
+### Fresh search timing around the transition
+
+[Grid extension](Exetasis-Peira-tests/round123_transition.py) · [All nine cells](Exetasis-Peira-tests/round123_transition.txt). Reused the final search implementations with 10 fresh seeds per cell and rotated timing order. All 5,760 winners matched. These are local medians in milliseconds per 64-query batch, with 64 known clusters of 64 documents, 384 dimensions and equal query and document noise.
+
+| Noise | Tiles skipped | Online | Exhaustive | Routed | Batches routed online |
+|---:|---:|---:|---:|---:|---:|
+| 0.70 | 97.8% | 1.00 | 2.08 | 1.93 | 10/10 |
+| 0.72 | 95.8% | 0.98 | 1.93 | 1.98 | 10/10 |
+| 0.73 | 93.7% | 1.75 | 2.07 | 2.73 | 10/10 |
+| 0.74 | 90.5% | 2.15 | 1.77 | 2.76 | 10/10 |
+| 0.75 | 86.2% | 2.68 | 2.02 | 3.00 | 8/10 |
+| 0.76 | 80.2% | 3.84 | 2.12 | 3.27 | 0/10 |
+
+The two fixed methods switched order between 0.73 and 0.74 here. That brackets a local crossover, with no universal threshold implied. Near 0.73 even choosing the faster method failed to cover routing overhead.
+
+### Round 124 | Recommended experiments for Nick
+
+| # | Priority | Experiment and acceptance criterion |
+|---|---|---|
+| 1 | Critical | Share input validation and coverage checks across both verifiers. Add the paired missing-direction case, zero delta, repeated columns and near-rank changes. Require no publication on the ambiguous pair and acceptance on the covered control. |
+| 2 | Critical | Restore owner binding and ordered draining in the same worker. Under lock finish memory, checkpoint and journal in order before admitting another write. Require rejection of B and final 0.51 in both copies with revisions [1, 2] after the overtaking schedule. |
+| 3 | Critical | Store decision, base, queue and endpoints in one transaction. Interrupt each boundary before and after commit. Require recoverable retries, one allowance and no reuse across different request identities. Compare full durable state after two restarts. |
+| 4 | Critical | Run 10k null sessions per condition through the actual resumable decision path after fixes. Include missing directions, fresh evidence, changed targets and repeated caps. Report any false publication per session, upper bounds, power and abstention. |
+| 5 | High | Cache first-tile scores and winner IDs. Fit routing cost on separate validation batches. Compare all-in latency against both fixed policies on held-out mixed queries and learned clusters. Require exact ties by smallest ID and paired p95 improvement before adoption. |
+| 6 | High | Sweep noise 0.70–0.79 in 0.005 steps, varying tile, batch and dimension. Bootstrap by seed for the 50% pruning point, fixed-method equal time and routed break-even separately. |
+| 7 | High | Compare streamed top-8/16/32 and adaptive shortlist expansion on 100k vectors. Include ordering, FP32 backing fetches, peak process memory and cold latency. Separate FP32 agreement from labelled relevance when SciFact and NFCorpus are available. |
+| 8 | High | Run one lifecycle with read-only, uninterrupted and interrupted controls, 100 later writes, readers and delayed corrections. Compare complete memory, index, identities, reservations, journal, retrieved winners and harmful writes. |
+
 ## Round 122 | Recovery fixes pass. Deferred work still needs a stable starting point
 
 **AI Manifold decision.** Keep permanent writes in shadow mode. The worker now rejects a second session, rejects a superseded deferred revision and replays the original publication version. The next integrity question is what happens when a deferred revision remains current but its underlying memory changes. For search, measure when pruning saves time before choosing it automatically.

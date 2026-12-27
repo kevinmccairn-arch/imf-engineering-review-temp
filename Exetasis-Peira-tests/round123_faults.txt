@@ -1,0 +1,20 @@
+before_memory
+A 1 exit 73
+A 1 {'update_id': 'doc:v1', 'decision': 'accept', 'version': 1, 'target': [0.3, 0.0, 0.0, 0.0], 'replayed': True}
+mem absent index 0.3 journal (version,revision,session) [(1, 1, 'A')]
+after_memory
+A 1 exit 73
+A 2 {'update_id': 'doc:v2', 'decision': 'accept', 'version': 1, 'unique_evals': 2, 'target': [0.51, 0.0, 0.0, 0.0], 'published': True}
+A 1 {'update_id': 'doc:v1', 'decision': 'accept', 'version': 2, 'target': [0.3, 0.0, 0.0, 0.0], 'replayed': True}
+mem 0.51 index 0.3 journal (version,revision,session) [(1, 2, 'A'), (2, 1, 'A')]
+foreign
+A 1 {'update_id': 'doc:v1', 'decision': 'accept', 'version': 1, 'unique_evals': 2, 'target': [0.3, 0.0, 0.0, 0.0], 'published': True}
+B 2 {'update_id': 'doc:v2', 'decision': 'accept', 'version': 2, 'unique_evals': 2, 'target': [0.51, 0.0, 0.0, 0.0], 'published': True}
+mem 0.51 index 0.51 journal (version,revision,session) [(1, 1, 'A'), (2, 2, 'B')]
+cache_gap
+A 1 exit 73
+A 1 FileNotFoundError
+mem absent index 0.0 journal (version,revision,session) []
+missing_direction
+A 1 {'update_id': 'doc:v1', 'decision': 'accept', 'version': 1, 'unique_evals': 2, 'target': [0.3, 0.0, 0.0, 0.0], 'published': True}
+mem 0.3 index 0.3 journal (version,revision,session) [(1, 1, 'A')]

@@ -1,0 +1,10 @@
+query [1. 0. 0. 0.]
+unmeasured coefficient -1.0 squared error change -0.39
+unmeasured coefficient 1.0 squared error change -0.39
+module accept
+resumable accept
+query [1. 0. 0. 1.]
+unmeasured coefficient -1.0 squared error change 0.21
+unmeasured coefficient 1.0 squared error change -0.99
+module defer
+resumable accept

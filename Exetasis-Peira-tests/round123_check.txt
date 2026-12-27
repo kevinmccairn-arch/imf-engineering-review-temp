@@ -1,0 +1,31 @@
+123 verified parent, manifest, script and result
+123_part2 verified parent, manifest, script and result
+.......................................................
+----------------------------------------------------------------------
+Ran 55 tests in 1.190s
+
+OK
+run_1_2_rebase_and_persisted_worker
+  #1 rebase | v2=defer -> v1=accept -> v2=base_changed_invalidated tgt=0.30 ok=True
+  #2 fresh_proc 2-eval | c1=defer(1) -> c2=accept(2) ok=True
+  #2 sample345 cap=32 | chunks=11 uniq=325 dec=accept
+  #2 sample345 cap=64 | chunks=6 uniq=325 dec=accept
+{'rebase_guard': {'r_def': 'defer', 'r_v1': 'accept', 'r_v2_late': 'base_changed_invalidated', 'persisted_v2_target': 0.3, 'journal_vids': [1], 'ok': True}, 'fresh_proc_2eval': {'call1': {'update_id': 'doc:2ev', 'decision': 'defer', 'new_evals': 1, 'unique_evals': 1, 'target': [0.3, 0.0, 0.0, 0.0], 'published': False}, 'call2': {'update_id': 'doc:2ev', 'decision': 'accept', 'version': 1, 'unique_evals': 2, 'target': [0.3, 0.0, 0.0, 0.0], 'published': True}, 'ok': True}, 'sample_345': {'cap_32': {'decision': 'accept', 'chunks': 11, 'sum_new': 325, 'unique_evals': 325, 'ok': True}, 'cap_64': {'decision': 'accept', 'chunks': 6, 'sum_new': 325, 'unique_evals': 325, 'ok': True}}}
+run_6_7_crossover_and_routing
+  #6/#7 (0.400,0.400) | skip=0.984 on=1.06ms blas=2.07ms routed=1.54ms (on_frac=1.0)
+  #6/#7 (0.500,0.500) | skip=0.984 on=0.92ms blas=2.26ms routed=1.54ms (on_frac=1.0)
+  #6/#7 (0.600,0.600) | skip=0.984 on=0.96ms blas=2.03ms routed=1.60ms (on_frac=1.0)
+  #6/#7 (0.700,0.700) | skip=0.979 on=1.29ms blas=2.13ms routed=1.49ms (on_frac=1.0)
+  #6/#7 (0.786,0.786) | skip=0.600 on=7.77ms blas=1.97ms routed=2.88ms (on_frac=0.0)
+  #6/#7 (0.900,1.500) | skip=0.000 on=14.67ms blas=1.94ms routed=2.63ms (on_frac=0.0)
+run_3_null_risk_conditions
+  #3 stationary   | false=55/2000 (0.0275) upper95=0.0342 defers=0
+  #3 corr_drift   | false=52/2000 (0.0260) upper95=0.0325 defers=1
+  #3 repeat_defer | false=59/2000 (0.0295) upper95=0.0364 defers=61
+run_4_100write_replay
+  #4 100-write replay | init_ver=1 replay_ver=1 store_ver=101 jnl=101 ok=True
+run_5_1000q_int4_rerank
+  #5 1000q INT4 | only=740/1000 | @4=978 @8=998 @16=999 @32=1000
+run_8_lifecycle_controls
+  #8 lifecycle | ro_ver=0 un={'ver': 1, 'f0': 0.30000001192092896, 'jnl': 1, 'r1_dec': 'accept'} it={'ver': 1, 'f0': 0.30000001192092896, 'jnl': 1, 'r1_dec': 'accept'}
+{'read_only': {'ver': 0, 'f0': 0.0, 'jnl': 0}, 'uninterrupted': {'ver': 1, 'f0': 0.30000001192092896, 'jnl': 1, 'r1_dec': 'accept'}, 'interrupted': {'ver': 1, 'f0': 0.30000001192092896, 'jnl': 1, 'r1_dec': 'accept'}, 'un_eq_it': True}
