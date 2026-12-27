@@ -1,0 +1,32 @@
+origin 0.0 prior valid write False
+{'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': False}
+expected 0.0 memory 0.0 index 0.0 version 1 keys ['other'] journal [('other', 1)]
+origin 0.0 prior valid write True
+prior {'decision': 'accept', 'stages': 1, 'spent': 0.025, 'replayed': False}
+{'decision': 'accept', 'stages': 1, 'spent': 0.0375, 'replayed': False}
+expected 0.3 memory 0.3 index 0.30000001192092896 version 2 keys ['other', 'prior'] journal [('prior', 1), ('other', 2)]
+retry {'decision': 'accept', 'stages': 1, 'spent': 0.0375, 'replayed': True}
+origin 0.125 prior valid write False
+{'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': False}
+expected 0.125 memory 0.125 index 0.125 version 1 keys ['other'] journal [('other', 1)]
+origin 0.125 prior valid write True
+prior {'decision': 'accept', 'stages': 1, 'spent': 0.025, 'replayed': False}
+{'decision': 'accept', 'stages': 1, 'spent': 0.0375, 'replayed': False}
+expected 0.425 memory 0.0 index 0.0 version 3 keys ['__r139_internal__/repair/0c5e32927e9fbfb77f1a6264', 'other', 'prior'] journal [('prior', 1), ('__r139_internal__/repair/0c5e32927e9fbfb77f1a6264', 2), ('other', 3)]
+retry {'decision': 'needs_revalidation', 'stages': 1, 'spent': 0.0375, 'replayed': False}
+origin -0.125 prior valid write False
+{'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': False}
+expected -0.125 memory -0.125 index -0.125 version 1 keys ['other'] journal [('other', 1)]
+origin -0.125 prior valid write True
+prior {'decision': 'accept', 'stages': 1, 'spent': 0.025, 'replayed': False}
+{'decision': 'accept', 'stages': 1, 'spent': 0.0375, 'replayed': False}
+expected 0.175 memory 0.0 index 0.0 version 3 keys ['__r139_internal__/repair/0c5e32927e9fbfb77f1a6264', 'other', 'prior'] journal [('prior', 1), ('__r139_internal__/repair/0c5e32927e9fbfb77f1a6264', 2), ('other', 3)]
+retry {'decision': 'needs_revalidation', 'stages': 1, 'spent': 0.0375, 'replayed': False}
+origin 0.1 prior valid write False
+{'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': False}
+expected 0.1 memory 0.10000000149011612 index 0.10000000149011612 version 1 keys ['other'] journal [('other', 1)]
+origin 0.1 prior valid write True
+prior {'decision': 'accept', 'stages': 1, 'spent': 0.025, 'replayed': False}
+{'decision': 'accept', 'stages': 1, 'spent': 0.0375, 'replayed': False}
+expected 0.4 memory 0.0 index 0.0 version 3 keys ['__r139_internal__/repair/0c5e32927e9fbfb77f1a6264', 'other', 'prior'] journal [('prior', 1), ('__r139_internal__/repair/0c5e32927e9fbfb77f1a6264', 2), ('other', 3)]
+retry {'decision': 'needs_revalidation', 'stages': 1, 'spent': 0.0375, 'replayed': False}

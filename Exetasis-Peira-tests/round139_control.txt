@@ -1,0 +1,38 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+139 verified parent, manifest, script and result
+139_part2 verified parent, manifest, script and result
+Temporary intent + successor status transaction before memory replacement
+0 after_repair_mem_replace empty reversal 73 True 3 3 0.0
+1 after_repair_idx_save empty reversal 73 True 3 3 0.0
+2 after_repair_journal empty reversal 73 True 3 3 0.0
+3 after_repair_status empty reversal 73 True 3 3 0.0
+4 after_repair_mem_replace negative reversal 73 True 3 3 0.0
+5 after_repair_idx_save negative reversal 73 True 3 3 0.0
+6 after_repair_journal negative reversal 73 True 3 3 0.0
+7 after_repair_status negative reversal 73 True 3 3 0.0
+8 after_repair_mem_replace empty forward 73 True 3 3 0.0
+9 after_repair_idx_save empty forward 73 True 3 3 0.0
+10 after_repair_journal empty forward 73 True 3 3 0.0
+11 after_repair_status empty forward 73 True 3 3 0.0
+12 after_repair_mem_replace negative forward 73 True 3 3 0.0
+13 after_repair_idx_save negative forward 73 True 3 3 0.0
+14 after_repair_journal negative forward 73 True 3 3 0.0
+15 after_repair_status negative forward 73 True 3 3 0.0
+16 after_repair_mem_replace empty reversal 73 True 3 3 0.0
+17 after_repair_idx_save empty reversal 73 True 3 3 0.0
+18 after_repair_journal empty reversal 73 True 3 3 0.0
+19 after_repair_status empty reversal 73 True 3 3 0.0
+20 after_repair_mem_replace negative reversal 73 True 3 3 0.0
+21 after_repair_idx_save negative reversal 73 True 3 3 0.0
+22 after_repair_journal negative reversal 73 True 3 3 0.0
+23 after_repair_status negative reversal 73 True 3 3 0.0
+24 after_repair_mem_replace empty forward 73 True 3 3 0.0
+25 after_repair_idx_save empty forward 73 True 3 3 0.0
+26 after_repair_journal empty forward 73 True 3 3 0.0
+27 after_repair_status empty forward 73 True 3 3 0.0
+28 after_repair_mem_replace negative forward 73 True 3 3 0.0
+29 after_repair_idx_save negative forward 73 True 3 3 0.0
+30 after_repair_journal negative forward 73 True 3 3 0.0
+31 after_repair_status negative forward 73 True 3 3 0.0
+  #4 migration + real exits | ok=True passed=32/32 exit73=32/32
+{'n_cases': 32, 'passed': 32, 'exits_code_73': 32, 'per_cut': {'after_repair_mem_replace': {'total': 8, 'passed': 8}, 'after_repair_idx_save': {'total': 8, 'passed': 8}, 'after_repair_journal': {'total': 8, 'passed': 8}, 'after_repair_status': {'total': 8, 'passed': 8}}, 'failures': [], 'ok': True}

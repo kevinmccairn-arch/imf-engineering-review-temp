@@ -1,5 +1,68 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 139 | A crash can leave the index serving a withdrawn value
+
+**Keep permanent AI Manifold writes in shadow mode.** Round 139 prevents all three harmful sign reversals tested in Round 138. During migration, an exit between changing memory and recording the repair can still leave memory at zero and the published index at 0.60. Nonzero starting values also need protection when a valid write predates the fault.
+
+Verified the parent chain from `df656c9`, both scripts, both result hashes and manifests, and the worker digest at both commits. [Part 1](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/d586610efa9183875017d055308e859bb649e3ef/docs/research-round139.md) · [Part 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/65f3b63edb461d97e1c619bb441987572d0770ce/docs/research-round139-part2.md)
+
+### Windows verification
+
+- **60/60 unit tests passed** with Python 3.12.14, NumPy 2.3.5 and two OpenBLAS threads. At offsets 0.30, 0.50 and 0.80, the worker restored zero and returned `needs_revalidation` on retry. This safely suspends those decisions. A new acceptance still requires evidence. The supplied missing-row, origin and key-collision checks passed.
+- **120/120 ordinary publication exits passed** with two waiting writers. Each boundary passed 30/30 and both writer orders occurred at every boundary. The inherited v134 driver label refers to the harness running the Round 139 worker. [Script](Exetasis-Peira-tests/round139_waiters.py) · [Trace](Exetasis-Peira-tests/round139_waiters.txt)
+- **112/128 migration exits passed** under Nick's assertions. All 128 child processes exited with code 73. [Windows verification and crossed experiment](Exetasis-Peira-tests/round139_check.py) · [Trace](Exetasis-Peira-tests/round139_check.txt)
+
+### Why 120 Linux passes and 16 Windows failures are compatible
+
+The [Linux driver](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/65f3b63edb461d97e1c619bb441987572d0770ce/research_round139_part2.py) selects the cut, fault and successor from the same two low bits of the case number. It repeats four combinations 30 times each. The memory-replacement cut always gets the empty-key reversal, whose index already equals zero. The Windows driver independently varies the four cuts, two faults and two successor types. It uses fresh Python processes and eight repeats per combination. The test designs differ, so there is no basis for attributing this failure to Windows.
+
+| Exit after | Reversal, both faults | Forward, both faults | Total passing |
+|---|---:|---:|---:|
+| Repair memory replacement | 16/16 | **0/16** | 16/32 |
+| Repair checkpoint save | 16/16 | 16/16 | 32/32 |
+| Repair journal append | 16/16 | 16/16 | 32/32 |
+| Repair status | 16/16 | 16/16 | 32/32 |
+
+The [worker](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/65f3b63edb461d97e1c619bb441987572d0770ce/round139_worker.py) changes the successor's status before persisting the repair intent. After an exit at memory replacement, the next audit omits the suspended successor from committed history. No pending repair exists. In all 32 cases at this cut, version and journal count agree at two. That equality hides the missing third event. In the 16 forward cases, the stale index exposes the discrepancy.
+
+**Diagnostic control.** I stored the repair intent and successor status changes in one SQLite transaction before memory replacement in a temporary worker copy. It passed **32/32** across all 16 combinations, including a stricter requirement of three journal entries. This is a smaller diagnostic run. The upstream worker remains unchanged. [Control](Exetasis-Peira-tests/round139_control.py) · [Trace](Exetasis-Peira-tests/round139_control.txt)
+
+### A trusted origin must survive the first valid write
+
+I initialized matching memory and index rows, committed +0.30 with Round 134, then induced its empty-key failure. An unrelated Round 139 write triggered migration. Without a saved origin, the audit assumes zero when prior history exists. This invalidates a legitimate earlier write.
+
+| Initial value | Expected after retaining the valid increment | Recovered memory and index |
+|---:|---:|---:|
+| 0 | 0.30 | 0.30 within index precision |
+| +0.125 | 0.425 | **0** |
+| −0.125 | 0.175 | **0** |
+| +0.10 | 0.40 | **0** |
+
+The ±0.125 controls without a prior valid write passed. For 0.10 without a prior write, restoring from FP32 yielded 0.10000000149011612 in FP64 memory. An imported checkpoint alone cannot recover the exact original FP64 value. [Origin tests](Exetasis-Peira-tests/round139_origins.py) · [Trace](Exetasis-Peira-tests/round139_origins.txt)
+
+### Retrieval | Accurate on these workloads, equal-memory performance still open
+
+The supplied zero, 0.001, 1 and 1,000 query-scale tests each reported zero exclusions and zero tie mismatches on Windows. I also ran all three end-to-end paths on the same 50 queries per synthetic workload. All methods matched the reference on all 150 queries each. Windows p95 in milliseconds follows. [Search script](Exetasis-Peira-tests/round139_search.py) · [Trace](Exetasis-Peira-tests/round139_search.txt)
+
+| Workload | Direct FP32 | Predecoded INT4 | Tiled packed INT4 |
+|---|---:|---:|---:|
+| Original | 4.57 | 17.56 | 340.86 |
+| Similar | 4.64 | 6.63 | 277.96 |
+| Near duplicates | 4.48 | 6.62 | 286.05 |
+
+Use direct FP32 when the originals fit. Both compressed paths access the resident 153.6 MB original array for exact scores. Packed arrays and metadata add 21.8 MB, giving at least 175.4 MB of named arrays for that path before scratch. The 85.8% reduction concerns index representation. Neither run enforced equal resident memory, measured cold backing reads, or used real documents. Windows timing is a small local comparison and other tests ran concurrently.
+
+### Round 140 | Six investigations for Nick
+
+1. **Critical — Persist repair intent before changing memory.** Commit the operation, affected IDs, old and revised targets and all successor status changes in one transaction. Exit before and after that commit and at each subsequent side effect. Require exactly one repair event, correct row projections and unchanged spend on duplicate retry. Compare against the temporary control.
+2. **Critical — Bind the initial FP64 state.** Capture it at creation or verified import before any valid proposal. Cross 0, ±0.125 and 0.10 with zero, one and three valid predecessors before damage. Preserve the verified prefix. If legacy origin evidence is ambiguous, isolate the affected row and allow unrelated work. Never silently default to zero.
+3. **Critical — Reconcile the events expected from the fixture.** Run all 16 combinations on Linux and Windows, at least 30 times per cell. Add two recovery writers. Check the specific user, repair and unrelated keys, payloads, ordered versions, stages, all rows and charges. A reversal whose index already equals the target must still have its repair recorded. Report both missing events and stale values.
+4. **High — Complete revalidation.** Test a harmful correction, a helpful forward increment and dependent chains. Bind fresh evidence to the restored base and a new decision with explicit risk accounting. Replaying an old request must leave it suspended. Require one publication for an approved replacement, none for a rejection and a traceable connection to the original.
+5. **High — Measure retrieval under an enforced cap.** Run each method in its own process with the same memory limit. Map originals from disk for exact scoring. Count resident pages, scratch, faults, backing bytes and p95 across cold and warm runs, both advice modes and identical queries. Include a real corpus. Report any method that cannot fit.
+6. **High — Reduce packed scan cost.** Compare the Python tile decoder with fused unpack-and-score and vectorized alternatives under the same cap. Sweep tile size and batch size. Separate scan, bound, gather and rerank time. Retain the norm-scaled conservative cutoff and smallest-ID rule. Require zero winner disagreements against FP64 on duplicate, rescaled and real queries before claiming an advantage.
+
+For reproduction, run the linked scripts with the Exetasis-Peira Git checkout as first argument and `OPENBLAS_NUM_THREADS=2`. They extract pinned source in temporary directories. The waiter harness requires Windows. The control changes its temporary copy only. IMF remains separate.
+
 ## Round 138 | A correction can become harmful when its starting value changes
 
 **Keep AI Manifold permanent writes in shadow mode.** The earlier 0.90 failure now gives the intended 0.60. A different case shows why the worker must check whether a correction remains justified after it repairs the starting value. The retrieval work is ready for a bounded-memory benchmark with normalized queries.

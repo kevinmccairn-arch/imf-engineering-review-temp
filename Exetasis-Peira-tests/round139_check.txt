@@ -1,0 +1,149 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+139 verified parent, manifest, script and result
+139_part2 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.412s
+
+OK
+  #1 gain reversal (0.3/0.5/0.8) | ok=True mem0=[0.0, 0.0, 0.0]
+run_1_gain_reversal_protection {'cases': {'offset_0.3': {'mem0_after_upgrade': 0.0, 'idx0_after_upgrade': 0.0, 'corr_status': 'needs_revalidation', 'retry_decision': 'needs_revalidation', 'ckpt_version': 3, 'journal_count': 3, 'ok': True}, 'offset_0.5': {'mem0_after_upgrade': 0.0, 'idx0_after_upgrade': 0.0, 'corr_status': 'needs_revalidation', 'retry_decision': 'needs_revalidation', 'ckpt_version': 3, 'journal_count': 3, 'ok': True}, 'offset_0.8': {'mem0_after_upgrade': 0.0, 'idx0_after_upgrade': 0.0, 'corr_status': 'needs_revalidation', 'retry_decision': 'needs_revalidation', 'ckpt_version': 3, 'journal_count': 3, 'ok': True}}, 'ok': True}
+  #2 trusted origin & missing row | ok=True pos=0.125 neg=-0.125 blocked=True
+run_2_trusted_origin_reconstruction {'cases': {'origin_0.125': {'mem0': 0.125, 'idx0': 0.125, 'ok': True}, 'origin_-0.125': {'mem0': -0.125, 'idx0': -0.125, 'ok': True}, 'missing_row': {'blocked': True, 'status': 'unresolved_corrupt', 'ok': True}}, 'ok': True}
+  #3 repair accounting & collision | ok=True collision_ver=4==4
+run_3_repair_accounting_and_collision {'cases': {'reserved_prefix_rejected': {'ok': True}, 'key_collision': {'mem0': 0.0, 'idx0': 0.0, 'ckpt_version': 4, 'journal_count': 4, 'ok': True}, 'crash_after_repair_idx_save': {'ckpt_version': 3, 'journal_count': 3, 'ok': True}, 'crash_after_repair_journal': {'ckpt_version': 3, 'journal_count': 3, 'ok': True}}, 'ok': True}
+  #5 zero       | excluded=0 tie_mismatch=0 ok=True
+  #5 scale_1e-3 | excluded=0 tie_mismatch=0 ok=True
+  #5 unit       | excluded=0 tie_mismatch=0 ok=True
+  #5 scale_1e3  | excluded=0 tie_mismatch=0 ok=True
+run_5_unified_norm_scaled_pruning {'n_queries': 300, 'rows': [{'case': 'zero', 'scale': 0.0, 'excluded_winners': 0, 'tie_mismatches': 0, 'ok': True}, {'case': 'scale_1e-3', 'scale': 0.001, 'excluded_winners': 0, 'tie_mismatches': 0, 'ok': True}, {'case': 'unit', 'scale': 1.0, 'excluded_winners': 0, 'tie_mismatches': 0, 'ok': True}, {'case': 'scale_1e3', 'scale': 1000.0, 'excluded_winners': 0, 'tie_mismatches': 0, 'ok': True}], 'ok': True}
+0 after_repair_mem_replace empty reversal 73 True 2 2 0.0
+1 after_repair_idx_save empty reversal 73 True 3 3 0.0
+2 after_repair_journal empty reversal 73 True 3 3 0.0
+3 after_repair_status empty reversal 73 True 3 3 0.0
+4 after_repair_mem_replace negative reversal 73 True 2 2 0.0
+5 after_repair_idx_save negative reversal 73 True 3 3 0.0
+6 after_repair_journal negative reversal 73 True 3 3 0.0
+7 after_repair_status negative reversal 73 True 3 3 0.0
+8 after_repair_mem_replace empty forward 73 False 2 2 0.6000000238418579
+9 after_repair_idx_save empty forward 73 True 3 3 0.0
+10 after_repair_journal empty forward 73 True 3 3 0.0
+11 after_repair_status empty forward 73 True 3 3 0.0
+12 after_repair_mem_replace negative forward 73 False 2 2 0.6000000238418579
+13 after_repair_idx_save negative forward 73 True 3 3 0.0
+14 after_repair_journal negative forward 73 True 3 3 0.0
+15 after_repair_status negative forward 73 True 3 3 0.0
+16 after_repair_mem_replace empty reversal 73 True 2 2 0.0
+17 after_repair_idx_save empty reversal 73 True 3 3 0.0
+18 after_repair_journal empty reversal 73 True 3 3 0.0
+19 after_repair_status empty reversal 73 True 3 3 0.0
+20 after_repair_mem_replace negative reversal 73 True 2 2 0.0
+21 after_repair_idx_save negative reversal 73 True 3 3 0.0
+22 after_repair_journal negative reversal 73 True 3 3 0.0
+23 after_repair_status negative reversal 73 True 3 3 0.0
+24 after_repair_mem_replace empty forward 73 False 2 2 0.6000000238418579
+25 after_repair_idx_save empty forward 73 True 3 3 0.0
+26 after_repair_journal empty forward 73 True 3 3 0.0
+27 after_repair_status empty forward 73 True 3 3 0.0
+28 after_repair_mem_replace negative forward 73 False 2 2 0.6000000238418579
+29 after_repair_idx_save negative forward 73 True 3 3 0.0
+30 after_repair_journal negative forward 73 True 3 3 0.0
+31 after_repair_status negative forward 73 True 3 3 0.0
+32 after_repair_mem_replace empty reversal 73 True 2 2 0.0
+33 after_repair_idx_save empty reversal 73 True 3 3 0.0
+34 after_repair_journal empty reversal 73 True 3 3 0.0
+35 after_repair_status empty reversal 73 True 3 3 0.0
+36 after_repair_mem_replace negative reversal 73 True 2 2 0.0
+37 after_repair_idx_save negative reversal 73 True 3 3 0.0
+38 after_repair_journal negative reversal 73 True 3 3 0.0
+39 after_repair_status negative reversal 73 True 3 3 0.0
+40 after_repair_mem_replace empty forward 73 False 2 2 0.6000000238418579
+41 after_repair_idx_save empty forward 73 True 3 3 0.0
+42 after_repair_journal empty forward 73 True 3 3 0.0
+43 after_repair_status empty forward 73 True 3 3 0.0
+44 after_repair_mem_replace negative forward 73 False 2 2 0.6000000238418579
+45 after_repair_idx_save negative forward 73 True 3 3 0.0
+46 after_repair_journal negative forward 73 True 3 3 0.0
+47 after_repair_status negative forward 73 True 3 3 0.0
+48 after_repair_mem_replace empty reversal 73 True 2 2 0.0
+49 after_repair_idx_save empty reversal 73 True 3 3 0.0
+50 after_repair_journal empty reversal 73 True 3 3 0.0
+51 after_repair_status empty reversal 73 True 3 3 0.0
+52 after_repair_mem_replace negative reversal 73 True 2 2 0.0
+53 after_repair_idx_save negative reversal 73 True 3 3 0.0
+54 after_repair_journal negative reversal 73 True 3 3 0.0
+55 after_repair_status negative reversal 73 True 3 3 0.0
+56 after_repair_mem_replace empty forward 73 False 2 2 0.6000000238418579
+57 after_repair_idx_save empty forward 73 True 3 3 0.0
+58 after_repair_journal empty forward 73 True 3 3 0.0
+59 after_repair_status empty forward 73 True 3 3 0.0
+60 after_repair_mem_replace negative forward 73 False 2 2 0.6000000238418579
+61 after_repair_idx_save negative forward 73 True 3 3 0.0
+62 after_repair_journal negative forward 73 True 3 3 0.0
+63 after_repair_status negative forward 73 True 3 3 0.0
+64 after_repair_mem_replace empty reversal 73 True 2 2 0.0
+65 after_repair_idx_save empty reversal 73 True 3 3 0.0
+66 after_repair_journal empty reversal 73 True 3 3 0.0
+67 after_repair_status empty reversal 73 True 3 3 0.0
+68 after_repair_mem_replace negative reversal 73 True 2 2 0.0
+69 after_repair_idx_save negative reversal 73 True 3 3 0.0
+70 after_repair_journal negative reversal 73 True 3 3 0.0
+71 after_repair_status negative reversal 73 True 3 3 0.0
+72 after_repair_mem_replace empty forward 73 False 2 2 0.6000000238418579
+73 after_repair_idx_save empty forward 73 True 3 3 0.0
+74 after_repair_journal empty forward 73 True 3 3 0.0
+75 after_repair_status empty forward 73 True 3 3 0.0
+76 after_repair_mem_replace negative forward 73 False 2 2 0.6000000238418579
+77 after_repair_idx_save negative forward 73 True 3 3 0.0
+78 after_repair_journal negative forward 73 True 3 3 0.0
+79 after_repair_status negative forward 73 True 3 3 0.0
+80 after_repair_mem_replace empty reversal 73 True 2 2 0.0
+81 after_repair_idx_save empty reversal 73 True 3 3 0.0
+82 after_repair_journal empty reversal 73 True 3 3 0.0
+83 after_repair_status empty reversal 73 True 3 3 0.0
+84 after_repair_mem_replace negative reversal 73 True 2 2 0.0
+85 after_repair_idx_save negative reversal 73 True 3 3 0.0
+86 after_repair_journal negative reversal 73 True 3 3 0.0
+87 after_repair_status negative reversal 73 True 3 3 0.0
+88 after_repair_mem_replace empty forward 73 False 2 2 0.6000000238418579
+89 after_repair_idx_save empty forward 73 True 3 3 0.0
+90 after_repair_journal empty forward 73 True 3 3 0.0
+91 after_repair_status empty forward 73 True 3 3 0.0
+92 after_repair_mem_replace negative forward 73 False 2 2 0.6000000238418579
+93 after_repair_idx_save negative forward 73 True 3 3 0.0
+94 after_repair_journal negative forward 73 True 3 3 0.0
+95 after_repair_status negative forward 73 True 3 3 0.0
+96 after_repair_mem_replace empty reversal 73 True 2 2 0.0
+97 after_repair_idx_save empty reversal 73 True 3 3 0.0
+98 after_repair_journal empty reversal 73 True 3 3 0.0
+99 after_repair_status empty reversal 73 True 3 3 0.0
+100 after_repair_mem_replace negative reversal 73 True 2 2 0.0
+101 after_repair_idx_save negative reversal 73 True 3 3 0.0
+102 after_repair_journal negative reversal 73 True 3 3 0.0
+103 after_repair_status negative reversal 73 True 3 3 0.0
+104 after_repair_mem_replace empty forward 73 False 2 2 0.6000000238418579
+105 after_repair_idx_save empty forward 73 True 3 3 0.0
+106 after_repair_journal empty forward 73 True 3 3 0.0
+107 after_repair_status empty forward 73 True 3 3 0.0
+108 after_repair_mem_replace negative forward 73 False 2 2 0.6000000238418579
+109 after_repair_idx_save negative forward 73 True 3 3 0.0
+110 after_repair_journal negative forward 73 True 3 3 0.0
+111 after_repair_status negative forward 73 True 3 3 0.0
+112 after_repair_mem_replace empty reversal 73 True 2 2 0.0
+113 after_repair_idx_save empty reversal 73 True 3 3 0.0
+114 after_repair_journal empty reversal 73 True 3 3 0.0
+115 after_repair_status empty reversal 73 True 3 3 0.0
+116 after_repair_mem_replace negative reversal 73 True 2 2 0.0
+117 after_repair_idx_save negative reversal 73 True 3 3 0.0
+118 after_repair_journal negative reversal 73 True 3 3 0.0
+119 after_repair_status negative reversal 73 True 3 3 0.0
+120 after_repair_mem_replace empty forward 73 False 2 2 0.6000000238418579
+121 after_repair_idx_save empty forward 73 True 3 3 0.0
+122 after_repair_journal empty forward 73 True 3 3 0.0
+123 after_repair_status empty forward 73 True 3 3 0.0
+124 after_repair_mem_replace negative forward 73 False 2 2 0.6000000238418579
+125 after_repair_idx_save negative forward 73 True 3 3 0.0
+126 after_repair_journal negative forward 73 True 3 3 0.0
+127 after_repair_status negative forward 73 True 3 3 0.0
+  #4 migration + real exits | ok=False passed=112/128 exit73=128/128
+{'n_cases': 128, 'passed': 112, 'exits_code_73': 128, 'per_cut': {'after_repair_mem_replace': {'total': 32, 'passed': 16}, 'after_repair_idx_save': {'total': 32, 'passed': 32}, 'after_repair_journal': {'total': 32, 'passed': 32}, 'after_repair_status': {'total': 32, 'passed': 32}}, 'failures': [{'case': 8, 'cut': 'after_repair_mem_replace', 'bad_kind': 'empty', 'corr_kind': 'forward', 'ec': 73, 'mem': 0.0, 's_status': 'needs_revalidation', 'ver': 2, 'j_cnt': 2}, {'case': 12, 'cut': 'after_repair_mem_replace', 'bad_kind': 'negative', 'corr_kind': 'forward', 'ec': 73, 'mem': 0.0, 's_status': 'needs_revalidation', 'ver': 2, 'j_cnt': 2}, {'case': 24, 'cut': 'after_repair_mem_replace', 'bad_kind': 'empty', 'corr_kind': 'forward', 'ec': 73, 'mem': 0.0, 's_status': 'needs_revalidation', 'ver': 2, 'j_cnt': 2}, {'case': 28, 'cut': 'after_repair_mem_replace', 'bad_kind': 'negative', 'corr_kind': 'forward', 'ec': 73, 'mem': 0.0, 's_status': 'needs_revalidation', 'ver': 2, 'j_cnt': 2}, {'case': 40, 'cut': 'after_repair_mem_replace', 'bad_kind': 'empty', 'corr_kind': 'forward', 'ec': 73, 'mem': 0.0, 's_status': 'needs_revalidation', 'ver': 2, 'j_cnt': 2}, {'case': 44, 'cut': 'after_repair_mem_replace', 'bad_kind': 'negative', 'corr_kind': 'forward', 'ec': 73, 'mem': 0.0, 's_status': 'needs_revalidation', 'ver': 2, 'j_cnt': 2}, {'case': 56, 'cut': 'after_repair_mem_replace', 'bad_kind': 'empty', 'corr_kind': 'forward', 'ec': 73, 'mem': 0.0, 's_status': 'needs_revalidation', 'ver': 2, 'j_cnt': 2}, {'case': 60, 'cut': 'after_repair_mem_replace', 'bad_kind': 'negative', 'corr_kind': 'forward', 'ec': 73, 'mem': 0.0, 's_status': 'needs_revalidation', 'ver': 2, 'j_cnt': 2}, {'case': 72, 'cut': 'after_repair_mem_replace', 'bad_kind': 'empty', 'corr_kind': 'forward', 'ec': 73, 'mem': 0.0, 's_status': 'needs_revalidation', 'ver': 2, 'j_cnt': 2}, {'case': 76, 'cut': 'after_repair_mem_replace', 'bad_kind': 'negative', 'corr_kind': 'forward', 'ec': 73, 'mem': 0.0, 's_status': 'needs_revalidation', 'ver': 2, 'j_cnt': 2}, {'case': 88, 'cut': 'after_repair_mem_replace', 'bad_kind': 'empty', 'corr_kind': 'forward', 'ec': 73, 'mem': 0.0, 's_status': 'needs_revalidation', 'ver': 2, 'j_cnt': 2}, {'case': 92, 'cut': 'after_repair_mem_replace', 'bad_kind': 'negative', 'corr_kind': 'forward', 'ec': 73, 'mem': 0.0, 's_status': 'needs_revalidation', 'ver': 2, 'j_cnt': 2}, {'case': 104, 'cut': 'after_repair_mem_replace', 'bad_kind': 'empty', 'corr_kind': 'forward', 'ec': 73, 'mem': 0.0, 's_status': 'needs_revalidation', 'ver': 2, 'j_cnt': 2}, {'case': 108, 'cut': 'after_repair_mem_replace', 'bad_kind': 'negative', 'corr_kind': 'forward', 'ec': 73, 'mem': 0.0, 's_status': 'needs_revalidation', 'ver': 2, 'j_cnt': 2}, {'case': 120, 'cut': 'after_repair_mem_replace', 'bad_kind': 'empty', 'corr_kind': 'forward', 'ec': 73, 'mem': 0.0, 's_status': 'needs_revalidation', 'ver': 2, 'j_cnt': 2}, {'case': 124, 'cut': 'after_repair_mem_replace', 'bad_kind': 'negative', 'corr_kind': 'forward', 'ec': 73, 'mem': 0.0, 's_status': 'needs_revalidation', 'ver': 2, 'j_cnt': 2}], 'ok': False}
