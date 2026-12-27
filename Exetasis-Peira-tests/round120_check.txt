@@ -1,0 +1,65 @@
+119 verified parent, manifest, script and result
+119_math verified parent, manifest, script and result
+119_final verified parent, manifest, script and result
+120 verified parent, manifest, script and result
+.......................................................
+----------------------------------------------------------------------
+Ran 55 tests in 1.177s
+
+OK
+run_1_durable_decision_and_3_recovery
+  #1 cut=mem.json | ver=1 jnl=1 res=1 mem=0.3 idx=0.3 ok=True
+  #1 cut=idx.npz  | ver=1 jnl=1 res=1 mem=0.3 idx=0.3 ok=True
+  #1 cut=normal   | ver=1 jnl=1 res=1 mem=0.3 idx=0.3 ok=True
+  #3 auto_recover | reconciled=1 ver=1 jnl=1 pending=0
+run_2_stale_revisions
+  #2 v2->v1 vids=[2] v1=stale_rejected | shuffled f1_vids=[5] ok=True
+run_4_canonical_identity
+  #4 canonical conflicts rejected=8/8 | ver=1
+run_5_multiprocess_contention
+  #5 workers=2 | acc=2 ver=2 vers=[1, 2] wall=1385.8ms ok=True
+  #5 workers=8 | acc=8 ver=8 vers=[1, 2, 3, 4, 5, 6, 7, 8] wall=7607.1ms ok=True
+run_6_deferred_evidence
+  #6 no_double_spend=True j1=1 j2=2 spent=0.03333
+run_7_resumable_intervals
+  #7 cap= 32 | chunks=11 sum_new=325 uniq=325 ref=325 ok=True
+  #7 cap= 64 | chunks= 6 sum_new=325 uniq=325 ref=325 ok=True
+  #7 cap=128 | chunks= 3 sum_new=325 uniq=325 ref=325 ok=True
+{'uninterrupted': {'decision': 'accept', 'evals': 325, 'bound': 8.25049775025899e-06}, 'resumed': {'cap_32': {'decision': 'accept', 'chunks': 11, 'sum_new_evals': 325, 'total_unique_evals': 325, 'zero_repeated_endpoints': True, 'matches_uninterrupted': True}, 'cap_64': {'decision': 'accept', 'chunks': 6, 'sum_new_evals': 325, 'total_unique_evals': 325, 'zero_repeated_endpoints': True, 'matches_uninterrupted': True}, 'cap_128': {'decision': 'accept', 'chunks': 3, 'sum_new_evals': 325, 'total_unique_evals': 325, 'zero_repeated_endpoints': True, 'matches_uninterrupted': True}}}
+run_8_pruning_cost
+  #8 right_only          | acc=567 def=0 tot=13921 p95ev=29.0 wall_p50=39.8ms
+  #8 two_sided_dfs       | acc=567 def=0 tot=13468 p95ev=28.0 wall_p50=47.3ms
+  #8 two_sided_bestfirst | acc=567 def=0 tot=13468 p95ev=28.0 wall_p50=48.1ms
+run_9_numerical_boundaries
+  #9 eps=1e-02 -> reject (ev=1)
+  #9 eps=1e-04 -> reject (ev=1)
+  #9 eps=1e-06 -> reject (ev=1)
+  #9 eps=1e-09 -> reject (ev=1)
+run_10_correlation_mismatch
+  #10 beta=0.15 | a/r/d=21/379/0 rate=0.0525 CI95=[0.0346,0.0789]
+  #10 beta=0.25 | a/r/d=294/106/0 rate=0.7350 CI95=[0.6897,0.7759]
+run_11_12_13_retrieval
+  #11 N=10000 | fp32=2.84ms dir=58.94ms | checks=1030.0/10000 agree=50/50
+  #12 tile= 64 | skip=0.000 agree=50/50 ms=55.80
+  #12 tile=128 | skip=0.000 agree=50/50 ms=45.74
+  #12 tile=256 | skip=0.000 agree=50/50 ms=40.69
+  #13 pairs=500000 | iso_viol=0 dir_viol=0
+run_15_16_17_temporal
+  #16 original t>=600 hot_slow | per=0.05692 hedge=0.07167 fs_hedge=0.08453
+  #16 reset    t>=600 hot_slow | per=0.57844 hedge=0.21154 fs_hedge=0.19204
+  #15 win_counts={'neutral': 3, 'decay': 3, 'periodic': 5, 'half_blend': 3, 'hedge': 2}
+  #17 sparse/delayed rare_fast={'rate=0.10_short': 0.3632, 'rate=0.10_long': 0.337, 'rate=0.25_short': 0.3869, 'rate=0.25_long': 0.3935}
+run_18_integrated_shadow
+  #18 shadow | reconciled=1 ver=2 jnl=2 ok=True
+{'reconciled': 1, 'version': 2, 'journal_records': 2, 'ok': True}
+run_1_32worker_contention
+32 workers d failures 8 ['OSError: [Errno 36] Resource deadlock avoided']
+  #1a disjoint-32 | ver=24 jnl=24 wall=10074.0ms p95=8009.0ms ok=False
+32 workers h failures 0 []
+  #1b hot-row-32  | pubs=3 stale_rej=29 mono=True vids=[7, 11, 32] wall=7046.4ms
+{'disjoint_32': {'n_workers': 32, 'index_version': 24, 'journal_records': 24, 'wall_ms': 10074.033499986399, 'worker_lat_p50_ms': 3109.7306500014383, 'worker_lat_p95_ms': 8008.984160004182, 'worker_lat_p99_ms': 8950.270369988284, 'ok': False}, 'hot_row_32': {'n_workers': 32, 'accepted_publications': 3, 'stale_rejected': 29, 'published_vids': [7, 11, 32], 'strictly_monotone': True, 'wall_ms': 7046.380800020415, 'ok': True}}
+run_2_clustered_block_pruning
+  #2 spread=0.10 unclustered | skip=0.000 agree=100/100 ms=84.72 (blas=7.01ms)
+  #2 spread=0.10 clustered   | skip=0.000 agree=100/100 ms=79.26 (blas=7.01ms)
+  #2 spread=0.25 unclustered | skip=0.000 agree=100/100 ms=80.94 (blas=6.60ms)
+  #2 spread=0.25 clustered   | skip=0.000 agree=100/100 ms=80.96 (blas=6.60ms)

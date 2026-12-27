@@ -1,0 +1,14 @@
+sigma 0.1 ball skippable fraction 0.0
+sigma 0.1 cap skippable fraction 0.0
+sigma 0.05 ball skippable fraction 0.00016
+sigma 0.05 cap skippable fraction 0.00016
+sigma 0.04 ball skippable fraction 0.56969
+sigma 0.04 cap skippable fraction 0.59078
+sigma 0.03 ball skippable fraction 0.98438
+sigma 0.03 cap skippable fraction 0.98438
+sigma 0.025 ball skippable fraction 0.98438
+sigma 0.025 cap skippable fraction 0.98438
+sigma 0.02 ball skippable fraction 0.98438
+sigma 0.02 cap skippable fraction 0.98438
+sigma 0.01 ball skippable fraction 0.98438
+sigma 0.01 cap skippable fraction 0.98438

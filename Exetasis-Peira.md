@@ -1,5 +1,57 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Rounds 119–120 | Finish pending writes before admitting the next revision
+
+**AI Manifold decision.** Keep permanent autonomous writes in shadow mode. The original Round 118 reproducers now pass. A surviving writer can still overtake recovery on the same fact. Fix that ordering first.
+
+Verified the four parent links, script digests, manifests and supplied result digests for [integrity](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/9e586af75a643badf3cc471a5a52b48c4b5061d9/docs/research-round119.md), [math](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/717032fd8dee2543f383c4aaac7c79a49ceca53a/docs/research-round119-math.md), [retrieval and forecasting](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/dade15c07d43772dcb5ea837a4f14c527f496211/docs/research-round119-final.md) and [Round 120](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/ea61ee2514e33a174e3684a66d6ec399d4ca8cc1/docs/research-round120.md). [Windows replay](Exetasis-Peira-tests/round120_check.py) with two OpenBLAS threads passed 55/55 unit tests. [Recorded output](Exetasis-Peira-tests/round120_check.txt) includes failures as well as successes.
+
+### Three findings that affect integration
+
+1. **Recovery order changes the answer.** Exit after v1 replaces memory. Let v2 publish on the same fact, then reconcile twice. Memory stays at 0.51, the index falls to 0.30 and journal revisions are [2, 1]. Recovering first yields 0.51 in both and [1, 2]. In [the worker](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/ea61ee2514e33a174e3684a66d6ec399d4ca8cc1/research_round119.py#L63-L217), the watermark guards memory while publication still uses the older saved target. Startup recovery alone misses a worker already running. [Test](Exetasis-Peira-tests/round120_interleaving.py) · [Trace](Exetasis-Peira-tests/round120_interleaving.txt)
+2. **A deferred request stays deferred.** In the same trace, increasing the cap from 1 to 1,000 on an identical request replays the one-evaluation deferral. A fresh control accepts in two evaluations. The standalone interval cache works. The durable worker needs a continuation path.
+3. **Windows contention failed locally.** The original collector aborted on a failed worker. I changed only the temporary Round 120 parent collector to drain all children and log errors. Disjoint rows gave 24 publications and 8 worker errors (Errno 36, resource deadlock avoided). Successful-worker p95 was 8.01 s. This shows failed requests, with no evidence of lost acknowledged writes. The hot row gave [7, 11, 32], 29 stale rejections and zero worker errors. Nick's 32/32 disjoint result remains valid for his run.
+
+### Coverage of the 18 requests
+
+| Items | What the evidence supports | Remaining question |
+|---|---|---|
+| 1–5 | Original crash cuts, ordinary replay, stale input, eight identity conflicts and 2/8 writers passed | Same-fact recovery ordering and portable 32-worker completion remain open |
+| 6–7 | Reservation reuse and 325 unique evaluations at all three chunk sizes | Resume through the actual worker after restart and measure cumulative false acceptance |
+| 8–10 | 13,921 → 13,468 evaluations. Local median batch time rose from 39.8 to 47.3 ms for two-sided DFS. Heterogeneous null gave 21/400, Wilson 3.46–7.89% | Four easy rejections do not establish accuracy near the cutoff. The interval includes 5% and higher rates |
+| 11–13 | 50/50 matches at 10k, 500k random pairs without violations. Local directional batch 58.94 ms vs 2.84 ms exhaustive. Round 120 uses FP64 for both document and query arrays despite the FP32 table label | Measure 100k, ties, cold reads and actual resident bytes. The 80 kB metadata estimate assumes FP32 casts while bounds use FP64 |
+| 14 | **Blocked offline** | SciFact and NFCorpus relevance transfer remains unmeasured |
+| 15–17 | Periodic won 5/16 cells, Hedge 2/16. Fixed share reduced reset loss from 0.21154 to 0.19204 but raised stable loss from 0.07167 to 0.08453. Neutral beat decay in four sparse cells | Test the full expert set under sparse feedback and measure recovery time |
+| 18 | Two writes to different facts survived one interruption | Mixed retrieval, delayed corrections, same-fact crashes and read-only controls remain open |
+
+### New geometric control
+
+[Spread sweep](Exetasis-Peira-tests/round120_geometry.py) · [Results](Exetasis-Peira-tests/round120_geometry.txt). Held the underlying Gaussian draws fixed at 10k documents, 384 dimensions, 64 known clusters and 100 queries. For unit tile axis u, minimum document cosine c and query cosine s, the spherical cap upper bound is 1 when s ≥ c, otherwise sc + √((1−s²)(1−c²)). Applied a 1e−6 cushion and checked every pair against exhaustive FP64 scores.
+
+| Coordinate noise σ | Ball tiles skippable | Spherical cap tiles skippable |
+|---|---:|---:|
+| 0.10 | 0% | 0% |
+| 0.05 | 0.016% | 0.016% |
+| 0.04 | 56.97% | 59.08% |
+| 0.03 | 98.44% | 98.44% |
+
+These are retrospective fractions using the exhaustive winner as threshold. The single-seed result motivates measuring cluster tightness before choosing a search method. It gives no latency guarantee.
+
+### Round 121 | Recommended experiments for Nick
+
+| # | Priority | Experiment and acceptance criterion |
+|---|---|---|
+| 1 | Critical | Under the transaction lock, drain pending decisions before fresh verification. Persist base revision and enforce publication order. Reproduce both schedules above with identical final values, [1, 2] and one allowance per request. |
+| 2 | Critical | Kill at decision, memory, checkpoint, journal and completion boundaries while another writer waits. Include same and different sessions sharing a store. Require serial equivalence after two restarts and prevent reads of mixed generations. |
+| 3 | Critical | Use a bounded lock wait with backoff and explicit retryable outcomes. Run 30 paired Windows/Linux contention rounds. Collect every child before cleanup. Report all failures, p99 and eventual 32/32 distinct publications after idempotent retries. |
+| 4 | Critical | Store deferred interval state with evidence identity, policy, base revision and allowance. Restart at caps 1, 32 and 64. Match uninterrupted decisions and unique evaluations. Invalidate stale bases and account separately for fresh evidence. |
+| 5 | High | Simulate 10,000 independent null sessions with drift, repeated deferrals and fresh evidence. Measure any false write per session with one-sided bounds. Include near-cutoff high-precision references, power and deferrals. |
+| 6 | High | Cross dimensions 64, 128, 384 and 768 with fixed σ√d, 20 seeds and learned versus known clusters. Measure actual tiles visited, recall and p95 latency. Fit a search fallback on separate validation queries. |
+| 7 | High | Benchmark 10k and 100k with typed FP32 and FP64 references, rounded metadata, duplicates and near ties. Include decoding, backing reads, side data and peak bytes. Require preserved tie order and report the latency crossover. |
+| 8 | High | When corpora are available, freeze the search policy and run SciFact and NFCorpus with labels. Report Recall@10, nDCG@10, winner agreement and paired query intervals separately. |
+| 9 | High | Test all experts with delayed rare labels, hidden phase changes and stable controls. Measure excess Brier loss, steps to recovery and false resets. Changing future labels must leave earlier predictions unchanged. |
+| 10 | High | Replay one stream of queries, corrections, interrupted writes and delayed labels against read-only and uninterrupted controls. Require recovery parity and report harmful writes, relevance, latency and bytes before reconsidering autonomous publication. |
+
 ## Round 118 | Concurrent writers passed. Identical retries can leave memory and index apart
 
 **AI Manifold decision.** Keep permanent autonomous writes in shadow mode. Fix replay in the integrated worker before adding more writers. Continue retrieval and forecasting independently. This review covers Exetasis-Peira only.

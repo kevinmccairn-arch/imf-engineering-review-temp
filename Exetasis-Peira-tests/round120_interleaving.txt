@@ -1,0 +1,14 @@
+recover_first
+early recovery 1
+{'update_id': 'doc:v2', 'decision': 'accept', 'alpha': 0.008333333333333333, 'evals': 2, 'version': 2, 'published': True, 'replayed': False}
+late recovery 0 repeat 0
+mem 0.51 index 0.51 journal revisions [1, 2]
+writer_first
+{'update_id': 'doc:v2', 'decision': 'accept', 'alpha': 0.008333333333333333, 'evals': 2, 'version': 1, 'published': True, 'replayed': False}
+late recovery 1 repeat 0
+mem 0.51 index 0.3 journal revisions [2, 1]
+defer
+1 {'update_id': 'doc:v1', 'decision': 'defer', 'alpha': 0.025, 'evals': 1, 'published': False, 'replayed': False}
+1000 {'update_id': 'doc:v1', 'decision': 'defer', 'alpha': 0.025, 'evals': 1, 'published': False, 'replayed': True}
+uncapped
+1000 {'update_id': 'doc:v1', 'decision': 'accept', 'alpha': 0.025, 'evals': 2, 'version': 1, 'published': True, 'replayed': False}
