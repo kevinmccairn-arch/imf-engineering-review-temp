@@ -1,5 +1,56 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 128 | When additional evidence pays off
+
+**AI Manifold decision.** Keep permanent writes in shadow mode. Advance staged evidence collection to a durable worker trial. Use exhaustive BLAS as the baseline for these search workloads.
+
+Verified parent links, script and result SHA-256 values and manifests for [Part 1](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/3716a758456be3a363aa2959fed57350ea29b1f1/docs/research-round128.md), [Part 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/3b73c5cff214ce6bd056b1df0f6f38495faeb4fb/docs/research-round128-part2.md) and [Part 3](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/fcf20bcf9fea4f563c80347d6d06414032eb6cf8/docs/research-round128-part3.md). Replayed all six investigations and passed 60/60 unit tests on Windows with two OpenBLAS threads. The temporary replay copy releases the last mapped file after timing for Windows cleanup. [Replay](Exetasis-Peira-tests/round128_check.py) · [Trace](Exetasis-Peira-tests/round128_check.txt)
+
+### Items 1 and 6 · Power at equal statistical allowance
+
+The break-even move from zero to 0.30 changes squared error by 0.09 − 0.60β. At β = 0.15 the replay reproduced 406/10,000 sessions with an acceptance (one-sided 95% upper bound 4.40%). Moving the truth to the new midpoint after each simulated update yielded 67/2,000 sessions with an acceptance (upper bound 4.08%, 68 total accepts). The first acceptance already determines this endpoint. To measure damage after memory changes, start with useful accepted writes and score later harmful publications separately.
+
+**Four batches cannot estimate residual noise here.** Four independent batch means fit four directions, leaving zero residual degrees of freedom. Even β = 10 deferred in the independent check. Mark 4 × 2 as structurally unidentifiable for this test. Eight singletons missed 80% power on the tested grid. At two repeats, the first sampled β reaching 80% fell from 0.74 to 0.50 to 0.38 for 8, 16 and 32 batches.
+
+Part 3 compared fixed eight at α = 0.025 with three looks totalling 0.0375. I gave each fixed method the full 0.0375 and tested all policies on the same nested observations, 2,000 fresh trials per row, two repeats and ρ = 0.25. Entries show acceptance percentages. The final column gives paired approximate 95% intervals in percentage points.
+
+| β | Fixed 8 | Fixed 16 | Fixed 32 | Staged 8 → 16 → 32 | Mean batches | Staged minus 16 |
+|---|---:|---:|---:|---:|---:|---:|
+| 0.15 | 4.20 | 3.70 | 3.25 | 3.75 | 31.25 | +0.05 [−0.85, +0.95] |
+| 0.40 | 35.50 | 71.15 | 95.80 | 81.20 | 21.79 | +10.05 [8.16, 11.94] |
+| 0.50 | 56.60 | 93.70 | 99.85 | 98.15 | 15.76 | +4.45 [3.41, 5.49] |
+| 0.60 | 76.70 | 99.40 | 100 | 100 | 11.54 | +0.60 [0.26, 0.94] |
+
+**At β = 0.50, staging improves power while averaging slightly fewer than 16 batches.** At 0.40 it buys accuracy with more evidence. Near break-even it uses almost the full 32. Equal risk allowances leave a substantial cost difference when ambiguous proposals dominate. [Paired experiment](Exetasis-Peira-tests/round128_matched.py) · [Trace](Exetasis-Peira-tests/round128_matched.txt)
+
+### Items 2 and 3 · Recovery under observed contention
+
+Part 2 reproduced both file replacement recoveries. Its sleep-based schedule leaves timing ambiguous. In a separate Windows test, writer one paused until writer two experienced a failed lock attempt. I then forced exit 73, let writer two finish and retried revision one twice.
+
+| Exit point | Published revisions | Memory and index, rounded |
+|---|---|---:|
+| Before decision and interval SQLite commit | 2 | 0.30 |
+| Immediately after that commit | 1, 2 | 0.51 |
+| After memory replacement | 1, 2 | 0.51 |
+| After index replacement | 1, 2 | 0.51 |
+
+All rows agreed within floating-point tolerance. Spend stayed at 0.033333 in each case, including the precommit case where revision one never published. Retain this conservative charge in the reference model. One observed schedule per cut establishes reproducibility only. [Windows test](Exetasis-Peira-tests/round128_wait.py) · [Trace](Exetasis-Peira-tests/round128_wait.txt)
+
+Three readers each saw all 103 generations with zero errors and p99 call duration 21.30 ms. Call duration does not measure snapshot age. Retrying the same stale ID also leaves genuinely late, distinct corrections untested.
+
+### Items 4 and 5 · Search economics
+
+All 1,152 winners matched. Local p95 across workload medians was 4.45 ms for BLAS, 4.63 ms routed and 17.47 ms packed. Each mapped-file strategy matched 250/250. Local p95 was 0.047 ms for fixed 16, 0.076 ms for fixed 32 and 0.079 ms adaptive. The adaptive advantage over 32 did not reproduce here. Recently written replicas may remain cached. Physical reads and page faults remain unmeasured.
+
+### Round 129 · Six investigations for Nick
+
+1. **Critical · Budget across proposals and looks.** For proposal j starting at one, reserve 0.05/[j(j+1)] once. Split it across the three looks with weights (6, 2, 1)/9. Persist stage, evidence identity and spend. Crash before and after each stage and resume twice. Require identical decisions, no reused allowance for changed data and total spend ≤ 0.05.
+2. **Critical · Actual harmful publications.** Run 10,000 independent worker sessions with beneficial, boundary and harmful proposals interleaved. For a desired movement δ under the 0.3 update rule submit m + δ/0.3. Score the persisted movement against hidden truth. Report any harmful publication per session, harm after useful writes, power by proposal number and deferrals. Require the one-sided 95% upper bound ≤ 5% for the prespecified session endpoint.
+3. **Critical · Durable state after process loss.** Extend the observed lock handshake to journal append and completion marking, with distinct late IDs and three writers on Windows and Linux. Check all decisions, reservations, interval caches, journal order, pending rows and snapshot contents against a serial reference after two restarts. Require zero unexplained differences. Record snapshot age from publication separately from read time.
+4. **High · Cost of inconclusive evidence.** Sweep independent batches 4–12, rank 1–4 and repeat counts 1, 2, 4. Record retained rank, residual degrees of freedom and deferral reason. Compare an early stop for futility against staged and fixed policies on held-out mixtures. Require explicit deferral at zero degrees of freedom and report power at matched average batch cost.
+5. **High · Search crossover.** Freeze selector weights before testing unseen cluster imbalance, dimensions and batch sizes. Randomise execution order and include routing and allocation. Require exact winners including ties and a paired p95 improvement over BLAS before enabling routing.
+6. **High · Mapped retrieval under memory pressure.** Compare fixed 16, fixed 32 and adaptive on the same query order with warm pages and a working set larger than available cache. Record physical bytes read, hard faults and p50/p95/p99. Require exact winners and replicated latency gains over the fastest eligible fixed policy. Label cache state unknown if counters are unavailable.
+
 ## Round 127 | Windows checkpoint and evidence regressions pass
 
 **AI Manifold decision.** Close the two Round 126 reproducers. Keep permanent writes in shadow mode pending the durable worker risk and crash tests below. Use exhaustive BLAS by default for the measured imbalanced workloads. Keep the packed search as an experimental option.

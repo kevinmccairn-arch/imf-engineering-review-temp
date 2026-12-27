@@ -1,0 +1,41 @@
+128 verified parent, manifest, script and result
+128_part2 verified parent, manifest, script and result
+128_part3 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.484s
+
+OK
+run_1_boundary_sweep
+  #1 beta=0.00 | 9/2000 (0.0045) u95=0.0077
+  #1 beta=0.14 | 61/2000 (0.0305) u95=0.0375
+  #1 beta=0.15 | 73/2000 (0.0365) u95=0.0440
+  #1 beta=0.16 | 85/2000 (0.0425) u95=0.0506
+  #1 beta=0.80 | 1996/2000 (0.9980) u95=0.9991
+  #1 beta=0.15 (10k ind) | 406/10000 (0.0406) u95=0.0440
+run_6_minimum_detectable_update
+  #6 B= 4 rep=2 (n= 8) | beta_80=None
+  #6 B= 8 rep=1 (n= 8) | beta_80=None
+  #6 B= 8 rep=2 (n=16) | beta_80=0.74
+  #6 B= 8 rep=4 (n=32) | beta_80=0.58
+  #6 B=16 rep=2 (n=32) | beta_80=0.5
+  #6 B=32 rep=2 (n=64) | beta_80=0.38
+run_4_zero_probe_live_selector
+  #4 zero-probe selector | agree=1152/1152 p95: blas=4.45ms routed=4.63ms packed=17.47ms
+{'weights': [-32.065869023421946, 42.28026723565837, -3.1984293861352593], 'exact_agree': 1152, 'total_queries': 1152, 'p95_ms': {'blas': 4.4459975164500065, 'routed_zero_probe': 4.632032486551907, 'packed': 17.465437501959922}, 'regret_vs_faster_fixed_ms': 0.1860349701019004}
+run_5_balanced_independent_memmap
+  #5 balanced replicas | f16=250/250 (p95=0.047ms) f32=250/250 (p95=0.076ms) adapt=250/250 (p95=0.079ms)
+run_1_moving_base_breakeven
+  #1 moving-base 2k | bad=67/2000 (0.0335) u95=0.0408 commits=68 ok=True
+run_6_adaptive_acquisition
+  #6 adapt beta=0.15 | fixed8=0.023 adapt=0.029 (u95=0.0391, mean_B=31.4)
+  #6 adapt beta=0.40 | fixed8=0.269 adapt=0.796 (u95=0.8161, mean_B=21.9)
+  #6 adapt beta=0.50 | fixed8=0.471 adapt=0.980 (u95=0.9861, mean_B=15.5)
+  #6 adapt beta=0.60 | fixed8=0.685 adapt=1.000 (u95=1.0000, mean_B=11.4)
+run_2_waiting_writer_tx_boundaries
+  #2 post_mem_replace | rc1=73 rc2=0 ok=True ver=2 pend=0
+  #2 post_idx_replace | rc1=73 rc2=0 ok=True ver=2 pend=0
+{'cases': {'post_mem_replace': {'rc1': 73, 'rc2': 0, 'index_equal': True, 'memory_equal': True, 'journal_equal': True, 'version': 2, 'ledger_spent_equal': True, 'pending_after': 0, 'ok': True}, 'post_idx_replace': {'rc1': 73, 'rc2': 0, 'index_equal': True, 'memory_equal': True, 'journal_equal': True, 'version': 2, 'ledger_spent_equal': True, 'pending_after': 0, 'ok': True}}, 'ok': True}
+run_3_multi_reader_and_stale_correction
+  #3 3-reader + stale retries | ok=True counts=[1340, 1338, 1339] gens=[103, 103, 103] errs=[0, 0, 0] p99=21.30ms max=39.29ms
+{'n_readers': 3, 'reader_counts': [1340, 1338, 1339], 'distinct_generations': [103, 103, 103], 'reader_errors': [0, 0, 0], 'wait_p99_ms': 21.300799979362637, 'max_stall_ms': 39.29340001195669, 'final_version': 102, 'fact0_mem': 0.51, 'fact0_index': 0.5099999904632568, 'pending_after': 0, 'ok': True}
