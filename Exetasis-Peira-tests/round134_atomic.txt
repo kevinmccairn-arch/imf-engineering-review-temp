@@ -1,0 +1,18 @@
+retry after in-transaction exit: no stage and no pending intent
+'A' {'decision': 'accept', 'stages': 1, 'spent': 0.025, 'replayed': False}
+'A' {'decision': 'accept', 'stages': 1, 'spent': 0.025, 'replayed': True}
+memory [0.3, 0.0, 0.0, 0.0] index [0.3 0.  0.  0. ] states [('A', 'committed', 0.025)]
+supersede after in-transaction exit: no stage and no pending intent
+'B' {'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': False}
+'A' {'decision': 'stale_rejected', 'stages': 0, 'spent': 0.03333333333333333, 'replayed': False}
+'A' {'decision': 'stale_rejected', 'stages': 0, 'spent': 0.03333333333333333, 'replayed': True}
+memory [0.3, 0.0, 0.0, 0.0] index [0.3 0.  0.  0. ] states [('A', 'stale_rejected', 0.025), ('B', 'committed', 0.008333333333333333)]
+signed changes from .625
+-3.725290298461914e-09 accept 0.6249999962747097 0.625
+-2.9802322387695312e-08 accept 0.6249999701976776 0.625
+-5.960464477539063e-08 accept 0.6249999403953552 0.6249999403953552
+-2e-06 accept 0.624998 0.6249979734420776
+3.725290298461914e-09 accept 0.6250000037252903 0.625
+2.9802322387695312e-08 accept 0.6250000298023224 0.625
+5.960464477539063e-08 accept 0.6250000596046448 0.6250000596046448
+2e-06 accept 0.625002 0.6250020265579224

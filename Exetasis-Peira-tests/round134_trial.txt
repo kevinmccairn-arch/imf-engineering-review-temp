@@ -1,0 +1,8 @@
+strict_improvements 10000
+breakeven_accepts 75
+strict_harm_accepts 0
+defers 6
+non_imp_sessions 75
+total_sql_records 10075
+sql_json_mismatches 0
+10000 Windows sessions matched

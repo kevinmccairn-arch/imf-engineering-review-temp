@@ -1,0 +1,3 @@
+batch 1 20 runs exact, p50/p95 whole batch ms [248.01904999 269.24175501] median ms per query 248.01904999185354
+batch 10 20 runs exact, p50/p95 whole batch ms [237.28215002 260.86318503] median ms per query 23.728215001756325
+batch 50 20 runs exact, p50/p95 whole batch ms [272.67075001 297.212135  ] median ms per query 5.453415000229143

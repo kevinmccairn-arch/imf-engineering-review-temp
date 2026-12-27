@@ -1,0 +1,6 @@
+Windows same-fact successor and independent writer both observed waiting
+  #1/#2 v134 after_stage_saved  | crashes=30/30 passed=30/30 ok=True
+  #1/#2 v134 after_mem_replace  | crashes=30/30 passed=30/30 ok=True
+  #1/#2 v134 after_idx_save     | crashes=30/30 passed=30/30 ok=True
+  #1/#2 v134 after_journal      | crashes=30/30 passed=30/30 ok=True
+{'cuts': {'after_stage_saved': {'total': 30, 'actual_crashes': 30, 'passed': 30, 'ok': True}, 'after_mem_replace': {'total': 30, 'actual_crashes': 30, 'passed': 30, 'ok': True}, 'after_idx_save': {'total': 30, 'actual_crashes': 30, 'passed': 30, 'ok': True}, 'after_journal': {'total': 30, 'actual_crashes': 30, 'passed': 30, 'ok': True}}, 'total_actual_crashes': 120, 'ok': True}

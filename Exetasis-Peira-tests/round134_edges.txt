@@ -1,0 +1,28 @@
+negative fact
+IndexError Batch index out of bounds
+memory [0.0, 0.0, 0.0, 0.3] index [0. 0. 0. 0.] states [('A', 'pending_apply', 0.025)]
+independent follow-up
+IndexError Batch index out of bounds
+memory [0.0, 0.0, 0.0, 0.3] index [0. 0. 0. 0.] states [('A', 'pending_apply', 0.025)]
+empty proposal
+ValueError idempotency_key must be non-empty
+memory [0.3, 0.0, 0.0, 0.0] index [0. 0. 0. 0.] states [('', 'pending_apply', 0.025)]
+independent follow-up
+ValueError idempotency_key must be non-empty
+memory [0.3, 0.0, 0.0, 0.0] index [0. 0. 0. 0.] states [('', 'pending_apply', 0.025)]
+zero first weight
+ValueError alpha must be in (0, 0.5), got 0.0
+memory [0.0, 0.0, 0.0, 0.0] index [0. 0. 0. 0.] states [('A', 'verifying', 0.025)]
+independent follow-up
+'B' {'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': False}
+memory [0.0, 0.3, 0.0, 0.0] index [0.  0.3 0.  0. ] states [('A', 'verifying', 0.025), ('B', 'committed', 0.008333333333333333)]
+commit, append unused rows, change consumed rows, change query
+'A' {'decision': 'accept', 'stages': 1, 'spent': 0.025, 'replayed': False}
+'A' {'decision': 'accept', 'stages': 1, 'spent': 0.025, 'replayed': True}
+'A' {'decision': 'accept', 'stages': 1, 'spent': 0.025, 'replayed': True}
+ValueError Immutable policy/query/target mismatch for A
+memory [0.3, 0.0, 0.0, 0.0] index [0.3 0.  0.  0. ] states [('A', 'committed', 0.025)]
+accept at later look then edit a consumed row
+'A' {'decision': 'accept', 'stages': 3, 'spent': 0.025, 'replayed': False}
+'A' {'decision': 'accept', 'stages': 3, 'spent': 0.025, 'replayed': True}
+memory [0.3, 0.0, 0.0, 0.0] index [0.3 0.  0.  0. ] states [('A', 'committed', 0.025)]

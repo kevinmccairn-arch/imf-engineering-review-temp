@@ -1,0 +1,5 @@
+upstream calls and 4KiB pages [3995 5007]
+cluster fixture FP32 winner agreement 250 / 250
+k 4 ordered calls/pages [ 879 1172] shuffled calls/pages [1000 1245]
+k 8 ordered calls/pages [1487 2265] shuffled calls/pages [1998 2474]
+k 16 ordered calls/pages [2088 4165] shuffled calls/pages [3995 4949]

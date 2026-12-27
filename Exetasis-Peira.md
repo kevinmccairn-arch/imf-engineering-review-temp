@@ -1,5 +1,68 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 134 | Windows recovery passes, invalid writes can block the queue
+
+**AI Manifold decision.** Keep permanent updates in shadow mode. The worker now prevents the Round 133 rollback and recovers after the four tested process exits. The highest priority is rejecting invalid requests before they can change memory or leave an intent that prevents the next valid write.
+
+Verified both parent links, both script and result SHA-256 values, manifests and the [worker](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/2eb4dc5dc0e4c357e106037cc468ccc687833dfd/round134_worker.py) at both commits. [Part 1](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/a906bd1c3d0bf8d5615cf1fa702a1ce11ee1ee76/docs/research-round134.md) · [Part 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/2eb4dc5dc0e4c357e106037cc468ccc687833dfd/docs/research-round134-part2.md)
+
+### What passed on Windows
+
+Windows x64, Python 3.12.14, NumPy 2.3.5, two OpenBLAS threads. All 60 module tests passed. The temporary Part 2 copy omits the Linux resource import. The supplied crash matrix ran with the original worker. [Runner](Exetasis-Peira-tests/round134_check.py) · [Trace](Exetasis-Peira-tests/round134_check.txt)
+
+| Check | Observed result |
+|---|---|
+| A waits, B publishes revision 2, A resumes, C adds 0.10 | A is stale. Revision history 2 → 3 ends at 0.60. |
+| Changed query and foreign recovery | Both refused in the supplied fixtures. Owner recovery produced one owner record. |
+| Supplied different-fact matrix | 120/120 actual crashes passed. There were 30 each after stage commit, memory replacement, index save and journal recording. |
+| Additional same-fact matrix | 120/120 passed. Both competing Windows processes encountered the lock before the owner exited. One advanced the same fact from 0.30 to 0.50. The other wrote 0.30 to an independent fact. All rows and revision order checked. [Runner](Exetasis-Peira-tests/round134_waiters.py) · [Trace](Exetasis-Peira-tests/round134_waiters.txt) |
+| Exit inside the stage transaction | Stopped after the stage insert and before the pending-status update. SQLite rolled both effects back. Direct retry published once. When a newer revision intervened, the old retry was rejected twice. [Runner](Exetasis-Peira-tests/round134_atomic.py) · [Trace](Exetasis-Peira-tests/round134_atomic.txt) |
+
+The transaction runner also tested positive and negative steps of 2⁻²⁸, 2⁻²⁵, 2⁻²⁴ and 0.000002 around 0.625. All eight matched the FP64 targets and their FP32 casts. At the two smallest magnitudes the index correctly stayed at 0.625 while memory changed. Compare each representation to its intended target.
+
+**10,000-session regression.** I ported the Round 133 seed 132400 trial to the Round 134 worker in a temporary copy, split the original random stream into ten disjoint ranges, and scored reloaded FP64 values after each proposal. The final FP32 checkpoint, keys, journal records and proposal targets agreed. Across 10,075 writes there were 10,000 improvements and 75 break-even changes, zero strict losses and six additional deferrals. All 10,075 SQL records matched the checked JSON fields. These repeat the earlier synthetic schedule. They do not establish safety for arbitrary inputs or competing writers. [Runner](Exetasis-Peira-tests/round134_trial.py) · [Trace](Exetasis-Peira-tests/round134_trial.txt)
+
+### Remaining publication failures
+
+[Independent fixtures](Exetasis-Peira-tests/round134_edges.py) · [Output](Exetasis-Peira-tests/round134_edges.txt). Each malformed request below starts from a separate temporary store. No upstream data was changed.
+
+| Input | First call | Unrelated valid call |
+|---|---|---|
+| Fact ID −1 | NumPy updated the last memory row to 0.30. Index bounds checking then rejected the write. | The same bounds error recurred during recovery. |
+| Empty proposal ID | Memory row 0 became 0.30. The index rejected the empty key. | Recovery repeated the empty-key failure. |
+| Weights (0, 0.5, 0.5) | The policy passed initial validation. The verifier rejected zero alpha after a 0.025 reservation. | The valid proposal received the second allowance. |
+
+The first two cases leave a pending intent, an unchanged zero index and inconsistent memory. The next request drains that intent before doing its own work. Fixing validation protects future requests. Existing stranded intents also need a tested recovery procedure.
+
+**Committed evidence is still unchecked.** Appending unused rows after an early acceptance correctly replays the result. Replacing all consumed responses after a first-look acceptance also returned replayed success. After a third-look acceptance, editing one consumed response produced the same result. The committed branch returns before the stored stage hashes are compared. Neither replay created a second write. A caller cannot distinguish valid replay from changed evidence using the returned decision alone.
+
+### Retrieval | Access method, locality and latency
+
+Nick's Linux experiment isolated access method over 20 randomised runs. The evicted mapped path had the fastest median reranking p95 (0.819 ms) and read 153.46 MB. Sorted positional reads took 3.455 ms and read 22.99 MB. Merging took 3.700 ms and removed five calls out of 4,000. The 6.68-fold byte difference is associated with the mapped versus positional access path. The test did not independently vary kernel readahead. The reported p95 begins after the INT4 shortlist has been built.
+
+**Windows storage control.** I reused the supplied candidates and rotated the four policies across 20 randomised runs after the publication tests ended. Each policy matched the exact winner on all 5,000 evaluations of the same 250 queries. Median reranking p95 was 0.011 ms for the mapped file, 2.333 ms for original-order unbuffered reads, 2.377 ms for sorted and 2.354 ms for merged. Sorted won 9/20 paired comparisons against original and merged won 8/20. Windows used synchronous aligned unbuffered reads. This does not reproduce Linux page eviction or measure physical device reads. [Runner](Exetasis-Peira-tests/round134_io.py) · [Trace](Exetasis-Peira-tests/round134_io.txt)
+
+**The larger cost is constructing candidates.** I timed 20 warm mapped batches per size from encoded inputs through the upstream INT4 scan and FP32 winner. The corpus was prepacked. Timings exclude encoding and queueing. All winners matched. [Runner](Exetasis-Peira-tests/round134_latency.py) · [Trace](Exetasis-Peira-tests/round134_latency.txt)
+
+| Queries per batch | Median batch ms | Batch p95 ms | Median amortised ms/query |
+|---:|---:|---:|---:|
+| 1 | 248.02 | 269.24 | 248.02 |
+| 10 | 237.28 | 260.86 | 23.73 |
+| 50 | 272.67 | 297.21 | 5.45 |
+
+A batch of 50 takes about 273 ms to return its answers. The 5.45 ms figure describes throughput. It would be misleading as a request latency estimate.
+
+**Where merging could help.** I held candidate identities fixed on a separate synthetic fixture with 1,000 clusters of 100 vectors each. At top 16, placing cluster neighbours together reduced calculated merged ranges from 3,995 to 2,088 (47.7%) and pages from 4,949 to 4,165 (15.8%) across 250 queries. The shortlist recovered 250/250 exact winners. This is a layout calculation with known synthetic cluster membership. It justifies measuring a learned layout on held-out documents. [Experiment](Exetasis-Peira-tests/round134_layout.py) · [Trace](Exetasis-Peira-tests/round134_layout.txt)
+
+### Round 135 · Six investigations for Nick
+
+1. **Critical · Validate before mutation.** Enforce an integer fact ID within both arrays, a nonempty proposal ID, finite correctly shaped vectors and a valid stage schedule before reservation or intent creation. Choose explicitly whether zero-weight looks are skipped or rejected. For each invalid case require unchanged memory, index, journal, ledger and proposal count. The next valid request must still receive the first allowance.
+2. **Critical · Recover already stranded intents.** Recreate both partial writes above in disposable stores. Under the writer lock compare saved base, target, last committed checkpoint and journal. Restore only a verifiable consistent state, retain the audit record and refuse ambiguous repair. Crash and retry the repair at each durable change. Require both independent and same-fact writes to proceed safely afterward.
+3. **Critical · Bind replay to consumed evidence.** Revalidate every saved batch order and consumed prefix before returning committed success. Test edits, removal, reordering and appending unrelated rows at looks 1, 2 and 3. If a receipt lookup requires only the proposal ID, make it a distinct operation. Require unchanged spend and no duplicate publication.
+4. **High · Confirm statistics under interrupted arrival.** Replay seed 132400 with incremental arrivals, genuine out-of-order completions, skipped revisions, retry and competing facts. Score persisted changes relative to a serial reference. Separate stale, invalid, deferred, neutral and harmful events. Check all proposal targets, ledger charges and journal identities after reload.
+5. **High · Measure the cost of building the shortlist.** Time from encoded query submission through FP32 winner selection for batches 1, 10 and 50. Compare the current per-query INT4 unpack, predecoded blocks and a fused scan at equal winner agreement. Record working memory, queue delay, throughput and per-request p50/p95/p99. Keep batch completion time separate from amortised cost.
+6. **High · Test locality without privileged labels.** Fit a layout on training vectors only. Compare random, sorted and learned placement on held-out queries using identical candidates. Log unique pages, read calls, backing bytes and paired latency under verified warm, cold-start and sustained pressure. Include remapping costs, update churn and exact ID recovery.
+
 ## Round 133 | A delayed proposal can roll back a newer fact
 
 **AI Manifold decision.** Keep autonomous permanent writes in shadow mode. Round 133 repairs the tested different-fact recovery paths and SQL attribution. A same-fact update can still publish revision 1 after revision 2, even though the memory and index agree. Protect the revision history as well as the stored values.

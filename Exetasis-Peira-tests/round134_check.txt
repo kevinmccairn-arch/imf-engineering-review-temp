@@ -1,0 +1,29 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+134 verified parent, manifest, script and result
+134_part2 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.238s
+
+OK
+run_1_abc_no_rollback
+  #1 A/B/C no rollback | ok=True revs=[2, 3] mem=0.60 idx=0.60
+{'revs': [2, 3], 'mem': 0.6, 'idx': 0.6000000238418579, 'rA2': 'stale_rejected', 'ok': True}
+run_2_atomic_stage_to_intent_crashes
+  #2 atomic stage->intent crashes | ok=True cuts=['after_stage_saved', 'after_mem_replace', 'after_idx_save', 'after_journal']
+{'cases': {'after_stage_saved': {'rc': 73, 'ok': True}, 'after_mem_replace': {'rc': 73, 'ok': True}, 'after_idx_save': {'rc': 73, 'ok': True}, 'after_journal': {'rc': 73, 'ok': True}}, 'ok': True}
+run_3_query_identity_guard
+  #3 query identity guard | ok=True rejected=True
+{'query_change_rejected': True, 'pubs_after': 0, 'ok': True}
+run_4_session_ownership
+  #4 session ownership | ok=True foreign_refused=True owner_jnl=1
+{'foreign_refused': True, 'foreign_jnl_len': 0, 'owner_jnl_len': 1, 'ok': True}
+run_5_small_update_preservation
+  #5 small update +2e-6 | ok=True mem=0.30000200 idx=0.30000201
+{'mem_val': 0.300002, 'idx_val': 0.30000200867652893, 'expected_f64': 0.300002, 'expected_f32': 0.30000200867652893, 'ok': True}
+run_120_crashes_v134
+  #1/#2 v134 after_stage_saved  | crashes=30/30 passed=30/30 ok=True
+  #1/#2 v134 after_mem_replace  | crashes=30/30 passed=30/30 ok=True
+  #1/#2 v134 after_idx_save     | crashes=30/30 passed=30/30 ok=True
+  #1/#2 v134 after_journal      | crashes=30/30 passed=30/30 ok=True
+{'cuts': {'after_stage_saved': {'total': 30, 'actual_crashes': 30, 'passed': 30, 'ok': True}, 'after_mem_replace': {'total': 30, 'actual_crashes': 30, 'passed': 30, 'ok': True}, 'after_idx_save': {'total': 30, 'actual_crashes': 30, 'passed': 30, 'ok': True}, 'after_journal': {'total': 30, 'actual_crashes': 30, 'passed': 30, 'ok': True}}, 'total_actual_crashes': 120, 'ok': True}
