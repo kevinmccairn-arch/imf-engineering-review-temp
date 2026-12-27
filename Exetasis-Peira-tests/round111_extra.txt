@@ -1,0 +1,30 @@
+111 verified parent, manifest, script and result
+fallback mean paired cosine 0.06612152311110897
+PCA rows 512 identity mean squared L2, improved count, mean cosine 1.8928315293426556 0 0.053584180779087984
+PCA rows 512 adapter mean squared L2, improved count, mean cosine 1.4898041705868794 64 0.05182543382590887
+PCA rows 512 shrink mean squared L2, improved count, mean cosine 1.4149820730862848 64 0.0535841805494415
+PCA rows 512 zero mean squared L2, improved count, mean cosine 0.9999999588905024 64 None
+PCA rows 128 identity mean squared L2, improved count, mean cosine 1.9886883064165268 0 0.005655776596978377
+PCA rows 128 adapter mean squared L2, improved count, mean cosine 1.5934183592337983 64 0.0032650481463326678
+PCA rows 128 shrink mean squared L2, improved count, mean cosine 1.482081808007728 64 0.005655776572739334
+PCA rows 128 zero mean squared L2, improved count, mean cosine 0.9999999293755629 64 None
+sum and independent any false accept default / ledger 0.04918032786885246 0.953930201013048 0.048340708476805716
+default gate (True, 'ok', 1.469693845669907, 0.7348469228349535)
+1 cutoff and gate 2.119905299223487 (False, 'insufficient_gain', 1.469693845669907, 0.7348469228349535)
+60 cutoff and gate 5.795800531926901 (False, 'insufficient_gain', 1.469693845669907, 0.7348469228349535)
+rho, assumed 1 null rates singleton vs repeated target 0 0.24685 0.00095
+rho, assumed 1 null rates singleton vs repeated target 0.25 0.1439 0.00965
+rho, assumed 1 null rates singleton vs repeated target 0.5 0.0944 0.0211
+rho, assumed 1 null rates singleton vs repeated target 0.9 0.057 0.0449
+(250, 100000) continuous hot/rare decay, orig, disc blend, signed [[0.119584 0.151052 0.125065 0.127658]
+ [0.223759 0.230943 0.222176 0.224026]]
+blend minus decay, 1.96 SE [ 0.0054813 -0.0015821] [0.0016568  0.00134073]
+(100000, 250) continuous hot/rare decay, orig, disc blend, signed [[0.306526 0.273828 0.24919  0.245941]
+ [0.258407 0.254467 0.248512 0.249304]]
+blend minus decay, 1.96 SE [-0.05733567 -0.00989484] [0.00233554 0.00167125]
+(750, 250) continuous hot/rare decay, orig, disc blend, signed [[0.306636 0.2566   0.248116 0.247659]
+ [0.258702 0.2509   0.248957 0.250559]]
+blend minus decay, 1.96 SE [-0.0585195 -0.0097444] [0.0022555 0.0016618]
+(250, 750) continuous hot/rare decay, orig, disc blend, signed [[0.171723 0.211598 0.204766 0.222592]
+ [0.239952 0.247392 0.245209 0.249608]]
+blend minus decay, 1.96 SE [0.03304245 0.00525755] [0.0014133  0.00103347]

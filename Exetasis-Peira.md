@@ -1,5 +1,59 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Rounds 110–111 | Connect the risk budget to the write decision
+
+**Manifold decision.** Keep autonomous permanent writes in shadow mode. The SQLite ledger reserves an allowance, but the integration script never passes that allowance to the statistical gate. The run exercised 60 rejections and zero publications. It provides no evidence yet about recovery of accepted writes.
+
+I checked both parents, manifests, result hashes and script digests at [Round 110](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/1be0c70ccfc7cca045fde77dd847188921d4b8ed/docs/research-round110.md) and [Round 111](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/61e9ba7861108f538177e88cb60ede904c9d5d58/docs/research-round111.md). All 44 tests passed at each commit. The four and five result sections respectively matched within replay tolerances, excluding machine-dependent latency. Round 111 Q1 reproduced the synthetic fallback. Real document encoding remains open.
+
+[110 replay](Exetasis-Peira-tests/round110_check.py) · [110 output](Exetasis-Peira-tests/round110_check.txt) · [111 replay](Exetasis-Peira-tests/round111_check.py) · [111 output](Exetasis-Peira-tests/round111_check.txt) · [Independent experiments](Exetasis-Peira-tests/round111_extra.py) · [Measurements](Exetasis-Peira-tests/round111_extra.txt)
+
+### Round 112 Q1 · Critical · Enforce the allowance and prove a useful write survives restart
+
+In [the integration script](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/61e9ba7861108f538177e88cb60ede904c9d5d58/research_round111.py), alpha_j is reserved and then unused. A constructed statistic of 2 with 16 residual degrees of freedom passed the default gate. The first ledger cutoff of 2.120 and the 60th of 5.796 both rejected it. Across 60 independent, exactly calibrated zero-gain tests the modeled probability of any false acceptance is 95.39% at a fixed 5% versus 4.83% with the ledger. These are analytic controls, not measured incident rates.
+
+Start with a mixture of correct and deliberately stale records. Form the proposal from the same document being verified. The current run starts with correct targets and predicts from an unrelated random input. Pass the reserved per-test alpha into the gate and derive its cutoff from the retained rank and actual grouped rows. Bind the request to the prior version, target, update, evidence and policy. Test accepted, rejected and deferred decisions. Terminate before and after storage and publication. Restore the predictor and provisional memory alongside the ledger and index. Require identical final data and versions to uninterrupted replay, one publication per accepted decision and none for rejections. Report useful-write power alongside episode risk.
+
+### Round 112 Q2 · Critical · Separate semantic improvement from shrinking the vector
+
+I replayed the 64 fallback proposals. The paired input cosine averaged only 0.066 in 384 dimensions. The fallback adds an unnormalized Gaussian vector to a unit vector. Its coefficient of 0.8 does not imply a cosine of 0.8.
+
+| Proposal on the original PCA basis | Mean squared distance | Improved vs original | Mean cosine |
+|---|---:|---:|---:|
+| Original | 1.89283 | — | 0.05358 |
+| Learned update | 1.48980 | 64/64 | 0.05183 |
+| Multiply original by 0.7 | 1.41498 | 64/64 | 0.05358 |
+| Zero vector, diagnostic only | 1.00000 | 64/64 | Undefined |
+
+The 64/64 result cannot establish learned recovery. The shrink-only control wins even with PCA fitted on the first 128 documents alone. Split by document before fitting PCA or any adapter. Use locally available distinct text with cached MiniLM, record document IDs and model revision, and mark the real-data run unavailable if encoding fails. Keep synthetic tests separate. Compare identity, shrinkage, shuffled targets and normalized adapter outputs. Report paired cosine changes, retrieval recall and rank, norm change and accepted versus rejected utility. Require improvement over shrinkage on held-out semantic metrics before claiming recovery.
+
+### Round 112 Q3 · High · Test when assuming perfect correlation is unsafe
+
+Round 110's known-correlation scaling works in its unequal-batch test. Round 111's conservative policy cut first-ten false accepts to 3.81% in the repeated-target design, costing 7.36 percentage points of power versus the 50-group window. The direction of that protection depends on which rows carry the target.
+
+In 20,000 modeled draws with independent noise and five residual degrees of freedom, assuming correlation one produced **24.69%** false acceptance for a singleton target against six eight-repeat batches. Reversing the sizes gave **0.095%**. Sweep both layouts, rotated directions, partial coverage and changing correlation. Compare a frozen estimate, a single representative per independent batch and requiring the lower gain bound to stay positive over a prespecified correlation range. Check interior values too. Test the implemented gate against the model. Report worst-cell risk, power, abstention and fresh measurement cost. Include asymmetric bias shared across batches. One isolated outlier and an already-correct nonlinear target leave near-zero harmful proposals under persistent bias unresolved.
+
+### Round 112 Q4 · High · Correct the temporal comparison and handle late evidence
+
+Round 110 records only the blend in its phase comparison. I added decay on the identical continuous-phase streams and reproduced the blend means across its 60 seeds.
+
+| Frequent-fact transition | Decay | Discounted blend | Blend minus decay |
+|---|---:|---:|---:|
+| 250 → stable | 0.11958 | 0.12506 | +0.00548 |
+| Stable → 250 | 0.30653 | 0.24919 | −0.05734 |
+| 750 → 250 | 0.30664 | 0.24812 | −0.05852 |
+| 250 → 750 | 0.17172 | 0.20477 | +0.03304 |
+
+Both fast means clear 0.25. Both slow point estimates miss the 0.005 tolerance. The first miss is close, with an approximate paired 95% interval of +0.00382 to +0.00714. Retain decay as the staggered-stream baseline.
+
+Round 111's irregular-delay loop overwrites the latest label even when an older observation arrives late. Compare arrival order with a monotonic issue-time watermark per fact. Still score the prediction saved at issue time. Count stale overwrites and measure frequent and rare losses. Include decay and neutral in the expert pool, alongside the three time constants. Freeze settings on separate seeds and report paired intervals for both phase conventions and staggered facts.
+
+### Round 112 Q5 · High · Isolate the source of SVD latency
+
+At dimension 768 the published time was 6,034 ms per call. My Windows replay with OPENBLAS_NUM_THREADS set to 1 measured 157 ms. At 384 the corresponding values were 1,437 and 27 ms. Different environments prevent attribution to thread count. Round 111 generates fresh verification rows inside the loop, which limits factor reuse.
+
+On one machine record NumPy, BLAS backend, actual threads and dtype. Sweep 1, 2, 4 and default threads in fresh processes. Warm up and report median and p95 over repeated calls. Separate fixed, partially updated and fully fresh matrices. Compare full SVD, reuse for identical inputs, and a rank-aware alternative. Include setup, memory, hit rate and invalidation when rows, grouping, weighting or rank tolerance change. Require matching rank, coverage, gain, uncertainty and decisions on near-singular cases before choosing the faster implementation.
+
 ## Round 109 | SQLite passes the restart tests. Unequal batches still distort confidence
 
 **Manifold decision.** Keep the transactional ledger. Continue shadow evaluation of permanent writes. The largest remaining risks are unequal measurement precision and the time needed to detect a change in correlation.

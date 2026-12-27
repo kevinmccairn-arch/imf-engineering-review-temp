@@ -1,0 +1,17 @@
+111 verified parent, manifest, script and result
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.393s
+
+OK
+.....................................
+----------------------------------------------------------------------
+Ran 37 tests in 0.615s
+
+OK
+Q1_real_embeddings matched
+Q2_robustness_and_nonlinearity matched
+Q3_adaptive_rho_and_power matched
+Local timing ms (excluded from comparison) {'d=64': 0.49956999719142914, 'd=128': 2.3362800013273954, 'd=384': 27.13666000054218, 'd=768': 157.3169399984181}
+Q4_e2e_and_latency matched
+Q5_multi_tau_irregular matched

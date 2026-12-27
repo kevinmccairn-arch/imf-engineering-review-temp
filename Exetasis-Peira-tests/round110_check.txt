@@ -1,0 +1,15 @@
+110 verified parent, manifest, script and result
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.417s
+
+OK
+.....................................
+----------------------------------------------------------------------
+Ran 37 tests in 0.498s
+
+OK
+Q1_unequal_probe_batches matched
+Q2_shift_transient matched
+Q3_ledger_binding matched
+Q4_phase_continuity matched
