@@ -1,0 +1,17 @@
+per_fact 10000 bytes 540 pending IDs 0 updates 10000
+per_fact 100000 bytes 549 pending IDs 0 updates 100000
+global 10000 bytes 14898 pending IDs 1024 updates 10000
+global 100000 bytes 16955 pending IDs 1024 updates 100000
+version 0 applied True expired counter 0
+version 0 applied False expired counter 1
+version 1026 applied True expired counter 1
+version 2 applied False expired counter 2
+stale v0 blocked, divergent versions 1 1 max score change 6.7071027755737305
+change 0 threshold 0.4465492057913005 accepted of 1000, exact vs unrelated second axis 975 979
+change 0.3 threshold 0.4465492057913005 accepted of 1000, exact vs unrelated second axis 0 979
+cal rows/window, windows, recall rows, total 77 8 435 1051
+cal rows/window, windows, recall rows, total 128 16 384 2432
+cal rows/window, windows, recall rows, total 192 24 320 4928
+cal rows/window, windows, recall rows, total 256 32 256 8448
+cal rows/window, windows, recall rows, total 320 40 192 12992
+cal rows/window, windows, recall rows, total 384 48 128 18560

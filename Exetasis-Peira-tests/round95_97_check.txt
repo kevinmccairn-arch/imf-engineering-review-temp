@@ -1,0 +1,84 @@
+95 verified parent, manifest, script and result
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.398s
+
+OK
+.F.............
+======================================================================
+FAIL: test_concurrent_save_checkpoint_no_race (test_manifold_v2.TestManifoldV2.test_concurrent_save_checkpoint_no_race)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<string>", line 262, in test_concurrent_save_checkpoint_no_race
+AssertionError: Lists differ: [PermissionError(13, 'Access is denied'), [158 chars]ed')] != []
+
+First list contains 5 additional elements.
+First extra element 0:
+PermissionError(13, 'Access is denied')
+
++ []
+- [PermissionError(13, 'Access is denied'),
+-  PermissionError(13, 'Access is denied'),
+-  PermissionError(13, 'Access is denied'),
+-  PermissionError(13, 'Access is denied'),
+-  PermissionError(13, 'Access is denied')]
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.134s
+
+FAILED (failures=1)
+Q1_repeated_attempts matched
+Q2_multiaxis_T matched
+Q3_rare_knowledge matched
+Q4_scale_guard matched
+96 verified parent, manifest, script and result
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.052s
+
+OK
+.F..............
+======================================================================
+FAIL: test_concurrent_save_checkpoint_no_race (test_manifold_v2.TestManifoldV2.test_concurrent_save_checkpoint_no_race)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<string>", line 263, in test_concurrent_save_checkpoint_no_race
+AssertionError: Lists differ: [PermissionError(13, 'Access is denied'), [240 chars]ed')] != []
+
+First list contains 7 additional elements.
+First extra element 0:
+PermissionError(13, 'Access is denied')
+
++ []
+- [PermissionError(13, 'Access is denied'),
+-  PermissionError(13, 'Access is denied'),
+-  PermissionError(13, 'Access is denied'),
+-  PermissionError(13, 'Access is denied'),
+-  PermissionError(13, 'Access is denied'),
+-  PermissionError(13, 'Access is denied'),
+-  PermissionError(13, 'Access is denied')]
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.163s
+
+FAILED (failures=1)
+E7_audit_selection_bias matched
+E8_interruption_liveness matched
+E9_reversal_retraction matched
+E10_cal_recall_split matched
+97 verified parent, manifest, script and result
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.044s
+
+OK
+..................
+----------------------------------------------------------------------
+Ran 18 tests in 0.419s
+
+OK
+local concurrent reads 59498 errors 0
+Q1_checkpoint_monotonic matched
+Q2_bounded_feedback matched
+Q3_write_policy_matrix matched
+Q4_causal_gate_pipeline matched

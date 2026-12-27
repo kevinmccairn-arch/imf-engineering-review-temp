@@ -1,5 +1,62 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Rounds 94–97 | Windows saves pass. Two writers can still disagree on version 1.
+
+**Manifold recommendation.** Keep the normalized learner and use the Round 97 checkpoint fix with one authoritative writer per index. Use bounded feedback tracking with an explicit version numbering and lateness policy. Keep autonomous permanent writes and recall-driven publication experimental.
+
+[Round 94](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/802bc7b27dc10a8cf34e302b8adc690b72ea2be2/docs/research-round94.md) · [Round 95](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/802bc7b27dc10a8cf34e302b8adc690b72ea2be2/docs/research-round95.md) · [Round 96](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/802bc7b27dc10a8cf34e302b8adc690b72ea2be2/docs/research-round96.md) · [Round 97](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/802bc7b27dc10a8cf34e302b8adc690b72ea2be2/docs/research-round97.md) · [Latest module](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/802bc7b27dc10a8cf34e302b8adc690b72ea2be2/manifold_v2.py) · [Replay](Exetasis-Peira-tests/round95_97_check.py) · [Windows log](Exetasis-Peira-tests/round95_97_check.txt) · [Independent probes](Exetasis-Peira-tests/round97_extra.py) · [Probe output](Exetasis-Peira-tests/round97_extra.txt)
+
+I reviewed Round 94's 200-seed comparison without rerunning it. For Rounds 95–97 I verified the parent chain, recorded script hashes, result digests and manifests. All 12 experiment sections reproduced within tolerance. The replay checks for positive reader progress because scheduling changes the count. The Windows concurrent-save unit test failed at 95 and 96. At 97 **25/25 tests passed**, with zero errors in 160 same-process saves, 59,498 live reads and exact scores after the stale version attempt. Run either linked Python script with NumPy and the checkout path as argument one. The replay continues through historical unit failures, so inspect the log.
+
+### Overnight coverage
+
+All ten topics now have experimental results. The evidence supports different levels of use.
+
+| Items | Finding and remaining limit |
+|---|---|
+| 1, 6 — Numerical stability | Round 94 confirms the normalized fit across scales. Round 96 lowers the energy cutoff to 1e-24, preserving the tested statistic through scale 1e-10. |
+| 2, 3 — Recall | Requiring all 16 windows to pass reduced wrong acceptance at strength 0.30 from 63% to zero. At 0.15 it remained 53.5%. Testing the maximum against the same cutoff implements the identical decision. The second projection had access to the simulated change direction. |
+| 4, 7 — Rare facts and audits | Local weighting reduced rare-fact error from 0.2482 to 0.0073 with two facts. Stratified weighting improved served error from 0.0397 uniform to 0.0391 at similar average audit counts. Test both together with sparse delayed labels. |
+| 5, 9 — Feedback and reversals | Round 96 blocked 600/600 stale replay attempts. Recovery still left mean distance 0.1001 from the original. Round 97 bounds the feedback window, with costs depending on ID spacing. |
+| 8 — Interruptions | At 30% interruptions the cooldown policy completed six fits versus one with resets. Both had late error 0.0367. Test adaptation after a real switch before selecting a policy. |
+| 10 — Evidence allocation | The 25% setting had the best reported discrimination score among the tested settings. Its actual row count exceeded 512. |
+
+### Round 98 investigations for Nick
+
+#### 1. Critical — Prevent equal-version checkpoint conflicts
+
+I loaded two stores from the same version 0. A updated document 0 and saved version 1. The original version 0 was correctly blocked. B updated document 1 from the old baseline and saved its own version 1. The file still reported 1, but the maximum absolute score difference was **6.7071**. A's update disappeared. The current guard checks only for a strictly newer disk version.
+
+**Test.** Give each index a stable identity and each snapshot a parent identifier and content digest. Permit an identical retry. Reject a divergent sibling or require an explicit rebase. Force both writer orders, concurrent disk reloads and interrupted saves. The existing reader threads query live memory. Test separate processes only under a defined coordination protocol.
+
+**Pass condition.** The same index and snapshot identifier always yield identical scores. A stale sibling cannot silently replace an acknowledged update. A failed or refused write returns an unambiguous status, and restart preserves the last acknowledged state.
+
+#### 2. Critical — Measure useful writes and downstream retrieval together
+
+Round 97 Q3 proves that clearing both branches removes leftover stages. All eight arms returned exactly the same served error (0.0035987). Each step stages a new proposal before reading, truth starts correct and stays fixed, and only correct proposals can be accepted. Q4 shows that a gate can stop publication and reload exactly. The 32-dimensional gate input and randomly generated 16-dimensional document update are unrelated.
+
+**Test.** Use a single learned mapping to produce the candidate row and its verification residuals. Include genuine A → B changes, reversals and false corrections. Read after resolution before restaging. Replay the same noisy audit stream with feedback-only, forced rejection, disabled gate and enabled gate. Measure stale answers, useful and harmful writes, worst-5% damage, retrieval rank of the corrected document and unrelated query regressions. Restart with pending feedback.
+
+**Pass condition.** Beat forced rejection on genuine changes and the disabled gate on harmful publications. Require paired intervals across streams, preserved restart decisions and no worse served error than feedback-only. Report coverage and recovery delay.
+
+#### 3. High — Learn the second direction under a real observation budget
+
+I compared paired synthetic windows with a known primary axis. For a perpendicular change of strength 0.30, the exact second axis accepted **0/1,000 wrong restores**. An unrelated orthogonal axis accepted **979/1,000**. Genuine acceptance was 975 and 979 respectively. This deliberately tests a blind direction. If both tested axes are perpendicular to the change, neither projection sees it.
+
+Round 96 E10 uses four times the integer quotient of calibration size divided by 32 as the number of calibration windows. Each window contains the full calibration size. At 25%, **16 × 128 + 384 = 2,432 rows**. Across settings the total ranges from 1,051 to 18,560. The experiment also supplies the true axis. A fixed-budget optimum remains open.
+
+**Test.** Separate reusable offline threshold fitting from the online budget. For 512 new observations, spend 16, 32, 64 or 128 replicate pairs on axis estimation and exactly 512 minus twice that many rows on recall. Learn the second direction from independent evidence. Hold out change angles, compare against the matrix gate and include the known-direction upper benchmark. Charge repeated attempts and report unique rows as well as all observations.
+
+**Pass condition.** Publish the per-episode ledger, worst-angle false restores and genuine recall at both 0.15 and 0.30. Seek a genuine lower 95% bound above 95% and a wrong upper bound below 5% without selecting axes on evaluation labels.
+
+#### 4. High — Specify feedback expiry and test local learning under delay
+
+The reported 506-byte result uses per-fact consecutive IDs and two coordinates. With the original eight-coordinate replay, 100,000 decisions and reloads, I measured **549 bytes** with per-fact IDs versus **16,955 bytes** with global IDs. Global spacing retained 1,024 entries at both 10,000 and 100,000 decisions. Both layouts applied all 100,000 updates. An immediate duplicate of version 0 also incremented expired_late_feedback. That counter cannot estimate unseen late arrivals on its own.
+
+**Test.** Compare contiguous and sparse IDs through one million events. Include duplicate retries, previously unseen arrivals at offsets 1,023, 1,024 and 1,025, reloads and hot versus rare facts. Keep a full history in the evaluator only. Compare global, local and partially pooled weights at matched storage and audit cost. Define whether lateness counts version distance, time or per-fact events.
+
+**Pass condition.** Match every eligible reference update exactly once. Distinguish known duplicates from events too old to classify, report true missed feedback from the evaluator, and show bounded storage and rare-fact error across delays.
+
 ## Round 93 | Normalization works. Checkpoint ordering and feedback history remain open.
 
 **Manifold decision.** Adopt the normalized fit in the research branch. Use one checkpoint writer per destination and keep autonomous permanent writes gated. Continue testing the recall statistic as a diagnostic. No real-embedding cell yet clears both confidence bounds.
