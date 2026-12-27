@@ -1,0 +1,2 @@
+strict loss session (zero based) 2525 proposal 3 before 0.3 truth 0.3 persisted 0.6 index 0.6 loss change 0.09
+selected sessions 94 published useful / neutral / harmful [87 93  1]

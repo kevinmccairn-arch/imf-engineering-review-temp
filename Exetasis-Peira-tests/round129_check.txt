@@ -1,0 +1,23 @@
+129 verified parent, manifest, script and result
+129_part2 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.436s
+
+OK
+run_1_budget_across_proposals_and_looks
+  #1 staged budget (6,2,1)/9 | ok=True spent=0.037500 <= 0.05 decisions=['reject', 'reject', 'accept']
+run_2_interleaved_10k_sessions
+  #2 interleaved 10k | harm=94/10000 (u95=0.0111) harm_after_useful=87/9271 (u95=0.0112) acc_j=[9271, 93, 1] ok=True
+{'sessions': 10000, 'offsets_above_m': [0.8, 0.15, 0.0], 'alphas': [0.025, 0.008333333333333333, 0.004166666666666667], 'accepts_by_proposal': [9271, 93, 1], 'defers_by_proposal': [14, 2, 0], 'useful_sessions': 9271, 'any_harm_sessions': 94, 'any_harm_rate': 0.0094, 'any_harm_u95': 0.01112525324426772, 'harm_after_useful': 87, 'harm_after_useful_rate': 0.009384100959982742, 'harm_after_useful_u95': 0.01118027659285677, 'ok': True}
+run_4_minimum_evidence_and_zero_df
+  #4 min-evidence grid (60 combos) | zero_df_all_defer=True
+run_3_three_writers_and_late_id
+  #3 3-writer + late ID | ok=True rcs=[73,0,0] ver=3 jnl=3 spent=0.037500 pend=0
+{'rcs': [73, 0, 0], 'final_version': 3, 'journal_len': 3, 'ledger_spent': 0.0375, 'fact0_mem': 0.51, 'fact0_index': 0.5099999904632568, 'fact1_index': 0.30000001192092896, 'pending_after': 0, 'ok': True}
+run_5_frozen_selector_ood
+  #5 frozen OOD selector | agree=416/416 p95: blas=2.66ms routed=2.69ms packed=6.13ms
+{'frozen_weights': [-42.372393960562846, 56.94639521688689, -5.086384864465057], 'ood_cases': 6, 'exact_agree': 416, 'total_queries': 416, 'p95_ms': {'blas': 2.6632624940248206, 'routed_frozen': 2.6889125001616776, 'packed': 6.1284125040401705}, 'regret_vs_faster_fixed_ms': 0.025650006136856973}
+run_6_memmap_with_fault_counters
+  #6 memmap+faults | f16=250/250 p95=0.054ms minflt=0 majflt=0 | f32 p95=0.087ms | adapt p95=0.084ms
+Windows fault counters unavailable, ignore printed fault placeholders

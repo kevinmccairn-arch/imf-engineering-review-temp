@@ -1,5 +1,44 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 129 | One harmful write and 93 break-even writes
+
+**AI Manifold decision.** Keep autonomous permanent writes in shadow mode. The statistical result is encouraging, but staged recovery and the full publication risk trial remain open. Keep BLAS and fixed 16-candidate reranking as the measured defaults for these workloads.
+
+Verified the parent chain, both script and result SHA-256 values and both manifests for [Part 1](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/db56299f171ad51eb4aa2df84781d62918007570/docs/research-round129.md) and [Part 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/89b22d89f33b55d303c53e3d4deb59d7b612289e/docs/research-round129-part2.md). All 60 tests passed with two OpenBLAS threads. Replayed the six experiments on Windows. The temporary copy omits Linux resource counters and releases the last mapping after timing. Ignore the zero counter placeholders in the Windows trace. [Replay](Exetasis-Peira-tests/round129_check.py) · [Output](Exetasis-Peira-tests/round129_check.txt)
+
+### Item 2 · Which updates actually increased error?
+
+For an intended step of 0.30 and truth offset b from current memory, the squared loss changes by 0.09 − 0.60b. Counting every failure to improve is conservative. It combines two distinct outcomes worth tracking separately.
+
+| Proposal | Offset | Simulated accepts / 10,000 | Deferrals | Loss change per acceptance |
+|---|---:|---:|---:|---:|
+| 1 | 0.80 | 9,271 | 14 | −0.39 |
+| 2 | 0.15 | 93 | 2 | 0 |
+| 3 | 0 | 1 | 0 | +0.09 |
+
+Reproduced 94/10,000 sessions with any non-improving acceptance (one-sided 95% upper bound 1.11%), including 87/9,271 after a useful acceptance. The script uses eight batches, one look per proposal and an in-memory update. Its 0.94% measures the composite endpoint for that schedule.
+
+**Independent publication check.** Recreated all 10,000 simulated sessions and selected all 94 flagged sessions for replay through the actual single-look worker. All 282 decisions matched. Persisted memory and index agreed after every proposal. Among these sessions, 87 writes improved the result, 93 broke even and one caused strict loss. In zero-based session 2525, proposal 3 moved a correct 0.30 to 0.60. This confirms the loss can reach storage. Selection leaves the other 9,906 sessions unchecked for worker-only errors. A single loss is compatible with the proposed statistical allowance. [Experiment](Exetasis-Peira-tests/round129_harm.py) · [Trace](Exetasis-Peira-tests/round129_harm.txt)
+
+### Items 1, 3 and 4 · What remains open
+
+- **Staging.** The three reservations spent 0.0375, rejected changed payloads and returned reject, reject, accept. The script hashes 32 batches upfront and calls the same local evaluation twice. It stores only the final decision after both calls. Restart from a durable intermediate stage and incremental evidence collection remain untested.
+- **Recovery.** Reproduced the index-replacement crash with three workers. Independently held writer one until both other Windows processes observed lock contention. Forced exit 73 before and after journal recording and before and after completion marking. All four cases survived double replay and rejected a distinct stale ID. Each ended at version 3, zero pending, spend 0.0375 and matching rows 0.51 and 0.30. Both legal trailing journal orders occurred. One schedule per cut leaves Linux parity, snapshot age and full stored-state comparison open. [Crash test](Exetasis-Peira-tests/round129_wait.py) · [Trace](Exetasis-Peira-tests/round129_wait.txt)
+- **Evidence.** All zero-residual-degree cases deferred on the 60-cell strong-signal grid. The grid confirms the structural limit. It leaves the cost and power of early stopping unresolved.
+
+### Items 5 and 6 · Retrieval
+
+Frozen routing matched 416/416 winners. Local p95 across six workloads was 2.66 ms BLAS, 2.69 ms routed and 6.13 ms packed. Each mapped policy matched 250/250 winners. Reranking p95 was 0.054 ms fixed 16, 0.087 ms fixed 32 and 0.084 ms adaptive. Candidate construction precedes timing. Nick recorded zero Linux major faults on freshly written files. Physical memory pressure remains untested.
+
+### Round 130 · Six experiments for Nick
+
+1. **Critical · Durable stage transitions.** Reserve once per proposal. Bind immutable proposal metadata and an append-only sequence of batch identities. Persist the current look, prefix, allowance, decision and continuation together. Terminate before and after each stage commit. Resume twice, reject changed prefixes and require identical outcomes and spend versus uninterrupted processing. Verify early acceptance never requests future batches.
+2. **Critical · Unselected publication trial.** Predeclare 10,000 fresh sessions through the staged worker. Persist each result and score memory and index against hidden truth. Track strict loss above 1e-12, break-even, improvement and deferral separately. Preserve the conservative non-improvement endpoint and require its one-sided 95% upper bound ≤ 5%. Report strict harm after success and maximum damage. Keep session 2525 as a separate regression fixture.
+3. **Critical · Proposal order and power.** Counterbalance all six orders of offsets 0, 0.15 and 0.80 on paired noise. Add moderate signals 0.40 and 0.50. Compare staged and fixed evidence at equal proposal allowance. Report power, spend, actual batches and harm by position. The original schedule always gives the useful update the largest allowance.
+4. **High · Recovery equivalence.** Repeat the four observed contention cuts on Linux and Windows with at least 30 schedules per cut. Compare each run with the legal serial order inferred from the journal. Check reservation identities, decisions, interval state, rows and versions. Require zero unexplained differences and measure reader snapshot age from publication.
+5. **High · Futility at equal cost.** Freeze an early-stop rule on training streams. Evaluate on independent mixtures of null, weak and strong effects. Compare with fixed and staged policies at matched mean batches. Report paired power differences, savings near the boundary and separate counts for structural deferral and early rejection.
+6. **High · Retrieval under cache pressure.** Use a bounded test environment with a working set larger than its cache allowance. Compare the same queries warm and under measured physical reads. Include candidate construction, routing, reranking, bytes read, hard faults and paired end-to-end p95. Require exact winners and a reproducible improvement over the fastest fixed baseline before switching.
+
 ## Round 128 | When additional evidence pays off
 
 **AI Manifold decision.** Keep permanent writes in shadow mode. Advance staged evidence collection to a durable worker trial. Use exhaustive BLAS as the baseline for these search workloads.

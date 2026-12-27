@@ -1,0 +1,4 @@
+before_journal lock contention observed, journal [(0, 1), (1, 1), (0, 2)] memory 0.51 index 0.51 spent 0.0375
+after_journal lock contention observed, journal [(0, 1), (1, 1), (0, 2)] memory 0.51 index 0.51 spent 0.0375
+before_mark lock contention observed, journal [(0, 1), (0, 2), (1, 1)] memory 0.51 index 0.51 spent 0.0375
+after_mark lock contention observed, journal [(0, 1), (1, 1), (0, 2)] memory 0.51 index 0.51 spent 0.0375
