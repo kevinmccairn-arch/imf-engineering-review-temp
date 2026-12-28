@@ -1,0 +1,49 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+a011fe6eba499399ae5d2973cd2bbb37adfb56899b0956d6a7f645e5c64af242
+172 verified parent, manifest, script and result
+30e7a464fd0d6ac77630aa141957380d6633ae4ff26e64176d3102da2a811954
+172_part2 verified parent, manifest, script and result
+391a57015cbc1bb3ddd86783a0c3cbf7d0699263c44053b4bf15170125ce2715
+172_part3 verified parent, manifest, script and result
+e95525b22794a323b7afab4a5b1881faea580becca007226b467aa7d520b18c9
+172_part4 verified parent, manifest, script and result
+11362c47d616667851af6451b740c0b4273e5afc18a2c97979952a83a69749bf
+172_part5 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.815s
+
+OK
+intact {'enqueued': 2, 'skipped_existing': 0, 'drained': 2}
+state,outbox,events (1, 2, 2)
+tail_bound refused Source journal length 1 != expected_terminal_ver=2
+state,outbox,events (0, 0, 0)
+tail_defaults refused export_journal_to_outbox_v172() missing 3 required positional arguments: 'expected_terminal_ver', 'expected_terminal_eh', and 'expected_session_id'
+state,outbox,events (0, 0, 0)
+vid_mismatch refused Source v2: SQL/JSON column mismatch
+state,outbox,events (0, 0, 0)
+wrong_fid refused Source v2: SQL/JSON column mismatch
+state,outbox,events (0, 0, 0)
+wrong_session refused Source v1: SQL/JSON column mismatch
+state,outbox,events (0, 0, 0)
+fractional_vid refused source v2 SQL vid must be a strict integer, got float (2.5)
+state,outbox,events (0, 0, 0)
+pre-existing op2 state,outbox,events (1,1,1)
+conflict refused Destination outbox conflict for op_id='op2': existing=(1,1,41e57a81) != incoming=(0,2,3ab0cb0c)
+state,outbox,events (1, 1, 1)
+tail_optout refused expected_terminal_ver must be a strict integer, got NoneType (None)
+state,outbox,events (0, 0, 0)
+pre-existing unrelated IDs, fact 0 already at revision 3
+other_history {'enqueued': 2, 'skipped_existing': 0, 'drained': 2}
+state [(0, '[0.6, 0.0, 0.0, 0.0]', 2)] outbox [('other1', 1, 'done'), ('other2', 2, 'done'), ('other3', 3, 'done'), ('op1', 1, 'done'), ('op2', 2, 'done')]
+state,outbox,events (1, 5, 5)
+exact masked comparisons 12288
+nan refused eligible mask must be bool or binary integer array, got dtype=float64
+nonbinary refused integer eligible mask must contain only binary values {0, 1}
+cutoff tie [16  0  1  2  3  4  5  6  7  8]
+before ([0], 2, 1)
+after ([1], 2, 2)
+B allowed ([0], 2, 3)
+S shared ([0], 2, 3) S fresh ([1], 2, 3)
+zero-loss upper 0.02162931665329504 minimum n 299
+{'ok': True, 'exception_rc': 42, 'exception_attr': [{'batch_id': 1, 'worker_id': 2, 'exc': 'RuntimeError', 'msg': 'injected_real_drainer_exception'}], 'restart_drained': 0, 'timeout_rc': 43, 'timeout_attr': {'batch_id': 2, 'worker_id': 0, 'reason': 'join_timeout'}}

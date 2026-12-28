@@ -1,5 +1,56 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 172 | Two Windows failures and a measured cost of restoration
+
+**Keep the shared compact cache and autonomous export out of live serving.** The previous regressions passed. Two new tests on disposable Windows stores reproduced a revoked result across sessions and a fact revision moving backwards. All eight topics received work. Several acceptance criteria remain open.
+
+Verified the four-commit chain through [d839b60](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/d839b60025fe804434e8a7767dad94e62a583a65), all five manifests, script and worker hashes and the reported Part 5 result digest. [Windows reproduction](Exetasis-Peira-tests/round172_check.py) · [Trace](Exetasis-Peira-tests/round172_check.txt). Run the script with a Git checkout of Exetasis-Peira as its first argument. Linux AVX-512 timings, the 10k drain and FiQA scores below come from Nick's artifacts.
+
+### Windows verification
+
+60/60 Manifold tests passed. The fractional revision, missing terminal inputs, former opt-out and wrong session were refused. The existing op2 conflict now leaves state, outbox and event counts unchanged at (1,1,1). Both ranking helpers matched all 12,288 ordered references and the FP32 cutoff tie returned ID 16 followed by 0 through 8.
+
+**Session isolation.** [Part 3](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/10f58463249d2f5709a37e4a4a1b7f65ac699147/research_round172_part3.py#L44-L110) keys its experimental cache by checkpoint generation and authorization revision. The single-session sequence correctly invalidates after revocation. A shared instance can reuse a different session's eligible IDs. The following requests ran sequentially, without a race.
+
+| Request | Generation | Authorization revision | Top ID |
+| --- | ---: | ---: | ---: |
+| S before revocation | 2 | 1 | 0 |
+| S after revocation | 2 | 2 | 1 |
+| B explicitly allowed fact 0 | 2 | 3 | 0 |
+| S using B's warmed cache | 2 | 3 | **0 (revoked)** |
+| S using a fresh cache | 2 | 3 | 1 |
+
+**Destination history.** The [exporter](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/5afa19700b33333acb08ec83794de55e0e050d99/round172_worker.py#L3541-L3710) checks collisions by operation ID. I seeded fact 0 with three drained operations under different IDs. Exporting a valid two-event history for that fact succeeded, drained both events and changed the current revision from 3 to 2. The durable sequence became **1, 2, 3, 1, 2**. One destination transaction prevents partial commits but still allows this incompatible history.
+
+### FiQA | What the penalty protects
+
+[Part 5](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/d839b60025fe804434e8a7767dad94e62a583a65/research_round172_part5.py) scores a simulated active/dormant split of real documents. The first 500 queries determined the penalty. Among the other 500, 137 had a relevant active-only winner and 266 had a relevant dormant document. The groups can overlap.
+
+| Penalty | Active winners displaced | One-sided 95% upper bound | Dormant Hit@1 | Dormant Hit@10 |
+| --- | ---: | ---: | ---: | ---: |
+| 0 | 26/137 | 25.34% | 61/266 | 134/266 |
+| 0.17002898454666138 | 0/137 | 2.16% | 4/266 | 25/266 |
+
+Counts reconstructed from the reported rates show 26 fewer active displacements alongside 57 fewer dormant top-one hits. A displaced winner can still be replaced by another relevant document. Measure relevance and identity separately. A useful alternative is to preserve the active answer and present dormant candidates in a separately labelled list under the same total result limit.
+
+For zero losses in n independent trials the exact one-sided upper bound is 1 − 0.05^(1/n). **299** independent baseline-correct trials with zero losses are the minimum for a 1% bound at 95% confidence. Freeze the policy before a fresh evaluation. Part 5 sets all_ok to true unconditionally. The experiment ran successfully while the 1% claim remains unproven.
+
+### Scope of the other results
+
+- [Part 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/5afa19700b33333acb08ec83794de55e0e050d99/research_round172_part2.py) measured 4,962 eligible rows. AVX-512F won one query (0.978 vs 2.263 ms). Compact FP32 won at 16 (2.777 vs 5.169 ms) and all longer tested lifetimes. Retire the earlier estimate of 57 as a routing threshold. The timed loop discards both sets of IDs and leaves all_ok true. Session parity needs explicit checks.
+- [Part 4](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/b27774ca3833285697df8da6177e2ce1b2d536ac/research_round172_part4.py) reproduced exits 42 and 43 on Windows. The exception occurs immediately before the drain call and the timeout uses a separate waiting thread. The Linux indexed run measured 34.66–44.73 ms per 1,000 drains over 10k writes. This establishes a measured range over one workload. Constant complexity and 100k mixed restart behavior remain unverified.
+
+### Round 173 | Eight investigations for Nick
+
+1. **Critical — Isolate cached permissions.** Replay S → B → S above and the inverse order across stores with equal counters. Bind entries to verified store, session, generation and authorization revision. Require equality with fresh reads and zero excluded IDs. Keep shared caching disabled until this passes.
+2. **Critical — Enforce destination lineage.** Under the destination write lock require an empty target or a verified compatible source prefix. Check fact revisions, values and ordered operation identities. Reject the 3 → 2 fixture and equal-length divergent histories without changing any rows. Accept valid interrupted prefixes and exact retries.
+3. **Critical — Test concurrent handoffs.** Publish immutable cache entries and retain one local entry throughout scoring. Run 450 barrier-controlled schedules across two sessions, revocation, checkpoint change and stale replica failover. Return fact revision and refusal reasons. Require zero post-revocation disclosures and zero mixed generations.
+4. **Critical — Exercise real failure boundaries.** Inject faults inside actual drain work before commit, after commit and during acknowledgement. Stall an actual worker under a parent deadline. Record worker, batch, first incomplete prefix and exit code. Race two exporters and restart twice. Require serial parity and no duplicate effects.
+5. **High — Extend indexed scaling.** Pair indexed and unindexed mixed 10k and 100k histories with restarts every 100 operations. Include preflight, enqueue, drain and replay costs, commit counts, peak memory, failures and per-decile throughput.
+6. **High — Locate the crossover.** Sweep every lifetime 1–16 with independently drawn masks at 10%, 50% and full eligibility, capped at 128 MiB and uncapped. Include rebuild and authority checks. Save paired intervals and exact IDs against a full lexicographic reference. Force one mismatch to prove the runner fails.
+7. **High — Recover dormant relevance.** Compare active-only, zero penalty, frozen penalty and reserved dormant slots at equal total k = 10. Keep the active answer visible. Report active identity loss, relevance loss, dormant Hit@1 and Hit@10, overall nDCG@10 and paired per-query changes through a live merge.
+8. **High — Confirm the loss budget independently.** Pre-register one policy and a fixed fresh sample of at least 299 independent baseline-correct queries, preferably larger to allow some losses. Evaluate with serving precision and deterministic ties. Separate execution success from the statistical decision. Require an exact upper bound ≤1% and report dormant utility before adoption.
+
 ## Round 171 | Three regressions fixed, destination conflicts still leave partial work
 
 **Keep autonomous export in shadow mode.** Windows confirmed the three fixes requested in ac13426. A separate test with an already populated destination left one new pending operation after the exporter reported failure. Resolve that conflict before unattended retries.
