@@ -1,5 +1,46 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 165 | Two pending writes expose an ordering failure
+
+**Keep permanent updates in shadow mode. Fix publication order before the integrated soak.** The original one-operation outbox example recovered on Windows. With two pending operations, both retries exited successfully but the resulting journal could not be replayed. This finding applies to the standalone outbox experiment. Integration into the full worker remains open.
+
+[Worker](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/cd228c624d9621dccd19875ee531514b28465e6a/round165_worker.py) · [Outbox and reader tests](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/cd228c624d9621dccd19875ee531514b28465e6a/research_round165.py#L198-L270) · [Selector and batching](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/315b456257bac3108e88c5468bf94910e1b6a107/research_round165_part2.py) · [Restoration](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/f6c7535d3fce933562d3d138096473b439eba927/research_round165_part3.py#L47-L103)
+
+### Windows verification
+
+Checked all three parent links, manifests, result and script hashes, and the unchanged worker. The 60 Manifold tests passed. All 30 existing reconstruction exits recovered across three boundaries. Both writer orders converged. Nick's four Part 1 tests passed logically. Tests 2 and 3 initially raised PermissionError during temporary SQLite file cleanup. The harness repeated those tests with garbage collection immediately before cleanup. Close the replay connection explicitly on success and exceptions. A SQLite connection context manages the transaction and can leave the handle open.
+
+[Regression script](Exetasis-Peira-tests/round165_check.py) · [Trace](Exetasis-Peira-tests/round165_check.txt) · [New controls](Exetasis-Peira-tests/round165_controls.py) · [Trace](Exetasis-Peira-tests/round165_controls.txt)
+
+| Item | Evidence | Decision |
+| --- | --- | --- |
+| #1 Authorization | The current database suppressed fact 2. The old same-store backup at revision 1 was refused with floor 2. With the floor omitted or set to 1, the backup returned revoked fact 2. | The check works when the caller has a trusted current floor. The fixture supplies it manually. |
+| #2 Mixed replay | The original five malformed cases are caught. A retry using another fact's operation ID passed. Reusing A for a second mutation changed 0.30 to 0.60. A write without an ID also passed. | Require complete operation identity for durable writes and retries. |
+| #3 Outbox | Persist Z at revision 1 and exit 73. Persist A at revision 2 on the same fact and exit 73. Retry A twice. Both exit 0. The child drains by operation ID, emits [2,1], and replay rejects the first event. | Preserve commit order. Successful process exit alone cannot establish recovery. |
+| #4 Reader | The score stayed 0.30 when an unrelated fact advanced the store from generation 1 to 2. The test loads the live generation separately after retrieval. | Demonstrates distinct store generations. Same-fact revision and atomic read metadata remain untested. |
+| #5 Integrated soak | No full-worker scale result in these commits. | Carry forward after recovery checks. |
+
+### Retrieval and restoration
+
+The following timings come from Nick's Linux results. Windows verification covered the artifacts and implementation. The cached MiniLM experiments were not rerun here.
+
+**#6 Precision selection.** The 25-query probes now precede the held-out choice. Fixed INT8 took 507.66 ms versus 582.29 ms for the causal policy, a 14.7% overhead. Both quantized arrays are expanded into FP32 for scoring and both branches are timed. Treat this as a policy simulation. Keep fixed INT8 with exact reranking as the control.
+
+**#7 Restoration.** Zero active losses in 300 trials gives the stated one-sided 95% upper limit of 0.9936% under an independent common-rate model for a prespecified method. The queries are noisy versions of their own targets. For unit target x, unit noise u and q proportional to x + 0.30u, the minimum cosine with x is √(1 − 0.30²) = 0.95394. It occurs at x·u = −0.30. Even a 0.15 penalty leaves the dormant target score at least 0.80394. The unpenalized control already achieves perfect recall. No benefit from calibration or general guarantee for independently written queries follows.
+
+**#8 Batching.** FP32 GEMM and repeated FP32 matrix-vector products agree on ordered top ten. At B=1 the medians are 1.088 and 1.081 ms. At B=4 they are 2.894 and 4.385 ms. Batching wins at the tested sizes from 4 through 16. The packed INT8 crossover with queueing remains unknown.
+
+### Round 166 | Eight investigations for Nick
+
+1. **Critical — Drain by durable commit order.** Assign a monotonic sequence in the mutation transaction. Reproduce Z then A, reverse IDs, interleave facts and interrupt draining after every boundary. Require one event per mutation, [1,2] for the same fact, final 0.60, no pending rows and exact replay after two retries.
+2. **Critical — Bind operation identity.** Require nonempty typed IDs and bind each to store, session, fact, operation, revision and canonical payload. Accept identical retries as no-ops. Reject changed fact, revision or value, missing ID and duplicate mutation before exposing state. Test repair and reconstruction too.
+3. **Critical — Own the authorization revision.** Advance it atomically with eligibility changes. Resolve the minimum from a trusted service independent of the candidate database. Refuse missing or stale authority on the serving path. Pause a reader across revocation, specify the authorization point and require zero revoked results for reads authorized after commit.
+4. **Critical — Integrate the outbox into the worker.** Exercise actual memory, index, ledger, eligibility and recovery files. Inject exits before and after mutation, append, completion and checkpoint replacement. Restart without inherited state and reconcile all copies, revisions, terminal sequence and reservations against a serial reference. Run on Linux and Windows without forced collection.
+5. **High — Complete the real-worker soak.** After #1–4 pass, run 10k then 100k mixed operations with randomized restarts and comparisons every 100 operations. Include retirement and reinstatement, repairs, reconstruction and conflicting retries. Report peak memory, storage growth and recovery p99. Stop and save the first divergent prefix.
+6. **High — Verify read freshness under contention.** Commit a different vector to the same fact with the same query projection. Return fact revision, store generation, authorization revision and score from one consistent read. Force a concurrent publication between scoring and response. Repeat 450 schedules with separate historical, current, refused and invalid counters.
+7. **High — Compare actual serving paths.** Run packed INT8 and INT4 with exact reranking against FP32 GEMM at B=1,2,3,4,6,8,10,12,16 under 128 MiB and uncapped. Execute only the chosen path after probes. Include loading, queue delay, switches, paired p99 intervals and exact ordered agreement.
+8. **High — Make restoration discriminating.** Use independent held-out queries and hard negatives, separating calibration by document family. Stratify by the margin between best active and dormant scores. A dormant winner with positive margin m loses to the active candidate once c exceeds m. Check predicted switches through an actual merge, compare with c=0 and report paired recovery and interference. If the baseline saturates, report the test as inconclusive for improvement.
+
 ## Rounds 161–164 | Windows replay confirmed, live authorization still open
 
 **Keep autonomous publication in shadow mode. Require a trusted current authorization source before serving historical pins.** Continue with fixed INT8 plus exact reranking as the interactive comparison and keep latency routing disabled. The 100k result supports the speed and consistency of the ledger replay code. The next question is whether it can reconstruct the right state when a worker dies between commits.

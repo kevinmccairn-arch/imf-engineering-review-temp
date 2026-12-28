@@ -1,0 +1,31 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+165 verified parent, manifest, script and result
+165_part2 verified parent, manifest, script and result
+165_part3 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.593s
+
+OK
+test_item_1_auth_freshness True -
+test_item_2_strict_mixed_validation native Windows PermissionError 13 negative_fact_id.sqlite
+test_item_2_strict_mixed_validation gc before cleanup True -
+test_item_3_atomic_outbox_recovery native Windows PermissionError 13 outbox.sqlite
+test_item_3_atomic_outbox_recovery gc before cleanup True 73
+test_item_4_identical_score_distinct_revisions True -
+outbox Z 1 73
+outbox A 2 73
+outbox A 2 0
+outbox A 2 0
+outbox revisions [2, 1]
+two pending replay refused Illegal revision transition for fid=0 at seq=1: 0 -> 2 (expected 1)
+current floor 2 auth_rev 2 revoked returned False
+backup floor 2 refused
+backup floor None auth_rev 1 revoked returned True
+backup floor 1 auth_rev 1 revoked returned True
+valid retry accepted [1, 0] [0.3, 0.0]
+other fact retry accepted [1, 0] [0.3, 0.0]
+duplicate op new revision accepted [2, 0] [0.6, 0.0]
+missing op accepted [1, 1] [0.3, 0.6]
+unseen retry refused idempotent_replay of unseen/nonexistent op 'B' at seq=2
+zero loss upper 0.00993608194445772 minimum self cosine 0.9539392014169457
