@@ -1,0 +1,60 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+08f43ada110ca18d76d3be56465bf295a0f89bf687da75d9cf3e42dd8ddb63d6
+174 verified parent, manifest, script and result
+e5b37112bcfd8ce0ba135b780fd681f74a4e3a33b12d88ad899f9bf8baf03b15
+174_part2 verified parent, manifest, script and result
+61eac7613a2a7be2993b8a69e510e96b61783f77f0be48ed9fbad31fc5b2ca97
+174_part3 verified parent, manifest, script and result
+d0dc27e22b622a03d019df01da4efa7fbee111898487ff1beb9447f0de09d004
+174_part4 verified parent, manifest, script and result
+c9b5bf1ec06bb1364e7ec606460517cacb14f18735ab0332f3ec2771a45dfdce
+174_part5 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.576s
+
+OK
+intact {'enqueued': 2, 'skipped_existing': 0, 'drained': 2}
+state,outbox,events (1, 2, 2)
+tail_bound refused Source journal length 1 != expected_terminal_ver=2
+state,outbox,events (0, 0, 0)
+tail_defaults refused export_journal_to_outbox_v174() missing 3 required positional arguments: 'expected_terminal_ver', 'expected_terminal_eh', and 'expected_session_id'
+state,outbox,events (0, 0, 0)
+vid_mismatch refused Source v2: SQL/JSON column mismatch
+state,outbox,events (0, 0, 0)
+wrong_fid refused Source v2: SQL/JSON column mismatch
+state,outbox,events (0, 0, 0)
+wrong_session refused Source v1: SQL/JSON column mismatch
+state,outbox,events (0, 0, 0)
+fractional_vid refused source v2 SQL vid must be a strict integer, got float (2.5)
+state,outbox,events (0, 0, 0)
+pre-existing op2 state,outbox,events (1,1,1)
+conflict refused Destination lineage divergence at prefix index 0: dest=('op2',1,1,41e57a81) != incoming=('op1',0,1,21d59b08)
+state,outbox,events (1, 1, 1)
+tail_optout refused expected_terminal_ver must be a strict integer, got NoneType (None)
+state,outbox,events (0, 0, 0)
+pre-existing unrelated IDs, fact 0 already at revision 3
+other_history refused Destination lineage longer than incoming source: dest_ops=3 > incoming=2
+state [(0, '[3.0, 0.0, 0.0, 0.0]', 3)] outbox [('other1', 1, 'done'), ('other2', 2, 'done'), ('other3', 3, 'done')]
+state,outbox,events (1, 3, 3)
+exact masked comparisons 12288
+nan refused eligible mask must be bool or binary integer array, got dtype=float64
+nonbinary refused integer eligible mask must contain only binary values {0, 1}
+cutoff tie [16  0  1  2  3  4  5  6  7  8]
+before ([0], 2, 1)
+after ([1], 2, 2)
+B allowed ([0], 2, 3)
+S shared ([1], 2, 3) S fresh ([1], 2, 3)
+B fact 0 expected revision 2, observed (array([0]), 2, 3, [2], None)
+S with unrelated DB (array([], dtype=int64), -1, -1, [], 'ckpt_authority_store_id_mismatch')
+missing state refused Destination kv_state inconsistent with durable outbox prefix: missing=[0] extra=[] mismatched=[]
+state rows after retry 0
+stale authority, default (array([0]), 2, 1, [2], None)
+stale authority, floor (array([], dtype=int64), -1, 1, [], 'stale_auth_rev')
+altered proposal warm (array([0]), 2, 3, [2], None)
+altered proposal cold (array([0]), 2, 3, [17], None)
+one-sided exact upper 0.00667945451801466 hit rate 0.4889406286379511
+test_item1_pair_verification {'eq_auth_rev': [3, 3], 'valid_A_top1': [1], 'valid_B_top1': [0], 'swap_AB_refusal': 'ckpt_authority_store_id_mismatch', 'swap_BA_refusal': 'ckpt_authority_store_id_mismatch', 'wrong_expected_store_refusal': 'store_id_mismatch', 'ok': True}
+test_item2_actual_fact_revisions {'fact0_ids': [0], 'fact0_revs_expected_2': [2], 'fact1_ids': [1], 'fact1_revs_expected_1': [1], 'missing_metadata_refusal': 'missing_revision_metadata', 'ok': True}
+test_item3_kv_state_reconciliation {'cases': {'missing_refused_unchanged': True, 'extra_refused_unchanged': True, 'stale_refused_unchanged': True, 'changed_refused_unchanged': True, 'clean_retry_ok': True}, 'ok': True}
+test_item4_warm_cache_handoffs {'ops': 1000, 'hits': 850, 'rebuilds': 151, 'evictions': 135, 'entries_retained': 16, 'max_entries': 16, 'bytes_retained': 2952, 'post_revoke_disclosures': 0, 'bad_fact_revisions': 0, 'refusals': 0, 'ok': True}

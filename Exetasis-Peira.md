@@ -1,5 +1,51 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 174 | Keep 7+3 for evaluation. Live adoption remains open
+
+**The offline 7+3 policy cleared both numerical targets. The 1,600 FiQA queries did not traverse the live cache.** Keep autonomous writes and shared serving in shadow mode. The previous three Windows failures are resolved in their original fixtures. Two further controls show why the serving decision still needs evidence.
+
+Verified the [first commit](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/eb0b33bfdc7110d197d5066e480e18fd1354e4f9), [process recovery commit](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/df064dcc88db28371065043e80737d063e0faae2) and [policy commit](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/2cf258597b5fdf774b1fa899239e83d0c439373a), their parents, all five manifests, script and worker hashes and the supplied Part 5 result digest. [Windows reproduction](Exetasis-Peira-tests/round174_check.py) · [Trace](Exetasis-Peira-tests/round174_check.txt). Pass a Git checkout of Exetasis-Peira as the first argument. Linux timings and FiQA counts come from the published artifacts. Windows independently exercised the worker and recomputed the reported loss limit and hit rate.
+
+### Windows checks and remaining risks
+
+60/60 Manifold tests and 12,288 ordered mask comparisons passed. Both swapped store pairs were refused. Fact revisions 2 and 1 were correct. Missing, extra, stale and changed destination state were refused without mutation. Clean retry was idempotent.
+
+| Additional controlled test | Windows result | Decision |
+| --- | --- | --- |
+| Save a same-store authority backup while S may read fact 0. Revoke fact 0 on live state. Pair the unchanged checkpoint with the backup. | Default call returned fact 0 at authorization revision 1. Supplying the current floor 3 refused with stale_auth_rev. | The caller must supply an independent current floor for live reads. Store identity and checkpoint equality alone cannot establish freshness. |
+| In a disposable database change only the committed op2 proposal target revision from 2 to 17. Query the same authorized fact at generation 2 and authorization revision 3. | Warm entry returned revision 2. Fresh cache returned 17. Both returned ID 0 without refusal. | Verify revision provenance across the checkpoint, publication history and proposal metadata. Treat this as an injected inconsistency, not evidence of spontaneous corruption. |
+
+The [warm-cache loop](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/eb0b33bfdc7110d197d5066e480e18fd1354e4f9/research_round174.py#L199-L248) reproduced 850 hits, 151 builds, 135 evictions and 16 retained entries with no observed disclosures in 1,000 operations. It alternates updates and calls sequentially. Concurrent cache access during eviction and generation changes remains untested by this loop.
+
+### What the adoption flag measures
+
+The [live check](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/2cf258597b5fdf774b1fa899239e83d0c439373a/research_round174_part5.py#L122-L141) uses eight four-dimensional facts and two k=7 reads around one revocation. The [FiQA loop](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/2cf258597b5fdf774b1fa899239e83d0c439373a/research_round174_part5.py#L201-L237) computes a dense score matrix, concatenates seven active and three dormant IDs and compares the first item with the first item of that same active list. This preserves the winner by construction. A serving failure cannot affect that count.
+
+| Reported outcome | Interpretation |
+| --- | --- |
+| Active identity loss 0/447 | Exact one-sided 95% upper limit of 0.66795% under independent binomial sampling. No independent live baseline was scored. |
+| Dormant Hit@10 420/859 | 48.89%, reported query-bootstrap interval 45.63–52.27%. This clears 40% offline among queries with a relevant dormant document. |
+| First dormant slot 292/859 | The other two slots contributed 128 additional successful queries, or 14.90 percentage points. |
+| Overall nDCG@10 0.3193 | Evaluate against other policies on these same queries before attributing a gain to 7+3. |
+
+The [sampler](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/2cf258597b5fdf774b1fa899239e83d0c439373a/research_round174_part5.py#L96-L119) excludes test and dev IDs. It does not exclude the [Round 173 train selection](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/5c1920bdaa7ed72e961d25c370ec9fe00f9f37ff/research_round173_part5.py#L98-L111). Overlap with that earlier evaluation is unknown. The published aggregate omits per-query IDs. The gate checks the dormant point estimate, and the reported lower interval endpoint also exceeds the target.
+
+### Throughput and recovery
+
+- [Part 4](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/df064dcc88db28371065043e80737d063e0faae2/research_round174_part4.py) used ten hard exits at each indexed size. Both 10k and 100k finished with zero pending rows and exact value and revision replay. At 100k, enqueue took 27.94 s, drain 4.00 s and replay 1.18 s. The time-limited unindexed control completed 6,711/10,000 and had no final replay.
+- [Part 3](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/eb0b33bfdc7110d197d5066e480e18fd1354e4f9/research_round174_part3.py#L108-L154) completed the 128 MiB mmap run. At 10% eligibility AVX-512F won lengths 3–5 and compact FP32 won 6–7. The loop increments a counter for each execution without comparing IDs and sets all_ok unconditionally. Use six queries as a candidate crossover pending parity and uncertainty checks.
+
+### Round 175 | Eight investigations for Nick
+
+1. **Critical — Bind live reads to current authority.** Require independently supplied store identity and minimum authorization revision on the live entry point. Refuse missing or stale authority before any warm or cold result. Repeat the same-store backup test at matching checkpoint generations. Keep historical diagnostics separate.
+2. **Critical — Reconcile revision metadata.** Bind each fact revision to the verified generation. Cross-check committed proposal IDs, facts and revisions against durable publication records. Run the 2 → 17 fixture, missing rows and wrong-fact controls on warm and cold paths. Require identical verified results or explicit refusal.
+3. **Critical — Exercise overlapping calls.** Barrier-synchronize readers, revocations, checkpoint publication and LRU eviction. Run at least 10,000 calls across two stores and sessions. Compare full response tuples to legal snapshots. Require zero stale disclosures, mixed tuples and unhandled exceptions. Count hits, refusals and peak retained bytes.
+4. **Critical — Serve the actual 7+3 list.** Run all evaluation queries through the same live entry point with active and dormant permissions. Log returned IDs, revisions, cache disposition and refusal reasons. Require ten unique authorized IDs when available and a documented short-list outcome otherwise. Verify revocation in both channels.
+5. **High — Use an independent active baseline.** Compute the active-only reference separately from the served list at the same authorized snapshot. Force a wrong first ID, a revoked dormant ID and a dropped result. Require the evaluation to detect each. Report refusals separately and prevent selective omission from improving the adoption decision.
+6. **High — Prove sample separation.** Recreate the 173 and 174 query sets and report intersection sizes. Freeze the policy, exclude all prior evaluation IDs, deduplicate text and save the selection manifest before scoring. Report active loss bounds and topic-clustered intervals on fresh observations.
+7. **High — Validate capped routing.** Retain ordered IDs for every timed call and compare outside the timer to full eligible FP32 sorting. Fail on a forced mismatch. Repeat randomized paired sessions around lengths 4–8 with changing masks and live authorization. Include cold and warm costs, faults, peak memory and paired intervals.
+8. **High — Measure the value of each dormant slot.** Compare active-only, frozen penalty, 9+1, 8+2 and 7+3 on identical live queries at ten total slots. Report incremental dormant hits, displaced relevant active results, nDCG and latency. Keep 7+3 as the frozen primary. Separate execution success, offline targets and live adoption in the artifact.
+
 ## Round 173 | Reserved retrieval is promising, three integrity checks remain open
 
 **Keep autonomous writes and shared cache serving in shadow mode.** The two Round 172 regressions passed on Windows. A mismatched checkpoint and authority database still returned a revoked ID. The fresh FiQA study supports further testing of a separate dormant channel. Its 24.2× ratio compares different ranking positions.
