@@ -1,5 +1,68 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 155 | Journal order restored. Validate the repair payload before automatic recovery
+
+**Keep autonomous writes in shadow mode. Keep AVX-512 INT8 as the baseline on the tested host.** Round 155 fixes the original cleanup window and preserves journal order in the Windows runs. A damaged pending repair can still produce a successful write with different values in memory and the index. Round 155 #6 remains open and continues below as Round 156 #6.
+
+Verified both parents, scripts, worker hash, result hashes and manifests. [Worker](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/963841cf049a59b4b208ab028b67be9acb172b0f/round155_worker.py#L757-L838) · [Linux recovery experiments](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/963841cf049a59b4b208ab028b67be9acb172b0f/research_round155.py) · [Retrieval experiments](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/e158f64f01e9f9af4c15c8b72a792746cf7326ae/research_round155_part2.py)
+
+### Windows evidence
+
+The two Manifold suites passed 60/60. All 30 original hard exits recovered. Both writer-first and repair-first produced 1,2,3,4 in insertion order. A changed operation ID was refused. [Replay](Exetasis-Peira-tests/round155_check.py) · [Trace](Exetasis-Peira-tests/round155_check.txt)
+
+After exception-based interruptions I released three Windows processes for repair, write and read. All 90 schedules finished with the expected journal and final state. Four of 30 readers immediately after index interruption refused a digest mismatch. The other 86 returned 0.125. Nick's Linux runs use hard exits followed by randomized sequential calls. Combining hard exits with simultaneous recovery remains open. [Race harness](Exetasis-Peira-tests/round155_race.py) · [Counts](Exetasis-Peira-tests/round155_race.txt)
+
+| Independent disposable-store experiment | Observed result |
+| --- | --- |
+| Exit immediately before or after the new completion transaction commits | Both recovered after two retries and an unrelated write. No pending intent remained. |
+| Real Round 154 exit before cleanup, then Round 155 restart | Both retries and unrelated write refused. A completed repair and one intent remained at v3. |
+| Change only pending origin_json from 0.125 to 0.875 after memory exit | Unrelated write accepted. Final memory 0.125, index 0.875, journal 0.875. |
+| Same change after index exit | Write accepted. Memory and index 0.125, journal 0.875. Journal and checkpoint payload hashes differed. |
+
+The last two cases deliberately inject inconsistent metadata. They establish a missing consistency check under that fault model. No spontaneous corruption was observed. A valid sequence of version numbers alone cannot certify replay. [Transaction, migration and fault tests](Exetasis-Peira-tests/round155_cleanup.py) · [Trace](Exetasis-Peira-tests/round155_cleanup.txt)
+
+### 128 MiB retrieval
+
+Recomputed from Nick's ten paired Linux launches on 1,000 FiQA queries repeated against 100,000 documents. Means of launch percentiles in ms. Each method matched the ordered reference 10,000/10,000 times.
+
+| Packed method | p50 | p95 | p99 | Mean candidates | Mean reported peak RSS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| AVX-512 INT8 | 4.27 | 5.67 | 6.75 | 12.2 | 73.3 MB |
+| AVX2 INT8 | 4.72 | 6.34 | 7.59 | 12.2 | 73.3 MB |
+| AVX-512 INT4 | 6.27 | 14.87 | 35.03 | 305.6 | 56.2 MB |
+
+AVX-512 INT8 beat AVX2 on p99 in 9/10 launches. My 50,000-resample paired 95% interval for the difference was −1.71 to −0.16 ms. INT4 saved about 17 MB at a 5.19× p99 cost. Nick observed zero violations in 9,216 arithmetic checks. Windows independently matched the exhaustive top five on 300/300 masked cases per kernel at four query scales. This tests correctness on synthetic vectors. The timing evidence comes from Linux. [Native tests and analysis](Exetasis-Peira-tests/round155_avx.py) · [Output](Exetasis-Peira-tests/round155_avx.txt)
+
+## Round 156 | 15 overnight research directions for Nick
+
+**Linux run order.** Start with 1–3 on disposable stores. Run 6 and 7 early while the corpus is available. Keep 4–5 and 8–15 independent of repair outcomes. Run timed jobs alone, pin thread counts, record actual caps and swap, and pilot one cell before expanding. Reserve the final 20 minutes for verification. Save each cell immediately with seed, commit, settings, status, raw observations and elapsed time. Resume missing cells only. Preserve failing fixtures and report skipped or unavailable data explicitly. Windows replay stays with the reviewer.
+
+### Critical integrity experiments
+
+1. **Bind pending repairs to their original payload.** Reproduce both origin changes above before applying a fix. Persist the accepted canonical payload identity at creation. Compare session, fact, proof, origin and operation against it before automatic drain. Cross-check any existing checkpoint and journal entry. Vary one field at a time at each cut. Require refusal before any new charge, mutation or eligibility change and exact success on unchanged controls.
+2. **Recover legacy completed repairs.** Create the fixture with the actual v154 worker exiting at cleanup. Restart v155 or its successor. Reconcile a leftover intent only when store, operation, proof, version, payload, file digest and journal agree. Require two idempotent retries and a fresh writer to reach v4 once. Quarantine mismatches and retain the evidence.
+3. **Combine crashes with simultaneous recovery.** Run 30 seeds per cut after memory, index and journal and on both sides of completion commit. Release reader, retry and unrelated writer at a process barrier. Save start and finish times, returned IDs, generations, ledger and insertion order. Require a legal serial history, no stranded intent and no duplicate charge.
+4. **Bound reader unavailability.** Delay index reconciliation by 0, 5, 25 and 100 ms. Compare immediate refusal, bounded retry and a pinned last-good snapshot. Measure refusal rate, stale age, p99 and recovery time. Distinguish a genuinely foreign file from an announced successor. Never serve an unverified row.
+5. **Rebuild independently from the journal.** Replay 10,000 mixed writes, repairs, rejections and retries into an empty reference store using only the agreed initial state and durable events. Compare every 100 generations and after restarts. Check per-fact values, eligibility, version, payload and query winners. Report the earliest divergent event even when final versions match.
+
+### Retrieval and mathematical validation
+
+6. **Finish Round 155 #6, adaptive precision.** Freeze the selector on 50 probes and log the choice before 950 disjoint evaluations. Compare fixed INT8, fixed INT4 and the selector on the same orders. Repeat on a second labelled domain using its actual available query count. Charge both index footprints, load, probes and switches. Report cumulative cost and the first sustained break-even volume, or no break-even.
+7. **Locate the memory crossover.** Sweep 64, 80, 96, 112, 128 and 160 MiB and uncapped using isolated cgroups. Start with 100 matched queries per cell. Expand near the crossover to ten paired 1,000-query launches. Include FP32 and scalar INT8 controls. Record cold and warm reads, memory.peak, faults, p99 and out-of-memory outcomes. Identify the smallest feasible cap for each method.
+8. **Explain the INT4 latency tail.** Log candidates, unique backing pages, bytes read and latency per query. Compare random candidate order, page-sorted reads and coalesced reads on identical candidate sets. Require equal winners. Report how much p99 changes when page count falls at fixed candidate count.
+9. **Predict reranking cost from score gaps.** For each query count eligible rows whose approximate score plus radius times query norm reaches the kth exact seed score. Compare predicted extras excluding seeds with actual reads at k = 1, 5, 10 and 50. Test whether a cheaper initial score-gap statistic predicts high-cost queries on held-out data. Report calibration and false negatives for the slowest decile.
+10. **Derive and test a kernel-specific error bound.** For accumulation followed by rounded scaling, check the product term in (1 + gamma_m)(1 + u) − 1. Derive m from each kernel's accumulation, horizontal reduction and scalar tail. Compare fixed 1e−5, current and derived radii on cancellation, near ties, extreme finite scales and dimensions around vector boundaries. Record violations, extra rows and exact k=5/10 agreement.
+11. **Measure batching versus interactive latency.** Test batch sizes 1, 4, 16 and 64 under steady and bursty arrivals. Compare packed scans with batched FP32 matrix multiplication at 128 MiB and uncapped. Include queue time, throughput and p99. Select the highest throughput satisfying a declared latency target.
+12. **Test generalisation across query domains.** Run FiQA, SciFact and NFCorpus separately using cached queries and relevance labels. Track ordered agreement with FP64 separately from recall, MRR and nDCG@10. Stratify by score gap and document length. Report actual unique queries and paired uncertainty within each domain.
+
+### Manifold integration and long-run behaviour
+
+13. **Update a live packed index.** Interleave 1%, 5% and 20% document updates with reads. Compare full rebuild, immutable delta overlay and periodic merge. Pin each query to one generation and check against exhaustive scoring at that generation. Measure stale hits, merge cost, write amplification and peak bytes.
+14. **Exercise selective forgetting through retrieval.** Use labelled retain, retire and restore sets. Sweep reactivation strength from 0 to 1 in tenths. Compare projected restoration with full restore and no restore at matched storage. Maximise recovered recall subject to at most one percentage point loss on retained facts. Count retired facts returned before authorisation separately.
+15. **Run a resumable shadow soak.** Mix queries, delayed evidence, duplicate requests, repairs and controlled restarts for up to 100,000 events within the remaining window. Compare to a serial reference every 1,000 events. Save memory growth, p99, unresolved work, budget, harmful writes and exact replay parity. Stop the affected stream on divergence and retain a minimal replay. Never publish test changes into live memory.
+
+**Morning decision.** Report each item as passed, failed, partial or blocked. Lead with the first divergent fixture, the smallest cap meeting the latency target and whether adaptive precision recovered its total cost. Keep fixed INT8 as control until measured evidence changes that choice.
+
 ## Round 154 | Correct repair versions, a cleanup crash that blocks writes, and faster INT8 at p99
 
 **Keep permanent writes in shadow mode.** The duplicate journal version and changed operation ID cases from Round 153 now pass. A process exit immediately after repair completion can still block subsequent writes. **Use AVX-512 INT8 as the baseline on the tested uncapped Linux host.** Its p99 advantage over AVX2 held across all ten launches.

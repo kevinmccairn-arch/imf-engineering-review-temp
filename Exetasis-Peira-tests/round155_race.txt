@@ -1,0 +1,11 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+155 verified parent, manifest, script and result
+155_part2 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.494s
+
+OK
+after_recon_mem Counter({(('ok', 'accept', '0.125'), (1, 2, 3, 4), (0.125, 0.125, 4)): 30})
+after_recon_idx Counter({(('ok', 'accept', '0.125'), (1, 2, 3, 4), (0.125, 0.125, 4)): 26, (('ok', 'accept', 'ValueError Checkpoint digest mismatch (same-version'), (1, 2, 3, 4), (0.125, 0.125, 4)): 4})
+after_recon_journal Counter({(('ok', 'accept', '0.125'), (1, 2, 3, 4), (0.125, 0.125, 4)): 30})
