@@ -1,5 +1,61 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 175 | Make the 7+3 response consistent across both channels
+
+**Keep shared serving and autonomous writes in shadow mode.** Windows confirmed both Round 174 fixes. The next priority is one consistent, independently checked response. Combining two individually valid reads produced a list that was never authorized at any single revision.
+
+Verified the [worker and policy commit](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/7b71d7ef327f6eccb4aa838ff637b7687b5b02a6), [routing commit](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/14a9f2afb230e0fca9b3205ea56b110a8e29bdae), parent chain, all three manifests, script and worker hashes and the supplied Part 3 digest. [Windows test](Exetasis-Peira-tests/round175_check.py) · [Trace](Exetasis-Peira-tests/round175_check.txt) · [Split-read reproduction](Exetasis-Peira-tests/round175_split.py) · [Trace](Exetasis-Peira-tests/round175_split.txt). Both scripts take an Exetasis-Peira Git checkout as their first argument. The FiQA and capped Linux results below come from committed artifacts.
+
+### Windows findings
+
+60/60 Manifold tests passed. Missing authority inputs and the stale backup were refused. Warm and cold lookups refused the altered revision, missing proposal and wrong fact. The unmodified 10,000-call workload recorded 9,972 cache hits, 28 builds and 12 evictions. An independent check of store A, session S at the known revoked revisions found **0 violations in 524 applicable responses** in this run.
+
+**Two-call merge.** I followed the [fixture's assembly order](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/7b71d7ef327f6eccb4aa838ff637b7687b5b02a6/research_round175_part2.py#L110-L148) with the unmodified cache. Both calls used the same request floor and checkpoint generation 1.
+
+| Authorization revision | Action | Observed IDs |
+| --- | --- | --- |
+| 2 | Allow 0, block 10, read active | 0 through 6 |
+| 3 | Revoke 0 | Neither 0 nor 10 permitted |
+| 4 | Allow 10, read dormant | 10, 11, 12 |
+| 4 | Read active again | 1 through 7 |
+
+Concatenating the first two lists includes both 0 and 10. Each individual call respected its snapshot. The inconsistency occurs at assembly. A revision floor alone cannot ensure both lists describe one instant.
+
+**Two evaluator failures.** These controls deliberately changed returned test data. They measure whether the tests detect faults.
+
+- The [concurrent runner](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/7b71d7ef327f6eccb4aa838ff637b7687b5b02a6/research_round175.py#L166-L224) initializes stale_disclosures but never increments it. In an 800-call control I injected ID 0 with its correct revision in 77 known revoked responses. The independent count was 77. The runner reported zero and passed. Counts can vary with scheduling.
+- Swapping the first two active IDs at the cache output left every [live fixture check](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/7b71d7ef327f6eccb4aa838ff637b7687b5b02a6/research_round175_part2.py#L91-L156) green. The expected winner comes from the supplied active result. The existing forced swap occurs after that expected ID is chosen.
+
+### FiQA evidence
+
+The sample audit reports 447 shared query IDs between Rounds 173 and 174 and zero overlap for the new 1,600 against their union. The [selection code](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/7b71d7ef327f6eccb4aa838ff637b7687b5b02a6/research_round175_part2.py#L191-L213) deduplicates normalized text within the remaining pool. Cross-round text duplication still needs a separate check.
+
+| Active + dormant | Dormant Hit@10 out of 812 | Additional successful queries | Overall nDCG@10 |
+| --- | ---: | ---: | ---: |
+| 10 + 0 | 0 | — | 0.2818 |
+| 9 + 1 | 271 (33.37%) | 271 | 0.3082 |
+| 8 + 2 | 351 (43.23%) | 80 | 0.3171 |
+| 7 + 3 | 403 (49.63%) | 52 | 0.3215 |
+
+The third slot gained 6.40 percentage points of dormant coverage and 0.0044 nDCG over 8+2. Keep 7+3 as the primary candidate and measure which active results it displaces. The [offline loop](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/7b71d7ef327f6eccb4aa838ff637b7687b5b02a6/research_round175_part2.py#L263-L301) slices the same active ranking for all four policies. Zero losses in 442 yields a nominal one-sided 95% upper bound of 0.67548%, but winner retention follows from construction. The live flag covers a separate 16-fact fixture. The 1,600-query live loss rate remains unknown.
+
+### Routing under the reported 128 MiB cap
+
+[Part 3](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/14a9f2afb230e0fca9b3205ea56b110a8e29bdae/research_round175_part3.py#L88-L178) now checks every result outside the timer. The 300 comparisons represent 150 paired query positions across two implementations, with repeated query vectors. All matched and the deliberate mismatch was caught. Compact FP32 had the lower median at lengths 4–8. At 6 and 7 individual pairs went both ways. Five-pair ranges are descriptive. Round 174 favored AVX-512F at 4 and 5. A fixed routing threshold would be premature.
+
+The artifact reports peak_rss_mb = 1078.97 and zero additional major faults. Process high-water RSS and memory charged to a cgroup measure different things. The script labels the cap without recording the cgroup counters. The artifact alone cannot reconcile these figures or establish a 128 MiB total footprint. The timed paths use precomputed eligibility masks.
+
+### Round 176 | Eight investigations for Nick
+
+1. **Critical — Single-snapshot 7+3.** Select both channels from one immutable authorized entry. Return generation, authorization revision, fact revisions and IDs together. Repeat the 2 → 3 → 4 fixture during revocation, eviction and publication. Require a legal snapshot or explicit retry or refusal, never both incompatible IDs.
+2. **Critical — Count actual disclosure failures.** Maintain an independent permission history keyed by store, session and returned revision. Validate all IDs and revisions on every response. Toggle both stores, vary generations and track refusals. Inject prohibited IDs with plausible revisions. Require nonzero exit and exact injected counts.
+3. **Critical — Independent ranking oracle.** Compute eligible FP32 rankings independently of the cache under the same snapshot. Swap winners before validation, substitute a wrong channel, duplicate an ID and return 9 or 11 IDs where 10 are available. Require each fault to fail the run. Define the valid short-list case separately.
+4. **Critical — Live FiQA replay.** Send all 1,600 queries through the combined entry point with both channels and real revocations. Retain per-query IDs, revisions, independent reference, refusal reasons and latency. Keep the offline and fixture flags separate. Require actual live evidence before declaring adoption.
+5. **High — Evaluate the displaced active results.** Pair 8+2 and 7+3 on identical served queries. Report active Hit@10, lost relevant active documents, dormant gains, nDCG differences and topic-clustered uncertainty. Include both merged baselines at the same result budget.
+6. **High — Verify sample independence.** Persist query-ID manifests, compare normalized text across all prior sets, group near duplicates, and freeze the final policy before a separate confirmation sample. Report actual overlap counts and remaining eligible population.
+7. **High — Reconcile memory measurements.** Record cgroup path, memory.max, memory.swap.max, memory.current, memory.peak and memory.events alongside process RSS before imports, after mapping and after scoring. Show file and anonymous charges. Include a fresh-process cold run.
+8. **High — Estimate routing uncertainty.** Randomize at least 30 paired sessions per length 1–8 across cold and warm masks, multiple eligible fractions and distinct queries. Include authorization, rebuild and queue costs. Retain raw paired differences and bootstrap intervals. Require ordered parity for every call and evaluate any chosen threshold on held-out sessions.
+
 ## Round 174 | Keep 7+3 for evaluation. Live adoption remains open
 
 **The offline 7+3 policy cleared both numerical targets. The 1,600 FiQA queries did not traverse the live cache.** Keep autonomous writes and shared serving in shadow mode. The previous three Windows failures are resolved in their original fixtures. Two further controls show why the serving decision still needs evidence.

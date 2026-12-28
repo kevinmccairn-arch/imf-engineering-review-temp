@@ -1,0 +1,21 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+87d330ec434a038a0cd49c01c4e307e5f540161afad17cc7fa35f1184fde0cbd
+175 verified parent, manifest, script and result
+d6590ae1e2ea1810906ef5592ee6cc39338205937397336b86e1e9354894c910
+175_part2 verified parent, manifest, script and result
+26dd79d75c31b0a5ecae893d60c3a4a978d39c1277e5ab9964d35910c6d7998b
+175_part3 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.275s
+
+OK
+test_item1_mandatory_authority {'ar_backup': 1, 'ar_live': 2, 'missing_min_auth_rev_refusal': 'missing_required_min_auth_rev', 'missing_expected_store_id_refusal': 'missing_expected_store_id', 'same_store_backup_refusal': 'stale_auth_rev', 'ok': True}
+test_item2_revision_reconciliation {'cases': {'tamper_2_to_17': {'warm_refusal': 'proposal_publication_rev_mismatch', 'cold_refusal': 'proposal_publication_rev_mismatch', 'warm_zero_ids': True, 'cold_zero_ids': True, 'ok': True}, 'missing_proposal': {'warm_refusal': 'missing_committed_proposal_row', 'cold_refusal': 'missing_committed_proposal_row', 'warm_zero_ids': True, 'cold_zero_ids': True, 'ok': True}, 'wrong_fact': {'warm_refusal': 'proposal_publication_rev_mismatch', 'cold_refusal': 'proposal_publication_rev_mismatch', 'warm_zero_ids': True, 'cold_zero_ids': True, 'ok': True}}, 'ok': True}
+upstream live {'clean_10_unique_ok': True, 'both_channel_revocation_ok': True, 'fault_wrong_first_caught': True, 'fault_revoked_dormant_caught': True, 'fault_dropped_caught': True, 'ok': True}
+forced swap [0 1]
+forced swap [1 2]
+live with swapped active ranking {'clean_10_unique_ok': True, 'both_channel_revocation_ok': True, 'fault_wrong_first_caught': True, 'fault_revoked_dormant_caught': True, 'fault_dropped_caught': True, 'ok': True}
+injected {'total_calls': 800, 'workers': 8, 'hits': 795, 'rebuilds': 5, 'evictions': 0, 'refusals': 0, 'peak_bytes_retained': 936, 'entries_retained': 5, 'stale_disclosures': 0, 'mixed_tuples': 0, 'exceptions': [], 'ok': True} independent revoked checks 77 violations 77
+zero-loss 95% upper 0.006754758192076937 Hit@10 0.4963054187192118
+original {'total_calls': 10000, 'workers': 8, 'hits': 9972, 'rebuilds': 28, 'evictions': 12, 'refusals': 0, 'peak_bytes_retained': 3000, 'entries_retained': 16, 'stale_disclosures': 0, 'mixed_tuples': 0, 'exceptions': [], 'ok': True} independent revoked checks 524 violations 0
