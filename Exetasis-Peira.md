@@ -1,5 +1,63 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 156 | All 15 topics addressed, two recovery failures remain
+
+**Keep permanent writes in shadow mode.** The original changed-origin tests and genuine Round 154 migration now pass on Windows. Two additional damaged-store tests still accept an unrelated write. For interactive retrieval keep AVX-512 INT8 as the baseline on Nick's host. Measure complete requests before choosing a batch threshold.
+
+Verified the parent chain, five script hashes, worker, five result hashes, manifests and all_ok flags through [bf07128](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/bf07128de4c917b2b269dcb1436148efa0cca0ff). The flags cover the assertions implemented by each script. The table below compares those assertions with the [original programme](https://github.com/kevinmccairn-arch/imf-engineering-review-temp/blob/10c511e/Exetasis-Peira.md).
+
+### Windows findings
+
+[Recovery test](Exetasis-Peira-tests/round156_check.py) · [Output](Exetasis-Peira-tests/round156_check.txt) · [Transaction and migration tests](Exetasis-Peira-tests/round156_cleanup.py) · [Output](Exetasis-Peira-tests/round156_cleanup.txt) · [Race test](Exetasis-Peira-tests/round156_race.py) · [Output](Exetasis-Peira-tests/round156_race.txt)
+
+60/60 Manifold unit tests passed. All 30 process exits at the original boundaries recovered. Both sides of the completion commit recovered, changed operation ID was refused and both writer orders produced 1,2,3,4. Across 90 separate exception interruptions followed by simultaneous reader, repair and writer processes, every final state and journal order matched. Eight reads refused a digest mismatch and three returned score zero. The race harness logged scores without fact IDs, so those three reads cannot establish which row was served.
+
+| Deliberate fault in a temporary fixture | Windows result |
+| --- | --- |
+| Change only pending origin after memory or index exit | Both writes refused. After index exit, reconciliation had already removed the pending checkpoint intent. |
+| Real Round 154 cleanup exit, intact journal | Two retries and a new write succeeded, versions 1,2,3,4. |
+| Same legacy exit with only the v3 journal record removed | Two retries and write accepted. Journal ended at 1,2,4. |
+| After memory exit change origin from 0.125 to 0.875 and remove its saved payload digest | Write accepted. Memory stayed 0.125 while index and journal held 0.875. |
+
+These are injected inconsistencies. No spontaneous corruption was observed. In the [worker](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/bf07128de4c917b2b269dcb1436148efa0cca0ff/round156_worker.py#L665-L719), legacy validation checks the checkpoint without checking the publication journal. The [pending repair path](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/bf07128de4c917b2b269dcb1436148efa0cca0ff/round156_worker.py#L806-L825) checks the saved digest only when present. Before index publication there is no checkpoint entry to catch a missing digest.
+
+### Evidence against the 15 requirements
+
+[Part 1](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/bf07128de4c917b2b269dcb1436148efa0cca0ff/research_round156.py) · [Part 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/bf07128de4c917b2b269dcb1436148efa0cca0ff/research_round156_part2.py) · [Part 3](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/bf07128de4c917b2b269dcb1436148efa0cca0ff/research_round156_part3.py) · [Part 4](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/bf07128de4c917b2b269dcb1436148efa0cca0ff/research_round156_part4.py) · [Part 5](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/bf07128de4c917b2b269dcb1436148efa0cca0ff/research_round156_part5.py)
+
+| # | Evidence | Remaining question |
+| --- | --- | --- |
+| 1 | Original payload changes blocked | Missing digest permits inconsistent recovery. |
+| 2 | Valid legacy fixture recovered | Missing publication accepted. |
+| 3 | Linux hard-exit races 30/30, 17 reader refusals | Expand from ten to thirty per cut and include both completion boundaries. |
+| 4 | Recovery after four delays | Compare bounded retry against pinned snapshots with reader IDs and latency. |
+| 5 | 60 comparisons on a Python list of 6,009 events | Rebuild from actual persisted worker events across restarts. |
+| 6 | Older results consolidated | No new frozen selector ran on 50 probes and 950 held-out queries. |
+| 7 | INT8 p50 4.26–4.78 ms over seven settings | No crossover observed. A 100-query pilot cannot establish a reliable p99 or minimum feasible cap. |
+| 8 | 200 queries, page ordering p99 5.01 to 4.89 ms | Randomize order, isolate cache effects and estimate paired uncertainty. |
+| 9 | Gap correlation −0.609 at k=1 and −0.069 at k=10 | Predict slow queries out of sample using density near rank k. |
+| 10 | 6,528 numerical checks, zero violations | Derive per-kernel depth beyond the shared d+16 allowance. Compare padding and exact winners. |
+| 11 | INT8 scan won at batches 1 and 4, FP32 GEMM at 16 and 64 | Batch 8 untested. Include queueing, selection and reranking. |
+| 12 | Previous domain results reused | Recompute rankings, relevance and paired intervals on each corpus. |
+| 13 | Delta packing timed with 20-query parity checks | Include concurrent queries, version pinning and merge costs. |
+| 14 | Scaling restore rows by 0.5 reached perfect self-query recall | Test independent queries, interference and projected recall against matched controls. |
+| 15 | 100,000 simulated events, 100 array comparisons | Both arrays receive the same increments. The harmful counter stays at initialization. No measured harmful-write rate or durable restart evidence. |
+
+Linux timing figures above come from Nick's reports. The Windows runs independently exercised recovery and concurrency.
+
+### Round 157 | Priority experiments for Nick
+
+1. **Critical — Require an independent payload check.** Repeat drift_missing from the Windows fixture. Remove the saved digest before and after index publication, with and without an origin change. Validate before changing metadata, memory, intent, eligibility or ledger. Require an independently matching durable payload or explicit quarantine. Compare logical state before and after refusal.
+2. **Critical — Validate legacy journal continuity.** Run legacy_gap and variations with wrong version, payload, fact and operation. Match the journal to the checkpoint before clearing the intent. Block new writes on unresolved gaps. If a verified rebuild is possible, require exactly one v3 before v4 and a second idempotent restart.
+3. **Critical — Establish reader semantics during recovery.** Cross five hard-exit cuts with 30 barrier races each. Record selected ID, score, eligibility and generation. Compare immediate refusal, bounded retry and pinned snapshots under 0–100 ms delay. Reject any unverified result. Publish retry p99 and permanent refusal count separately.
+4. **Critical — Make replay and the soak independent.** Start with 1,000 actual worker operations. Destroy the test process, reopen disk state and reconstruct a second store from journal records and the initial snapshot alone. Compare every 100 generations. Inject a known harmful update and dropped publication as positive controls. Require both detected before scaling to 10,000 then 100,000 events. Record actual restart count, memory growth and first mismatch.
+5. **High — Execute the selector.** Freeze on 50 real probes, save the choice, then execute on 950 disjoint FiQA queries and a second labelled domain. Charge loading, calibration, both indexes and switching. Compare cumulative elapsed time against fixed INT8 and INT4. Report no break-even if warranted by the new measurements.
+6. **High — Locate the end-to-end batch crossover.** Run batches 4, 6, 8, 10, 12, 14 and 16 on matched queues under 128 MiB and uncapped. Include all reads, top-k and reranking. Require identical ordered results and ten paired launches. Report throughput under a declared p99 target.
+7. **High — Predict and control reranking cost.** Compare the top gap with the count of approximate scores close to rank k, scaled by row uncertainty. Fit only on probes. Predict the slowest decile and report false negatives and actual latency at k=1,5,10,50. Never drop candidates solely on the predictor.
+8. **High — Test genuine selective recall under live updates.** Use distinct paraphrased queries, hard negatives and overlapping retained and restored facts. Compare scaling, projection, full restoration and no restoration through a versioned overlay with periodic merges. Require zero unauthorized returns and at most one percentage point retained-recall loss. Report the recovery curve and merge p99.
+
+Prioritize 1–4 before enabling permanent writes. Run retrieval separately from storage stress. Preserve the original Round 156 numbers and attach raw records for each new result.
+
 ## Round 155 | Journal order restored. Validate the repair payload before automatic recovery
 
 **Keep autonomous writes in shadow mode. Keep AVX-512 INT8 as the baseline on the tested host.** Round 155 fixes the original cleanup window and preserves journal order in the Windows runs. A damaged pending repair can still produce a successful write with different values in memory and the index. Round 155 #6 remains open and continues below as Round 156 #6.
