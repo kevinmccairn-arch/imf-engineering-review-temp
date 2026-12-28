@@ -1,5 +1,32 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 178 interim | A version label still permits two channel assignments
+
+**Keep shared production serving and autonomous permanent writes in shadow mode.** Nick fixed the stale-reader example and the all-refusal test. Two Windows controls show why the current validator still cannot certify a migration. Finish the live comparison and independent confirmation before adopting 7+3.
+
+I checked the [first two parts](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/e67f92b360f9c0323f8346d6e06d13a9cbb80a97) and [last two parts](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/e4c01e6088358cd2bcf498372cd4237c5dc01b6f), both parents, the worker, four scripts and all four result manifests. [Windows test](Exetasis-Peira-tests/round178_check.py) · [Trace](Exetasis-Peira-tests/round178_check.txt). Pass a source Git checkout as the first argument. I reran the migration and unit tests on Windows. The FiQA and Linux timings below come from Nick's artifacts.
+
+### Windows findings and critical changes for Nick
+
+All 60 unit tests passed. The paused version-1 reader returned no IDs after migration and the version-2 retry succeeded. Four readers served 1,600/1,600 clean calls. The validator caught all 1,600 forced generation errors and rejected the all-refusal run.
+
+1. **Bind membership to its contents.** With generation 1, authority revision 1 and membership version 2 held constant, I moved ID 2 to dormant and then supplied the previous pools under the same version. Both calls succeeded. ID 2 appeared first in dormant and then in active. The validator passed both. This demonstrates inconsistent channel assignment. I observed no revoked-ID disclosure. Have the [worker](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/e4c01e6088358cd2bcf498372cd4237c5dc01b6f/round178_worker.py) resolve an immutable partition from the authoritative store under the read lock or verify both supplied pools against that partition. Reject mismatches before returning IDs. Validate expected versions strictly too. Expected membership 2.5 currently matches 2. Race migration, revocation and retry with a warm cache and require exact per-channel IDs at each accepted snapshot.
+2. **Measure availability separately from integrity.** One valid response plus 1,599 genuine stale refusals passed the [validator](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/e4c01e6088358cd2bcf498372cd4237c5dc01b6f/research_round178.py#L48-L74). Require 1,600 successes for the clean workload. For races, predeclare which calls must refuse and which retries must succeed. Check each response against independently derived ordered IDs and authority state. Inject partial refusal, swapped channels and correct versions with wrong IDs. Each unexpected outcome must fail the run.
+
+### Quality and open work under the original numbering
+
+3. **Run the 2,294 live responses.** Replay 1,147 queries through both policies on the fixed 57,638 documents. Save query ID, returned IDs by channel, all versions, refusals, independent FP32 reference and relevance metrics. Require complete accounting, zero unauthorized returns and exact ordered parity. [Part 3](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/e4c01e6088358cd2bcf498372cd4237c5dc01b6f/research_round178_part3.py) scores matrices offline.
+4. **Obtain independent confirmation outside FiQA.** The audit confirms 323 IDs shared with Round 176. The remaining 824 were already used in Round 177. Freeze corpus, memberships, primary policy and query list before evaluation. Retain the one-sided 95% active identity loss upper limit of 1% and dormant Hit@10 target of 40%. Zero losses require at least 299 independent eligible active queries. Report relevance displacement separately.
+5. **Corpus expansion preserved the direction of the result.** Using the same queries and FiQA memberships, 7+3 versus 8+2 raised nDCG@10 by 0.00287 on 57,638 documents and 0.00309 on 100,000. The respective paired 95% intervals were [0.00048, 0.00538] and [0.00074, 0.00548]. This tests sensitivity to distractors on one sample.
+6. **Price the active trade-off before confirmation.** At 100,000 documents the third dormant slot gained 33 dormant hits (274 to 307 of 628) and cost 16 active hits (560 to 544 of 978). Under an additive hit objective, 7+3 wins when a dormant hit is worth more than 16/33 of an active hit on this mix. Predeclare the acceptable active loss and report results by query type.
+
+### Routing decisions
+
+7. **Keep both fixed controls.** The timed third arm passed 912/912 ordered checks. Using AVX-512 for lengths up to two and compact FP32 otherwise saved 9.15 ms at 10% eligibility and lost about 14.10 ms at 25% against the best fixed arm. Test a causal policy when session length is unknown.
+8. **Repeat with equal cache reuse and timed-output validation.** [Part 4](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/e4c01e6088358cd2bcf498372cd4237c5dc01b6f/research_round178_part4.py#L79-L137) changed the rule. At 10%, routing saved 10.6% total versus fixed AVX-512 over 1,000 sessions and reduced p99 from 4.835 to 3.992 ms, despite a higher median (1.697 vs 1.652 ms). At 25% both arms execute AVX-512. The 3.0% total difference alone cannot isolate dispatch cost. Keep fixed AVX-512 there.
+
+Each density reused ten masks for 100 sessions apiece, yet fixed FP32 rebuilt 1,000 times and the 10% router rebuilt 600 times. Compare against building once per valid mask under equal byte limits and invalidate on generation, authority or partition change. Report paired intervals by independent mask, rebuild counts and per-session timings. Check all 22,800 query outputs outside the timer against eligible FP32 ordering. Part 4 discards results, so the 912 earlier checks do not cover this workload.
+
 ## Round 177 | Fixed-corpus evidence favors 7+3 slightly. Live adoption remains open.
 
 **Keep shared serving and autonomous permanent writes in shadow mode.** The fixed corpus removes Round 176's relevance-based document selection. The 1,147-query policy comparison uses matrix scoring. The migration evaluator can report success with every request refused. The frozen routing rule merits a direct trial.
