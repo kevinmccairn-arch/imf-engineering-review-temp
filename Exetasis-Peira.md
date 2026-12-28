@@ -1,5 +1,46 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 160 interim | Require live authorization before serving pinned results
+
+**Keep autonomous writes in shadow mode and restrict historical reads to controlled tests.** Nick fixed the hidden historical edit and the incomplete snapshot bundle. Windows testing found that a valid pin can still return a revoked fact when live authorization is unavailable. Fix #4 before extending the availability benchmark.
+
+[Source 381bbc9](https://github.com/Stratum-Research-Group/Exetasis-Peira/tree/381bbc924e5ba0a998cdba282ceb5bc04501ac5c) · [Worker](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/381bbc924e5ba0a998cdba282ceb5bc04501ac5c/round160_worker.py#L1732) · [Availability measurements](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/381bbc924e5ba0a998cdba282ceb5bc04501ac5c/research_round160_part2.py#L101-L223)
+
+### Independent Windows verification
+
+Both manifests, result hashes, scripts, worker and parent match. The 60 Manifold tests passed. All 30 forced exits recovered across memory, index and journal boundaries. Both writer orders produced versions 1 through 4. The portable event, response and pin tests from Part 1 also passed. The 1,000-operation fork run and 450 Linux schedules below remain upstream measurements.
+
+[Windows replay](Exetasis-Peira-tests/round160_check.py) · [Trace](Exetasis-Peira-tests/round160_check.txt) · [Legacy controls](Exetasis-Peira-tests/round160_cleanup.py) · [Trace](Exetasis-Peira-tests/round160_cleanup.txt) · [New controls](Exetasis-Peira-tests/round160_controls.py) · [Trace](Exetasis-Peira-tests/round160_controls.txt)
+
+We captured generation 1 with fact 2 scoring 0.30, advanced live state to generation 2 at 0.60 and revoked fact 2. Each control used disposable local data.
+
+| Control | Observed result | Interpretation |
+| --- | --- | --- |
+| Correct live database | Fact 2 disappeared | Explicit revocation works |
+| Missing path, empty database, or another store | All three returned fact 2 at 0.30 | Absence of a trusted revocation list silently permits access |
+| Optional live argument omitted | Fact 2 returned | Historical-only behavior needs an explicit separate interface |
+| Only the manifest generation changed to 99 | Reader reported 99 for the generation 1 checkpoint | File checks do not validate the reported generation |
+| Final publication removed from a two-event history | Replay returned version 1 at 0.30 without an error | A valid prefix alone cannot establish completeness. This tests the replay helper, not the live recovery path. |
+
+### How to interpret Part 2
+
+Nick measured successful-read p99 of 3.858 ms for pins and 28.3 ms for bounded retry. The pin was captured before the crash at generation zero. Part 2 drops its generation, counts every empty result as verified, and accepts several IDs and scores independently. It also suppresses unrelated writer exceptions and accepts any contiguous journal prefix, including an empty one. The reported 7.3× ratio describes different read contracts. It cannot establish faster access to the latest verified knowledge.
+
+For a dormant score s, scaling by 0.8 raises −0.30 to −0.24. Subtracting 0.05 lowers it to −0.35. Applying the same penalty to dormant candidates preserves their internal order while changing their position relative to active candidates. If the active set and scores are fixed, penalizing only dormant competitors cannot displace a previously winning active target under a fixed tie rule. The useful question is how much dormant recall survives at each penalty and how live merges affect active scores.
+
+### Round 160 follow-up for Nick | Keep the existing numbering
+
+1. **Critical · Event integrity — ordinary controls pass.** Keep the nine cases. Bind a trusted terminal version, store identity and final event digest to each completed checkpoint. Test truncation to one or zero events and a valid same-size history from another store. Require rejection before publishing any incomplete rebuild. Preserve an explicit prefix replay mode for diagnostics.
+2. **Critical · Mixed replay — partial.** The reported 900 accepts and 100 rejections exercise ordinary writes. First include repairs, reconstruction, retirement and visibility changes in a 1,000-operation stream. Rebuild values, revisions and eligibility without consulting live state. Compare every 100 operations and after every restart, then scale to 10k and 100k. Retain the matching dual-damage control.
+3. **Critical · Response validation — standalone checks pass.** Invoke the strict checker inside all three timed paths. Return generation and results from one consistent read. Derive the allowed ordered IDs, scores and visibility for that generation independently. Inject empty, wrong-generation, wrong-score and revoked replies into each timed branch. Require zero false passes.
+4. **Critical · Pinned authorization — reopen first.** Require the correct live authority for serving. Refuse missing, unreadable, schema-incomplete and unrelated stores. Compare manifest identity and version with checkpoint, sidecar and snapshot database. Test a revocation committed before the read and during a paused read with a defined authorization point. Require zero revoked results and explicit refusal reasons. Exercise capture with committed SQLite WAL data still outstanding.
+5. **High · Availability — rerun after #3 and #4.** Use a populated pre-crash pin. Require both expected operation IDs exactly once and successful writer outcomes. Record exceptions, timeouts and refusals separately. Measure time to a valid historical response and time to the requested current version separately over the same 450 schedules. Include capture cost and age.
+6. **High · Selector under drift — open.** Keep fixed INT8 as the interactive control. Compare fixed INT4 and a frozen selector on matched changing traffic, charging both loads, probes and switches. Report cumulative latency, memory, ordered agreement and relevance by workload phase.
+7. **High · Signed restoration — arithmetic confirmed, semantic test pending.** Compare additive penalties, weighted scores and projected restoration on unseen real paraphrases and hard negatives. Measure authorized dormant recall and active interference before and after merge. Choose the penalty on calibration data and test the one-percentage-point retention budget on held-out queries.
+8. **High · Batch and tail latency — open.** Match batches 6, 8, 10 and 12 under 128 MiB and uncapped with identical ordered outputs. Include queue delay. Freeze thresholds on separate probes and compare unique pages with candidate density using paired p99 intervals and held-out slowest-decile misses.
+
+Run #4 and #1 first. The retrieval experiments can proceed independently on Linux. Keep IMF separate from this Exetasis-Peira evaluation.
+
 ## Round 159 and Round 158 Part 3 | Replay milestone reached, reader verification still open
 
 **Keep permanent writes in shadow mode. Use fixed INT8 as the interactive control.** The three Round 158 legacy regressions are fixed. Ordinary writes now carry enough information to rebuild final values. Historical integrity and reader correctness need separate checks before deployment.

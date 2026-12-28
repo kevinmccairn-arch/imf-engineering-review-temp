@@ -1,0 +1,24 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+160 verified parent, manifest, script and result
+160_part2 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.636s
+
+OK
+test_item_1_per_event_validation True
+test_item_3_reader_content_checker True
+test_item_4_pinned_snapshot_bundle True
+before revocation generation 1 results [{'fact_id': 2, 'score': 0.30000001192092896}]
+live revoked generation 1 results [{'fact_id': 0, 'score': 0.0}]
+missing generation 1 results [{'fact_id': 2, 'score': 0.30000001192092896}]
+missing returned revoked fact True
+empty generation 1 results [{'fact_id': 2, 'score': 0.30000001192092896}]
+empty returned revoked fact True
+foreign generation 1 results [{'fact_id': 2, 'score': 0.30000001192092896}]
+foreign returned revoked fact True
+omitted generation 1 results [{'fact_id': 2, 'score': 0.30000001192092896}]
+omitted returned revoked fact True
+manifest generation changed from 1 generation 99 results [{'fact_id': 0, 'score': 0.0}]
+replay [1, 2] fact2 [0.0, 0.0, 0.6, 0.0] expected terminal version 2
+replay [1] fact2 [0.0, 0.0, 0.3, 0.0] expected terminal version 2

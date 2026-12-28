@@ -1,0 +1,75 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+160 verified parent, manifest, script and result
+160_part2 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.369s
+
+OK
+before (0.125, 0.125, 3) [('pending', 3)]
+{'repair_key': '__r149_internal__/recon/64ef7ec8f05b7f36c1956b1d', 'ckpt_version': 3, 'replayed': False}
+{'repair_key': '__r149_internal__/recon/64ef7ec8f05b7f36c1956b1d', 'ckpt_version': 3, 'replayed': True}
+{'decision': 'accept', 'stages': 1, 'spent': 0.04, 'replayed': False}
+before end (0.125, 0.125, 4) 0 [1, 2, 3, 4]
+after (0.125, 0.125, 3) [('done', None)]
+{'repair_key': '__r149_internal__/recon/64ef7ec8f05b7f36c1956b1d', 'ckpt_version': 3, 'replayed': True}
+{'repair_key': '__r149_internal__/recon/64ef7ec8f05b7f36c1956b1d', 'ckpt_version': 3, 'replayed': True}
+{'decision': 'accept', 'stages': 1, 'spent': 0.04, 'replayed': False}
+after end (0.125, 0.125, 4) 0 [1, 2, 3, 4]
+legacy (0.125, 0.125, 3) [('done', 3)]
+{'repair_key': '__r149_internal__/recon/64ef7ec8f05b7f36c1956b1d', 'ckpt_version': 3, 'replayed': True}
+{'repair_key': '__r149_internal__/recon/64ef7ec8f05b7f36c1956b1d', 'ckpt_version': 3, 'replayed': True}
+{'decision': 'accept', 'stages': 1, 'spent': 0.04, 'replayed': False}
+legacy end (0.125, 0.125, 4) 0 [1, 2, 3, 4]
+journal [(1, 0, 'S'), (2, 1, 'S'), (3, 0, 'S'), (4, 2, 'S')]
+drift (0.125, 0.125, 3) [('pending', 3)]
+blocked Tampered pending reconstruction payload for '__r149_internal__/recon/64ef7ec8f05b7f36c1956b1d': got 2e2d0b2ad6fe != canonical 8e7de480b1ba
+drift end (0.125, 0.125, 3) 0 [1, 2]
+drift_mem (0.125, 0.7250000238418579, 2) [('pending', None)]
+blocked Tampered pending reconstruction payload for '__r149_internal__/recon/64ef7ec8f05b7f36c1956b1d': got 2e2d0b2ad6fe != canonical 8e7de480b1ba
+drift_mem end (0.125, 0.7250000238418579, 2) 0 [1, 2]
+legacy_gap (0.125, 0.125, 3) [('done', 3)]
+blocked Invalid pending_ckpt_intents op_id='__r149_internal__/recon/64ef7ec8f05b7f36c1956b1d': does not match any pending durable operation
+blocked Invalid pending_ckpt_intents op_id='__r149_internal__/recon/64ef7ec8f05b7f36c1956b1d': does not match any pending durable operation
+blocked Invalid pending_ckpt_intents op_id='__r149_internal__/recon/64ef7ec8f05b7f36c1956b1d': does not match any pending durable operation
+legacy_gap end (0.125, 0.125, 3) 1 [1, 2]
+journal [(1, 0, 'S'), (2, 1, 'S')]
+drift_missing (0.125, 0.7250000238418579, 2) [('pending', None)]
+blocked Missing canonical payload digest recon_rph:'__r149_internal__/recon/64ef7ec8f05b7f36c1956b1d' for pending reconstruction
+drift_missing end (0.125, 0.7250000238418579, 2) 0 [1, 2]
+legacy_middle (0.125, 0.125, 3) [('done', 3)]
+blocked Invalid pending_ckpt_intents op_id='__r149_internal__/recon/64ef7ec8f05b7f36c1956b1d': does not match any pending durable operation
+blocked Invalid pending_ckpt_intents op_id='__r149_internal__/recon/64ef7ec8f05b7f36c1956b1d': does not match any pending durable operation
+blocked Invalid pending_ckpt_intents op_id='__r149_internal__/recon/64ef7ec8f05b7f36c1956b1d': does not match any pending durable operation
+legacy_middle end (0.125, 0.125, 3) 1 [1, 3]
+journal [(1, 0, 'S'), (3, 0, 'S')]
+legacy_column (0.125, 0.125, 3) [('done', 3)]
+blocked Invalid pending_ckpt_intents op_id='__r149_internal__/recon/64ef7ec8f05b7f36c1956b1d': does not match any pending durable operation
+blocked Invalid pending_ckpt_intents op_id='__r149_internal__/recon/64ef7ec8f05b7f36c1956b1d': does not match any pending durable operation
+blocked Invalid pending_ckpt_intents op_id='__r149_internal__/recon/64ef7ec8f05b7f36c1956b1d': does not match any pending durable operation
+legacy_column end (0.125, 0.125, 3) 1 [1, 2, 3]
+journal [(1, 0, 'S'), (2, 1, 'S'), (99, 0, 'S')]
+legacy_origin (0.125, 0.125, 3) [('done', 3)]
+blocked Invalid pending_ckpt_intents op_id='__r149_internal__/recon/64ef7ec8f05b7f36c1956b1d': does not match any pending durable operation
+blocked Invalid pending_ckpt_intents op_id='__r149_internal__/recon/64ef7ec8f05b7f36c1956b1d': does not match any pending durable operation
+blocked Invalid pending_ckpt_intents op_id='__r149_internal__/recon/64ef7ec8f05b7f36c1956b1d': does not match any pending durable operation
+legacy_origin end (0.125, 0.125, 3) 1 [1, 2, 3]
+journal [(1, 0, 'S'), (2, 1, 'S'), (3, 0, 'S')]
+legacy_fid (0.125, 0.125, 3) [('done', 3)]
+blocked Invalid pending_ckpt_intents op_id='__r149_internal__/recon/64ef7ec8f05b7f36c1956b1d': does not match any pending durable operation
+blocked Invalid pending_ckpt_intents op_id='__r149_internal__/recon/64ef7ec8f05b7f36c1956b1d': does not match any pending durable operation
+blocked Invalid pending_ckpt_intents op_id='__r149_internal__/recon/64ef7ec8f05b7f36c1956b1d': does not match any pending durable operation
+legacy_fid end (0.125, 0.125, 3) 1 [1, 2, 3]
+journal [(1, 0, 'S'), (2, 1, 'S'), (3, 2, 'S')]
+legacy_session (0.125, 0.125, 3) [('done', 3)]
+blocked Invalid pending_ckpt_intents op_id='__r149_internal__/recon/64ef7ec8f05b7f36c1956b1d': does not match any pending durable operation
+blocked Invalid pending_ckpt_intents op_id='__r149_internal__/recon/64ef7ec8f05b7f36c1956b1d': does not match any pending durable operation
+blocked Invalid pending_ckpt_intents op_id='__r149_internal__/recon/64ef7ec8f05b7f36c1956b1d': does not match any pending durable operation
+legacy_session end (0.125, 0.125, 3) 1 [1, 2, 3]
+journal [(1, 0, 'S'), (2, 1, 'S'), (3, 0, 'other')]
+legacy_extra (0.125, 0.125, 3) [('done', 3)]
+blocked Invalid pending_ckpt_intents op_id='__r149_internal__/recon/64ef7ec8f05b7f36c1956b1d': does not match any pending durable operation
+blocked Invalid pending_ckpt_intents op_id='__r149_internal__/recon/64ef7ec8f05b7f36c1956b1d': does not match any pending durable operation
+blocked Invalid pending_ckpt_intents op_id='__r149_internal__/recon/64ef7ec8f05b7f36c1956b1d': does not match any pending durable operation
+legacy_extra end (0.125, 0.125, 3) 1 [1, 2, 3, 4]
+journal [(1, 0, 'S'), (2, 1, 'S'), (3, 0, 'S'), (4, 1, 'S')]
