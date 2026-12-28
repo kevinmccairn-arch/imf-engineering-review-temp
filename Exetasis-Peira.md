@@ -1,5 +1,51 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 176 | Atomic retrieval passes the tested schedules. Validate quality on a fixed corpus next.
+
+**Accept the atomic 7+3 implementation for continued shadow evaluation.** The original split-read failure did not recur in the Windows controls. Part 5 now sends 1,600 queries through the live cache with independent ranking checks. Keep shared serving and autonomous permanent writes in shadow mode. This read experiment does not validate autonomous writes.
+
+Verified the [worker](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/df85e2e4113b43001482513f95a3a69254536427), [comparison](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/0f7bcfd5e5439bb8074db553694bb7c0f829bd6c) and [live replay](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/22473fe37faf8ecf215b35b8c3122b8c899a3b73) commits, parent chain, five manifests, result and script hashes, and worker hash. [Windows reproduction](Exetasis-Peira-tests/round176_check.py) · [Trace](Exetasis-Peira-tests/round176_check.txt). Run with the Exetasis-Peira Git checkout as the first argument. Linux timings, FiQA rankings and cgroup measurements are from the committed artifacts. I did not rerun those workloads on Windows.
+
+### Independent Windows results
+
+- 60/60 Manifold tests passed. The 2 → 3 → 4 fixture never returned both incompatible IDs. The standalone disclosure counter detected 77/77 injected violations. The independent ranking checker caught a swap, wrong channel, duplicate, short list and long list.
+- Eight concurrent readers made 9,600 calls during 100 rounds of permission changes, followed by four post-update checks per round. The test compared both channel lists, combined order, generation, authority floor and per-fact revisions with independent history at the returned revision. Of 10,000 calls, zero mismatched and zero were refused. The cache recorded 9,887 hits, 113 builds and 109 evictions.
+- This run used one session, a 16-fact fixture, fixed generation 1 and two changing permissions. It observed 113 distinct authority revisions. A generation change during scoring and simultaneous changes to channel membership still need coverage.
+
+### What the live run establishes
+
+[Part 5](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/22473fe37faf8ecf215b35b8c3122b8c899a3b73/research_round176_part5.py#L166-L244) checked actual returned IDs against eligible FP32 rankings for 1,600 queries, with 14 revocations, 1,592 hits, eight builds, zero mismatches, zero disclosures and zero refusals. Reported call latency was 11.728 / 12.920 / 14.146 ms at p50 / p95 / p99. The timer excludes query encoding and oracle scoring.
+
+| Measure | Interpretation |
+| --- | --- |
+| Active winner loss 0/696 | Independently computed one-sided 95% binomial upper limit of 0.4295% under independent trials. The reference is the active winner among currently eligible rows. |
+| Dormant Hit@10 637/888 | 71.73% among queries with at least one eligible relevant dormant document in this selected corpus. |
+| Corpus composition | The [builder](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/22473fe37faf8ecf215b35b8c3122b8c899a3b73/research_round176_part5.py#L119-L150) used the evaluation relevance labels to include 4,189 documents, then added 811 distractors. This is useful for testing the live path. The change from 49.63% in Round 175 cannot be attributed to an algorithm improvement. |
+| Sample independence | Replaying the published shuffles on positions in the same sorted 5,500-ID pool gives 472 overlaps with Round 173, 497 with 174 and **827 distinct overlaps with their union**. This is conditional on identical input ordering and RNG behavior. Verify actual IDs and include Round 175. |
+
+[Part 3](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/0f7bcfd5e5439bb8074db553694bb7c0f829bd6c/research_round176_part3.py#L103-L141) counted 1,147 remaining disjoint train IDs before Part 5. Part 5 shuffles the full eligible train set after test/dev exclusions. Its aggregate artifact cannot establish fresh-sample generalization. The live verification flag tests integrity and active identity. It has no dormant utility threshold.
+
+### Is the third dormant slot worth it?
+
+On the earlier 500-query comparison, changing from 8+2 to 7+3 gained 12 dormant hits (125 → 137 of 266), lost 12 active hits (265 → 253 of 428) and displaced 22 additional relevant active documents (21 → 43 relative to active-only). These groups have different denominators and can overlap. The paired nDCG@10 change was +0.00089 with a 95% interval of [−0.00356, +0.00515]. **Keep both policies in the next comparison.** Prefer 8+2 when active coverage has priority. Select 7+3 where the extra dormant coverage justifies the measured cost.
+
+### Routing and memory
+
+The [30-pair sweep](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/0f7bcfd5e5439bb8074db553694bb7c0f829bd6c/research_round176_part4.py#L82-L139) matched 2,160/2,160 ordered lists. At 10% eligibility, AVX-512F led for one query, two was inconclusive and compact FP32 led at three through eight. The sweep reused 32 query vectors. Treat this as a host-specific candidate rule.
+
+The [memory audit](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/df85e2e4113b43001482513f95a3a69254536427/research_round176_part2.py#L74-L91) measured one FP32 query with a 128 MiB limit, VmHWM 108,496 kB and a cgroup peak of 17,190,912 bytes. It illustrates different accounting scopes. The origin of Round 175's 1,078.97 MiB process high-water mark remains unresolved without same-process measurements of the full workload.
+
+### Round 177 | Eight investigations for Nick
+
+1. **Critical — Freeze the corpus before selecting queries.** Use all 57,638 FiQA documents, then add the existing distractors for a 100k run. Freeze global IDs and channel membership independently of relevance. Repeat identical queries, policies and revocations. Report the selected 5k subset as a diagnostic control.
+2. **Critical — Audit actual sample overlap.** Export reproducible manifests for Rounds 173–176, count ID, normalized-text and topic overlap, and verify the 827 estimate. Reserve a disjoint confirmation set before scoring. Use an independent collection if too few baseline-correct cases remain.
+3. **Critical — Target live winners.** Revoke current active and dormant winners, then replay the same queries. Verify substitutes, short lists, all-blocked cases and explicit refusals. Inject all five ranking faults and forbidden IDs into the full replay. Require nonzero exit and exact counts for each negative control.
+4. **Critical — Race permissions, generation and membership.** Bind both channel pools to one immutable version. Move facts between channels while publishing new checkpoints, evicting entries and revoking access across two stores and sessions. Require complete response parity with a legal snapshot or a documented retry or refusal.
+5. **High — Decide between 8+2 and 7+3.** Serve both policies live on identical snapshots. Record paired gains, losses and queries where both occur. Freeze active-coverage tolerances and the value of a dormant hit before evaluating. Include topic-clustered intervals and active-only and merged controls.
+6. **High — Separate correctness and adoption.** Save per-query IDs, revisions, latency, refusals and oracle differences. Report execution, integrity and utility separately. Require an independently measured active loss upper limit ≤1% and a predeclared dormant utility criterion on the fixed corpus. Keep refusals visible.
+7. **High — Reconcile the full memory run.** Capture process and cgroup counters, including ru_maxrss, from before imports through compilation, mapping, scoring and reference checks in the same routing process. Record parent and child peaks separately and repeat under cold and warm conditions.
+8. **High — Test routing out of sample.** Freeze the one-query and three-plus choices and specify a fallback for two. Evaluate fresh query vectors, different mask densities and turnover with live validation included. Report ordered parity, p99 latency, rebuild cost and regret against each fixed method.
+
 ## Round 175 | Make the 7+3 response consistent across both channels
 
 **Keep shared serving and autonomous writes in shadow mode.** Windows confirmed both Round 174 fixes. The next priority is one consistent, independently checked response. Combining two individually valid reads produced a list that was never authorized at any single revision.

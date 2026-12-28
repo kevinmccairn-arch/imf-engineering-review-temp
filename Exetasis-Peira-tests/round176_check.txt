@@ -1,0 +1,22 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+06600faa389cb5261403d9cfe3baec2adbaa46da1875d38f4fef93482c167e91
+176 verified parent, manifest, script and result
+2783db1c9f286b6593309b087754a81fd80453ec64a4d43bb139822800bf71fc
+176_part2 verified parent, manifest, script and result
+6eb65428f63f6f1b7f321c450ff5ff67628ba9a37b583dab8060efd22ce24038
+176_part3 verified parent, manifest, script and result
+57a163afdcb52b51d759464900d36cacfd347edac1a3002d90b90a415fe50510
+176_part4 verified parent, manifest, script and result
+07913cd3cc278b4bfb179c3fad3ba2c7dd2368bd6554a02b4443ea948e2af9b5
+176_part5 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.296s
+
+OK
+test_item1_single_snapshot_7_3 {'rev2_has_0_10': [True, False], 'rev3_has_0_10': [False, False], 'rev4_has_0_10': [False, True], 'never_both_0_and_10': True, 'ok': True}
+test_item2_disclosure_counter {'clean_violations': 0, 'injected_expected': 77, 'injected_detected': 77, 'ok': True}
+test_item3_independent_oracle {'clean_ok': True, 'fault_swap_caught': True, 'fault_wrong_channel_caught': True, 'fault_duplicate_caught': True, 'fault_len9_caught': True, 'fault_len11_caught': True, 'ok': True}
+zero-loss upper 0.004294963187648548 hit rate 0.7173423423423423
+rank overlap 173/174 447 176 vs 173,174,union 472 497 827
+concurrent and post-update calls 10000 bad tuples 0 refusals 0 distinct authority revisions 113 hits 9887 builds 113 evictions 109
