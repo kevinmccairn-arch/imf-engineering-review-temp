@@ -1,0 +1,21 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+ccaa7ddc1fd2813c22bc1dae51fd477a8dd1f28e421915fd1389021eb720c654
+177 verified parent, manifest, script and result
+4c10436be50c1214c843415abec694d59d33c0385f890b03c9c622fd066e0f34
+177_part2 verified parent, manifest, script and result
+cebdcd45e514ed1e56500d05d0132d1aba3ff3cb4edefb9d993ccf15cbb2387d
+177_part3 verified parent, manifest, script and result
+2c6995d97e4e9213430ff9264e34de91cdd8f705c26ee39659e5d75ca6253211
+177_part4 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.267s
+
+OK
+exact zero-loss 95% upper, n=298,299 0.010002432437677733 0.009969146792899286
+original exit 0 observed {'reader_calls': 1600, 'refusals': 4, 'cache_hits': 1586, 'cache_rebuilds': 10, 'mixed_gen_errs': 0, 'all_ok': True} injected generations 0 pool vs intended auth schedule differences 131
+wrong_generation exit 0 observed {'reader_calls': 1600, 'refusals': 4, 'cache_hits': 1587, 'cache_rebuilds': 9, 'mixed_gen_errs': 0, 'all_ok': True} injected generations 1596 pool vs intended auth schedule differences 69
+forced_refusal exit 0 observed {'reader_calls': 1600, 'refusals': 1600, 'cache_hits': 0, 'cache_rebuilds': 0, 'mixed_gen_errs': 0, 'all_ok': True} injected generations 0 pool vs intended auth schedule differences 0
+generation 1 authority 1 active [0, 1, 2, 3, 4, 5, 6] dormant [10, 11, 12] reason None
+generation 1 authority 2 active [0, 1, 2, 4, 5, 6, 7] dormant [10, 11, 12] reason None
+generation 1 authority 2 active [0, 1, 4, 5, 6, 7, 8] dormant [2, 10, 11] reason None

@@ -1,5 +1,60 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 177 | Fixed-corpus evidence favors 7+3 slightly. Live adoption remains open.
+
+**Keep shared serving and autonomous permanent writes in shadow mode.** The fixed corpus removes Round 176's relevance-based document selection. The 1,147-query policy comparison uses matrix scoring. The migration evaluator can report success with every request refused. The frozen routing rule merits a direct trial.
+
+Verified the [first commit](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/1be4119844754d45aff17b8380e3357d7a1e6151), [memory audit](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/4e3f8c742f40a61480686bee5450498a6681e89c) and [routing commit](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/fafa2320acf26c60fd81a781a17c9991b8c0650c), parent chain, four manifests, result files, scripts and unchanged Round 176 worker. [Windows reproduction](Exetasis-Peira-tests/round177_check.py) · [Trace](Exetasis-Peira-tests/round177_check.txt). Supply a Git checkout of Exetasis-Peira as the first argument. Linux and FiQA measurements come from the committed artifacts. I independently reran the Windows tests and migration workload.
+
+### Windows migration review
+
+60/60 Manifold tests passed. The [migration runner](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/1be4119844754d45aff17b8380e3357d7a1e6151/research_round177_part2.py#L65-L146) measures duplicates, revision-list length and whether the returned authorization revision meets the floor. It never compares returned checkpoint generation with the intended generation. It also counts refusals toward calls completed. Nick's Linux artifact recorded 26 refusals in 1,600 calls.
+
+| Windows run | Observed | Runner verdict |
+| --- | --- | --- |
+| Original worker with passive observation | 1,596 served, four refused. In 131 responses the copied channel assignment differed from the assignment implied by the returned authority revision under the test schedule. | Pass |
+| Deliberately add 1,000 to every successful generation | 1,596 altered responses, four refused, zero reported mixed generations | Pass |
+| Force every response to refuse | 1,600 refusals, zero successful reads | Pass |
+
+The last two rows test the evaluator. The first row measures a scheduling discrepancy, not a demonstrated unauthorized disclosure. Counts vary with interleaving. In a deterministic reproduction, a reader copied the old membership before the change. At generation 1 and authority revision 2, the old copy returned fact 2 as active and the updated copy returned it as dormant. Both requests succeeded. The response needs a membership version to distinguish these views, or the service must retry when the intended state changes.
+
+### Fixed FiQA corpus and adoption decision
+
+[Part 1](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/1be4119844754d45aff17b8380e3357d7a1e6151/research_round177.py#L214-L310) exercises five live winner-revocation pairs. In the separate clean comparison it calls the cache once for query zero under 8+2. All 1,147 rankings come from Q multiplied by the full 57,638-document matrix. Only query zero receives the 8+2 cache comparison. Both policies use the same active ranking as their reference, which guarantees first-position preservation in that calculation.
+
+| Policy | Active Hit@10 | Dormant Hit@10 | Relevant active documents displaced | nDCG@10 |
+| --- | ---: | ---: | ---: | ---: |
+| 8+2 | 564/978 | 275/628 | 53 | 0.3076 |
+| 7+3 | 546/978 | 310/628 | 89 | 0.3105 |
+
+The third dormant slot gained 35 dormant hits, cost 18 active hits and displaced 36 additional relevant active documents. The paired nDCG difference was +0.00287 with a reported 95% bootstrap interval of [+0.00031, +0.00534]. Keep 7+3 as the primary quality candidate and 8+2 as the active-coverage comparator. Under this fixed split both clear 40% dormant Hit@10.
+
+**The reported adoption decision correctly remains false.** With zero losses in 298 independent trials, the one-sided 95% upper limit is 1 − 0.05^(1/298) = 1.000243%. Rounding hides the miss. At 299 it would be 0.996915%. Adding one convenient success would leave the live-baseline and sample-selection problems unresolved.
+
+**The sample includes 323 previously used IDs.** The [selection code](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/1be4119844754d45aff17b8380e3357d7a1e6151/research_round177.py#L129-L165) reconstructs Round 176 but omits it from the exclusion sets. Its 1,600 queries overlapped the R173/R174 union by 827 and the disjoint R175 set by 450. That leaves 323. The published 1,147 equals the entire residual 5,500 − (1,600 + 1,600 − 447) − 1,600, so those 323 are included under the shared pool reconstruction. That leaves 824 previously unused by ID before Round 177. Obtain a new confirmation sample.
+
+### Frozen routing and memory
+
+[Part 4](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/fafa2320acf26c60fd81a781a17c9991b8c0650c/research_round177_part4.py#L84-L154) randomized the execution order of the two fixed methods. Both matched the full FP32 reference across 152 paired query positions, yielding 304 comparisons. The rule then selects a recorded duration using the known session length. There is no third timed dispatch. Its estimated savings against the best fixed method are small enough for routing overhead to matter.
+
+| Eligibility | Best fixed total | Estimated routed total | Savings | Break-even added time per session |
+| --- | ---: | ---: | ---: | ---: |
+| 10% | FP32 33.30 ms | 31.88 ms | 4.26% | 71 µs |
+| 25% | AVX-512F 77.97 ms | 75.69 ms | 2.92% | 114 µs |
+
+At 10% the estimated routed session p99 was 5.326 ms versus FP32 3.489 ms. At 25% it was 5.716 ms versus FP32 5.739 ms. Each percentile uses only 20 sessions. Measure tail behavior with more sessions before selecting a service default. The [same-process audit](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/4e3f8c742f40a61480686bee5450498a6681e89c/runs_v3/research_round177_part3/results.json) shows the 1,078.97 figure already present before imports. The observed cgroup peak reached 105,811,968 bytes at compilation under the 128 MiB limit. The earlier high-water figure cannot be attributed to scoring from these observations.
+
+### Round 178 | Eight investigations for Nick
+
+1. **Critical — Bind membership to the served snapshot.** Carry an immutable membership version alongside store, session, generation and authority revision. Pause a reader after copying the old pools, complete migration, then resume. Require an explicitly legal historical view or retry. Reject a mismatched current view.
+2. **Critical — Make migration failures observable.** Compare exact IDs, revisions, generation and membership with an independent history. Inject the +1,000 generation control and 100% refusal control. Require nonzero exits. Separate integrity, availability and execution. Report refusal reasons and successful reads across two stores and two sessions.
+3. **Critical — Run both policies live.** Call the atomic API twice per query on the same verified snapshot, compare every displayed position to a separate FP32 reference and save per-query outcomes. Require 2,294 policy responses for the 1,147-query regression set. Include blocked winners, all-blocked and short-list cases.
+4. **Critical — Confirm on unused data.** Publish R173–R177 ID and text intersections. Include R176 explicitly. Freeze an independent collection, query list, policy and trial count before scoring. Require successful execution, full correctness and sufficient independent baseline-correct observations in the adoption decision. Compare the unrounded limit with 1%.
+5. **High — Isolate corpus size.** Repeat paired live scoring on 57,638 and 100,000 documents. Preserve original memberships by global document ID, add distractors independently and record displaced active results and per-query gains and losses.
+6. **High — Decide the value of the third slot.** Predeclare acceptable active-coverage loss. Report paired topic-clustered intervals for both hit rates and nDCG. Evaluate whether the extra dormant hits justify the displaced active documents in the intended application.
+7. **High — Time a real router.** Randomize a third executable arm against both fixed methods on identical sessions. Separate known batch length from unknown future reuse. For streams, use only past observations. Charge dispatch, authorization, rebuilds and switching. Compare measured overhead with 71 and 114 µs per session.
+8. **High — Verify service tails.** Use at least 1,000 sessions per density and fresh queries with cold, warm and changing permissions. Record session and per-query p50, p95 and p99, raw paired timings, uncertainty, exact IDs and memory counters. Retain a fixed fallback if total savings disappear or tail limits fail.
+
 ## Round 176 | Atomic retrieval passes the tested schedules. Validate quality on a fixed corpus next.
 
 **Accept the atomic 7+3 implementation for continued shadow evaluation.** The original split-read failure did not recur in the Windows controls. Part 5 now sends 1,600 queries through the live cache with independent ranking checks. Keep shared serving and autonomous permanent writes in shadow mode. This read experiment does not validate autonomous writes.
