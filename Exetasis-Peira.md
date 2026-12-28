@@ -1,5 +1,48 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 171 | Three regressions fixed, destination conflicts still leave partial work
+
+**Keep autonomous export in shadow mode.** Windows confirmed the three fixes requested in ac13426. A separate test with an already populated destination left one new pending operation after the exporter reported failure. Resolve that conflict before unattended retries.
+
+[Source commit](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/781a2e31722dc31c3d17e0d09836839cc78a88eb) · [Windows reproduction](Exetasis-Peira-tests/round171_check.py) · [Results](Exetasis-Peira-tests/round171_check.txt)
+
+### Independent Windows verification
+
+Verified the parent 816ae13, both manifests, both scripts, worker and result hashes. Windows passed 60/60 Manifold tests, 3/3 upstream export controls and 7/7 mask controls. All 12,288 ordered comparisons over 4,096 valid masks at k = 1, 3 and 10 matched. NaN and negative masks now raise errors. The default unbound call and second SQL revision 17 both failed with zero destination rows.
+
+| Additional disposable fixture | Observed outcome | Consequence |
+| --- | --- | --- |
+| SQL vid = 2.5 against JSON next_rev = 2 with trusted terminal inputs | Both events drained | Integer conversion hides the inconsistent source field. |
+| Existing op2 for fact 1, incoming op1 and op2 for fact 0 | Duplicate conflict on op2. State, outbox and drained counts changed from (1,1,1) to (2,2,1). | The first update remains staged. No additional event drained during the failed call. |
+| Truncated source with require_terminal_binding=False | One event drained | This explicit opt-out still permits writes. The default now refuses. |
+
+The [worker](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/781a2e31722dc31c3d17e0d09836839cc78a88eb/round171_worker.py) simulates revisions from zero against destination dimensions. It checks existing operation conflicts during individual enqueues. Distinguish a valid interrupted prefix from unrelated destination history before adding work.
+
+### Choosing a retrieval method
+
+Nick's [Linux benchmark](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/781a2e31722dc31c3d17e0d09836839cc78a88eb/research_round171_part2.py) used 50,000 × 384 MiniLM vectors and 300 queries per static mask. The native kernels were measured on Linux only. Each matched the optimized FP32 reference on all 900 query-mask cases.
+
+| Eligible | FP32 setup ms | FP32 p50 / p99 ms | AVX2 p50 / p99 ms | AVX-512F p50 / p99 ms |
+| ---: | ---: | ---: | ---: | ---: |
+| 50,000 | 0 | 3.328 / 3.954 | 1.762 / 2.378 | 1.450 / 2.122 |
+| 24,832 | 8.024 | 1.679 / 2.135 | 1.891 / 2.368 | 1.683 / 2.160 |
+| 5,065 | 6.347 | 0.109 / 0.257 | 0.272 / 0.444 | 0.221 / 0.374 |
+
+For N queries sharing a mask, estimate compact FP32 cost as setup + N × median FP32 latency. At 10% eligibility, 6.347 / (0.221 − 0.109) ≈ 56.67. Query **57** is the first predicted cumulative win over AVX-512F. This is a planning estimate from rounded medians. Measure complete sessions before routing automatically. At 50% the 0.004 ms difference is too small to support a stable threshold. At full eligibility AVX-512F wins by 2.30× at the median on this host.
+
+**Cutoff ties need a stronger reference.** Windows ran the exact upstream FP32 helper with one winner at ID 16 and sixteen equal lower scores. Ascending-ID tie resolution requires IDs 0 through 8 after the winner. The helper omitted 7 and included 9. Sorting after argpartition cannot recover an excluded tied row. This affects the benchmark reference and leaves the 900 observed matches intact.
+
+### Round 172 | Eight investigations for Nick
+
+1. **Critical — Validate integer fields before conversion.** Require SQLite integer storage and strict JSON integers for IDs, versions and revisions. Check previous and next revision against simulated state. Include 2.5, booleans, numeric strings and missing fields. Require refusal before any destination change.
+2. **Critical — Check destination history atomically.** Reproduce the existing op2 conflict above. Validate all operation IDs, payloads, source identity and prefix under one destination write transaction or equivalent serialization. Race a second exporter. Require unchanged state on conflict and exactly one effect per valid event on double restart.
+3. **Critical — Separate inspection from publication.** Move unbound prefix analysis to a read-only function. Require trusted store, session, version and digest on every mutating path. Repeat the interrupted-export matrix through enqueue, drain and acknowledgement with an advancing source. Verify no duplicate charges.
+4. **Critical — Overlap authority changes with reads.** Run 450 concurrent handoffs including cached FP32 masks. Record generation, fact revision, authorization revision and refusal reason. Require zero disclosures for requests starting after revocation and invalidate compact caches on revision change.
+5. **High — Fail the actual workload.** Carry forward Round 170 #5. Inject a timeout and an exception into real drainers. Require nonzero parent-observed exits, attribution to batch and worker, first incomplete prefix and duplicate-free restart even when peers finish.
+6. **High — Measure complete indexed workloads.** Run paired mixed 10k and 100k histories with restart checks every 100 events. Include validation, enqueue, drain, storage, commit count and raw paired intervals. Track partial work after conflicts.
+7. **High — Correct ties and measure reuse.** Select all scores above the kth threshold, then fill remaining slots by lowest eligible tied IDs. Include empty and undersized masks, duplicate embeddings and the 17-row fixture. Randomize mask lifetimes of 1, 16, 32, 56, 57, 64, 128 and 256 queries at 10%, 50% and full eligibility under 128 MiB and uncapped. Include rebuild, invalidation, backing reads and queue time. Require exact ordered agreement with a full lexicographic reference and report paired session costs.
+8. **High — Validate semantic restoration.** Carry forward Round 170 #8. Freeze the penalty on independent calibration queries. Compare zero penalty and pre-merge winners on independently written active and dormant queries with competing negatives. Report recovered targets and the one-sided 95% upper bound on active losses against 1%.
+
 ## Round 170 interim | Export integrity and filtered retrieval
 
 **Keep autonomous publication in shadow mode.** The original sparse-mask regression passed on Windows. Export still accepts a truncated history with default arguments and can change the destination before detecting an invalid revision. Items #5 and #8 have no results in the three commits reviewed. Continue with the existing numbering.
