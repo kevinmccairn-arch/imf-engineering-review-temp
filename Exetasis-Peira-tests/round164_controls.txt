@@ -1,0 +1,36 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+161 verified parent, manifest, script and result
+161_part2 verified parent, manifest, script and result
+162 verified parent, manifest, script and result
+163 verified parent, manifest, script and result
+164 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.573s
+
+OK
+test_item_1_terminal_binding_and_truncation True
+test_item_4_pinned_auth_fail_closed True
+before revocation generation 1 results [{'fact_id': 2, 'score': 0.30000001192092896, 'generation': 1}]
+live revoked generation 1 results [{'fact_id': 0, 'score': 0.0, 'generation': 1}]
+missing refused ValueError
+missing returned revoked fact False
+empty refused ValueError
+empty returned revoked fact False
+foreign refused ValueError
+foreign returned revoked fact False
+omitted refused ValueError
+omitted returned revoked fact False
+manifest generation changed from 1 refused ValueError
+pin DB supplied as live generation 1 results [{'fact_id': 2, 'score': 0.30000001192092896, 'generation': 1}]
+same store missing eligibility table generation 1 results [{'fact_id': 2, 'score': 0.30000001192092896, 'generation': 1}]
+accept 0 {'rev': 1, 'value': [0.3, 0, 0, 0]} returned [[0.3, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0]] [1, 0]
+accept 0 {'rev': 1, 'value': [0.3]} returned [[0.3, 0.3, 0.3, 0.3], [0.0, 0.0, 0.0, 0.0]] [1, 0]
+accept -1 {'rev': 1, 'value': [0.3, 0, 0, 0]} returned [[0.0, 0.0, 0.0, 0.0], [0.3, 0.0, 0.0, 0.0]] [0, 1]
+accept 0 {'rev': 17, 'value': [0.3, 0, 0, 0]} returned [[0.3, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0]] [17, 0]
+unknown 0 {} returned [[0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0]] [0, 0]
+idempotent_replay 0 {'op': 'never_seen'} returned [[0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0]] [0, 0]
+10k {'ok': True, 'n_ops': 10000, 'counts': {'accept': 8000, 'reject': 500, 'revoke': 500, 'reinstate': 500, 'idempotent_replay': 500}, 'replay_ms': 76.49, 'max_val_diff': 0.0, 'terminal_hash': 'a61f42e2fed4a39f'}
+R163 100k_soak ok=True n_ops=100000 write_ms=1963.2 replay_ms=743.9 db_mb=27.10 max_diff=0.0
+  tamper_det=True (Mixed ledger digest mismatch at seq=50000) | trunc_det=True (Mixed ledger length 99999 != expected 100000)
+Wrote [temporary directory]/results.json sha256=cb7c64f1742c73dfe9facfae7ad7905d58f17f2416f2be769e58936cd0f2e0ed all_ok=True

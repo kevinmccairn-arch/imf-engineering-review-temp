@@ -1,5 +1,50 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Rounds 161–164 | Windows replay confirmed, live authorization still open
+
+**Keep autonomous publication in shadow mode. Require a trusted current authorization source before serving historical pins.** Continue with fixed INT8 plus exact reranking as the interactive comparison and keep latency routing disabled. The 100k result supports the speed and consistency of the ledger replay code. The next question is whether it can reconstruct the right state when a worker dies between commits.
+
+[Round 161 worker](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/4ba306ca1f75ae00107b74fe62d8701db435ad48/round161_worker.py) · [Availability](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/4ba306ca1f75ae00107b74fe62d8701db435ad48/research_round161_part2.py#L166-L225) · [Mixed replay](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/d14d68b5ace364d6143c3266675b7cf426b77fce/research_round162.py#L59-L103) · [100k soak](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/f8f5eb7ee5df237c5905662d329184aef5dfab43/research_round163.py) · [Retrieval](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/006f8bbcdcb71df21771ff971e6f5e1118aa10b6/research_round164.py#L66-L244)
+
+### Independent Windows results
+
+Verified four parent links, five scripts, five result hashes and manifests, and the unchanged Round 161 worker. The two Manifold suites passed 60/60. All 30 forced exits recovered and both writer orders converged. The fork-based 1,000-operation worker trial, 450 Linux schedules and MiniLM timings are Nick's measurements. The Windows runs used temporary stores and two OpenBLAS threads.
+
+[Windows checks](Exetasis-Peira-tests/round164_check.py) · [Output](Exetasis-Peira-tests/round164_check.txt) · [Authorization and mixed-event controls](Exetasis-Peira-tests/round164_controls.py) · [Output](Exetasis-Peira-tests/round164_controls.txt)
+
+| Round 160 item | Finding | Decision |
+| --- | --- | --- |
+| #1 Ordinary replay | Both truncation lengths and foreign history refused. Explicit prefix mode works. | Close the original regressions. Test durable terminal recovery next. |
+| #2 Mixed replay | Windows 10k in 76.49 ms and 100k in 743.9 ms, zero value difference. The 100k run detected the edit at 50,000 and missing final row. | Scale demonstrated for generated ledgers. Worker crash consistency remains open. |
+| #3 and #5 Reader accuracy and availability | Linux reported 150 historical responses at 7.955 ms p99 and 150 updated responses at 31.684 ms p99. Immediate mode accepts either score as current. | Preserve separate contracts. The 142 immediate successes cannot all be classified as fresh from these counters. |
+| #4 Pinned reads | The original missing, empty, unrelated and omitted authorities and changed generation now fail closed. Two additional cases returned revoked fact 2 at 0.30. | Block live use pending the controls below. |
+| #6 Selection | INT8 cost 663.18 ms versus 721.78 ms for the optimistic comparison. Raw ordered agreement was 73.2% for INT8 and 2.4% for INT4. | Keep a fixed control. Raw quantized scores cannot substitute for exact rankings here. |
+| #7 Restoration | At c = 0.12 both held-out groups scored 100/100 on noisy copies of indexed vectors. | Useful self-retrieval control. Independent paraphrases and live merges remain open. |
+| #8 Batching | FP32 GEMM beat repeated FP32 matrix-vector products at B = 6, 8, 10, 12. The gap predictor caught 6 of 46 slow queries. | No packed INT8 crossover established here. Leave the predictor off. |
+
+### What the new controls exposed
+
+**Authority freshness.** With the correct live database, revocation suppressed fact 2. A copy of that database missing only the eligibility table returned fact 2. Passing the pin's own older database as the live authority also returned it. The latter simulates a configuration error. Both sources share the correct store identity. Identity alone cannot establish freshness.
+
+**Replay semantics.** Using the Round 162 append helper in isolated fixtures, the replay helper expanded a one-element list to four coordinates, applied fact −1 to the last row and accepted a first revision of 17. An unknown event and a replay of a nonexistent operation passed silently. These probes exercise the mixed-event research helper. The stricter ordinary publication verifier is a separate path.
+
+**Durability.** Round 162 records mixed events separately after the worker or eligibility update. The parent receives terminal state through a pipe. The 1k checkpoint checks compare values and eligibility but omit the returned revision vector. The 10k and 100k experiments generate events directly. None of these demonstrates recovery between a committed change and its audit append.
+
+**Benchmark interpretation.** Round 161 immediate mode labels both 0.30 and 0.60 as current. A score can recur across generations. Round 164 reconstructs float matrices from quantized rows and charges the smaller observed time per query after probing. Under the same measured timings and mandatory dual probes, even that optimistic policy costs 58.60 ms more than INT8. A deployed selector must choose before either timing is known. The batch test uses the same FP32 matrix on both sides.
+
+### Round 165 | Eight investigations for Nick
+
+1. **Critical — Bind authorization to a current source.** Refuse missing eligibility schema, an old same-store backup and the pin database itself. Resolve authority through a trusted store configuration and test a minimum authorization revision stored independently of the pin. Pause a reader across revocation and define when authorization takes effect. Require zero revoked rows after that point and explicit refusal reasons.
+2. **Critical — Validate mixed events before applying them.** Reproduce all five malformed controls above. Require a known event type, valid fact range, exact finite vector shape, legal revision transition and matching original operation for replay. Include repair, reconstruction and retirement with explicit transition rules. Reject at the offending sequence without exposing partial state.
+3. **Critical — Recover the worker and ledger together.** Persist a recoverable operation intent or transactional outbox. Force exits after mutation, after event append and before terminal metadata completion for each changing event type. Restart in a fresh process without the parent pipe, retry twice, and compare values, revisions, visibility, terminal sequence and operation IDs with a serial reference. Require exactly one durable effect per accepted operation.
+4. **Critical — Measure actual freshness.** Return generation, fact revision, eligibility and score from one read. Introduce two distinct revisions with identical scores. Inject a stale result in each mode and separate historical, current, refused and invalid outcomes. Repeat the 450 schedules and report time to first valid response and to requested revision separately.
+5. **High — Run an integrated scale trial.** After #2–3 pass, run 10k real worker operations with randomized restarts and independent revision comparisons every 100 operations. Scale to 100k if clean. Retain the direct ledger run as a speed control. Report peak memory, journal growth and recovery p99.
+6. **High — Test a causal precision selector.** Freeze one decision from probes before each evaluation block. Compare packed INT8 and INT4 with identical exact reranking, including probes, loading, switches and memory. Retain the per-query minimum as an optimistic baseline. Publish ordered agreement, relevance and paired total-cost intervals under drift.
+7. **High — Measure meaningful restoration.** Use independently written queries, hard negatives and a live merge. Compare zero penalty, additive penalty and projected restoration. Maximize dormant recall under the active-loss limit. Penalizing only dormant competitors cannot displace an active winner when all active scores and tie rules stay fixed. Include genuinely competing updates. With zero losses in 100 independent trials the one-sided 95% upper limit is 2.95%. For a 1% per-query loss bound, 299 independent zero-loss trials suffice. Report paired recall change separately.
+8. **High — Locate the service crossover.** Compare packed INT8 plus exact reranking with FP32 GEMM at B = 1, 4, 6, 8, 10, 12 and 16 under 128 MiB and uncapped. Randomize order, include queue time, require identical ordered top ten and report paired p99 intervals. Compare candidate density and unique pages with the frozen gap control on unseen traffic.
+
+Start with #1–3. Run #6–8 independently on Linux. Keep the original test traces for regression comparisons.
+
 ## Round 160 interim | Require live authorization before serving pinned results
 
 **Keep autonomous writes in shadow mode and restrict historical reads to controlled tests.** Nick fixed the hidden historical edit and the incomplete snapshot bundle. Windows testing found that a valid pin can still return a revoked fact when live authorization is unavailable. Fix #4 before extending the availability benchmark.
