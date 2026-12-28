@@ -1,5 +1,55 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 181 | Merge by score first. Test retention before changing the quota.
+
+**Keep shared serving and autonomous permanent writes in shadow mode.** On SciFact, simply reordering the same 7+3 results improved nDCG@10 by 0.1220. After score merging the tested adaptive rule lost to fixed 7+3. Start Round 182 with fixed score-merged 8+2 as a retention comparator and 7+3 as a ranking comparator. Neither clears a 1% relevance-loss requirement on both datasets.
+
+Verified the three commits ending at [4b2290c](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/4b2290c68214b2e9f80036e11346537667e359c9), their parents, seven scripts, seven manifests and worker. Windows passed 60/60 unit tests and reproduced Parts 1 and 5. [Windows checks](Exetasis-Peira-tests/round181_check.py) · [Trace](Exetasis-Peira-tests/round181_check.txt) · [Independent binomial inversion](Exetasis-Peira-tests/round181_bounds.py). Supply the source Git checkout as the first argument. Dataset and hardware figures below come from Nick's runs.
+
+### Feedback on the eight investigations
+
+1. **Cache.** The 1, 2, 1, 3 sequence now retains 1 and 3, and fractional generation 1.5 is refused. On Windows a one-byte cap retained 384 slice bytes plus a 256-byte primary matrix. The [worker](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/4b2290c68214b2e9f80036e11346537667e359c9/round181_worker.py) preserves the last slice and counts only slices. Even a rejected generation lookup promoted version 1. Slice promotion matches version alone across stores.
+2. **Validator.** Wrong reasons and wrong served revisions are caught. A synthetic refusal carrying revision 99 passed. So did a duplicate combined list [1,1] inconsistent with channels [1] and [2] when the expected list repeated the same mistake. These tests concern validation. No live disclosure was observed.
+3. **Concurrency.** Windows reproduced 640 successful reads with no reported errors. [Part 5](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/4b2290c68214b2e9f80036e11346537667e359c9/research_round181_part5.py) increments cross_store_mismatch for overlapping channels. A valid disjoint result from the wrong store can escape that check. Post-migration expected IDs and revisions copy observed values, and one expected refusal reason copies the actual reason. Require a separate reference history.
+4. **Active protection.** Inverting the binomial CDF independently reproduced all ten bounds. For 8+2 the losses conditional on an active-only hit were 85/2,104 on NFCorpus and 18/611 on SciFact, with upper limits 4.8190% and 4.3374%. For 7+3 the limits were 6.7072% and 4.5297%. These are individual bounds on previously used collections, with splits pooled. A 5% comparison is exploratory. No change to the user's risk tolerance is implied.
+5. **Interference.** At target similarity 0.90 the first sampled populations below 40% were 250k, 500k, 750k and 1M for two through five dormant slots. Four slots therefore bracket the crossing in (500k, 750k] on this run. At 0.95 the three larger quotas all cross by 500k. No observed crossing through 1M at 0.50 or 0.70 leaves the upper endpoint unknown. Random noise was normalized without orthogonalization, so actual cosine varies.
+6. **Allocation.** [Part 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/4b2290c68214b2e9f80036e11346537667e359c9/research_round181_part2.py) changes the recommendation. Fixed 7+3 rose from 0.5355 to 0.6575 on reordering alone. Adaptive minus fixed shifted from +0.00508 to −0.00216, an interaction of −0.00724. The merged interval [−0.00401, −0.00041] favors fixed on this sample. The interval versus shuffled quotas includes zero. The allocation advantage depends on display order. A causal benefit from the margin rule remains unproven.
+7. **Regret.** Persistent FP32 had 32.87 ms regret versus 151.05 ms for linear routing across 45 tasks. [Part 4](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/4b2290c68214b2e9f80036e11346537667e359c9/research_round181_part4.py) starts persistent FP32 warm. Charge initial preparation before selecting a default.
+8. **Service.** AVX-512 wins at permission lifetime 1. Persistent FP32 wins at 5 and 25 for both tested densities. The 7,380 comparisons use rebuilt FP32 as the reference. [Part 7](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/4b2290c68214b2e9f80036e11346537667e359c9/research_round181_part7.py) uses a separate bounded benchmark cache. Its 32 MiB limit does not establish a production worker bound.
+
+### Round 182 | Overnight programme for Nick
+
+Suggested eight-hour ceiling on Linux. Start from 4b2290c and record the actual candidate commit, worker digest, dependencies and seeds. Use isolated temporary stores, cached datasets and shadow operations only. Set OPENBLAS_NUM_THREADS=2. Run a small pilot first. Keep timings isolated from other loads. Save progress after each seed. Prioritize the first five tests if time is short.
+
+#### First 90 minutes · Integrity
+
+1. **Hard cache admission.** Exercise 1 byte, one byte below, exactly at and one byte above a full entry, then 8/32/128 MiB. Bypass retention on oversized entries. Check retained payload after every request including failures, sum primary, membership and slices without double counting, report metadata and peak RSS separately. Fail on any declared cap overrun.
+2. **Recency isolation.** Interleave two stores sharing membership version numbers. Repeat 1, 2, rejected 1, 3 with capacity two. Only successfully used exact keys should move. Require [2,3] after the rejection and [1,3] after a genuine hit. Repeat with ten seeds and overlapping session labels.
+3. **Record validation.** Mutate one field at a time in good records. Inject nonempty refusal revisions, duplicate IDs, wrong ordering, channel overlap, mismatched revision counts and missing fields. Validate internal consistency before reference comparison. For merged presentation check the independently sorted union. Each negative control must fail in a child process.
+4. **Independent store oracle.** Give stores identical row numbers but opposite unique rankings. Derive expected IDs, revisions and refusal reasons from initial facts plus an independent event log. Deliberately swap complete, disjoint responses between stores. Require detection in every case.
+5. **Concurrent replay.** Use barriers before lookup, after snapshot acquisition and before return. Run 100 schedules × 8 readers × 80 reads with two writers, alternating revoke, reinstate, migrate and generation changes. Require all 64,000 attempts accounted for, zero illegal snapshots, zero disclosures and successful required retries. Save the first failing schedule and replay it twice.
+
+#### Next three hours · Ranking and retention
+
+6. **Production merge.** Implement a shadow score merge over eligible channel winners, descending score then global ID. Verify against independent full FP32 sorting on ties, negative scores, empty pools, short lists and revoked winners. Require exact displayed IDs and revisions. Preserve quotas and record channel provenance.
+7. **Unconstrained baseline.** Compare active-only, global eligible top ten, 9+1, 8+2, 7+3, 6+4 and the frozen controller on identical queries. Measure active loss, dormant hits, nDCG, first relevant rank and latency. Quantify what reserving slots buys over ordinary global ranking.
+8. **Interaction replication.** Repeat the five allocation arms on NFCorpus and SciFact with 20 membership seeds and 100 quota shuffles per seed using cached scores. Bootstrap paired differences by topic and seed, including (D−C)−(B−A). Retain each query's four paired scores. Report uncertainty across assignments separately from query uncertainty.
+9. **Retention frontier.** Freeze 8+2 before a fresh confirmation run. Report losses conditional on active-only hits at 1%, 3% and 5% tolerances. For a simultaneous 95% claim across two collections use one-sided 97.5% bounds per collection. Report previously used data as exploratory. Mark fresh confirmation blocked if no unused collection is available.
+10. **Protected active results.** Compare fixed quotas with retaining the top 1, 2 or 3 active results then filling by global score. Fit only on calibration data. Require a held-out improvement in dormant hits at matched active loss before proposing the new policy. Keep search over policies separate from final confirmation.
+
+#### Next two hours · Interference
+
+11. **Refine the boundary.** For target cosine 0.90 and four slots, sample 500k–750k in 25k increments with nested additions and ten seeds. Stream chunks and reuse running top tens. Report first-crossing brackets per seed, median and range. Extend to 0.95 and three or five slots if time permits.
+12. **Control similarity.** For unit source x project random noise perpendicular to x, normalize it to u and form y = ρx + √(1−ρ²)u. Reuse source IDs and noise directions across similarities. Check realized cosine within 1e−5 and compare with the previous generator and unrelated vectors.
+13. **Separate displacement from semantic loss.** Score exact document IDs and source-family matches on the same rankings, with one credit per family. Report duplicate occupancy and query-level differences. Keep synthetic family credit separate from human relevance judgments.
+
+#### Final 90 minutes · Service economics and handoff
+
+14. **Find the cache crossover.** Test permission lifetimes 1, 2, 3, 4, 5, 10 and 25 at 10% and 25% density. Use the actual worker with ten mask seeds and at least 150 sessions per cell. Randomize order. Charge cold builds, revocation and eviction. Validate every query outside timing with full eligible sorting. Report paired p50/p95/p99, bytes and rebuild counts.
+15. **Causal routing.** On held-out bursty and shuffled lifetimes compare fixed AVX-512, persistent FP32 and a controller that starts with AVX-512 and builds after observed reuse. Never supply future lifetime. Measure total regret including switching, p99 and the worst mask. Recommend routing only if it improves total cost over the best fixed arm with a paired interval below zero and no tail regression.
+
+**Morning handoff.** Write per-item JSON, seed-level results, scripts, manifests and one status table. Distinguish passed, failed, blocked and unfinished. Stop dependent live runs after integrity failures and continue independent offline work. Preserve partial results and return a failing overall status for failed required controls. Keep both production gates closed.
+
 ## Round 180 | Better ranking can hide lost hits
 
 **Keep autonomous permanent writes and shared production serving in shadow mode.** Persistent compact FP32 is the leading baseline for reused permissions. The next scientific question is whether adaptive allocation finds more relevant documents or simply displays dormant results earlier.

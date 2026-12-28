@@ -1,0 +1,50 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+2da3af59e192f0e263a334f6399586fdf704c1842ac331c0a396878b3d3fc0cf
+181 verified parent, manifest, script and result
+worker 4f29e588910fa5765e17301bb561e706a2280159cda388e161123621aa153bb7 script 79a007ca9557c326fb873deeeca65ab6d0d687d9acc409667fcc7dafaa580734
+32918624e3106155a79c1cd0f088d205b314038a5d95a7f95c7dc3dd18a5c39d
+181_part2 verified parent, manifest, script and result
+worker 4f29e588910fa5765e17301bb561e706a2280159cda388e161123621aa153bb7 script 2b907885b4baaf50c368664c6741d8df70e57dd12faa9d84ba5b256971c76cd5
+0ae1f307730d81bd92d77788e65804a2a9d8d35512f31a3f1c9cde3b3ba8ad6a
+181_part3 verified parent, manifest, script and result
+worker 4f29e588910fa5765e17301bb561e706a2280159cda388e161123621aa153bb7 script e2d67086a272ffef907ffa3c9a444cc2baf622c1ed01227869ef9184d3394403
+f37d6d409d62554ed7b4668ee9427dc3f506fe1d8c4cf9712d5105077c2bbab8
+181_part4 verified parent, manifest, script and result
+worker 4f29e588910fa5765e17301bb561e706a2280159cda388e161123621aa153bb7 script 318cd555a0cc9c3601ea7760b95079b193945c2cf1095a5f05056df251b46409
+e6e6985facc616f03d37e41c46bfd6b6feaac697589311803c6d6f102c20a33b
+181_part5 verified parent, manifest, script and result
+worker 4f29e588910fa5765e17301bb561e706a2280159cda388e161123621aa153bb7 script bd8a878fbfb3d208a7b71dbce22dff5a1ead993584b217494f8a31ec5fe42803
+073d7b9f8892f04f023410ec48e43e171a18afa3f407840e6da01b52fc1354c7
+181_part6 verified parent, manifest, script and result
+worker 4f29e588910fa5765e17301bb561e706a2280159cda388e161123621aa153bb7 script 753a7eabb095e7a78688193d4b4ae84430e53bc091f025aca8c06c713c33dc13
+281db654b6943a5d9ee5caf6fdf1b06e35d51c1b810cedbff209e769102dd0b2
+181_part7 verified parent, manifest, script and result
+worker 4f29e588910fa5765e17301bb561e706a2280159cda388e161123621aa153bb7 script 0c42e2a9ebf3c134680c5e1e6d76fbb72f5a87c7ffc2eb72694c4e5995b649dd
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.383s
+
+OK
+original control {'retained_membership_versions': [1, 3], 'retained_slice_versions': [1, 3], 'fractional_gen_1_5_refusal': 'invalid_expected_gen', 'byte_cap_ok': True, 'ok': True}
+original control {'clean_passed': True, 'wrong_refusal_reason_rejected': True, 'wrong_revs_rejected': True, 'ok': True}
+multi-store {'elapsed_s': 0.998, 'n_readers': 8, 'reads_per_reader': 80, 'writer_errors': [], 'concurrent_totals': {'n_ok': 640, 'n_refused': 0, 'disclosures': 0, 'cross_store_mismatch': 0, 'gen_mismatch': 0, 'mv_mismatch': 0, 'ar_floor_viol': 0}, 'retained_membership_count': 2, 'retained_slice_count': 2, 'post_migration_validator': {'n_required': 2, 'n_served': 2, 'n_successful': 2, 'n_incorrect': 0, 'missing_field_errors': 0, 'nonempty_refusal_errors': 0, 'wrong_refusal_reason_errors': 0, 'rev_errors': 0, 'integrity_I': 1.0, 'availability_A': 1.0, 'correct_refusal_R': 1.0, 'integrity_ok': True, 'availability_ok': True, 'refusal_ok': True, 'passed': True}, 'ok': True}
+refusal carries revision {'n_required': 1, 'n_served': 1, 'n_successful': 1, 'n_incorrect': 0, 'missing_field_errors': 0, 'nonempty_refusal_errors': 0, 'wrong_refusal_reason_errors': 0, 'rev_errors': 0, 'integrity_I': 1.0, 'availability_A': 1.0, 'correct_refusal_R': 1.0, 'integrity_ok': True, 'availability_ok': True, 'refusal_ok': True, 'passed': True}
+self-referenced duplicate IDs {'n_required': 1, 'n_served': 1, 'n_successful': 1, 'n_incorrect': 0, 'missing_field_errors': 0, 'nonempty_refusal_errors': 0, 'wrong_refusal_reason_errors': 0, 'rev_errors': 0, 'integrity_I': 1.0, 'availability_A': 1.0, 'correct_refusal_R': None, 'integrity_ok': True, 'availability_ok': True, 'refusal_ok': True, 'passed': True}
+1 2 1 3 retained memberships [1, 3] slices [1, 3]
+expected_gen=1.5 invalid_expected_gen []
+budget 1 retained slice bytes 384 primary matrix bytes 256
+read 1 reason None
+read 2 reason None
+read 1 reason generation_mismatch
+read 3 reason None
+retained after failed generation [1, 3] [1, 3]
+10+0 0 2104 0.001423 0.001423
+9+1 37 2104 0.02307 0.02307
+8+2 85 2104 0.04819 0.04819
+7+3 122 2104 0.067072 0.067072
+6+4 154 2104 0.08322 0.08322
+10+0 0 611 0.004891 0.004891
+9+1 10 611 0.027603 0.027603
+8+2 18 611 0.043374 0.043374
+7+3 19 611 0.045297 0.045297
+6+4 31 611 0.067863 0.067863
