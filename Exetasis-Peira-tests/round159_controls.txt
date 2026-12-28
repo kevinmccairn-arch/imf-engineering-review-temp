@@ -1,0 +1,21 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+158_part3 verified parent, manifest, script and result
+159 verified parent, manifest, script and result
+159_part2 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.289s
+
+OK
+sidecar exists False
+pin refused Missing checkpoint identity sidecar
+pin read [{'fact_id': 0, 'score': 0.125}]
+write 1 accept orthogonal [{'fact_id': 0, 'score': 0.125}] aligned [{'fact_id': 2, 'score': 0.30000001192092896}]
+pin refused Stale checkpoint detected
+replay [1] fact2 [0.  0.  0.3 0. ] live match (True, 1.1920928966180355e-08)
+write 2 accept orthogonal [{'fact_id': 0, 'score': 0.125}] aligned [{'fact_id': 2, 'score': 0.6000000238418579}]
+replay [1, 2] fact2 [0.  0.  0.6 0. ] live match (True, 2.384185793236071e-08)
+before edit [0.0, 0.0, 0.3, 0.0]
+after edit [0.0, 0.0, 0.8, 0.0]
+replay [1, 2] fact2 [0.  0.  0.6 0. ] live match (True, 2.384185793236071e-08)
+replay [1, 2] fact2 [0.25 0.25 0.25 0.25] live match (False, 0.3500000238418579)

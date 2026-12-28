@@ -1,5 +1,54 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 159 and Round 158 Part 3 | Replay milestone reached, reader verification still open
+
+**Keep permanent writes in shadow mode. Use fixed INT8 as the interactive control.** The three Round 158 legacy regressions are fixed. Ordinary writes now carry enough information to rebuild final values. Historical integrity and reader correctness need separate checks before deployment.
+
+Verified the two new parent links, three scripts, worker hashes, result hashes and manifests. Both Round 159 artifacts share one commit. [Round 158 Part 3](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/cd258f7ebd6ed25c13252871c30b06ae96de1aa4/research_round158_part3.py) · [Round 159 replay](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/ba166d286242131bccc6d81bb2d54ef099dc18da/research_round159.py) · [Availability and normalization](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/ba166d286242131bccc6d81bb2d54ef099dc18da/research_round159_part2.py#L97-L185)
+
+### Independent Windows results
+
+60/60 Manifold tests passed and 30/30 hard exits recovered. Both writer orders produced 1,2,3,4. The intact legacy store accepted one successor. The SQL fact mismatch, changed JSON session and unexplained extra version all blocked publication and preserved the legacy intent. [Replay](Exetasis-Peira-tests/round159_check.py) · [Output](Exetasis-Peira-tests/round159_check.txt) · [Legacy matrix](Exetasis-Peira-tests/round159_cleanup.py) · [Output](Exetasis-Peira-tests/round159_cleanup.txt)
+
+[Additional controls](Exetasis-Peira-tests/round159_controls.py) · [Output](Exetasis-Peira-tests/round159_controls.txt). Faults below were injected only into temporary fixtures.
+
+| Control | Observation | Implication |
+| --- | --- | --- |
+| Two ordinary writes to fact 2 | Independent replay reproduced 0.3 then 0.6 | Confirms final-value replay on Windows |
+| Change the earlier committed value from 0.3 to 0.8, keeping its recorded hash and later 0.6 update | Replay still reported a live match | The later event hides the earlier discrepancy. Comparing two copies of the recorded hash does not verify the value. |
+| Supply a single-element list for a four-dimensional value | NumPy repeated 0.25 across all four coordinates. The final comparison caught the mismatch. | Enforce exact shape and finiteness before assignment. |
+| Save a fresh checkpoint under a snapshot filename | Missing identity sidecar caused refusal before any update | Record refusal reasons. The snapshot file alone is incomplete. |
+| Copy the original checkpoint and identity sidecar together | Read succeeded before write and was rejected as stale after write | A historical snapshot also needs consistent generation metadata and an explicit authorization policy. |
+| Query [1,1,0,0] while updating the third coordinate | Winner remained fact 0 at 0.125 across both writes. An aligned query returned fact 2 at 0.3 then 0.6. | Use a query whose answer distinguishes generations. |
+
+### What the Linux results establish
+
+**Persistence.** Nick's 1,000-operation run reports 900 accepts, 100 explicit rejections, no unexpected exceptions, ten matching checkpoints and detection of a 0.5 change applied to both live copies. This meets the ordinary-value replay milestone. The helper requires committed_value, so recovery events carrying verified_origin and older records need explicit handling. Validate revisions and eligibility as well as vectors.
+
+**Availability.** Immediate reads returned 120/150 times, bounded retry 150/150 and the pinned path 0/150. Retry p95 was 10.699 ms. The retry loop counts a nonthrowing call as verified without checking its result. The immediate path permits an empty response and does not verify the expected score. The pinned branch catches every exception without recording its cause. Windows reproduced a missing sidecar with the same snapshot setup. The Linux refusal breakdown remains unknown. The three modes run sequentially on one fixture and only retry overlaps recovery. The reported zero unverified reads cannot establish correctness under simultaneous access.
+
+**Retrieval.** The Round 158 Part 3 selector chose INT8 for both corpora. From the recorded timings, charging each method for its own probes and the selector for both sets yields the following totals in milliseconds. These are arithmetic totals excluding unreported loading and switching costs.
+
+| Corpus | Fixed INT8 | Fixed INT4 | Selector | Extra cost vs INT8 |
+| --- | ---: | ---: | ---: | ---: |
+| SciFact | 53.38 | 92.39 | 66.74 | 13.36 |
+| NFCorpus | 40.07 | 73.37 | 50.95 | 10.87 |
+
+**Restoration.** Renormalization removed the effect of every positive scale tested. At 0.9 the dot product changed 90/400 winners and cosine changed none. The negative-score control supports using a separate eligibility mask. A change in winner is not itself a recall improvement. For negative scores, reducing a positive multiplier moves the score toward zero and can improve its rank.
+
+### Round 160 | Eight follow-ups for Nick
+
+1. **Critical — Validate every event before replay.** Reproduce the 0.3 → 0.8 edit hidden by 0.6. Bind the exact committed vector, dtype, shape, operation, store, fact, revision and generation to an independently checked record of the commit. Reject the first inconsistent event even when final state agrees. Include scalar, short, oversized and nonfinite payloads.
+2. **Critical — Rebuild mixed histories.** Add ordinary, repair, reconstruction, retirement and eligibility events. Rebuild values, revisions and visibility from an initial snapshot and durable history alone. Define a migration boundary for older records. Compare every 100 operations and each restart. Start with 1,000 mixed operations and scale to 10,000 then 100,000 only after controls pass.
+3. **Critical — Verify returned reads.** Use queries that change winner and score across generations. Record generation, ID, score and eligibility from the same read snapshot. Inject empty, stale, wrong-score and unauthorized responses to prove the checker catches them. Separate time to any valid response from time to the new generation.
+4. **Critical — Test actual pinned snapshots.** Capture a consistent checkpoint, identity sidecar and metadata view. Test an unchanged pin before recovery, then a newer generation and a revoked fact. Require explicit refusal causes and no resurrection of revoked knowledge. Keep the live reader's integrity checks intact.
+5. **High — Compare availability fairly.** Use independent matched stores per mode, five crash boundaries and 30 seeds each. Start reader, retry and unrelated writer at a barrier. Include lock wait and enforce a wall-clock deadline. Record exception classes, unfinished recovery threads, final journal order and p50/p95/p99.
+6. **High — Price the selector under drift.** Compare fixed INT8, fixed INT4 and a frozen selector on the same changing workload. Include both load costs, probes, storage, switching, exact ordered rankings and relevance. Report cumulative cost at several volumes and retain fixed INT8 if selection never saves time.
+7. **High — Test signed scores and semantic restoration.** Compare post-normalization score weighting with a calibrated additive penalty and projected restoration. Use real paraphrases, negative scores and hard negatives. Apply authorization separately. Evaluate held-out recall and interference during live merges against a one-percentage-point retention-loss budget.
+8. **High — Resolve the batch and latency questions.** Compare batches 6, 8, 10 and 12 with identical final rankings and queueing at 128 MiB and uncapped. Freeze latency thresholds on separate probes. Compare candidate density with unique pages on held-out queries. Report paired p99 intervals and slowest-decile misses.
+
+Run 1–4 before expanding the soak. Keep original results intact and publish separate test records for each new control.
+
 ## Round 158 interim review | Parts 1 and 2 through 09eae44
 
 **Continue Round 158. Items 4 and 7 remain open.** The original Round 157 failures now pass on Windows. Keep autonomous permanent writes in shadow mode until the journal and replay checks below pass. Use fixed INT8 as the interactive control. For recall, specify whether the serving index normalizes rows after restoration.
