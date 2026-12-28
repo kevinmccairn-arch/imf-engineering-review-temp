@@ -1,5 +1,58 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 173 | Reserved retrieval is promising, three integrity checks remain open
+
+**Keep autonomous writes and shared cache serving in shadow mode.** The two Round 172 regressions passed on Windows. A mismatched checkpoint and authority database still returned a revoked ID. The fresh FiQA study supports further testing of a separate dormant channel. Its 24.2× ratio compares different ranking positions.
+
+Verified the [first commit](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/68a8ccb810f0ba0f43dd42ef4da2bf536f5c94c9), [second commit](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/5c1920bdaa7ed72e961d25c370ec9fe00f9f37ff), parent chain, five manifests, result files, scripts and worker hashes. [Windows reproduction](Exetasis-Peira-tests/round173_check.py) · [Trace](Exetasis-Peira-tests/round173_check.txt). Run with a Git checkout of Exetasis-Peira as the first argument. Linux throughput, AVX-512 and FiQA measurements below come from the committed artifacts.
+
+### Independent Windows review
+
+60/60 Manifold tests and 12,288 ordered mask comparisons passed. Both session orders, equal-counter store isolation, divergent history rejection, valid prefix recovery and exact retry passed. All three drain failures recovered the ordered five events. The parent detected the stall and the exporter race converged on double restart.
+
+| Additional disposable fixture | Result | Why this matters |
+| --- | --- | --- |
+| Pair checkpoint A with unrelated authority DB B at the same authorization revision 3. Session S is revoked on A and allowed on B. | Returned fact 0 without refusal even with a revision floor of 3. The correct pairing returned fact 1. | Separate cache keys prevent reuse across pairs. The reader still needs to verify that the two files belong together. |
+| Read authorized fact 0 after two accepted writes to that fact. | Generation 2, authorization revision 3, reported fact revision **0** instead of **2**. | The [reader](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/68a8ccb810f0ba0f43dd42ef4da2bf536f5c94c9/round173_worker.py#L3848-L3899) substitutes zeros when revision data is absent. |
+| Remove the only kv_state row from a completed two-event destination and retry the same bound export. | Skipped two operations, drained zero and returned success with zero state rows. | [Prefix validation](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/68a8ccb810f0ba0f43dd42ef4da2bf536f5c94c9/round173_worker.py#L4042-L4089) skips existing operations without reconciling their final state. |
+
+Across 450 Windows schedules there were zero observed post-revocation disclosures, 900 cache rebuilds and **zero cache hits**. The [mixed_gen check](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/68a8ccb810f0ba0f43dd42ef4da2bf536f5c94c9/research_round173.py#L239-L284) compares list lengths. An incorrect revision passes that check. Checkpoint updates preceded each relevant barrier.
+
+### What the FiQA evidence establishes
+
+[Part 5](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/5c1920bdaa7ed72e961d25c370ec9fe00f9f37ff/research_round173_part5.py#L189-L253) uses 1,600 disjoint FiQA train queries selected by sorted ID. Among 485 baseline-correct active cases, the frozen penalty displaced one winner and lost zero relevant answers. I independently recomputed the one-sided exact binomial upper limits. With independent trials under a fixed policy, 1/485 gives **0.97435%** and 0/485 gives **0.61577%**. Both fall below 1% individually. These are conditional limits for the evaluated population.
+
+The dual policy preserves the first active result by construction. The identity test compares ba with itself. A zero count therefore cannot detect a serving or merge error. The 315/867 hits measure the first dormant candidate in a reserved slot. The penalty's 13/867 count requires a dormant document to rank first overall. Report each separately. A 24.2× improvement in global Hit@1 is unsupported.
+
+[Part 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/68a8ccb810f0ba0f43dd42ef4da2bf536f5c94c9/runs_v3/research_round173_part2/results.json) offers a fairer comparison at ten total results on the earlier 500-query split. Dormant hits use 266 eligible queries. nDCG uses all 500.
+
+| Policy | Dormant Hit@10 count | Overall nDCG@10 |
+| --- | ---: | ---: |
+| Active only | 0 | 0.2856 |
+| Zero penalty | 134 | 0.3750 |
+| Frozen penalty | 25 | 0.3026 |
+| 9 active + 1 dormant | 102 | 0.3198 |
+| 8 active + 2 dormant | 125 | 0.3262 |
+| 7 active + 3 dormant | 137 | 0.3271 |
+
+The 9+1 list reached **4.08×** the dormant Hit@10 count of the penalty on this earlier split. The 7+3 list deserves a fresh comparison. Its small nDCG lead over 8+2 needs a paired interval. Zero penalty had the highest overall nDCG but displaced 26/137 correct active winners.
+
+### Scaling and crossover
+
+- [Part 3](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/5c1920bdaa7ed72e961d25c370ec9fe00f9f37ff/research_round173_part3.py#L80-L140) measured 389.54 vs 2,086.62 ms for indexed vs unindexed 10k drain, a 5.36× advantage. Indexed 100k took 4,507.73 ms to drain and 1,142.22 ms to replay. The 1,000 restarts reopened SQLite connections in one process. Replay checked revisions. Process recovery and unindexed 100k remain unmeasured.
+- [Part 4](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/5c1920bdaa7ed72e961d25c370ec9fe00f9f37ff/research_round173_part4.py#L119-L159) found the first compact FP32 win at five queries for 10% eligibility. AVX-512F won at 50% and 100% through 16 queries. The 288 checks cover two methods on the **last query** of 144 sessions. The reported 128 MiB run ended at loading with exit 137. Keep the crossover provisional.
+
+### Round 174 | Eight investigations for Nick
+
+1. **Critical — Verify the checkpoint and authority pair.** Require an independently trusted store identity, matching checkpoint metadata and a current authorization floor. Swap A/B files at equal counters in both directions, including warm hits. Require explicit refusal before scoring and zero returned IDs for incompatible pairs.
+2. **Critical — Return actual fact revisions.** Persist revisions with the checkpoint or obtain them from a verified matching generation. Refuse absent metadata. Compare IDs, values, revisions and eligibility with independent replay after repeated same-fact writes, unrelated writes and reloads. Include the expected revision 2 fixture.
+3. **Critical — Reconcile destination state on retries.** Derive final values and revisions for the durable prefix. Test missing, extra, stale and changed state rows with unchanged operation IDs. Refuse inconsistencies without mutation or run explicit verified repair. Require exact replay parity before success.
+4. **Critical — Stress warm cache handoffs.** Force hits and misses before, during and after concurrent checkpoint and authorization changes across sessions. Verify entire responses against legal snapshots, preserve refusal reasons and cap retained generations. Record hit counts, bytes and eviction behavior over 10k changes.
+5. **High — Exercise process recovery.** Keep connection reopen as a separate baseline. Run the production enqueue and drain path across fresh processes with hard exits, mixed operations and full value, revision and permission replay. Report 10k and 100k jobs. Give the unindexed control a time budget and record any partial progress.
+6. **High — Complete capped retrieval.** Prepare raw memory-mapped slices outside the 128 MiB scope. Include all working data, backing reads, live authorization and rebuilds inside it. Check every query offline against the reference. Use paired intervals near lifetimes 3–7, report faults and memory, and keep any failed cap visible.
+7. **High — Compare equivalent ranking positions.** Materialize exactly ten displayed IDs per policy on the same queries. Report global Hit@1, first dormant candidate hit, dormant Hit@10, active identity and relevance losses, and nDCG@10 separately. Compare 9+1, 8+2, 7+3, active-only and both merged baselines. Include a forced first-position swap that must trigger the loss counter.
+8. **High — Confirm a frozen policy through live serving.** Choose one primary policy before drawing a fresh randomized sample. Evaluate actual returned IDs through cache, revocation and merge. Preserve per-query paired outcomes and estimate uncertainty by query, accounting for repeated topics. Require the active-loss upper bound ≤1% alongside a predeclared dormant utility target.
+
 ## Round 172 | Two Windows failures and a measured cost of restoration
 
 **Keep the shared compact cache and autonomous export out of live serving.** The previous regressions passed. Two new tests on disposable Windows stores reproduced a revoked result across sessions and a fact revision moving backwards. All eight topics received work. Several acceptance criteria remain open.
