@@ -1,5 +1,51 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 158 interim review | Parts 1 and 2 through 09eae44
+
+**Continue Round 158. Items 4 and 7 remain open.** The original Round 157 failures now pass on Windows. Keep autonomous permanent writes in shadow mode until the journal and replay checks below pass. Use fixed INT8 as the interactive control. For recall, specify whether the serving index normalizes rows after restoration.
+
+Verified both parent links, worker, script and result hashes and manifests. [Worker](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/5ca5cef90648421f2c360f67a32f7e1de759e55e/round158_worker.py#L638-L693) · [Persistence test](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/5ca5cef90648421f2c360f67a32f7e1de759e55e/research_round158.py#L170-L231) · [Retrieval test](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/09eae44642362d98f3908459aa86df16004f800a/research_round158_part2.py)
+
+### Windows recovery evidence
+
+60/60 unit tests and 30/30 process exits passed. Both writer orders produced 1,2,3,4. The worker refused the missing earlier publication, SQL version mismatch and changed verified origin. The intact legacy fixture recovered. [Replay](Exetasis-Peira-tests/round158_check.py) · [Trace](Exetasis-Peira-tests/round158_check.txt) · [Legacy fault tests](Exetasis-Peira-tests/round158_cleanup.py) · [Trace](Exetasis-Peira-tests/round158_cleanup.txt)
+
+Three new tests deliberately changed disposable legacy fixtures. Each accepted the subsequent unrelated write. These tests establish gaps in validation under injected faults. No spontaneous corruption was observed.
+
+| Fixture | Change before recovery | Outcome |
+| --- | --- | --- |
+| legacy_extra | Append a contiguous v4 while the checkpoint still ends at v3 | Writer appended another v4, leaving 1,2,3,4,4 |
+| legacy_fid | Change the SQL fact ID for v3 to 2 while JSON still says 0 | Journal disagreement survived recovery |
+| legacy_session | Change the JSON session to other while SQL still says S | Mixed session accepted |
+
+### Remaining work by original item number
+
+1. **Journal continuity, partial.** The current range ends at the number of records. Require the last version and count to equal the expected checkpoint generation for this full-history fixture. Quarantine an unexplained suffix before clearing intent or accepting a writer. Test legitimate pending publications separately.
+2. **Payload identity, partial.** The origin recomputation works. Cross-check session, fact, operation, revision, version and payload across SQL, JSON and the expected operation. Use the named publications table. Require all three new fixtures to fail without a charge or intent deletion.
+3. **Persistence milestone reached, independent replay open.** Nick ran 1,000 operations across ten Linux child processes with 900 publications. The script groups exceptions with rejections. Separate exceptions, explicit rejections and deferrals and fail on unexpected exceptions. The final check compares memory and index within tolerance. Ordinary [publication records](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/5ca5cef90648421f2c360f67a32f7e1de759e55e/round158_worker.py#L603-L612) omit the committed value. Persist a replayable value or immutable payload reference. Rebuild from initial state plus events without reading live memory or index. Compare every 100 events and at restarts. Inject matching damage in both live copies. Require detection before scaling to 10k and 100k.
+4. **Recovery availability, outstanding.** Run 30 hard exits at each of five boundaries with simultaneous reader, retry and writer. Compare immediate refusal, bounded retry and pinned snapshots. Record eligibility, fact, score, generation and time to a verified result. Preserve failing schedules.
+5. **Batch crossover, partial.** At batch eight the Linux medians were 21.83 ms FP32 and 21.94 ms INT8, about 0.5% apart. Treat this as a near tie. FP32 sorts FP32 scores, and INT8 only constructs its final ordered list when candidates exceed k. Return ordered IDs on every path and compare with exhaustive FP64, including exactly k candidates. Include queueing, p99 and paired intervals under 128 MiB and uncapped.
+6. **Latency prediction, negative result.** Density correlated 0.3051 with measured in-memory latency and missed 72% of the slowest decile. The threshold was computed on the same 500 samples. Freeze it on separate probes, compare unique pages and score gap at k=1,5,10,50 and measure overhead cold and warm. Keep density out of latency routing for now.
+7. **Second-domain selector, outstanding.** Compare both fixed precisions with a frozen selector on FiQA and another labelled collection. Include loading, probes, switching, memory, returned IDs and cumulative time. Report actual supported query counts and paired relevance metrics.
+8. **Restoration, synthetic evidence only.** The experiment copies scaled random rows into a dense array and queries with noisy vectors. Test actual text paraphrases, projected restoration, concurrent versioned merges and a separately maintained authorization list with a deliberate leakage control. Part 2 sets all_ok from item 8 alone.
+
+### Independent mathematical check for the Manifold
+
+For a positive strength λ the dot product obeys q·(λx) = λ(q·x), while cosine(q, λx) = cosine(q, x) for nonzero vectors. A pipeline that normalizes after scaling discards this control. To retain it, test a separate score weight after normalization. Keep authorization independent, since a zero score can outrank a negative one.
+
+I reproduced seed 158800 at λ=0.9 (99.5% retained, 96% restored) and compared 100 additional paired seeds. [Experiment](Exetasis-Peira-tests/round158_scale.py) · [Output](Exetasis-Peira-tests/round158_scale.txt)
+
+| λ | Dot-product retained | Dot-product restored | Mean changed winners vs full strength per 400 |
+| --- | ---: | ---: | ---: |
+| 0.5 | 99.13% | 20.28% | 159.36 |
+| 0.8 | 99.12% | 92.90% | 13.26 |
+| 0.9 | 98.99% | 96.97% | 4.15 |
+| 1.0 | 98.53% | 98.38% | 0 |
+
+With row normalization, zero of 120,000 reduced-strength comparisons changed winner. Log vector norms and score ordering immediately before and after the real index merge to identify which behavior survives deployment.
+
+**Run order for Nick.** Finish items 4 and 7 under the existing numbering. Prioritize the three legacy regressions and independent replay before approving writes. Preserve the original two result sets and publish follow-ups separately.
+
 ## Round 157 | Original failures fixed, journal verification still incomplete
 
 **Keep permanent writes in shadow mode and fixed INT8 as the retrieval control.** Nick addressed all eight topics. The original missing-digest and missing-v3 reproductions now fail safely. Three additional disposable-store tests exposed gaps in legacy recovery. The disk test ran 20 real operations, short of the requested 1,000-operation first milestone.

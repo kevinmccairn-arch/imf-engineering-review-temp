@@ -1,0 +1,9 @@
+original seed, rows .5 .8 .9 1, dot retained, restored, changed winners [[  0.995   0.215 156.   ]
+ [  0.995   0.935  10.   ]
+ [  0.995   0.96    5.   ]
+ [  0.99    0.975   0.   ]]
+100 fresh seeds; mean retained, restored, changed winners per 400 [[  0.9913    0.2028  159.36   ]
+ [  0.9912    0.92895  13.26   ]
+ [  0.9899    0.9697    4.15   ]
+ [  0.9853    0.98375   0.     ]]
+cosine winner changes vs full restoration across 100 seeds and three reduced strengths: 0/120000
