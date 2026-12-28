@@ -1,0 +1,36 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+5e3d0e7caf1f18c1542dec45938a629ed6082dfe92a4af41c4d5db37e2acd453
+180 verified parent, manifest, script and result
+worker a1e1e3f25191ba8f91aa3ce134053a53f960eb14969abca0a9b7e748cc4cbdf8 script 6d0f95a3a366a2f5a17ec643f0ad767faa9959d9ae372fa03ac3d4ef4f834f9a
+5e56c877710a2dd4fd9c01619379e9831ffb7f6949699798286fda455482214a
+180_part2 verified parent, manifest, script and result
+worker a1e1e3f25191ba8f91aa3ce134053a53f960eb14969abca0a9b7e748cc4cbdf8 script 0442583c4eade20ff657ce72bfa03bf79f819ef37b3a173144cf659f105fcc70
+bbb3a1b45e8d1735e6ddc1fa134e62b09b9bee1340749964e47c396be77e1c1d
+180_part3 verified parent, manifest, script and result
+worker a1e1e3f25191ba8f91aa3ce134053a53f960eb14969abca0a9b7e748cc4cbdf8 script 00896fae22dbcf91dc11840f62b2a08ab719de68b4c59149317e9d74a6524e62
+1e5d9e193c17ac1f0ed8a13638574125869a14941c272556a9df4b010c71e443
+180_part4 verified parent, manifest, script and result
+worker a1e1e3f25191ba8f91aa3ce134053a53f960eb14969abca0a9b7e748cc4cbdf8 script 5345afc537955029c799832319205b81973ac96356644d5a76ad85bf514e7d84
+28ba5e863943405c90c12077c12454b6edc4ad7afd5974d8af6e3e11c5fd17fb
+180_part5 verified parent, manifest, script and result
+worker a1e1e3f25191ba8f91aa3ce134053a53f960eb14969abca0a9b7e748cc4cbdf8 script 53e3e23506dbf005b9dad625e9f3a943fda11563e516295a74203442c5115c32
+d0a36584177740ccf6c32ec00811a72922ca134326ab43ce6755b2d4287c4ecf
+180_part6 verified parent, manifest, script and result
+worker a1e1e3f25191ba8f91aa3ce134053a53f960eb14969abca0a9b7e748cc4cbdf8 script 5a8ddd4c6cbf56538087c1c599381c094ee641e5f5135716c79c7fb258961937
+8d6f685a9a89174e66ac826df008cbffcafbdcda20d51fc4abee2651399879d4
+180_part7 verified parent, manifest, script and result
+worker a1e1e3f25191ba8f91aa3ce134053a53f960eb14969abca0a9b7e748cc4cbdf8 script 3ab8d2f0912eb43e87772d6d22b457abad22b6537526ecf070e92ebd69e42553
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.673s
+
+OK
+original control {'rotations': 1000, 'cache_counts': {'max_entries': 2, 'primary': 1, 'membership': 2, 'channel_slices': 2, 'ckpt_sha': 1, 'primary_evictions': 0, 'mem_evictions': 998, 'slice_evictions': 998}, 'ok': True}
+original control {'clean_passed': True, 'missing_fields_rejected': True, 'nonempty_refusal_rejected': True, 'one_unexpected_refusal_rejected': True, 'ok': True}
+R180p3 dynamic live scenarios=6: I=1.0 A=1.0 R=1.0 passed=True
+Wrote results.json sha256=46dddab34f29ec8484cab5423549d8bd7ec8cc3c20886514d71e058d7e22f1f9 all_ok=True
+wrong refusal reason {'n_required': 1, 'n_served': 1, 'n_successful': 1, 'n_incorrect': 0, 'missing_field_errors': 0, 'nonempty_refusal_errors': 0, 'integrity_I': 1.0, 'availability_A': 1.0, 'correct_refusal_R': 1.0, 'integrity_ok': True, 'availability_ok': True, 'refusal_ok': True, 'passed': True}
+wrong authority and revisions {'n_required': 1, 'n_served': 1, 'n_successful': 1, 'n_incorrect': 0, 'missing_field_errors': 0, 'nonempty_refusal_errors': 0, 'integrity_I': 1.0, 'availability_A': 1.0, 'correct_refusal_R': None, 'integrity_ok': True, 'availability_ok': True, 'refusal_ok': True, 'passed': True}
+1 2 1 3 retained memberships [2, 3] slices [2, 3]
+expected_gen=1.5 None [0, 1, 2, 4, 5, 6, 7, 3, 10, 11]
+explicit v1 after v3 [0, 2, 3, 4, 5, 6, 7, 1, 10, 11]
