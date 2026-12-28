@@ -1,5 +1,62 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 169 | Fused INT8 wins on Linux, export and filtering still need safeguards
+
+**Benchmark the fused kernel as the preferred candidate on AVX-512 hosts. Keep autonomous publication in shadow mode and keep the benchmark reranker out of permission-filtered serving.** Windows confirmed the original delayed-export fix and all 100 initialization races. Two additional controls show where the current evidence stops.
+
+[Worker](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/4c38848aa0ddbfdba89f0e267e7ab5933a687a5a/round169_worker.py) · [Windows regression suite](Exetasis-Peira-tests/round169_check.py) · [Trace](Exetasis-Peira-tests/round169_check.txt) · [Round 169 controls](Exetasis-Peira-tests/round169_controls.py) · [Trace](Exetasis-Peira-tests/round169_controls.txt)
+
+### Independent results
+
+Verified three commit parents, script hashes, worker hashes, result hashes and manifests. Windows passed 60/60 Manifold tests and 30/30 forced reconstruction exits. The two writer orders converged. The Linux MiniLM performance measurements below come from the committed results.
+
+| Round 169 item | Evidence | Assessment |
+| --- | --- | --- |
+| #1 Delayed history | After exit 73 and a newer same-fact write, Windows exported 0.30 then 0.60. Retry added zero. | Original ordering fixed. Source validation and partial destination writes remain open. |
+| #2 Initialization | Matching 50/50 and conflicting 50/50 passed, zero unhandled errors. | Prior Windows lock race resolved in these trials. |
+| #3 Incomplete schema | All four missing-key and empty-metadata fixtures refused. | Original regressions closed. |
+| #4 Live authorization | Missing floor and stale replica refused. Current replica suppressed the revoked fact. | Keep the trusted floor. A live handoff under contention and fact revision in the response remain open. |
+| #5 Failure reporting | Windows reproduced timeout detection and the recorded batch 3, worker 1 exception. | [Part 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/cbd5861e0108b4546b56dc17c9a30e6d2eeacb43/research_round169_part2.py#L38-L111) uses separate test threads. Verify the actual workload exits nonzero. |
+| #6 Pending index | Both systems selected the partial index. Linux drained 5k in 664.58 → 165.95 ms. Windows measured 6,139.38 → 6,125.52 ms. | The Windows test returned false because the rounded speedup was 1.00×. One run per configuration cannot establish a portable gain. The mixed 10k/100k worker soak remains open. |
+| #7 Retrieval | Fused and tiled INT8 each matched 1,000/1,000 ordered FP32 top tens on the all-eligible workload. | Strong resident Linux result. Capped memory, filtered queries and service latency need separate measurements. |
+| #8 Penalty | The original threshold 0.0400004 now yields two losses. Another 1,000 seeded float64 JSON round trips passed the budget and minimality checks. | Precision regression closed. Independent semantic queries and a live merge remain open. |
+
+### Two controls to run before integration
+
+**Historical export.** [Windows reproduction](Exetasis-Peira-tests/round169_export.py) · [Output](Exetasis-Peira-tests/round169_export.txt). The test altered disposable copies only. The existing source verifier rejected all four faults using the original terminal version, event digest and session. The exporter reads the committed value but checks only some fields before it starts writing.
+
+| Source fixture | Export outcome |
+| --- | --- |
+| First value changed to 0.80, final value still 0.60 | Published [0.80, 0.60] |
+| Final event missing | Published [0.30] as a complete export |
+| SQL session disagreed with the event | Published both records |
+| Second row had a fact mismatch | Refused at row two after changing destination state and leaving one pending row |
+
+**Sparse eligibility.** [Reranker control](Exetasis-Peira-tests/round169_mask.py) · [Output](Exetasis-Peira-tests/round169_mask.txt). The Windows test extracted the exact Python reranker from [Part 3](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/4c38848aa0ddbfdba89f0e267e7ab5933a687a5a/research_round169_part3.py#L73-L124) and supplied synthetic scores with the kernel's exclusion sentinel. It did not execute native AVX. With 32 rows and higher true scores assigned to excluded rows, 15 eligible rows yielded one excluded winner. Ten eligible rows yielded six excluded winners. Zero eligible rows still yielded ten results. The fixed 16 seeds can include excluded rows, and exact rescoring restores their ordinary scores. The benchmark sets every eligibility bit to one. This is a separate integration risk, not evidence of an unauthorized production read.
+
+### What the speedup supports
+
+| Linux resident method | p50 ms | p95 ms | p99 ms |
+| --- | ---: | ---: | ---: |
+| FP32 | 3.645 | 4.197 | 4.670 |
+| Tiled NumPy INT8 | 23.052 | 30.190 | 35.384 |
+| Fused AVX-512F INT8 | 1.523 | 1.942 | 2.244 |
+
+The FP32-to-fused latency ratio was 2.39 at the median and 2.08 at p99. The paired bootstrap interval for fused minus FP32 p99 was −2.831 to −2.196 ms. The 18.69 MiB compressed representation and 73.24 MiB exact backing matrix together occupy about 91.93 MiB before scratch space. The latency result supports fusion on this host. It does not demonstrate a reduction in total resident memory. Exact agreement concerns ranking parity with FP32, independent of semantic relevance.
+
+### Round 170 | Eight investigations for Nick
+
+1. **Critical — Verify the source snapshot before export.** Use the existing strict verifier with an independently supplied store, session and terminal identity. Export the same validated rows from a stable snapshot. Replay all four fault controls and a source append during export. Require zero destination changes for an invalid source.
+2. **Critical — Preserve eligibility through reranking.** Choose seeds and candidates from eligible IDs only. For fewer than k eligible rows return all eligible rows in deterministic order, including an empty result at zero. Check masks of size 0, 1, 9, 10, 15, 16 and full, plus sparse random masks, ties, negative scores and revoked former winners. Require zero excluded IDs and exact agreement with an eligibility-filtered FP32 reference.
+3. **Critical — Recover interrupted exports.** Bind destination progress to source identity and version. Interrupt after each enqueue, before drain, midway through drain and before progress acknowledgement. Race two exporters. Require a legal durable prefix and exact convergence on double restart with no duplicate effect or extra charge.
+4. **Critical — Test live authority handoff.** Advance revocations while switching from a stale to a current replica. Return generation, fact revision, authorization revision and score from a consistent view. Across 450 schedules require no disclosures for requests starting after revocation and explicit refusal reasons.
+5. **High — Fail the actual runner.** Inject a drainer exception and a timeout inside the real workload. Verify nonzero exit from a parent process, batch and worker attribution, first incomplete prefix and duplicate-free restart even when peers finish the queue.
+6. **High — Explain the platform split.** Randomize indexed and unindexed order in at least ten matched pairs. Record drain and enqueue times, commit count, queue depth, SQLite journal and synchronization settings, storage location and throughput by decile. Compare the raw paired intervals before rounding. Then run mixed staged 10k and 100k with restart checks every 100 operations.
+7. **High — Measure the service envelope.** Compare fused AVX-512, AVX2 and FP32 under 128 MiB and uncapped, including exact backing reads, cold and warm cache, queue delay and peak working set. Save per-query timings, eligibility counts, exact IDs and paired intervals. Select by supported CPU features and measured workload.
+8. **High — Validate restoration on competing knowledge.** Freeze the unrounded threshold on a separate calibration set. Use disjoint, independently written queries, hard negatives and a live merge. Compare against pre-merge active winners and zero penalty. Report lost active targets, recovered dormant targets and uncertainty at the actual serving precision.
+
+Start with #1 and #2. The Linux speed result makes the filtered retrieval experiment particularly valuable.
+
 ## Round 168 | Final state can match while exported history is wrong
 
 **Keep autonomous publication in shadow mode. Export each event from its committed journal value.** All eight topics received work. Windows confirmed the snapshot fix and reproduced a missed recovery ordering. The staged journal retained the correct values. A delayed export modeled on Part 2 lost revision 1 even though the final replay passed.

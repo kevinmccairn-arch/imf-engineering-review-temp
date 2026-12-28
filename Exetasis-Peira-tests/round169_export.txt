@@ -1,0 +1,35 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+169 verified parent, manifest, script and result
+169_part2 verified parent, manifest, script and result
+169_part3 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.191s
+
+OK
+after journal 73
+intact
+source verification passed
+export {'enqueued': 2, 'skipped_existing': 0, 'drained': 2}
+retry {'enqueued': 0, 'skipped_existing': 2, 'drained': 0}
+state [(0, 2, '[0.6, 0.0, 0.0, 0.0]')] history [0.3, 0.6] pending 0
+changed_first
+source verification refused Event v1: value_sha256 mismatch (historical tamper detected)
+export {'enqueued': 2, 'skipped_existing': 0, 'drained': 2}
+retry {'enqueued': 0, 'skipped_existing': 2, 'drained': 0}
+state [(0, 2, '[0.6, 0.0, 0.0, 0.0]')] history [0.8, 0.6] pending 0
+tail_missing
+source verification refused Truncated or extended history: got 1 events != expected terminal_ver=2
+export {'enqueued': 1, 'skipped_existing': 0, 'drained': 1}
+retry {'enqueued': 0, 'skipped_existing': 1, 'drained': 0}
+state [(0, 1, '[0.3, 0.0, 0.0, 0.0]')] history [0.3] pending 0
+wrong_session
+source verification refused Event v1: SQL/JSON column mismatch
+export {'enqueued': 2, 'skipped_existing': 0, 'drained': 2}
+retry {'enqueued': 0, 'skipped_existing': 2, 'drained': 0}
+state [(0, 2, '[0.6, 0.0, 0.0, 0.0]')] history [0.3, 0.6] pending 0
+bad_second
+source verification refused Event v2: SQL/JSON column mismatch
+export refused Journal SQL/JSON mismatch at v2
+state [(0, 1, '[0.3, 0.0, 0.0, 0.0]')] history [] pending 1
+1000 penalty round trips passed

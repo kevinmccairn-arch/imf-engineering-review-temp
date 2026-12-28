@@ -1,0 +1,17 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+169 verified parent, manifest, script and result
+169_part2 verified parent, manifest, script and result
+169_part3 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.199s
+
+OK
+test_item_1_delayed_export_exact_history {'ok': True, 'exp1': {'enqueued': 2, 'skipped_existing': 0, 'drained': 2}, 'exp2': {'enqueued': 0, 'skipped_existing': 2, 'drained': 0}, 'seq_revs': [1, 2], 'seq_vals': [0.3, 0.6]}
+test_item_2_concurrent_init_races_100 {'ok': True, 'matching_passed': 50, 'conflicting_passed': 50, 'unhandled': 0}
+test_item_3_incomplete_schema_recovery [('missing_dim', True), ('missing_n_facts', True), ('missing_schema_version', True), ('missing_all_meta', True)]
+test_item_4_live_failover_floor {'ok': True, 'omit_refused': True, 'stale_refused': True, 'curr_ok': True}
+test_item_6_fresh_init_pending_index {'ok': True, 'plan': ['SCAN outbox USING INDEX idx_outbox_pending']}
+test_item_8_exact_penalty_precision {'ok': True, 'exact_c': 0.0400004, 'reported_losses': 2, 'deployed_losses': 2, 'nan_rejected': True}
+test_item_5_exception_and_timeout_propagation {'ok': True, 'join_timeout_detected': True, 'exception_recorded': [{'batch_id': 3, 'worker_id': 1, 'exc': 'RuntimeError', 'msg': 'injected_drainer_exception'}]}
+test_item_6_indexed_vs_unindexed {'ok': False, 'unindexed': {'indexed': False, 'n_ops': 5000, 'drain_ms': 6139.38, 'plan': ['SCAN outbox']}, 'indexed': {'indexed': True, 'n_ops': 5000, 'drain_ms': 6125.52, 'plan': ['SCAN outbox USING INDEX idx_outbox_pending']}, 'speedup_x': 1.0}

@@ -1,0 +1,7 @@
+eligible 32 returned 10 ineligible 0 correct True
+eligible 16 returned 10 ineligible 0 correct True
+eligible 15 returned 10 ineligible 1 correct False
+eligible 10 returned 10 ineligible 6 correct False
+eligible 9 returned 10 ineligible 7 correct False
+eligible 1 returned 10 ineligible 10 correct False
+eligible 0 returned 10 ineligible 10 correct False
