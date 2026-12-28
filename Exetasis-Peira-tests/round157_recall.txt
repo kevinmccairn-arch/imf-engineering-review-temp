@@ -1,0 +1,16 @@
+original seed, rows lambda 0 to 1, retained/restored [[0.995 0.   ]
+ [0.995 0.   ]
+ [0.995 0.   ]
+ [0.995 0.   ]
+ [0.995 0.005]
+ [0.995 0.185]
+ [0.995 0.495]
+ [0.995 0.78 ]
+ [0.995 0.895]
+ [0.99  0.95 ]
+ [0.985 0.975]]
+100 new seeds 157801..157900, paired draws
+0.8 mean retained/restored 0.99025 0.9299 retained >= .99 and restored >= .95 13 retention drop <= 1 pp 100
+0.9 mean retained/restored 0.98915 0.9732 retained >= .99 and restored >= .95 65 retention drop <= 1 pp 100
+1.0 mean retained/restored 0.98405 0.98595 retained >= .99 and restored >= .95 34 retention drop <= 1 pp 85
+paired lambda 1 minus .9 restored mean 0.01275000000000001

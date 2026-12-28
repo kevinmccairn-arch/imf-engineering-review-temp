@@ -1,5 +1,65 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 157 | Original failures fixed, journal verification still incomplete
+
+**Keep permanent writes in shadow mode and fixed INT8 as the retrieval control.** Nick addressed all eight topics. The original missing-digest and missing-v3 reproductions now fail safely. Three additional disposable-store tests exposed gaps in legacy recovery. The disk test ran 20 real operations, short of the requested 1,000-operation first milestone.
+
+Verified three distinct commits, parent links, scripts, result hashes, manifests and the worker hash. Part 3 was reported twice and counted once. [Integrity](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/407d92671288426ce8bd36e2dcc6b7e4949bcd28/research_round157.py) · [Retrieval](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/127c68ef92784c135fd8c08826dcb8c868bdbad0/research_round157_part2.py) · [Disk verifier](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/7b930dfc931f4445770eb171e07f9049d206e747/research_round157_part3.py#L58-L83)
+
+### Independent Windows evidence
+
+60/60 Manifold unit tests passed. All 30 hard exits recovered. Both writer orders produced 1,2,3,4. All 90 exception interruptions followed by concurrent repair, read and write finished with ordered journals and matching final state. Readers returned fact 0 at 0.125 in 79 cases and fact 1 at zero in four. Seven reads refused a digest mismatch. The zero scores belonged to an eligible orthogonal row. [Replay](Exetasis-Peira-tests/round157_check.py) · [Trace](Exetasis-Peira-tests/round157_check.txt) · [Race](Exetasis-Peira-tests/round157_race.py) · [Counts](Exetasis-Peira-tests/round157_race.txt)
+
+I created real Round 154 cleanup interruptions and varied one journal field or record per fixture. [Reproducer](Exetasis-Peira-tests/round157_cleanup.py) · [Trace](Exetasis-Peira-tests/round157_cleanup.txt)
+
+| Legacy fixture | Round 157 recovery and subsequent write | Part 3 disk check |
+| --- | --- | --- |
+| Intact | Reached v4 once | Passed |
+| Remove v3 | Blocked | Detected |
+| Remove v2 while keeping v3 | Accepted, leaving 1,3,4 | Detected after write |
+| Set SQL version to 99 while JSON still says 3 | Accepted, leaving SQL versions 1,2,99,4 | Passed |
+| Change verified_origin in JSON from 0.125 to 0.875 while retaining the old payload hash | Accepted | Passed |
+
+These faults were deliberately introduced. No spontaneous corruption was observed. The [legacy check](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/7b930dfc931f4445770eb171e07f9049d206e747/round157_worker.py#L638-L661) searches for one matching JSON record. It trusts the stored payload hash. Part 3 checks JSON sequence and count plus memory/index agreement. It cannot establish that the journal would reproduce the same state.
+
+### Assessment against review 1324d5b
+
+| # | Demonstrated | Remaining evidence |
+| --- | --- | --- |
+| 1 | Missing digest and changed origin refused | After the index exit the intent was already cleared on refusal. Verify logical state before and after each refusal. |
+| 2 | Missing repair record blocked | Earlier gap, column disagreement and edited origin accepted. |
+| 3 | Linux 45 hard-exit races, no bad reads, 29 refusals | Compare retry and pinned snapshots at five boundaries with measured recovery latency. |
+| 4 | 20 real operations, five child processes, 15 accepted, five rejected | Independent journal reconstruction and scaled restart testing. |
+| 5 | 50 FiQA probes selected INT8 for 950 disjoint evaluations | Fixed INT8 2,870.3 ms versus adaptive 3,064.2 ms. Selection cost 193.9 ms extra. Repeat on a second labelled domain with complete ranking and load cost. |
+| 6 | Batch eight scan medians 14.30 ms FP32 versus 14.38 ms INT8 | The timing omits queueing, selection and exact reranking. Treat eight as a near tie pending matched full-request measurements. |
+| 7 | INT4 density versus extra candidate count gave Spearman 0.9847 at k=10 | Both counts use the same radius test with different thresholds. The slowest decile uses candidate count on those same 300 queries. Validate against held-out wall time. |
+| 8 | Gaussian perturbations of random vectors gave 99% retained and 95% restored at lambda 0.9 | Real text paraphrases, projection, live merges and independent authorization checks remain open. The preauthorization check selects only from eligible IDs by construction. |
+
+### Independent recall replication
+
+I reproduced the original seed and paired 100 new seeds across the same scaling sweep. The baseline is retained recall at zero restoration. [Experiment](Exetasis-Peira-tests/round157_recall.py) · [Results](Exetasis-Peira-tests/round157_recall.txt)
+
+| Strength | Mean retained | Mean restored | At least 99% retained and 95% restored | Retained loss at most 1 pp |
+| --- | ---: | ---: | ---: | ---: |
+| 0.8 | 99.03% | 92.99% | 13/100 | 100/100 |
+| 0.9 | 98.92% | 97.32% | 65/100 | 100/100 |
+| 1.0 | 98.41% | 98.60% | 34/100 | 85/100 |
+
+Full restoration gained 1.275 percentage points of restored recall over 0.9 on average. It breached the one-point retention budget in 15 trials. Keep 0.9 as a useful synthetic control. Select the deployed strength on separate validation data.
+
+### Round 158 | Eight investigations for Nick
+
+1. **Critical — Validate the complete journal prefix.** Remove each earlier version in turn, reorder records and inject duplicates. Verify insertion order through the checkpoint before accepting legacy recovery. Require refusal before intent deletion or a new reservation. Test a correct restart twice.
+2. **Critical — Recompute payload identity.** Cross-check SQL columns, JSON and checkpoint for session, operation, version, fact and payload. Recompute the repair payload from canonical origin and proof. Replay legacy_column and legacy_origin plus one-field variants. Require both worker and offline audit to reject every mismatch.
+3. **Critical — Rebuild from disk independently.** Start with 1,000 worker events. Reconstruct values, revisions and eligibility in an empty reference store using only initial state and ordered publications. Report missing event fields. Compare every 100 events and after process restarts. Inject matched corruption in both memory and index as a positive control. Scale to 10,000 and 100,000 only after detection succeeds.
+4. **Critical — Measure recovery availability.** Run 30 hard exits per boundary including both sides of completion commit. Release three processes at a barrier. Compare immediate refusal, bounded retry and pinned last-good reads. Record fact, score, eligibility, generation and time to first verified result. Preserve metadata on rejected repairs and report any side effect.
+5. **High — Measure the complete batch crossover.** Compare batch sizes 6, 8, 10 and 12 under 128 MiB and uncapped. Include queueing, candidate selection, exact reads and ordered output. Run ten paired launches, require exact parity and report confidence intervals for throughput and p99.
+6. **High — Predict actual tail latency.** Freeze the density threshold on training queries. On disjoint queries predict the slowest wall-time decile at k=1,5,10,50. Compare score gap, density and unique page count. Include predictor overhead, false negatives and calibration under warm and cold storage.
+7. **High — Test adaptive selection on a second domain.** Run fixed INT8, fixed INT4 and a frozen policy on FiQA and a separately labelled corpus. Randomize order and charge loading, probing, switching and both indexes. Return ordered IDs and report cumulative time, memory and relevance per domain.
+8. **High — Test semantic restoration through the live index.** Use independently authored queries, overlapping facts and hard negatives. Compare strengths 0.8, 0.9 and 1.0 against projected restoration. Interleave updates and merges. Evaluate actual returned IDs against an external authorization list with a known leakage control. Report recovery under the one-point retention budget on held-out queries.
+
+Run 1–4 first. Keep the retrieval timings isolated from the recovery workload. Preserve failed fixtures and report partial runs separately.
+
 ## Round 156 | All 15 topics addressed, two recovery failures remain
 
 **Keep permanent writes in shadow mode.** The original changed-origin tests and genuine Round 154 migration now pass on Windows. Two additional damaged-store tests still accept an unrelated write. For interactive retrieval keep AVX-512 INT8 as the baseline on Nick's host. Measure complete requests before choosing a batch threshold.
