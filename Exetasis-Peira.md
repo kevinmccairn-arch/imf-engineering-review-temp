@@ -1,5 +1,57 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 167 | Concurrent draining fixed, live authorization still needs work
+
+**Keep permanent writes in shadow mode. Prioritize the live reader before scaling.** Windows reproduced the original outbox fixes. A live read still returned a revoked fact when its eligibility table was missing. The pinned reader's failover tests passed. These are separate code paths.
+
+[Worker](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/e84a1008272d58fba9704853318677df6a60f9fb/round167_worker.py) · [Windows regressions](Exetasis-Peira-tests/round167_check.py) · [Trace](Exetasis-Peira-tests/round167_check.txt) · [Concurrent tests](Exetasis-Peira-tests/round167_controls.py) · [Trace](Exetasis-Peira-tests/round167_controls.txt) · [Additional controls](Exetasis-Peira-tests/round167_extra.py) · [Trace](Exetasis-Peira-tests/round167_extra.txt)
+
+### What passed and what remains open
+
+Verified all four parent links, scripts, worker, result hashes and manifests. Windows passed 60 Manifold tests and recovered 30 forced reconstruction exits. The experiments below cover all eight topics from adec0fc. The full-worker and deployment criteria remain open.
+
+| Item | Evidence | Assessment |
+| --- | --- | --- |
+| #1 Concurrent draining | 2, 8 and 32 drainers emitted 1, 8 and 16 unique events respectively with zero pending. | Original duplicate-drain regression fixed. |
+| #2 Admission | All seven controls passed including one winner for a contested revision. Reopening a populated 4D outbox as 1D then accepted a 1D write. Neither dimension could replay both events. | Enforce immutable schema on reopen. |
+| #3 Intent recovery | Windows reproduced exit 73, a newer same-fact update, then two and zero drained rows in successive passes. Values were 0.30 then 0.60. | Durable recovery works for the SQLite outbox. The test calls enqueue directly, leaving the upstream worker-to-intent boundary untested. |
+| #4 Consistent reads | Windows observed 36 generation-one and 64 generation-two reads, zero mixed scores or refusals. A separate forced revocation returned the new filtering decision with the old authorization revision. | The checkpoint lock closes the earlier score race. Authorization still needs a consistent SQLite snapshot. |
+| #5 Scale | Nick's 10k run used four drainers per batch, 10,000 unique sources, 100 no-op retries and 50 invalid rejections. | Useful outbox baseline. It omits full staged writes, mixed visibility events, randomized restarts and the 100k run. |
+| #6 Retrieval | All 1,000 ordered top tens matched. FP32 p99 was 4.620 ms against tiled INT8 at 33.652 ms. | Prefer FP32 for this resident NumPy workload. |
+| #7 Restoration | The 200 calibration queries had no positive active margins. Zero penalty gave perfect held-out self-retrieval. | The nonzero calibration branch remains untested by these embeddings. |
+| #8 Failover | Stale replica and missing floor refused. Current pinned authority blocked the revoked fact. | Close these fixtures. Test handoff during a live request. |
+
+### Windows controls that change the decision
+
+**The 10k workload passed even after a drainer failed.** The clean run wrote and drained in 101.70 s and replayed in 124.9 ms with zero pending rows, 10,000 unique sources, 100 no-op retries, 50 invalid revisions rejected and zero value difference. The harness replaced unavailable Linux RSS reporting with a sentinel and supplied Git metadata for the temporary source archive. In a separate 10k run, the harness recorded a deliberate exception inside the first drainer. Peers completed the queue and the benchmark still returned success and exit 0. The built-in failure check runs a separate child. It cannot detect this worker failure. Final data matched in both runs.
+
+**Authorization.** With fact 2 granted at revision 1, the reader returned fact 2. Pausing it after reading the revision and committing revocation through the eligibility updater produced revision 1 with fact 0. A subsequent read returned revision 2 with fact 0. This interleaving suppressed the revoked fact but mislabeled the decision. Separately, a disposable copy of the revoked database with only the eligibility table removed returned fact 2 at revision 2. Missing checkpoint version and digest also failed to trigger refusal individually.
+
+**Reopening an outbox.** Initialization replaces stored dimensions even when history exists. A 4D first event followed by a 1D second event failed on sequence 2 under a 4D verifier and sequence 1 under a 1D verifier. This is a configuration-change failure. Normal same-schema writes passed.
+
+### Interpretation of the Linux measurements
+
+[Intent and calibration](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/cfc7ffc906b6260d5c043c62afb6f0f9615ac6e3/research_round167_part2.py#L55-L166) · [Soak](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/9f77df17d198b08ca346d745ec2162237325bb47/research_round167_part3.py#L48-L133) · [Retrieval](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/e84a1008272d58fba9704853318677df6a60f9fb/research_round167_part4.py#L44-L107)
+
+**Latency.** The p99 difference is 29.032 ms with a paired bootstrap 95% interval of 28.528–30.472 ms. INT8 reranked 16.04 candidates on average, but scoring still converts every tile to float. FP32 always runs first. The interval quantifies query sampling under that order. Neither the fused AVX kernel nor memory pressure was tested. MiniLM results here are from the committed artifacts.
+
+**Calibration.** For n baseline-correct active queries, sort all dormant-minus-active margins from largest to smallest. If ties go to active and at most k = floor(0.01n) losses are allowed, take c = max(0, margin at position k+1), using one-based positions. This is the smallest penalty with at most k margins strictly above it. Taking the 99th percentile of only positive margins changes the denominator. In a 200-query Windows control with three positive margins 0.20, 0.11 and 0.04, the current rule chose 0.1982. The minimum feasible penalty was 0.04, allowing exactly two losses.
+
+The current active reference already includes dormant candidates. Penalizing those candidates can only preserve or improve active recall against that reference. Measure interference against an active-only index before restoration, using the same full active candidate set at calibration and evaluation. Keep an independent test split for uncertainty estimates.
+
+### Round 168 | Eight investigations for Nick
+
+1. **Critical — Refuse incomplete live metadata.** Repeat the Windows missing-table, missing-version and missing-digest controls independently against a populated store. Require explicit refusal before returning any row. Include missing authorization revision and a valid empty eligibility table as distinct cases.
+2. **Critical — Read authorization consistently.** Read metadata, revision and eligibility in a single database snapshot under the checkpoint lock. Define when a read takes effect. Return fact revision too. Pause at each boundary across 450 grant, revoke and failover schedules. Require complete old or new tuples, zero mixed results, no post-revocation disclosures, and a stated minimum of successful reads.
+3. **Critical — Protect persisted schema.** Make initialization idempotent only for the same positive integer bounds and schema version. Reject changed dimensions or fact count without modifying any tables. Race two initializers, reopen with pending rows, then verify original history. Handle migration explicitly.
+4. **Critical — Test worker-to-outbox recovery.** Use the staged worker entry point. Crash between acceptance and export, publish a newer same-fact value and recover with only a store location. Compare original values, revision order, visibility, reservations and journal with an independent serial reference. Repeat after repair and retirement.
+5. **High — Make workload failures observable.** Propagate thread exceptions and detect failed joins. Inject a failure inside an actual drainer while peers can finish the queue. Require a nonzero test result and the exact failing batch. Separately demonstrate clean restart without duplicate publication.
+6. **High — Scale the complete path.** Once #1–5 pass, run mixed 10k then 100k staged operations, checking every 100 and at randomized hard restarts. Include conflicting retries, revoke, reinstate, repair and retirement. Report pending backlog, peak memory, recovery p99 and sustained throughput by decile. Check the query plan for scanning completed outbox rows as history grows.
+7. **High — Measure the hardware crossover.** Randomize paired FP32, tiled and fused AVX runs at 128 MiB and uncapped. Retain per-query IDs, order, latency, exact winners, bytes read and candidate counts. Use 1,000 matched queries per condition and report paired intervals. Include rerank backing storage in total cost.
+8. **High — Exercise nonzero restoration penalties.** Reproduce the three-positive-margin fixture, then select independent hard negatives and document-family-disjoint queries. Evaluate the smallest feasible penalty against zero and the positive-only rule. Predefine tie handling, compare against pre-merge active-only winners, and report dormant target recall, paired active losses and uncertainty after a live merge.
+
+Run #1–3 first. The retrieval and calibration studies can proceed independently.
+
 ## Round 166 | One drainer preserves order, two can publish twice
 
 **Fix duplicate publication and invalid writes before expanding the soak. Keep autonomous writes in shadow mode.** All eight topics received experiments. The 10,000-operation result validates a chronological outbox workload. Full-worker recovery at scale remains open.

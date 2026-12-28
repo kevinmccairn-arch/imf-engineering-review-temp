@@ -1,0 +1,19 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+167 verified parent, manifest, script and result
+167_part2 verified parent, manifest, script and result
+167_part3 verified parent, manifest, script and result
+167_part4 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.621s
+
+OK
+test_item_1_concurrent_drainers {'all_ok': True, 'races': {'2d_1p': {'ok': True, 'total_drained': 1, 'events': 1, 'unique_sources': 1, 'pending_left': 0, 'errors': []}, '8d_8p': {'ok': True, 'total_drained': 8, 'events': 8, 'unique_sources': 8, 'pending_left': 0, 'errors': []}, '32d_16p': {'ok': True, 'total_drained': 16, 'events': 16, 'unique_sources': 16, 'pending_left': 0, 'errors': []}}}
+test_item_2_validate_before_mutation ['duplicate_revision', 'jump_17', 'short_vector', 'negative_fid', 'bool_fid', 'nan_vector', 'same_rev_race_one_winner']
+test_item_8_auth_failover {'ok': True, 'stale_refused': True, 'missing_floor_refused': True, 'current_blocks_revoked': True}
+test_item_3_durable_intent_recovery {'ok': True, 'rc_crash': 73, 'drained_pass1': 2, 'drained_pass2': 0, 'pending_left': 0, 'seq_revs': [1, 2], 'seq_vals': [0.3, 0.6]}
+test_item_4_atomic_read_consistency {'ok': True, 'gen1': 36, 'gen2': 64, 'refused': 0, 'mixed': 0, 'writer_errors': 0}
+R167p3 soak_10k ok=True write_drain=101699.3ms replay=124.9ms db=5.08MB uniq=10000 noop=100 inv_rej=50 exc_det=True diff=0.0 exit 0 thread errors []
+ordinary pending 0
+injected drainer failure
+R167p3 soak_10k ok=True write_drain=118781.1ms replay=116.5ms db=5.08MB uniq=10000 noop=100 inv_rej=50 exc_det=True diff=0.0 exit 0 thread errors ['deliberate first drainer exception']
