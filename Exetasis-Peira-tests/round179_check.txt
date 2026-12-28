@@ -1,0 +1,49 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+d5ff9584dfd8d5a5f3e2c57d69bb029c11b41d64a1937dfae966c2990e977448
+179 verified parent, manifest, script and result
+worker 35788e68531d0f624f1e8ae34fe498ee0890192a3ebeaa3ff4404a3740028952 script 3bf49159d8aae28de14ad795b980f4a26e85db12ed1d9915a9554b92305317ac
+df962bb40808e84430386f78fa5707e30b619a0c800a2368ba38fbb4dfee7567
+179_part2 verified parent, manifest, script and result
+worker 35788e68531d0f624f1e8ae34fe498ee0890192a3ebeaa3ff4404a3740028952 script 94db412a315aa0b4c9e6a0bcb22b0d0f7df04029e0fc54c559a8dd53bc43d07e
+86b5edc3f4bc7f7684f4f3573154ac8db5514634f97170ee3f4586250406bfe7
+179_part4 verified parent, manifest, script and result
+worker 35788e68531d0f624f1e8ae34fe498ee0890192a3ebeaa3ff4404a3740028952 script 322966eac1c9c89f80874cec98168040200a7edc428598954fb5a9f463beb4da
+6a25cef974411419c614e1c773bc9edb48a329171ea57acdd2314ff0704f2fbd
+179 verified parent, manifest, script and result
+worker 4796f8c25aa7d042600f1d1f1e7dda41c7f2c6a5088c93a0f2cfb6dc8b5c30c2 script 3bf49159d8aae28de14ad795b980f4a26e85db12ed1d9915a9554b92305317ac
+725cb982109fa9363a9d7c6473660fd92fecc991db36f45a9a64cca092947e4a
+179 verified parent, manifest, script and result
+worker bd61cc2bd286a0478997a022014bfffebcb62d343f3d848ec6351c1a93bfa3ea script 3bf49159d8aae28de14ad795b980f4a26e85db12ed1d9915a9554b92305317ac
+fd5cfaed37a6200d209477af4ff6f15b409655f3cda755298eebbd87a37e7f27
+179_part3 verified parent, manifest, script and result
+worker bd61cc2bd286a0478997a022014bfffebcb62d343f3d848ec6351c1a93bfa3ea script 5de410f018994981490ffef0a0e7de31b3208ac702d9e91117f0fd1510ad52a8
+507412ff60d2755ee2cf70da2e9953b94f19ecd15aee6013853eb6a7645f9391
+179_part5 verified parent, manifest, script and result
+worker bd61cc2bd286a0478997a022014bfffebcb62d343f3d848ec6351c1a93bfa3ea script 4ae5bb6fc441378e64698edf74e103b6d5d23f3d8b096f4659aab900f193b2c7
+4646876023a6318e8ea41a200623bc5991f3c46313027716cecf93c8329d0f52
+179_part6 verified parent, manifest, script and result
+worker bd61cc2bd286a0478997a022014bfffebcb62d343f3d848ec6351c1a93bfa3ea script c4eaa56b4d3134de965105ee35062db8ffc401eb8e5377633df5ffe591ae0d21
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.313s
+
+OK
+original control True
+original control True
+missing both ID fields {'n_required': 1, 'n_served': 1, 'n_successful': 1, 'n_incorrect': 0, 'integrity_I': 1.0, 'availability_A': 1.0, 'correct_refusal_R': None, 'integrity_ok': True, 'availability_ok': True, 'refusal_ok': True, 'passed': True}
+refusal carrying IDs {'n_required': 1, 'n_served': 1, 'n_successful': 1, 'n_incorrect': 0, 'integrity_I': 1.0, 'availability_A': 1.0, 'correct_refusal_R': 1.0, 'integrity_ok': True, 'availability_ok': True, 'refusal_ok': True, 'passed': True}
+one missing at experiment threshold {'n_required': 1600, 'n_served': 1599, 'n_successful': 1599, 'n_incorrect': 0, 'integrity_I': 1.0, 'availability_A': 0.999375, 'correct_refusal_R': None, 'integrity_ok': True, 'availability_ok': True, 'refusal_ok': True, 'passed': True}
+max_entries 2 entries 1 membership 20 slices 20
+expected_gen=1.5 [1, 2, 3, 4, 5, 6, 7, 0, 10, 11]
+explicit v1 after v20 [0, 2, 3, 4, 5, 6, 7, 1, 10, 11]
+k_D 0 optimal w (0, 0.041666666666666664)
+k_D 1 optimal w (0.041666666666666664, 0.23076923076923078)
+k_D 2 optimal w (0.23076923076923078, 0.38461538461538464)
+k_D 3 optimal w never
+k_D 4 optimal w (0.38461538461538464, 2.375)
+k_D 5 optimal w (2.375, 3.5)
+k_D 6 optimal w (3.5, 9.0)
+k_D 7 optimal w never
+k_D 8 optimal w (9.0, 21.0)
+k_D 9 optimal w (21.0, 29.0)
+k_D 10 optimal w (29.0, inf)
