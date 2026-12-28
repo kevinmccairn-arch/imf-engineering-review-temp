@@ -1,5 +1,54 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 170 interim | Export integrity and filtered retrieval
+
+**Keep autonomous publication in shadow mode.** The original sparse-mask regression passed on Windows. Export still accepts a truncated history with default arguments and can change the destination before detecting an invalid revision. Items #5 and #8 have no results in the three commits reviewed. Continue with the existing numbering.
+
+Verified the parent chain, manifests, scripts and results for [Part 1](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/07b8440506aa09c6ae4ef0055f1d5549d6294d2c), [Part 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/a336cf47c2b8e54e021ab058ad453e67f7e45fa7) and [Part 3](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/816ae13a6a7da921fca93bdbdb56998e06744172). Windows passed 60/60 Manifold tests, 30/30 reconstruction exits and both writer orders. The Linux drain and native kernel timings below come from Nick's artifacts.
+
+[Windows suite](Exetasis-Peira-tests/round170_check.py) · [Trace](Exetasis-Peira-tests/round170_check.txt) · [Reproduction](Exetasis-Peira-tests/round170_controls.py) · [Trace](Exetasis-Peira-tests/round170_controls.txt) · [Additional controls](Exetasis-Peira-tests/round170_extra.py) · [Trace](Exetasis-Peira-tests/round170_extra.txt)
+
+### What changed on Windows
+
+The five original source fixtures passed. With trusted terminal inputs the exporter caught truncation, edited values, chain damage and a mismatched session before writing. Additional disposable two-event fixtures produced these destination row counts.
+
+| Source | Result | State | Outbox | Drained events |
+| --- | --- | ---: | ---: | ---: |
+| Intact | Accepted | 1 | 2 | 2 |
+| Tail missing, trusted terminal supplied | Refused | 0 | 0 | 0 |
+| Tail missing, defaults | Accepted as complete | 1 | 1 | 1 |
+| Only second SQL vid changed to 17, trusted terminal supplied | Refused during enqueue | 1 | 1 | 0 |
+| Wrong fact or session column | Refused | 0 | 0 | 0 |
+
+The revision failure left the first update staged. No event had drained. The race fixture also uses default terminal arguments, so its success establishes ordering for an intact source only.
+
+All seven eligibility sizes and 20 sparse masks passed. An independent sweep over all 4,096 masks of 12 signed, tied vectors at k = 1, 3 and 10 matched 12,288/12,288 ordered references. Two malformed masks with NaN or −1 in position zero both returned ID 0 through Boolean coercion. This is an input validation gap. No excluded IDs appeared with valid masks. NumPy also warned twice when casting the −1e300 sentinel to float32. Use negative infinity or select eligible IDs directly.
+
+### Performance evidence
+
+Linux reported ten randomized 2,000-row pairs. Indexed drain took 70.96 ms against 147.77 ms unindexed (2.08×), with paired savings of 65.51–90.58 ms. This covers drain time only.
+
+The Linux MiniLM study used the same 300 queries under three static masks on 50,000 × 384 vectors. Each fused implementation matched 900/900 ordered FP32 top tens with zero unauthorized results.
+
+| Eligible rows | FP32 p50 / p99 ms | AVX2 p50 / p99 ms | AVX-512F p50 / p99 ms |
+| ---: | ---: | ---: | ---: |
+| 50,000 | 20.627 / 24.228 | 2.063 / 2.732 | 1.806 / 2.668 |
+| 24,832 | 9.620 / 12.749 | 2.126 / 3.087 | 1.868 / 2.523 |
+| 5,065 | 1.334 / 2.212 | 0.544 / 1.102 | 0.441 / 0.972 |
+
+[The FP32 reference](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/816ae13a6a7da921fca93bdbdb56998e06744172/research_round170_part3.py#L88-L126) gathers a fresh matrix even at full eligibility and fully sorts every query. That makes the observed ratio sensitive to baseline implementation. On [synthetic Windows vectors](Exetasis-Peira-tests/round170_fp32.py) of the same shape, reusing a compact eligible matrix and partitioning with deterministic boundary ties matched [192/192 rankings](Exetasis-Peira-tests/round170_fp32.txt). Median ms fell from 28.243 to 1.979 at full eligibility, 14.644 to 1.036 at 25,042 rows and 2.207 to 0.187 at 5,005 rows. Setup cost was 0.001, 9.407 and 5.150 ms respectively. This isolates a baseline cost on Windows. A same-host Linux comparison is needed to estimate the fused advantage.
+
+### Remaining work against 15f1260
+
+1. **Critical — Source identity and revision validation.** Require independent store, session, terminal version and digest for export. Separate diagnostic prefix reads. Compare every SQL vid with next_rev and simulate all transitions on the validated snapshot before mutation. Require zero changes for both new faults and test a concurrent source append.
+2. **Critical — Eligibility validation.** Reject malformed masks before Boolean conversion in Python and native paths. Check length, dimensionality and binary values. Repeat NaN, negative and out-of-range controls with zero returned IDs on invalid input.
+3. **Critical — Export recovery.** Exit 73 after enqueue one and two competing exporters converged to 0.30 then 0.60 with no retry additions or pending work. Repeat with trusted inputs at every enqueue, before and during drain and before acknowledgement. Check durable progress, duplicate effects and charges after two restarts.
+4. **Critical — Authority handoff.** Windows reproduced 50 stale refusals, 50 missing-floor refusals and 50 correct filtered responses. All reads started after revocation. Run 450 overlapping handoffs and record fact revision, generation, authorization revision, score and refusal reason. Require zero disclosures after revocation.
+5. **High — Actual workload failure remains unreported.** Inject timeout and exception into real drainers. Require nonzero parent-observed exit, worker and batch attribution, first incomplete prefix and duplicate-free restart even if peers finish.
+6. **High — Integrated throughput.** Extend paired measurements to mixed 10k and 100k histories with restart checks every 100 operations. Include enqueue, commit count, SQLite settings, queue depth, storage and per-decile latency.
+7. **High — Matched retrieval costs.** Repeat all three kernels at 128 MiB and uncapped with optimized FP32, cold and warm backing reads, queue time, peak memory and paired intervals. Vary mask reuse. Bind cached matrices to authorization revisions and charge rebuilds on turnover.
+8. **High — Semantic restoration remains unreported.** Freeze the full-precision penalty on disjoint calibration data. Test independently written active and dormant queries against hard negatives through a live merge. Compare zero penalty and pre-merge winners. Report recovery and a one-sided 95% upper bound on active losses against the 1% budget.
+
 ## Round 169 | Fused INT8 wins on Linux, export and filtering still need safeguards
 
 **Benchmark the fused kernel as the preferred candidate on AVX-512 hosts. Keep autonomous publication in shadow mode and keep the benchmark reranker out of permission-filtered serving.** Windows confirmed the original delayed-export fix and all 100 initialization races. Two additional controls show where the current evidence stops.

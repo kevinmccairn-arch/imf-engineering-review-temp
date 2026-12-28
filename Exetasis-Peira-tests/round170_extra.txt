@@ -1,0 +1,24 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+170 verified parent, manifest, script and result
+170_part2 verified parent, manifest, script and result
+170_part3 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.529s
+
+OK
+intact {'enqueued': 2, 'skipped_existing': 0, 'drained': 2}
+state,outbox,events (1, 2, 2)
+tail_bound refused Source journal length 1 != expected_terminal_ver=2
+state,outbox,events (0, 0, 0)
+tail_defaults {'enqueued': 1, 'skipped_existing': 0, 'drained': 1}
+state,outbox,events (1, 1, 1)
+vid_mismatch refused Illegal revision transition for fid=0: cur=1 -> new=17 (expected 2)
+state,outbox,events (1, 1, 0)
+wrong_fid refused Source v2: SQL/JSON column mismatch
+state,outbox,events (0, 0, 0)
+wrong_session refused Source v1: SQL/JSON column mismatch
+state,outbox,events (0, 0, 0)
+exact masked comparisons 12288
+nan result [0]
+nonbinary result [0]

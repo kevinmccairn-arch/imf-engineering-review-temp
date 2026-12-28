@@ -1,0 +1,4 @@
+Synthetic FP32 (50000, 384) OpenBLAS threads 2
+eligible 50000 setup ms 0.001 median ms gather+sort vs reused+partial [28.243  1.979] matched 64/64
+eligible 25042 setup ms 9.407 median ms gather+sort vs reused+partial [14.644  1.036] matched 64/64
+eligible 5005 setup ms 5.15 median ms gather+sort vs reused+partial [2.207 0.187] matched 64/64

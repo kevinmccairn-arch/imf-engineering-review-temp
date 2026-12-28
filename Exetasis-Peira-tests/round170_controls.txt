@@ -1,0 +1,17 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+170 verified parent, manifest, script and result
+170_part2 verified parent, manifest, script and result
+170_part3 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.311s
+
+OK
+test_item_1_validate_source_before_export {'all_ok': True, 'cases': {'intact_export': {'ok': True}, 'tampered_value': {'ok': True, 'zero_dest_writes': True, 'reason': 'Source v1: value_sha256 mismatch (source tampered)'}, 'broken_chain': {'ok': True, 'zero_dest_writes': True, 'reason': 'Source v2: prev_event_hash chain break'}, 'truncated_source': {'ok': True, 'zero_dest_writes': True, 'reason': 'Source journal length 1 != expected_terminal_ver=2'}, 'wrong_session': {'ok': True, 'zero_dest_writes': True, 'reason': "Source v1: session_id='S' != expected 'WRONG_SESSION'"}}}
+research_round170.py:166: RuntimeWarning: overflow encountered in cast
+  approx = np.where(elig, true_scores, -1e300).astype(np.float64)
+research_round170.py:184: RuntimeWarning: overflow encountered in cast
+  approx = np.where(elig, true_scores, -1e300).astype(np.float64)
+test_item_2_permission_filtered_rerank {'all_ok': True, 'checks': {'elig_0': {'ok': True, 'returned': 0, 'unauthorized': 0}, 'elig_1': {'ok': True, 'returned': 1, 'unauthorized': 0}, 'elig_9': {'ok': True, 'returned': 9, 'unauthorized': 0}, 'elig_10': {'ok': True, 'returned': 10, 'unauthorized': 0}, 'elig_15': {'ok': True, 'returned': 10, 'unauthorized': 0}, 'elig_16': {'ok': True, 'returned': 10, 'unauthorized': 0}, 'elig_32': {'ok': True, 'returned': 10, 'unauthorized': 0}, 'random_sparse_20': {'ok': True, 'passed': 20}}}
+test_item_3_interrupted_export_and_race {'ok': True, 'rc_interrupt': 73, 'errors': [], 'vals': [0.3, 0.6], 'retry': {'enqueued': 0, 'skipped_existing': 2, 'drained': 0}, 'pending_left': 0}
+test_item_4_live_authority_handoff_150 {'ok': True, 'schedules': 150, 'stale_refused': 50, 'omit_refused': 50, 'current_ok': 50, 'post_revocation_leaks': 0}
