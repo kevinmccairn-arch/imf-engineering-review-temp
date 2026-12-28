@@ -1,5 +1,54 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 168 | Final state can match while exported history is wrong
+
+**Keep autonomous publication in shadow mode. Export each event from its committed journal value.** All eight topics received work. Windows confirmed the snapshot fix and reproduced a missed recovery ordering. The staged journal retained the correct values. A delayed export modeled on Part 2 lost revision 1 even though the final replay passed.
+
+[Source](https://github.com/Stratum-Research-Group/Exetasis-Peira/tree/b3a41c6b41405a4be0fd8370b6e96263060bf535) · [Windows regressions](Exetasis-Peira-tests/round168_check.py) · [Trace](Exetasis-Peira-tests/round168_check.txt) · [Additional controls](Exetasis-Peira-tests/round168_controls.py) · [Trace](Exetasis-Peira-tests/round168_controls.txt) · [Delayed export](Exetasis-Peira-tests/round168_export.py) · [Trace](Exetasis-Peira-tests/round168_export.txt)
+
+### Independent Windows review
+
+Verified three parent links, scripts, worker hashes, result hashes and manifests. All 60 Manifold tests and 30 forced reconstruction exits passed. The Windows harness also ran the Part 1 and Part 2 experiments. The MiniLM timings below are Nick's Linux measurements.
+
+**#4 — Export ordering.** [Part 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/9f831fc75e2c2f392b4d98513c390a53cd6c2232/research_round168_part2.py#L52-L109) reissues and exports operation 1 before operation 2. That schedule passed. In a separate fixture we forced exit 73 after the first journal commit, ran operation 2 before retrying operation 1, then checked the outbox. It drained zero events without assistance. We modeled the script's current-memory export for both revisions after both had committed.
+
+| Observation | Revision 1 | Revision 2 |
+| --- | ---: | ---: |
+| Staged journal committed value | 0.30 | 0.60 |
+| Delayed export from current memory | 0.60 | 0.60 |
+| Required historical replay | 0.30 | 0.60 |
+
+Replay accepted the exported sequence and ended at 0.60. Comparing final values alone misses the error. The source journal is intact. This reproduces a limitation of the example export procedure under delayed delivery.
+
+| Item | Evidence | Remaining decision |
+| --- | --- | --- |
+| #1 Live metadata | All six controls passed, including the valid empty table and four missing metadata cases. | Close the original missing-metadata failures. |
+| #2 Authorization | 40 pre-revocation and 60 post-revocation reads, zero mixed. Forced WAL interleaving returned a complete old snapshot followed by a complete new one. | A pre-revocation same-store copy supplied after revocation returned fact 2 at revision 1. The live API has no trusted minimum revision. Test failover separately from snapshot consistency. Fact revision is still absent. |
+| #3 Schema | Matching reopen and ordinary mismatch checks passed. Only 19 of 50 conflicting initializer trials passed. The other 31 raised SQLite database-is-locked errors. The initial traceback located contention at WAL setup. | A missing dimension allowed reopen then failed at enqueue. Emptying metadata on a populated 4D outbox allowed 1D initialization and a new write. Replay then failed under both dimensions. |
+| #5 Failure reporting | The standalone four-peer test recorded the injected exception and restart drained zero. | Integrate detection into the actual soak and verify its process exit status. |
+| #6 Scale | Windows reproduced the change from a full scan to a scan using the pending-row index. | The experiment creates the partial index locally. The initializer does not install it. No mixed 10k or 100k staged-worker result was supplied this round. |
+| #7 Retrieval | Randomized order, FP32 first 488/1,000. All 1,000 ordered top tens matched. | FP32 wins this resident NumPy comparison. Fused AVX and capped memory remain untested in this round. |
+| #8 Restoration | The published fixture returned 0.04 and two losses out of 200. A nearby margin produced a mismatch between reported and applied losses. | Preserve full precision. Independent semantic recall and live merge evidence remain open. |
+
+### Two quantitative findings
+
+**Restoration.** The order statistic is correct with ties awarded to active candidates. With positive margins 0.20, 0.11 and 0.0400004 and 197 negative margins, the function counts two losses at 0.0400004 but returns 0.04 after rounding. Applying that returned value causes three losses, or 1.5% against a 1% budget. Return the unrounded threshold. If six decimal places are required, round upward and recompute the loss count at the deployed precision. Reject nonfinite margins.
+
+**Retrieval.** [Part 3](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/b3a41c6b41405a4be0fd8370b6e96263060bf535/research_round168_part3.py) reports FP32 p50/p99 of 3.683/4.592 ms and tiled INT8 of 22.907/32.151 ms. The p99 difference is 27.559 ms with a paired bootstrap 95% interval of 26.778–28.275 ms. Randomizing order preserved the earlier conclusion. The average 16.04 exact candidates measure reranking work. Scoring still expands every tile and the exact matrix remains available.
+
+### Round 169 | Eight investigations for Nick
+
+1. **Critical — Recover exact historical values.** Run both export orders above. Restart using only store locations. Export from validated immutable journal records in source order and persist progress. Interrupt before and after enqueue and progress advancement. Require exactly one destination record per source event, matching ID, fact, revision and value at every prefix. Double retry must add zero.
+2. **Critical — Serialize database initialization on Windows.** Put WAL setup under a bootstrap lock or retry busy errors with bounded backoff. Race matching and conflicting initializers across 100 fresh databases on Windows and Linux. Require both matching callers to succeed, one explicit schema rejection for a conflict and zero unhandled exceptions.
+3. **Critical — Refuse untrusted schema recovery.** Distinguish an empty new database from missing metadata on existing tables. Remove each required key and all keys with pending and completed rows. Require refusal before mutation and verify unchanged history. Define an explicit migration for legacy schemas.
+4. **Critical — Bind live failover to current authority.** Enforce a trusted minimum authorization revision on the serving path. Return fact revision with the read. Run 450 schedules including old and current replicas, missing floor and revocation during handoff. Separate requests already in flight from those begun after revocation. Require zero stale disclosures on new reads.
+5. **High — Propagate failures in the real runner.** Inject a drainer exception and a join timeout during different batches. Require nonzero process exit, worker and batch IDs, and capture the first incomplete prefix even if peers finish the queue. Then restart and compare every event.
+6. **High — Install and measure the pending index.** Verify the plan on a fresh worker database and a migrated one without test-only DDL. Compare indexed and unindexed drain throughput by decile. Run 10k mixed staged operations, then 100k after passing recovery checks. Include randomized restarts, visibility changes, repair, retirement, reservations and independent prefix checks.
+7. **High — Compare the actual fused implementation.** Randomize resident FP32, tiled NumPy and fused AVX on the same 1,000 queries under 128 MiB and uncapped. Preserve paired timings, exact rankings, backing reads, peak memory and p99 intervals.
+8. **High — Verify the deployed penalty.** Add the rounding case, ties, adjacent floats and randomized margin arrays. Reapply the serialized threshold and require observed losses to equal the reported count within budget. Then freeze it for independent active and dormant queries with competing documents and measure pre/post-merge target recall.
+
+Start with #1–4. Keep the live snapshot and original recovery controls as regressions.
+
 ## Round 167 | Concurrent draining fixed, live authorization still needs work
 
 **Keep permanent writes in shadow mode. Prioritize the live reader before scaling.** Windows reproduced the original outbox fixes. A live read still returned a revoked fact when its eligibility table was missing. The pinned reader's failover tests passed. These are separate code paths.

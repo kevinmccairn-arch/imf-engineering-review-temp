@@ -1,0 +1,32 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+168 verified parent, manifest, script and result
+168_part2 verified parent, manifest, script and result
+168_part3 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.174s
+
+OK
+conflicting initializer trials 19 / 50 passed Counter({('OperationalError', 'database is locked'): 31})
+test_item_1_incomplete_live_metadata [('valid_empty_eligibility_allowed', True), ('missing_eligibility_table', True), ('missing_ckpt_version', True), ('missing_ckpt_sha256', True), ('missing_auth_rev', True), ('revoked_fact_blocked', True)]
+test_item_2_consistent_auth_snapshot {'ok': True, 'pre_revoke': 40, 'post_revoke': 60, 'mixed': 0}
+test_item_5_observable_drainer_failure {'ok': True, 'failure_observed': True, 'errors': ['peer_0:RuntimeError:injected_drainer_failure'], 'restart_drained': 0}
+test_item_8_min_feasible_penalty_fixture {'ok': True, 'n': 200, 'allowed_losses_k': 2, 'min_feasible_c': 0.04, 'min_feasible_losses': 2, 'pos_only_c': 0.1982, 'pos_only_losses': 1}
+test_item_4_worker_to_outbox_recovery {'ok': True, 'rc_crash': 73, 'journal_versions': [1, 2], 'revs': [2, 0, 0, 0], 'drained': [2, 0]}
+test_item_6_outbox_query_plan {'ok': True, 'plan_before': ['SCAN outbox'], 'plan_after_partial_index': ['SCAN outbox USING INDEX idx_outbox_pending'], 'uses_partial_index': True}
+other thread failures []
+grant 1
+revoke during snapshot 2
+during auth_rev 1 top {'fact_id': 2, 'score': 0.30000001192092896, 'generation': 1, 'auth_rev': 1}
+after auth_rev 2 top {'fact_id': 0, 'score': 0.0, 'generation': 1, 'auth_rev': 2}
+pre-revocation replica after revocation auth_rev 1 top {'fact_id': 2, 'score': 0.30000001192092896, 'generation': 1, 'auth_rev': 1}
+no_dim reopened as 1D
+no_dim KeyError 'dim'
+no_dim refused replay 1 Invalid vector payload at seq=1: expected list of len 1
+no_dim replayed 4
+empty_meta reopened as 1D
+added True
+empty_meta refused replay 1 Invalid vector payload at seq=1: expected list of len 1
+empty_meta refused replay 4 Invalid vector payload at seq=2: expected list of len 4
+margin 0.04 {'n': 200, 'allowed_losses_k': 2, 'min_feasible_c': 0.04, 'min_feasible_losses': 2, 'pos_only_c': 0.1982, 'pos_only_losses': 1} losses using returned penalty 2
+margin 0.0400004 {'n': 200, 'allowed_losses_k': 2, 'min_feasible_c': 0.04, 'min_feasible_losses': 2, 'pos_only_c': 0.1982, 'pos_only_losses': 1} losses using returned penalty 3

@@ -1,0 +1,18 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+168 verified parent, manifest, script and result
+168_part2 verified parent, manifest, script and result
+168_part3 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.165s
+
+OK
+after journal 73
+worker 2 {'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': False} current 0.6
+worker 1 {'decision': 'accept', 'stages': 1, 'spent': 0.03333333333333333, 'replayed': True} current 0.6
+journal 1 [0.3, 0.0, 0.0, 0.0]
+journal 2 [0.6, 0.0, 0.0, 0.0]
+unassisted drain 0
+exported 2
+history [(1, [0.6, 0.0, 0.0, 0.0]), (2, [0.6, 0.0, 0.0, 0.0])]
+replayed 0.6 [2, 0, 0, 0]
