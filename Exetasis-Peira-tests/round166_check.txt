@@ -1,0 +1,48 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+166 verified parent, manifest, script and result
+166_part2 verified parent, manifest, script and result
+166_part3 verified parent, manifest, script and result
+166_part4 verified parent, manifest, script and result
+166_part5 verified parent, manifest, script and result
+166_part6 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.413s
+
+OK
+stale refused Stale checkpoint detected: ckpt_version=2 < expected_min=3
+before_ckpt_replace before [('succ', 'pending', 'verifying')]
+succ {'decision': 'accept', 'stages': 1, 'spent': 0.04, 'replayed': True} [('succ', 'accept', 'committed')] {'fact_id': 0, 'score': 0.42500001192092896}
+unrelated ValueError Immutable predecessor conflict for rep: got 'unrelated', expected 'succ' [('succ', 'accept', 'committed')] {'fact_id': 0, 'score': 0.42500001192092896}
+before_ckpt_meta before [('succ', 'pending', 'verifying')]
+succ {'decision': 'accept', 'stages': 1, 'spent': 0.04, 'replayed': True} [('succ', 'accept', 'committed')] {'fact_id': 0, 'score': 0.42500001192092896}
+unrelated ValueError Immutable predecessor conflict for rep: got 'unrelated', expected 'succ' [('succ', 'accept', 'committed')] {'fact_id': 0, 'score': 0.42500001192092896}
+after_stage_saved before [('succ', 'pending', 'verifying')]
+succ {'decision': 'accept', 'stages': 1, 'spent': 0.04, 'replayed': True} [('succ', 'accept', 'committed')] {'fact_id': 0, 'score': 0.42500001192092896}
+unrelated ValueError Immutable predecessor conflict for rep: got 'unrelated', expected 'succ' [('succ', 'accept', 'committed')] {'fact_id': 0, 'score': 0.42500001192092896}
+after_idx_save before [('succ', 'pending', 'verifying')]
+succ {'decision': 'accept', 'stages': 1, 'spent': 0.04, 'replayed': True} [('succ', 'accept', 'committed')] {'fact_id': 0, 'score': 0.42500001192092896}
+unrelated ValueError Immutable predecessor conflict for rep: got 'unrelated', expected 'succ' [('succ', 'accept', 'committed')] {'fact_id': 0, 'score': 0.42500001192092896}
+after_journal before [('succ', 'pending', 'verifying')]
+succ {'decision': 'accept', 'stages': 1, 'spent': 0.04, 'replayed': True} [('succ', 'accept', 'committed')] {'fact_id': 0, 'score': 0.42500001192092896}
+unrelated ValueError Immutable predecessor conflict for rep: got 'unrelated', expected 'succ' [('succ', 'accept', 'committed')] {'fact_id': 0, 'score': 0.42500001192092896}
+record_store_ckpt_state before [('succ', 'pending', 'verifying')]
+succ {'decision': 'accept', 'stages': 1, 'spent': 0.04, 'replayed': True} [('succ', 'accept', 'committed')] {'fact_id': 0, 'score': 0.42500001192092896}
+unrelated ValueError Immutable predecessor conflict for rep: got 'unrelated', expected 'succ' [('succ', 'accept', 'committed')] {'fact_id': 0, 'score': 0.42500001192092896}
+ordinary {'decision': 'accept', 'stages': 1, 'spent': 0.04, 'replayed': False} (0.425, 0.42500001192092896, 4)
+substitution detected Checkpoint digest mismatch (same-version foreign checkpoint): efa52fa55f48 != 0562c9e5d5bc
+refused Base checkpoint digest mismatch before mutation (refusing foreign checkpoint): efa52fa55f48 != 0562c9e5d5bc
+after retry (0.425, 0.875, 4) Checkpoint digest mismatch (same-version foreign checkpoint): efa52fa55f48 != 0562c9e5d5bc
+update refused Base checkpoint digest mismatch before mutation (refusing foreign checkpoint): efa52fa55f48 != 0562c9e5d5bc
+after unrelated update (0.425, 0.875, 4) Checkpoint digest mismatch (same-version foreign checkpoint): efa52fa55f48 != 0562c9e5d5bc
+missing digest refused Incomplete store identity metadata on established store (v4): ckpt_version=present, ckpt_sha256=MISSING
+after missing digest (0.425, 0.875, 4) Incomplete store identity metadata on established store (v4): ckpt_version=present, ckpt_sha256=MISSING
+3/3 readers waited and returned fact 1
+after_recon_mem 10 of 10 recovered
+after_recon_idx 10 of 10 recovered
+after_recon_journal 10 of 10 recovered
+writer_first {'decision': 'accept', 'stages': 1, 'spent': 0.04, 'replayed': False}
+writer_first (0.125, 0.125, 4) [(0, 1), (1, 2), (0, 3), (2, 4)]
+changed_id blocked Invalid pending_ckpt_intents op_id='unrelated': does not match any pending durable operation
+repair_first {'decision': 'accept', 'stages': 1, 'spent': 0.04, 'replayed': False}
+repair_first (0.125, 0.125, 4) [(0, 1), (1, 2), (0, 3), (2, 4)]

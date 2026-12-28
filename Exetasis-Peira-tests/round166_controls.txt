@@ -1,0 +1,43 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+166 verified parent, manifest, script and result
+166_part2 verified parent, manifest, script and result
+166_part3 verified parent, manifest, script and result
+166_part4 verified parent, manifest, script and result
+166_part5 verified parent, manifest, script and result
+166_part6 verified parent, manifest, script and result
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.220s
+
+OK
+test_item_1_chronological_outbox True
+test_item_2_op_identity_binding True
+test_item_3_mandatory_auth_rev True
+control added True
+events 2 state [(0, 2, '[0.6, 0.0, 0.0, 0.0]')]
+replay revisions [2, 0]
+duplicate_revision added True
+events 2 state [(0, 1, '[0.9, 0.0, 0.0, 0.0]')]
+replay refused Illegal revision transition for fid=0 at seq=2: 1 -> 1 (expected 2)
+jump added True
+events 2 state [(0, 17, '[0.9, 0.0, 0.0, 0.0]')]
+replay refused Illegal revision transition for fid=0 at seq=2: 1 -> 17 (expected 2)
+short added True
+events 2 state [(0, 2, '[0.9]')]
+replay refused Invalid vector payload at seq=2: expected list of len 4
+negative added True
+events 2 state [(0, 1, '[0.3, 0.0, 0.0, 0.0]'), (-1, 1, '[0.9, 0.0, 0.0, 0.0]')]
+replay refused Out-of-range fact_id=-1 (valid 0..1) at seq=2
+second drainer 1
+resumed first drainer 1
+events 2 state [(0, 1, '[0.3, 0.0, 0.0, 0.0]')]
+replay refused Duplicate mutation op_id='Z' at seq=2
+split read [{'fact_id': 2, 'score': 0.30000001192092896}] later generation 2 current [{'fact_id': 2, 'score': 0.6000000238418579}]
+before_ckpt_replace  ok=True jvers=[1, 2] revs=[2, 0, 0, 0] vals=(0.6,0.6,0.6)
+  before_ckpt_meta     ok=True jvers=[1, 2] revs=[2, 0, 0, 0] vals=(0.6,0.6,0.6)
+  after_stage_saved    ok=True jvers=[1, 2] revs=[2, 0, 0, 0] vals=(0.6,0.6,0.6)
+  after_idx_save       ok=True jvers=[1, 2] revs=[2, 0, 0, 0] vals=(0.6,0.6,0.6)
+  after_journal        ok=True jvers=[1, 2] revs=[2, 0, 0, 0] vals=(0.6,0.6,0.6)
+Wrote [temporary directory]/results.json sha256=a97faf896e8d5d0bbed6faa60973baf6c8fb32182ce577b015b37ec68c10dba6 all_ok=True
+R166p4 contention ok=True gen1=43 gen2=57 ref=0 inv=0 werr=0
+Wrote [temporary directory]/results.json sha256=35cd5dfec54fc49e34b02e2ea7d353afca101da4b428b1b9f0363112fa7de2e0 all_ok=True

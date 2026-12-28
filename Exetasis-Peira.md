@@ -1,5 +1,45 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 166 | One drainer preserves order, two can publish twice
+
+**Fix duplicate publication and invalid writes before expanding the soak. Keep autonomous writes in shadow mode.** All eight topics received experiments. The 10,000-operation result validates a chronological outbox workload. Full-worker recovery at scale remains open.
+
+[Worker](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/83f5eb5b713e45c0d9af21d30363f3e2e1235991/round166_worker.py) · [Windows regression suite](Exetasis-Peira-tests/round166_check.py) · [Trace](Exetasis-Peira-tests/round166_check.txt) · [Independent controls](Exetasis-Peira-tests/round166_controls.py) · [Trace](Exetasis-Peira-tests/round166_controls.txt)
+
+### Independent Windows verification
+
+Verified the six parent links, scripts, result hashes, manifests and unchanged worker. All 60 Manifold tests passed. The 30 reconstruction exits recovered. The original Z then A, operation identity and mandatory authorization floor controls passed without forced garbage collection. The five Part 3 crash boundaries recovered to revisions [1,2] and value 0.60 in memory, index and replay. Part 4 reported 43 generation-one and 57 generation-two reads, with zero refusals, invalid responses or writer errors under its checker. The MiniLM measurements and fork soak below are Nick's Linux runs.
+
+| Round 165 item | Finding | Decision |
+| --- | --- | --- |
+| #1 Commit ordering | Paused drainer A after it fetched the pending row. B drained it. A resumed and also reported one publication. Replay rejected duplicate Z at sequence 2. | Serial order fixed. Concurrent consumption remains unsafe in the helper. |
+| #2 Identity | Original conflicts are caught. Fresh operation IDs allowed revision 1 → 1, revision 1 → 17, a one-element vector and fact −1 into the two-fact, four-coordinate fixture. All four changed SQLite state and failed only at replay. | Apply the same schema at admission and replay. |
+| #3 Authority | The mandatory floor and atomic eligibility increment passed. | Retain the check. Establish how the serving layer obtains a trusted floor after restart. |
+| #4 Worker integration | [Recovery](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/66031d29beb388b3140cd61995d4637d9b0b6240/research_round166_part3.py#L88-L110) retries the supplied request, then reads current memory and separately enqueues that value. | Test recovery with no original request and a newer same-fact write before export. |
+| #5 Scale | [Part 6](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/83f5eb5b713e45c0d9af21d30363f3e2e1235991/research_round166_part6.py#L65-L145) recorded 200 no-op retries, 100 conflicts, zero pending and zero value difference. | Ten forked batches use parent state and a pipe. They enqueue accepted mutations directly. The child exits 0 in finally, which can mask exceptions. Peak RSS measures the parent. Mixed full-worker 10k and 100k remain open. |
+| #6 Freshness | [Part 4](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/172a70dc56476bc162a0aed5e09e9e45d8ce7694/research_round166_part4.py#L83-L116) retrieves first and loads the generation separately. Forcing a publication between calls paired a 0.30 result with generation 2 whose current score was 0.60. | This demonstrates a split observation in the measurement. Equal scores hide it. The checker also permits all reads to refuse. |
+| #7 Retrieval | [Part 5](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/616710bc94323f2914a2d26dc3ab4729d7779582/research_round166_part5.py#L49-L124) matched ordered top ten. FP32 had lower median latency at all nine batch sizes, including 3.755 vs 12.019 ms at B=1 and 14.467 vs 26.734 at B=16. | Prefer FP32 for this resident workload. The tiled implementation converts blocks to FP32. The 18.69 MiB compressed payload excludes the 73.24 MiB exact matrix retained for reranking. Fifteen batches per size give limited tail evidence. |
+| #8 Restoration | [Part 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/5b4257cfa92a11d96f6168609b13c3f56b93579d/research_round166_part2.py#L42-L75) predicted all group switches. At penalty 0.25, 60/400 switched at noise 0.8 and 183/400 at 1.2. | Useful score calibration result. The winning dormant group can contain the wrong document. Independent query relevance and live merges remain open. |
+
+### Mathematical implication for the Manifold
+
+For best dormant score D and best active score A, define m = D − A. With ties awarded to active, the dormant group wins exactly when m > c. The fraction of all queries switching away from dormant is the empirical probability of 0 < m ≤ c. This lets Nick evaluate a whole penalty curve by sorting margins once per frozen snapshot. The law alone cannot determine whether a switch improves relevance.
+
+On active queries where the baseline active winner is correct, choose the smallest nonnegative penalty with at most 1% of those margins above it. This maximizes dormant group wins subject to that empirical constraint. Freeze the choice before independent evaluation. Recompute after a merge that changes scores. Compare target-document recall separately from group wins.
+
+### Round 167 | Eight investigations for Nick
+
+1. **Critical — Exactly-once draining.** Reproduce the paused-reader schedule in the Windows controls. Acquire the SQLite write transaction before selecting the earliest pending row, recheck its status and commit publication and completion together. Enforce a unique durable source sequence per event. Race 2, 8 and 32 drainers with exits before and after commit. Require one event per source sequence, no gaps and successful replay.
+2. **Critical — Validate before mutation.** Persist fact bounds and dimension with the store. Resolve identical retries first, then validate strict integer IDs, exact finite shape and the next revision inside the write transaction. Race different operation IDs for the same revision. Require one winner and unchanged state, outbox and history on every refusal.
+3. **Critical — Recover from durable intent alone.** Persist the exact committed vector and identity alongside a recoverable publication intent. Kill the worker between publication and export. Allow another same-fact update, then restart with only the store location. Require the original 0.30 followed by 0.60, one charge each and identical double recovery.
+4. **Critical — Return one consistent read.** Bind score, fact revision, store generation and authorization revision in one read. Force publication and revocation at the split identified above. Test equal and changing projections across 450 schedules. Require zero mixed observations, explicit refusal counts and a successful-read minimum set before testing.
+5. **High — Run the integrated soak after #1–4.** Use the staged worker with repairs, reconstruction, retirement, visibility changes, retries and refusals. Recover from disk after randomized hard exits without parent state. Compare all stores every 100 operations, first at 10k then 100k. Inject a child exception and require a failing run. Measure child and aggregate memory plus recovery p99.
+6. **High — Locate the actual retrieval crossover.** Compare resident FP32, tiled INT8 and the earlier fused AVX kernel on identical documents and queries at 128 MiB and uncapped. Include exact backing reads, queue time and peak memory. Use at least 1,000 paired batches per size, ordered agreement and paired latency intervals.
+7. **High — Calibrate the margin rule.** Use independently written active and dormant queries split by document family. Compare zero penalty, the calibrated quantile and projected restoration. Measure wrong-document wins within each group, active losses and restored recall with uncertainty. Repeat through a real merge.
+8. **High — Test authorization after failover.** Recover a service with a stale same-store replica, a current replica and a missing trusted floor. Advance revocation during handoff. Prove the serving path refuses stale or unverified state and resumes when the current authority is available.
+
+Start with #1 and #2. Keep the serial 10k result as a baseline for the cost of stronger validation and concurrency control.
+
 ## Round 165 | Two pending writes expose an ordering failure
 
 **Keep permanent updates in shadow mode. Fix publication order before the integrated soak.** The original one-operation outbox example recovered on Windows. With two pending operations, both retries exited successfully but the resulting journal could not be replayed. This finding applies to the standalone outbox experiment. Integration into the full worker remains open.
