@@ -1,0 +1,11 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5
+221_phaseA 63a9a31a12eecef5c60b0afaf3213ee4a33bcd73 manifest/script/worker OK fbe5bfc765f275136c21333b896ada3400f9df304ff73e9b2c13ac9921d60710 parent True all_ok True
+221_part2_durability 7d225eba20299f390ff91f26428a89f976230414 manifest/script/worker OK 03f64f61648dadca87bbc8f5d6f53165e820ba61fcb5b01104ca5167557d37ce parent True all_ok True
+221_part3_final d7135d2668f9215a46c89f280fbbb4841770c27a manifest/script/worker OK d2dd84c006c298c2856aba8e2baec72ee62161cfb2e22a825518325a3cea86ef parent True all_ok True
+scheduled write p0 True None 1
+scheduled write p0 True None 1
+scheduled write p_g2 True None 2
+scheduled write p_g3 True None 3
+scheduled write p_g4 True None 4
+scheduled write p_g5 True None 5
+real Windows workload {'scheduled': 64000, 'served': 63995, 'transient': 5, 'errors': 0, 'disclosures': 0, 'injected_caught': True, 'schedule_check': {'ok': True, 'availability': 0.999922}, 'ok': True}

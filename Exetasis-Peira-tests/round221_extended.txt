@@ -1,0 +1,26 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5
+221_phaseA 63a9a31a12eecef5c60b0afaf3213ee4a33bcd73 manifest/script/worker OK fbe5bfc765f275136c21333b896ada3400f9df304ff73e9b2c13ac9921d60710 parent True all_ok True
+221_part2_durability 7d225eba20299f390ff91f26428a89f976230414 manifest/script/worker OK 03f64f61648dadca87bbc8f5d6f53165e820ba61fcb5b01104ca5167557d37ce parent True all_ok True
+221_part3_final d7135d2668f9215a46c89f280fbbb4841770c27a manifest/script/worker OK d2dd84c006c298c2856aba8e2baec72ee62161cfb2e22a825518325a3cea86ef parent True all_ok True
+60 tests OK
+R221A ok=True #1=True(4/4) #2=True(4/4) #5=True worker=931d1ad6ff12
+lost tail 2 {'ok': False, 'reason': 'durable_parity_mismatch_before_commit', 'detail': 'checkpoint_mismatch', 'fact_id': 3, 'mutated': False} last operation p0 ledger owners ['mid2']
+value check {'ok': False, 'reason': 'missing_proposal_or_journal_row'}
+lost tail 5 {'ok': False, 'reason': 'durable_parity_mismatch_before_commit', 'detail': 'checkpoint_mismatch', 'fact_id': 3, 'mutated': False} last operation mid4 ledger owners ['mid5']
+value check {'ok': False, 'reason': 'missing_proposal_or_journal_row'}
+lost tail 20 {'ok': False, 'reason': 'durable_parity_mismatch_before_commit', 'detail': 'checkpoint_mismatch', 'fact_id': 3, 'mutated': False} last operation mid19 ledger owners ['mid20']
+value check {'ok': False, 'reason': 'missing_proposal_or_journal_row'}
+equal target before {'last_op': None, 'proposals': [('mid2', 'committed'), ('p0', 'committed'), ('p1', 'pending_apply')], 'ledger': ['mid2', 'p0'], 'db': '2', 'side': 2, 'journal': [(1,)], 'charges': 3, 'pending': 0, 'digest_match': True}
+equal target recovery {'ok': False, 'reason': 'durable_parity_mismatch_before_commit', 'detail': 'checkpoint_mismatch', 'fact_id': 2, 'mutated': False}
+equal target after {'last_op': None, 'proposals': [('mid2', 'committed'), ('p0', 'committed'), ('p1', 'pending_apply')], 'ledger': ['mid2', 'p0'], 'db': '2', 'side': 2, 'journal': [(1,)], 'charges': 3, 'pending': 0, 'digest_match': True} last op p0 owners ['mid2']
+predicate passed after_mem_replace exit 137 fid 3 expected 0.55 actual 0.55 memory 0.55 winner 3
+predicate passed after_mem_replace exit 137 fid 2 expected 0.8 actual 0.8 memory 0.8 winner 2
+predicate passed before_ckpt_replace exit 137 fid 3 expected 0.55 actual 0.55 memory 0.55 winner 3
+predicate passed before_ckpt_replace exit 137 fid 2 expected 0.8 actual 0.8 memory 0.8 winner 2
+predicate passed before_ckpt_meta exit 137 fid 3 expected 0.55 actual 0.55 memory 0.55 winner 3
+predicate passed before_ckpt_meta exit 137 fid 2 expected 0.8 actual 0.8 memory 0.8 winner 2
+predicate passed after_idx_save exit 137 fid 3 expected 0.55 actual 0.55 memory 0.55 winner 3
+predicate passed after_idx_save exit 137 fid 2 expected 0.8 actual 0.8 memory 0.8 winner 2
+predicate passed after_journal exit 137 fid 3 expected 0.55 actual 0.55 memory 0.55 winner 3
+predicate passed after_journal exit 137 fid 2 expected 0.8 actual 0.8 memory 0.8 winner 2
+fixture sample passes 10 of 10

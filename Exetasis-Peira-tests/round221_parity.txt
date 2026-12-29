@@ -1,0 +1,39 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5
+221_phaseA 63a9a31a12eecef5c60b0afaf3213ee4a33bcd73 manifest/script/worker OK fbe5bfc765f275136c21333b896ada3400f9df304ff73e9b2c13ac9921d60710 parent True all_ok True
+221_part2_durability 7d225eba20299f390ff91f26428a89f976230414 manifest/script/worker OK 03f64f61648dadca87bbc8f5d6f53165e820ba61fcb5b01104ca5167557d37ce parent True all_ok True
+221_part3_final d7135d2668f9215a46c89f280fbbb4841770c27a manifest/script/worker OK d2dd84c006c298c2856aba8e2baec72ee62161cfb2e22a825518325a3cea86ef parent True all_ok True
+60 tests OK
+R221A ok=True #1=True(4/4) #2=True(4/4) #5=True worker=931d1ad6ff12
+clean mem.json
+clean before {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'pending_apply')], 'ledger': ['p0'], 'db': '1', 'side': 1, 'journal': [(1,)], 'charges': 2, 'pending': 1, 'digest_match': False}
+clean recovery {'ok': True, 'recovered': True, 'ckpt_version': 2, 'op_id': 'p1', 'journal': [1, 2], 'mutated': True}
+clean after {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'committed')], 'ledger': ['p0', 'p1'], 'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+clean parity {'ok': True, 'fact_id': 3, 'value_sha256': '06081e1a01c633a94e8035ae495d7bbe9735cc96a1c4a65a7170951f3ac26b31', 'value': [0.4, 0.0, 0.0, 0.0], 'ckpt_version': 2}
+stale_memory mem.json
+stale_memory before {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'pending_apply')], 'ledger': ['p0'], 'db': '1', 'side': 1, 'journal': [(1,)], 'charges': 2, 'pending': 1, 'digest_match': False}
+stale_memory recovery {'ok': False, 'reason': 'durable_parity_mismatch_before_commit', 'detail': 'persisted_memory_mismatch', 'fact_id': 3, 'mutated': False}
+stale_memory after {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'pending_apply')], 'ledger': ['p0'], 'db': '1', 'side': 1, 'journal': [(1,)], 'charges': 2, 'pending': 1, 'digest_match': False}
+stale_memory parity {'ok': False, 'reason': 'missing_proposal_or_journal_row'}
+missing_explicit mem.json
+missing_explicit before {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'pending_apply')], 'ledger': ['p0'], 'db': '1', 'side': 1, 'journal': [(1,)], 'charges': 2, 'pending': 1, 'digest_match': False}
+missing_explicit recovery {'ok': True, 'recovered': True, 'ckpt_version': 2, 'op_id': 'p1', 'journal': [1, 2], 'mutated': True}
+missing_explicit after {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'committed')], 'ledger': ['p0', 'p1'], 'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+missing_auto mem.json
+missing_auto before {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'pending_apply')], 'ledger': ['p0'], 'db': '1', 'side': 1, 'journal': [(1,)], 'charges': 2, 'pending': 1, 'digest_match': False}
+missing_auto recovery {'ok': True, 'recovered': True, 'ckpt_version': 2, 'op_id': 'p1', 'journal': [1, 2], 'mutated': True}
+missing_auto after {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'committed')], 'ledger': ['p0', 'p1'], 'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+empty_object mem.json
+empty_object before {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'pending_apply')], 'ledger': ['p0'], 'db': '1', 'side': 1, 'journal': [(1,)], 'charges': 2, 'pending': 1, 'digest_match': False}
+empty_object recovery {'ok': True, 'recovered': True, 'ckpt_version': 2, 'op_id': 'p1', 'journal': [1, 2], 'mutated': True}
+empty_object after {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'committed')], 'ledger': ['p0', 'p1'], 'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+after_idx_save mem.json
+after_idx_save before {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'pending_apply')], 'ledger': ['p0'], 'db': '2', 'side': 2, 'journal': [(1,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+after_idx_save recovery {'ok': False, 'reason': 'durable_parity_mismatch_before_commit', 'detail': 'persisted_memory_mismatch', 'fact_id': 3, 'mutated': False}
+after_idx_save after {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'pending_apply')], 'ledger': ['p0'], 'db': '2', 'side': 2, 'journal': [(1,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+after_idx_save parity {'ok': False, 'reason': 'missing_proposal_or_journal_row'}
+after_journal mem.json
+after_journal before {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'pending_apply')], 'ledger': ['p0'], 'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+after_journal recovery {'ok': True, 'recovered': True, 'idempotent_noop': False, 'ckpt_version': 2, 'journal': [1, 2], 'mutated': True}
+after_journal after {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'committed')], 'ledger': ['p0', 'p1'], 'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+after_journal parity {'ok': False, 'reason': 'persisted_memory_value_mismatch', 'fact_id': 3, 'memory_value': [0.0, 0.0, 0.0, 0.0], 'checkpoint_value': [0.4, 0.0, 0.0, 0.0]}
+same fact {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'pending_apply')], 'ledger': ['p0'], 'db': '2', 'side': 2, 'journal': [(1,)], 'charges': 2, 'pending': 0, 'digest_match': True} {'ok': True, 'recovered': True, 'idempotent_noop': False, 'ckpt_version': 2, 'journal': [1, 2], 'mutated': True}

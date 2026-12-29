@@ -1,0 +1,19 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5
+221_phaseA 63a9a31a12eecef5c60b0afaf3213ee4a33bcd73 manifest/script/worker OK fbe5bfc765f275136c21333b896ada3400f9df304ff73e9b2c13ac9921d60710 parent True all_ok True
+221_part2_durability 7d225eba20299f390ff91f26428a89f976230414 manifest/script/worker OK 03f64f61648dadca87bbc8f5d6f53165e820ba61fcb5b01104ca5167557d37ce parent True all_ok True
+221_part3_final d7135d2668f9215a46c89f280fbbb4841770c27a manifest/script/worker OK d2dd84c006c298c2856aba8e2baec72ee62161cfb2e22a825518325a3cea86ef parent True all_ok True
+60 tests OK
+R221A ok=True #1=True(4/4) #2=True(4/4) #5=True worker=931d1ad6ff12
+fid 2 input 0.35 disk [0.35 0.   0.   0.  ] pending [('[0.7, 0.0, 0.0, 0.0]',)]
+before {'last_op': None, 'proposals': [('mid2', 'committed'), ('p0', 'committed'), ('p1', 'pending_apply')], 'ledger': ['mid2', 'p0'], 'db': '2', 'side': 2, 'journal': [(1,)], 'charges': 3, 'pending': 0, 'digest_match': True}
+recovery {'ok': False, 'reason': 'durable_parity_mismatch_before_commit', 'detail': 'checkpoint_mismatch', 'fact_id': 2, 'mutated': False}
+after {'last_op': None, 'proposals': [('mid2', 'committed'), ('p0', 'committed'), ('p1', 'pending_apply')], 'ledger': ['mid2', 'p0'], 'db': '2', 'side': 2, 'journal': [(1,)], 'charges': 3, 'pending': 0, 'digest_match': True} last op p0 owners ['mid2']
+fid 2 input 1e-07 disk [0.35 0.   0.   0.  ] pending [('[0.3500001, 0.0, 0.0, 0.0]',)]
+before {'last_op': None, 'proposals': [('mid2', 'committed'), ('p0', 'committed'), ('p1', 'pending_apply')], 'ledger': ['mid2', 'p0'], 'db': '2', 'side': 2, 'journal': [(1,)], 'charges': 3, 'pending': 0, 'digest_match': True}
+recovery {'ok': True, 'recovered': True, 'idempotent_noop': False, 'ckpt_version': 2, 'journal': [1, 2], 'mutated': True}
+after {'last_op': None, 'proposals': [('mid2', 'committed'), ('p0', 'committed'), ('p1', 'committed')], 'ledger': ['mid2', 'p0', 'p1'], 'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 3, 'pending': 0, 'digest_match': True} last op p1 owners ['mid2', 'p1']
+fid 3 input 1e-07 disk [0. 0. 0. 0.] pending [('[1e-07, 0.0, 0.0, 0.0]',)]
+before {'last_op': None, 'proposals': [('mid2', 'committed'), ('p0', 'committed'), ('p1', 'pending_apply')], 'ledger': ['mid2', 'p0'], 'db': '2', 'side': 2, 'journal': [(1,)], 'charges': 3, 'pending': 0, 'digest_match': True}
+recovery {'ok': True, 'recovered': True, 'idempotent_noop': False, 'ckpt_version': 2, 'journal': [1, 2], 'mutated': True}
+after {'last_op': None, 'proposals': [('mid2', 'committed'), ('p0', 'committed'), ('p1', 'committed')], 'ledger': ['mid2', 'p0', 'p1'], 'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 3, 'pending': 0, 'digest_match': True} last op p1 owners ['mid2', 'p1']
+writer did not reach hook 0

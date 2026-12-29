@@ -1,3 +1,62 @@
+# Exetasis-Peira | Round 221 independent Windows review
+
+**Keep autonomous permanent writes and shared production serving in shadow mode.** The valid after_idx_save interruption now recovers at generations 2, 5, 20 and 100. With a damaged journal and a small pending update, recovery assigned generation 2 to two operations. This is the first Round 222 priority.
+
+[Ownership](Exetasis-Peira-tests/round221_ownership.txt) · [Memory parity](Exetasis-Peira-tests/round221_parity.txt) · [Windows writer and reader](Exetasis-Peira-tests/round221_windows.txt) · [Recovery exits](Exetasis-Peira-tests/round221_recovery.txt) · [Sharing](Exetasis-Peira-tests/round221_sharing.txt) · [Fixtures](Exetasis-Peira-tests/round221_extended.txt) · [Live workload](Exetasis-Peira-tests/round221_lifecycle.txt) · [Disclosure control](Exetasis-Peira-tests/round221_control.txt)
+
+I checked all three parent references, script hashes, manifests and worker 931d1ad6ff1242147a1e72ed256c3b77bedb9c41cc45c6073030e070e6813ce9 at 63a9a31, 7d225eb and d7135d2. Native Windows passed 60/60 unit tests, Phase A and 1,000 synthetic ordered comparisons. Each trace has an adjacent Python script. Pass the source Git checkout as its first argument. Tests use temporary stores and unchanged worker blobs. The harness supplies the Git revision for Phase A, allows longer setup writes in selected tests and uses spawn for the fixture sample. The external embedding benchmarks below are a review of source and artifacts.
+
+## Findings 1–5 | Recovery and serving
+
+**1–2. Ownership remains open.** All five real writer exits ultimately matched serial journal, checkpoint and memory after recovery and caller retries. Both same-fact and different-fact after_idx_save cases recovered. The ordinary deleted-tail cases at 1, 2, 5 and 20 refused. But the later three refused on checkpoint value mismatch. That distinction matters.
+
+In a disposable store, mid2 already owned generation 2. I stopped the generation 3 writer p1 after memory replacement, removed only journal row 2, and ran recovery. With a target of 0.70 versus 0.35 on disk, it refused. With 0.3500001 versus 0.35, or 0.0000001 versus zero on another fact, it wrote p1 as journal row 2 and committed p1. The ledger then had owners [mid2, p1] for generation 2. A separate zero update did not reach the hook and is excluded.
+
+The pending branch accepts one pending digest at any current version of at least two. A numerical tolerance cannot establish who published a checkpoint. Persist the intended generation and checkpoint digest with the operation before replacement. Retain that binding through journal and receipt completion. Check existing owners before mutation.
+
+**3. Pre-recovery reads remain open.** Both after_idx_save and after_journal served generation 2, IDs [3,2,0], revisions [0,1,0]. After recovery the same IDs had correct revisions [1,1,0]. The intent had cleared while pending_apply remained. The v221 entry point delegates to v213.
+
+**4. Windows sharing remains open.** The standalone helper preserved old bytes on timeout and succeeded on attempt seven after release. The actual staged writer still raised WinError 5 replacing idx.npz. Recovery called the intact predecessor unrelated_checkpoint_corruption, also seen at before_ckpt_replace. Caller retry succeeded.
+
+**5. Memory parity is partial.** Stale memory correctly blocked before_ckpt_meta and after_idx_save. At after_journal recovery committed p1 with memory 0.00 versus checkpoint 0.40. The separate verifier immediately rejected it. At before_ckpt_meta an absent explicit memory file, absent default sibling and empty JSON object each yielded recovered=True and mutated=True. Validate required evidence even when a journal row already exists.
+
+## Findings 6–11 | Durability and response checks
+
+* **6.** The submitted 2/4/8/16 cases show retry classification. Completion of every queued operation remains untested by those checks.
+* **7.** Both real recovery interruptions after journal and sidecar writes restarted to serial parity. Eight competing recoverers gave one repair and seven no-ops. All eight refused a duplicate fixture.
+* **8.** The ten sampled exit-137 fixtures passed disk and memory checks. The 500-case script now models cleared intent at after_idx_save. It still copies reference files and constructs database state. Count staged-writer exits separately.
+* **9–10.** Windows served 63,995/64,000 with five transient refusals, zero reported errors and zero reported disclosures. Only store A changes. A separate synthetic control caught both injected revoked IDs. It reported incomplete_read_accounting because the two disclosures fell outside completed counts. The scheduler accepted True/True and 1.9/1.2 as counts.
+* **11.** The response oracle rejected inner-store substitution, reordered IDs with expected order supplied, and a nonempty refusal. It accepted revisions set to 999, auth_rev=999 and a different well-formed digest. Compare all three against independent expected values.
+
+## Findings 12–15 | Scope of the Linux results
+
+* **12.** The 7,675 Climate-FEVER pairs are imported from Round 216. The fresh FP64 reference uses 100 query indices per scale.
+* **13.** The separate OrderedDict test retains 24 MiB, below every positive MiB budget. Only the 1-byte setting forces eviction. This leaves the live cache under sustained pressure unverified.
+* **14.** The 1,000 timed kernel calls at each scale sample those 100 indices with replacement. The 0.834 ms live median uses 256 facts at dimension four. It cannot establish end-to-end latency for 100,000 documents.
+* **15.** The frontier contains six negative best feasible utility differences. If dormant coverage is mandatory, label these costs. If adoption is optional, allow abstention. The four inputs include two Quora slices. The script returns ok unconditionally for this calculation.
+
+## Round 222 programme | 15 tests for Nick
+
+| # | Priority | Experiment and acceptance |
+|---|---|---|
+| 1 | Critical | Replay both 1e-7 deleted-tail cases. Refuse before mutation, preserve mid2 as sole owner and keep p1 pending. |
+| 2 | Critical | Bind operation, generation and checkpoint digest durably. Cross valid and missing tails at 2, 5, 20 and 100. Require exactly one owner and serial replay on valid cases. |
+| 3 | Critical | Pause after index save and journal append. Require complete committed revisions or an empty refusal, then exact [1,1,0] after repair. |
+| 4 | Critical | Route the actual staged replacement through bounded retry. Test release and timeout with a held Windows handle. Preserve predecessor bytes and classify retry correctly. |
+| 5 | Critical | Cross missing, empty, short and stale memory with all three late exits. Require unchanged durable state on refusal and clean recovery on matching evidence. |
+| 6 | High | Drain 2, 4, 8 and 16 pending operations through retries. Compare every receipt, charge, revision and final value with serial execution. |
+| 7 | High | Interrupt recovery again at journal, sidecar and receipt boundaries. Race eight recoverers and require one completion with no duplicate charges. |
+| 8 | High | Run 100 actual staged-writer exits per boundary. Record hook, child status, pre-repair response and final serial parity separately from fixtures. |
+| 9 | High | Rotate both stores independently over 64,000 requests. Require exact per-store and per-transition accounting and zero stale disclosures. |
+| 10 | High | Reject Boolean and fractional counters. Count disclosed responses once and fail explicitly for disclosure even when totals reconcile. |
+| 11 | High | Supply independent revisions, authorization revision, digest and full ordered IDs. Reject each single-field substitution with the others valid. |
+| 12 | Research | Recompute all 7,675 pairs through the current path. Save query-level ordered IDs, set changes and nDCG differences against full FP64. |
+| 13 | Research | Drive the real cache above 32, 96 and 256 MiB. Compare retained ownership to an independent walk after each eviction and release. |
+| 14 | Research | Time 1,000 distinct authenticated queries per large scale with full response checks. Report kernel and end-to-end p50, p95, p99 separately. |
+| 15 | Research | Report constrained and optional policies separately. Recompute the six negative cells with a zero-utility abstention arm and paired query uncertainty. |
+
+---
+
 # Exetasis-Peira | Round 220 independent Windows review
 
 **Keep autonomous permanent writes and shared production serving in shadow mode.** The four damaged-journal controls now refuse safely. The same ownership check blocks a valid interrupted publication at after_idx_save. Four of five real writer exits converged after recovery and retries, down from five in Round 219. The priority is to preserve ownership evidence through that window while keeping all four refusals.
