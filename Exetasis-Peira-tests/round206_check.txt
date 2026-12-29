@@ -1,0 +1,28 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5
+worker match True 29bc31ba34956eec6a5ece2c3713bd47a12bb5fb3eb3ee240a723a056d0b4672 declared 29bc31ba34956eec6a5ece2c3713bd47a12bb5fb3eb3ee240a723a056d0b4672
+206_phaseA 5dfbba817c20c8cea0215368100599ac90156e04 1 manifest and script verified a8ee0ce6cd37730694851057d33e7ecdccaaa74a88375a3379490b8898d9682d
+worker match True 29bc31ba34956eec6a5ece2c3713bd47a12bb5fb3eb3ee240a723a056d0b4672 declared 29bc31ba34956eec6a5ece2c3713bd47a12bb5fb3eb3ee240a723a056d0b4672
+206_phaseB 6394011ad9b60296813c636b28490a4eb80621f6 1 manifest and script verified 989ece93f71b1e6bf746c054e5902f418f89e0aaa745813d1ab62323cbaa2f4e
+worker match True 29bc31ba34956eec6a5ece2c3713bd47a12bb5fb3eb3ee240a723a056d0b4672 declared 29bc31ba34956eec6a5ece2c3713bd47a12bb5fb3eb3ee240a723a056d0b4672
+206_phaseC 6394011ad9b60296813c636b28490a4eb80621f6 1 manifest and script verified 37eb51435b8b09609092f56864ebb2cacb7a0ed428fe4ae743658066fd27a570
+worker match True 29bc31ba34956eec6a5ece2c3713bd47a12bb5fb3eb3ee240a723a056d0b4672 declared 29bc31ba34956eec6a5ece2c3713bd47a12bb5fb3eb3ee240a723a056d0b4672
+206_part4 d8629f095c0d67b98fbfc404ec8f9d3d34ec38d7 1 manifest and script verified 6fea4f2d47aef0e9fd1f16ff6147df4f4d8ed2b5bb1d644ab34e770e6709aa5b
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 2.980s
+
+OK
+Native Windows msvcrt, spawn, os._exit(73), hold until contenders finish
+SYNTHETIC matrix for B/C parity only. Ignore timings and temporary harness hashes.
+R206A ok=True prov=True retry=60.7ms sched=True digest=True tie=True worker=29bc31ba3495
+Wrote [temporary fixture]/results.json sha256=d1f5c60b7af0fff895eba520d6f1f8e7801655a0607a3c85658737191252eb16
+{'item1_inner_provenance': {'eight_tuple_reason': 'missing_inner_store_provenance', 'spoof_b_reason': 'inner_store_provenance_mismatch', 'good_reason': 'ok', 'ok': True}, 'item3_retry_deadline': {'timed_out': True, 'elapsed_ms': 60.69, 'timeout_ms': 50.0, 'ok': True}, 'item5_schedule_validation': {'clean_ok': True, 'extra_phase_rej': True, 'bool_id_rej': True, 'nan_floor_rej': True, 'empty_rej': True, 'ok': True}, 'item6_checkpoint_digest': {'non_hex_reason': 'invalid_meta_schema', 'wrong_digest_reason': 'ckpt_digest_mismatch', 'good_ok': True, 'ok': True}, 'tiesafe_fp64_ref': {'top10': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], 'ok': True}}
+R206B ok=True storm=12/12 [47.24,61.80]ms final_v=26 sigkill=5/5 mm=0 2.734vs69.009ms (25.24x)
+Wrote [temporary fixture]/results.json sha256=e9009c815f37edba59cbd4c889bf568b111ea77efac8546344f0892e3742423b worker=29bc31ba3495
+{'deadline_storm': {'timed_out': '12/12', 'min_ms': 47.24, 'max_ms': 61.8, 'ok': True}, 'concurrent_advance_verified_sha': {'final_version': 26, 'corrupt': 0, 'errors': 0, 'retained': 0, 'ok': True}, 'sigkill_5_boundaries': {'boundaries': {'before_lock_acquire': {'exitcode': 73, 'post_crash_version': 1, 'final_version': 2, 'dup_idempotent': True, 'ok': True}, 'after_lock_before_tmp_write': {'exitcode': 73, 'post_crash_version': 1, 'final_version': 2, 'dup_idempotent': True, 'ok': True}, 'after_tmp_write_before_replace': {'exitcode': 73, 'post_crash_version': 1, 'final_version': 2, 'dup_idempotent': True, 'ok': True}, 'after_replace_before_unlock': {'exitcode': 73, 'post_crash_version': 2, 'final_version': 2, 'dup_idempotent': True, 'ok': True}, 'after_unlock_before_return': {'exitcode': 73, 'post_crash_version': 2, 'final_version': 2, 'dup_idempotent': True, 'ok': True}}, 'recovered_count': '5/5', 'ok': True}, 'tiesafe_bench_57638': {'n_queries': 30, 'mismatches': 0, 'v203_ms': 2.734, 'ts64_ms': 69.009, 'speedup': 25.24, 'ok': True}}
+R206C ok=True prov=True 57k=2.655vs69.077ms(26.02x) 100k=4.767vs121.205ms(25.43x) acc64k=True
+Wrote [temporary fixture]/results.json sha256=7c47c72fc5d470b76f3753c422dbe2ba66e15007d7cae578fdbd6f2739722c81 worker=29bc31ba3495
+{'three_store_provenance': {'a_reason': 'ok', 'eight_tuple_reason': 'missing_inner_store_provenance', 'b_reason': 'inner_store_provenance_mismatch', 'c_reason': 'inner_store_provenance_mismatch', 'ok': True}, 'dual_channel_tiesafe_economics': {'57638': {'mismatches': 0, 'v203_ms': 2.655, 'ts64_ms': 69.077, 'speedup': 26.02, 'ok': True}, '100000': {'mismatches': 0, 'v203_ms': 4.767, 'ts64_ms': 121.205, 'speedup': 25.43, 'ok': True}}, 'schedule_64k_accounting': {'total': 64000, 'by_phase': {'stable_gen2': {'scheduled': 30000, 'served': 30000, 'refused': 0}, 'stable_gen1': {'scheduled': 30000, 'served': 30000, 'refused': 0}, 'transition_1_to_2': {'scheduled': 4000, 'served': 3900, 'refused': 100}}, 'ok': True}}
+R206p4 ok=True A=ok B=inner_store_provenance_mismatch C=inner_store_provenance_mismatch 8tup=missing_inner_store_provenance worker=29bc31ba3495
+Wrote [temporary fixture]/results.json sha256=25810b256131f6ae634ca1b637d4c110d0ad96537a2d938b10dde569079cffd6
+{'store_a_legit': {'reason': 'ok', 'comb': [2], 'inner_store_id': 'store-A'}, 'store_b_into_a': {'reason': 'inner_store_provenance_mismatch', 'comb': []}, 'store_c_into_a': {'reason': 'inner_store_provenance_mismatch', 'comb': []}, 'legacy_8tuple_into_a': {'reason': 'missing_inner_store_provenance', 'comb': []}}

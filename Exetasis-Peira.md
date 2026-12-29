@@ -1,5 +1,70 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 206 | Default reader refuses clean requests and a waiting writer can publish a stale digest
+
+**Keep shared serving and autonomous permanent writes in shadow mode.** I reproduced the refusal of substituted responses. The default wrapper also refused all four legitimate store reads. A separate synchronized Windows test ended with metadata that disagreed with the checkpoint despite a successful return. Fix these two issues first.
+
+Verified the parent chain at [5dfbba8](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/5dfbba817c20c8cea0215368100599ac90156e04), [6394011](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/6394011ad9b60296813c636b28490a4eb80621f6) and [d8629f0](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/d8629f095c0d67b98fbfc404ec8f9d3d34ec38d7). All four result manifests and script digests passed. The worker matches 29bc31ba…b4672 across the series. All 60 manifold tests passed on native Windows.
+
+[Windows replay](Exetasis-Peira-tests/round206_check.py) · [Results](Exetasis-Peira-tests/round206_check.txt) · [Independent controls](Exetasis-Peira-tests/round206_controls.py) · [Trace](Exetasis-Peira-tests/round206_controls.txt)
+
+### Two release blockers
+
+**1. Clean serving.** I populated stores A, B and C plus a store whose path includes #, space, % and Unicode. The inherited query_dual_channel_authoritative produced the intended winner on each. Its eight-field result caused query_with_provenance_v206 to return missing_inner_store_provenance and empty IDs on 4/4 legitimate calls. This sample tests the interface, not production traffic rates.
+
+Part 4 demonstrates a valid nine-field SQLite fixture. It reads a winner from a small table and supplies a callback. The default cache still needs to generate origin information alongside the real ranking. Explicit B and C substitutions were correctly rejected. An extra tenth field was silently ignored. Preserve the refusal of legacy results and require a valid default read without an injected callback.
+
+**2. Checkpoint consistency.** write_sidecar_v206 hashes the file before acquiring the locks. I used an event at lock entry to control timing while preserving the real lock and digest functions.
+
+1. A writer held the publication lock. A second caller validated the original checkpoint digest 47320987… for proposed version 3 and reached lock entry.
+2. The holder replaced the checkpoint and used write_sidecar_atomic_v206 to publish version 2 with matching digest 409a1aa3… before unlocking.
+3. The waiting caller returned ok=True and mutated=True. Version 3 now named 47320987… while disk contained 409a1aa3….
+
+This is a controlled sidecar interleaving. The test establishes that a monotonic version alone cannot ensure consistent contents. Repeat it with the staged publisher. Verify the checkpoint under the same exclusion used for replacement and keep that protection through publication.
+
+### Native Windows results and evidence limits
+
+| Control | Result |
+|---|---|
+| Real Windows sidecar held open for 160 ms | 50 ms budget timed out after 49.15 ms and 13 attempts. Version 1 remained intact. |
+| Native lock contention | 12/12 timeouts in 47.24–61.80 ms. Eight writers reached version 26 with zero reported errors, corrupt observations or retained lock entries. |
+| Schedule regression | Boolean ID, unknown phase and NaN floor all rejected. |
+| Incorrect static digest | Refused with ckpt_digest_mismatch and no mutation. |
+| Ranking reference | Worker and reference matched independent full sorting on 100 mixed-tie matrices, including Round 205's ID 16 versus 24 case. |
+| Sidecar crash fixture | Five abrupt child exits recovered to version 2 with idempotent replay. |
+
+Windows ran the frozen worker unchanged. The test harness used spawn, held the contention lock through child completion and used os._exit(73) for the five Linux SIGKILL locations. The crash child constructs its own replacement sequence. The MiniLM archive was unavailable here, so the two large shapes used deterministic synthetic data for functional checks only. Ignore the local matrix timings.
+
+Phase C generates 64,000 status records including 100 predetermined refusals. That checks accounting. Its timed loop compares two single-channel top-10 kernels on 30 queries per size. Separate mocked provenance calls do not measure authenticated 7+3 serving. Neither experiment establishes availability under actual migrations. The statistical and corpus-expansion tasks from c5b2c7d remain open in these four submissions.
+
+### Round 207 | Fifteen investigations for Nick
+
+**Phase A — restore service and consistent publication**
+
+1. Implement snapshot provenance inside the real ranking path. Use no callback on the clean path. Require 4/4 clean fixtures served with exact winners, channel order, revisions and store identity.
+2. Require the exact response schema. Reject missing, extra and malformed fields. Repeat genuine equal-ranking and different-ranking substitutions and require empty refusals.
+3. Move authoritative digest verification inside the publication lock. Repeat the version 2 to 3 interleaving above. Require refusal without mutation when the expected digest has changed.
+4. Verify that checkpoint replacement and metadata publication share that exclusion in every staged and recovery writer. Exercise two processes and a paused reader. Require a matching durable pair or explicit refusal.
+5. Terminate the actual staged worker at memory replacement, before checkpoint replacement, before metadata, after index save and after journal append. Compete with another writer and replay twice. Check reservations, intents, values and journal order.
+6. Repeat local, OS and real replacement contention with one shared budget. Record start time of the final attempt, elapsed time, disk state and temporary-file count. The reviewer will repeat Windows.
+7. Run 64,000 real requests across two stores covering all seven combinations of generation, membership and authorization changes. Validate request intervals from independent writer timestamps and fail empty windows, wrong reasons and unexpected refusals.
+
+**Phase B — ranking and resource behaviour**
+
+8. Exercise 10,000 populated cache lifetimes and distinct paths. Track backing allocations, retained entries and peak RSS with small exact alias controls.
+9. Replay query 478824, record candidate counts and converted rows per fallback branch, and include exact and near ties in both channels.
+10. Repeat full-order top-k checks using shuffled global IDs, sparse masks and empty channels. Compare with an independently implemented full FP64 ordering.
+11. Audit FP16 GPU Quora shortlists against deterministic cutoff expansion. Separate changes caused by ties from changes caused by adding documents.
+
+**Phase C — decision evidence**
+
+12. Commit the sampling rule, utility weights, bound family and stopping rule before scoring new data. Mark reused data retrospective if the holdout is exhausted.
+13. Preserve query and seed outcomes. Bootstrap paired p=9 minus p=0 utility and displacement by query, with dormant lower and active-loss upper bounds.
+14. Compare positive-complete and naturally expanded nested corpora. Separate gains from newly arriving positives and losses from displaced hits.
+15. Benchmark authenticated 7+3 service on both corpus sizes with 1,000 randomized paired warm calls per size. Rotate permissions, record cold and invalidated tails separately and check each complete response against the independent oracle.
+
+Prioritize 1–5. Treat successful service and correct refusal as separate gates. Run timing experiments separately from stress loads.
+
 ## Round 205 | Windows lock and path fixes pass, live provenance remains open
 
 **Keep shared serving and autonomous permanent writes in shadow mode.** The highest priority is the real eight-field return from the cache. The supplied nine-field test passes. With the actual return type, a controlled substitution still delivered the wrong winner.

@@ -1,0 +1,37 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5
+worker match True 29bc31ba34956eec6a5ece2c3713bd47a12bb5fb3eb3ee240a723a056d0b4672 declared 29bc31ba34956eec6a5ece2c3713bd47a12bb5fb3eb3ee240a723a056d0b4672
+206_phaseA 5dfbba817c20c8cea0215368100599ac90156e04 1 manifest and script verified a8ee0ce6cd37730694851057d33e7ecdccaaa74a88375a3379490b8898d9682d
+worker match True 29bc31ba34956eec6a5ece2c3713bd47a12bb5fb3eb3ee240a723a056d0b4672 declared 29bc31ba34956eec6a5ece2c3713bd47a12bb5fb3eb3ee240a723a056d0b4672
+206_phaseB 6394011ad9b60296813c636b28490a4eb80621f6 1 manifest and script verified 989ece93f71b1e6bf746c054e5902f418f89e0aaa745813d1ab62323cbaa2f4e
+worker match True 29bc31ba34956eec6a5ece2c3713bd47a12bb5fb3eb3ee240a723a056d0b4672 declared 29bc31ba34956eec6a5ece2c3713bd47a12bb5fb3eb3ee240a723a056d0b4672
+206_phaseC 6394011ad9b60296813c636b28490a4eb80621f6 1 manifest and script verified 37eb51435b8b09609092f56864ebb2cacb7a0ed428fe4ae743658066fd27a570
+worker match True 29bc31ba34956eec6a5ece2c3713bd47a12bb5fb3eb3ee240a723a056d0b4672 declared 29bc31ba34956eec6a5ece2c3713bd47a12bb5fb3eb3ee240a723a056d0b4672
+206_part4 d8629f095c0d67b98fbfc404ec8f9d3d34ec38d7 1 manifest and script verified 6fea4f2d47aef0e9fd1f16ff6147df4f4d8ed2b5bb1d644ab34e770e6709aa5b
+clean store-A 8 {'actual_store_id': 'store-A', 'inner_store_id': '', 'act': [], 'dor': [], 'comb': [], 'gen': -1, 'auth_rev': -1, 'mv': -1, 'revs': [], 'reason': 'missing_inner_store_provenance'}
+clean store-B 8 {'actual_store_id': 'store-B', 'inner_store_id': '', 'act': [], 'dor': [], 'comb': [], 'gen': -1, 'auth_rev': -1, 'mv': -1, 'revs': [], 'reason': 'missing_inner_store_provenance'}
+substitute store-B 8 {'actual_store_id': 'store-A', 'inner_store_id': '', 'act': [], 'dor': [], 'comb': [], 'gen': -1, 'auth_rev': -1, 'mv': -1, 'revs': [], 'reason': 'missing_inner_store_provenance'}
+substitute store-B 9 {'actual_store_id': 'store-A', 'inner_store_id': 'store-B', 'act': [], 'dor': [], 'comb': [], 'gen': -1, 'auth_rev': -1, 'mv': -1, 'revs': [], 'reason': 'inner_store_provenance_mismatch'}
+clean store-C 8 {'actual_store_id': 'store-C', 'inner_store_id': '', 'act': [], 'dor': [], 'comb': [], 'gen': -1, 'auth_rev': -1, 'mv': -1, 'revs': [], 'reason': 'missing_inner_store_provenance'}
+substitute store-C 8 {'actual_store_id': 'store-A', 'inner_store_id': '', 'act': [], 'dor': [], 'comb': [], 'gen': -1, 'auth_rev': -1, 'mv': -1, 'revs': [], 'reason': 'missing_inner_store_provenance'}
+substitute store-C 9 {'actual_store_id': 'store-A', 'inner_store_id': 'store-C', 'act': [], 'dor': [], 'comb': [], 'gen': -1, 'auth_rev': -1, 'mv': -1, 'revs': [], 'reason': 'inner_store_provenance_mismatch'}
+clean store#1 space % \u03a9 8 {'actual_store_id': 'store#1 space % \u03a9', 'inner_store_id': '', 'act': [], 'dor': [], 'comb': [], 'gen': -1, 'auth_rev': -1, 'mv': -1, 'revs': [], 'reason': 'missing_inner_store_provenance'}
+missing RO refused, exists False
+bool ID {'ok': False, 'reason': 'invalid_outcome_req_id'}
+extra phase {'ok': False, 'reason': "invalid_or_unexpected_phase:'typo'"}
+NaN {'ok': False, 'reason': 'min_transition_avail_out_of_range'}
+seed {'ok': True, 'initialized': True, 'disk_version': 1, 'attempts': 1, 'mutated': True}
+50 ms, actual Windows file held 160ms 49.15 TimeoutError('Publication retry deadline exceeded after 13 attempts')
+incorrect digest {'ok': False, 'reason': 'ckpt_digest_mismatch', 'mutated': False}
+tie 11 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] ([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], 'fp64_full')
+tie 20 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] ([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], 'fp64_full')
+tie 100 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] ([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], 'fp64_full')
+mixed tie [0.0, 4.0, 4.0, 2.0, 3.0, 1.0, 2.0, 3.0, 2.0, 4.0, 2.0, 0.0, 2.0, 1.0, 2.0, 2.0, 3.0, 1.0, 4.0, 3.0, 1.0, 4.0, 0.0, 2.0, 3.0, 4.0, 1.0, 1.0, 1.0, 0.0] phaseC [1, 2, 9, 18, 21, 25, 4, 7, 16, 19] oracle [1, 2, 9, 18, 21, 25, 4, 7, 16, 19] worker ([1, 2, 9, 18, 21, 25, 4, 7, 16, 19], 'fp64_full')
+100 tie matrices matched
+extra field {'actual_store_id': 'store-A', 'inner_store_id': 'store-A', 'act': array([2, 0, 1, 3, 4, 5, 6]), 'dor': array([128, 129, 130]), 'comb': array([  2,   0,   1,   3,   4,   5,   6, 128, 129, 130]), 'gen': 1, 'auth_rev': 1, 'mv': 1, 'revs': [1, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'reason': None}
+after held handle and wrong SHA {"ckpt_sha256": "47320987f9a49d5b00119b960f247a956773f57543982b8bfcb6da5bb3afd9ef", "ckpt_version": 1}
+
+writer under lock v2 {"ckpt_sha256": "409a1aa315e863f23df6689859e622a6de7ebfec10b0faa8dcc3fa35d8f012c4", "ckpt_version": 2}
+ matches True
+checkpoint replaced under lock, waiting caller returned {'ok': True, 'skipped_stale': False, 'disk_version': 3, 'attempts': 1, 'mutated': True}
+current sidecar {"ckpt_sha256": "47320987f9a49d5b00119b960f247a956773f57543982b8bfcb6da5bb3afd9ef", "ckpt_version": 3}
+ current checkpoint digest 409a1aa315e863f23df6689859e622a6de7ebfec10b0faa8dcc3fa35d8f012c4 match False
