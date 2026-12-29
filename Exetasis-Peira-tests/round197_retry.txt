@@ -1,0 +1,2 @@
+read errors 7 {(None, 13, True)} retry limit 10 replace errors 33 {5} thread failures [] writes 200 reads {'served': 5000, 'refused_norm': 0, 'unhandled_exc': 0, 'bad_refusal': 0} truncation True rc 0
+read errors 11 {(None, 13, True)} retry limit 10 replace errors 33 {5} thread failures [] writes 200 reads {'served': 5000, 'refused_norm': 0, 'unhandled_exc': 0, 'bad_refusal': 0} truncation True rc 0

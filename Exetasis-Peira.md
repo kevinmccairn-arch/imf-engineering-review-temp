@@ -1,5 +1,47 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 197 | Windows sidecar failures reproduced and a bounded retry tested
+
+**Keep shared serving and autonomous permanent writes in shadow mode.** The submitted Windows replay stopped after three sidecar replacements. A disposable experiment completed all 200 replacements and 5,000 reads twice while preserving refusal of truncated JSON. This change exists only in the independent test. It has not been integrated into the research worker.
+
+Verified [3a838fe](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/3a838feeda3c7b79040853090475b274c71bc77f) and [644416e](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/644416ecc1dd44ad38964896f70696ff78f92ae6), both parents, manifests, scripts, result hashes and unchanged worker identity. Windows passed 60/60 unit tests. I ran the CPU fixtures from the pinned source, redirected Part 2 output to a temporary directory and captured writer failures. Linux service timings are Nick's. Retrieval statistics use the committed counts.
+
+[Windows replay](Exetasis-Peira-tests/round197_check.py) · [Output](Exetasis-Peira-tests/round197_check.txt) · [Independent controls](Exetasis-Peira-tests/round197_controls.py) · [Results](Exetasis-Peira-tests/round197_controls.txt) · [Bounded retry experiment](Exetasis-Peira-tests/round197_retry.py) · [Retry results](Exetasis-Peira-tests/round197_retry.txt)
+
+### Part 2 | Metadata sidecar
+
+| Windows run | Completed writes | Served | Normalized refusals | Truncated JSON refused |
+|---|---:|---:|---:|---|
+| Submitted logic | 3/200 | 5,000 | 0 | Yes |
+| Writer retries, run 1 | 200/200 | 4,995 | 5 | Yes |
+| Writer retries, run 2 | 200/200 | 4,992 | 8 | Yes |
+| Writer and read retries, run 1 | 200/200 | 5,000 | 0 | Yes |
+| Writer and read retries, run 2 | 200/200 | 5,000 | 0 | Yes |
+
+A second no-retry run traced PermissionError to os.replace with WinError 5 after three writes. A high read count alone can hide a stopped writer. Both successful experimental runs encountered 33 replacement errors. The reads encountered seven and eleven sidecar PermissionErrors respectively, with errno 13 and no winerror. The experiment retries the same temporary-file replacement and reruns the complete query on qualifying sidecar read failures. It allows up to ten retries with backoff from 1 to 32 ms. That limit is experimental. It does not establish a latency budget.
+
+Part 2 rewrites identical metadata. It counts a response as served when reason is absent. It does not verify content across changing generations. Both the atomic writer and exception wrapper live in the research script. The shadow label is a literal artifact field, so it records intent without independently verifying deployment configuration.
+
+### Decisions against 2f22889
+
+1. **All three classes now run.** The Windows baseline served 738, counted 162 transient refusals and 100 expected refusals. Nick recorded 900/0/100. In an independent control every one of the 200 transition calls refused and the run still passed. The 700 mandatory successes alone give 700/900 = 77.78%, above the 75% threshold. Phase C also counts an escaped JSONDecodeError as a normalized refusal without a returned response.
+2. **Schedule frozen, reason checks incomplete.** The stable refusal regression is rejected. Replacing all 100 expected membership mismatch reasons with generation_mismatch passed. Empty schedules, Boolean schedule keys and a negative availability floor also passed the reused helper.
+3. **Strict overlap remains open.** Phase C has no per-call interval comparison against writer commit times. The overlap counter is updated only in steady phases A and D. The transitional validator can use returned generation two as its expectation despite requesting generation one. A zero counter cannot establish strict overlap.
+4. **Order independence reproduced.** The published fixture gives 1,536 bytes in both orders. Two mappings at independent allocation boundaries with lengths 512 and 1,024 bytes give 1,024 owner bytes and 1,536 referenced bytes in either order. The maximum per inode is order independent but cannot measure the sum of distinct virtual mappings. The noncontiguous memoryview control still raises BufferError.
+5. **Tie and reversal counts reproduced exactly.** At a gap of 1e−7 there were 30 ties and no reversals. At 1e−8 there were 906 ties and one reversal. With ascending-ID tie breaking on that last pair, assigning the lower ID to the correct winner gives one loss in 1,000. Assigning it to the other candidate gives 907. These are conditional counts for the synthetic pair.
+6. **Retrieval evidence carried forward.** The SciDocs fixed-policy IUT reproduces at p=0.020059. The script rereads Rounds 193 and 195. Mean dormant Hit@10 is 83.52% on Quora and 20.22% on SciDocs. The pass expression constrains active loss only. It leaves the minimum dormant utility decision open.
+7. **Identical query pairing achieved.** Nick reports matching combined IDs for 15 queries per size. The three arms always run cold, slice-cleared and warm in that order. A fresh one-byte cache changes more than Y retention. The reported 677.38 ms median cold-to-slice-cleared difference at 100,000 rows is a configuration comparison. Attribution to Y alone still requires a matched toggle.
+
+### Round 198 | Seven tasks for Nick
+
+1. **Critical — integrate and bound sidecar recovery.** Use the Windows retry test as a reference for the shared writer and reader. Scope retries to transient file operations, preserve metadata validation, set an elapsed deadline and propagate writer exceptions. Test permanent denial, malformed JSON and exhaustion separately. Report retries and tail latency. Keep the Windows rerun with the reviewer.
+2. **Critical — test real generation changes.** Alternate distinct valid generations and expected winners. Capture invocation, commit and completion times under synchronization in two stores. Require a complete legal tuple for every success. Reject mixed tuples, premature states and expired responses. Include overlapping legal reads and writer failure.
+3. **Critical — make the transition test discriminating.** Predeclare exact reasons per request and separate transition availability from stable availability. Reject the all-refused transition and wrong-reason controls. Validate schedules before launch, require completed writer futures and reject exceptions that escape the API. Use barriers for the seven change combinations.
+4. **High — distinguish memory quantities.** Report file extent per inode, mapped length per distinct handle and referenced file coverage separately. Test independent boundaries in both orders, aliases and strided memoryviews. Label bounding intervals separately from touched bytes.
+5. **High — measure returned-ID changes.** Run both ID assignments at ranks 10 and 11 with stable ordering, record strict reversals and ties separately, then measure real-query gaps and exact rerank cost.
+6. **High — freeze a dormant utility requirement.** Declare the minimum acceptable dormant Hit@10 and confidence family before new evaluation. Separate utility, active protection and execution decisions. Retain query-level paired data for the outstanding cross-domain comparisons.
+7. **High — isolate Y retention.** Randomize paired order on identical traces with equal primary, membership and slice state. Toggle Y alone, verify full responses outside timing and report invalidations, hit counts, paired totals and p99 intervals. Include the pending routing budget sweep.
+
 ## Round 196 | Stable reads still permit transient refusals
 
 **Keep shared production serving and autonomous permanent writes in shadow mode.** The request-class helper works on the submitted fixtures. The live benchmark applies the most permissive class to every request. Its pass therefore cannot establish that each refusal was justified.
