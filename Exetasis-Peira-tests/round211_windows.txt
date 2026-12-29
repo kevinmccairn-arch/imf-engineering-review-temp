@@ -1,0 +1,65 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5
+210_phaseA e55261dd804e38722d6debfb4675bc7e1a301fd7 manifest/script/worker OK 31618e307a95f14f8904bafb36df593332118ebe0f53afb98ba7e56bc7b98117 parent True all_ok True
+210_phaseB 41a83b1738be76e01c2c588048a6dd9c71050b9d manifest/script/worker OK 6f0909094b9de4bc090c32f2677d9a4fd89a7bfae3d7a877cb1804eeb93f0382 parent True all_ok False
+210_phaseC 04f8f4cb996ff97b4ae44904f7f742a363809e9c manifest/script/worker OK 286465c5ae5bbb66ab38a296d3f367066a0ae7eabe26fb5cbfdea0fecc9f3ebb parent True all_ok True
+211_phaseA 7a41a80775e1b86c523583e6f815ec8a22b1d23a manifest/script/worker OK 8812a80b55fec488d1e80595c355720cd7e7eb1e0ce0ae0f344c522801d3b86a parent True all_ok True
+211_part2 182332a50b7af0392d87e66599baa03afcc47182 manifest/script/worker OK e208528144d63aa100505989513b00924600707c438b722f85b0c8d866416735 parent True all_ok True
+60 tests OK
+R211A ok=True nc=True(db=1,meta=1) race_wins=1(db=2,meta=2) worker=3c515b421ddc
+clean
+read None A 1 1 1 [2, 0, 1, 3, 4, 5, 6] [64, 65, 66] [1, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+foreign pinned
+read ckpt_digest_mismatch  -1 -1 -1 [] [] []
+foreign default
+read cross_store_checkpoint_mismatch A -1 -1 -1 [] [] []
+fractional
+read invalid_expected_gen  -1 -1 -1 [] [] []
+boolean
+read invalid_expected_gen  -1 -1 -1 [] [] []
+migration requested 1 then 2
+read obsolete_membership_version A -1 -1 -1 [] [] []
+read None A 1 2 1 [0, 1, 3, 4, 5, 6, 7] [2, 64, 65] [1, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+revoked
+read None A 1 2 2 [0, 1, 3, 4, 5, 6, 7] [64, 65, 66] [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+validator origin {'ok': True}
+validator refusal {'ok': True}
+validator digest {'ok': True}
+validator order {'ok': True}
+identical retry 1 True None {'db': '1', 'side': 1, 'journal': [(1,)], 'charges': 1, 'pending': 0, 'digest_match': True}
+identical retry None True None {'db': '1', 'side': 1, 'journal': [(1,)], 'charges': 1, 'pending': 0, 'digest_match': True}
+identical retry 2 True None {'db': '1', 'side': 1, 'journal': [(1,)], 'charges': 1, 'pending': 0, 'digest_match': True}
+after_mem_replace exit 73
+initial {'db': '1', 'side': 1, 'journal': [(1,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+helper {'ok': True, 'recovered': False, 'idempotent_noop': True, 'ckpt_version': 1} {'db': '1', 'side': 1, 'journal': [(1,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+True None {'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+True None {'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+post-retry read None [3, 2, 0] [1, 1, 0]
+before_ckpt_replace exit 73
+initial {'db': '1', 'side': 1, 'journal': [(1,)], 'charges': 2, 'pending': 1, 'digest_match': True}
+helper {'ok': False, 'reason': 'unrelated_checkpoint_corruption', 'mutated': False} {'db': '1', 'side': 1, 'journal': [(1,)], 'charges': 2, 'pending': 1, 'digest_match': True}
+True None {'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+True None {'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+post-retry read None [3, 2, 0] [1, 1, 0]
+before_ckpt_meta exit 73
+initial {'db': '1', 'side': 1, 'journal': [(1,)], 'charges': 2, 'pending': 1, 'digest_match': False}
+helper {'ok': True, 'recovered': True, 'ckpt_version': 2, 'ckpt_sha256': '7b47ed7bf290db6a89d25ed1bc6900762f3fd0f7192f0737a64a4dacc12f7f35', 'op_id': 'p1'} {'db': '2', 'side': 2, 'journal': [(1,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+False equal_version_conflict {'db': '2', 'side': 2, 'journal': [(1,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+False equal_version_conflict {'db': '2', 'side': 2, 'journal': [(1,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+post-retry read None [3, 2, 0] [0, 1, 0]
+after_idx_save exit 73
+initial {'db': '2', 'side': 2, 'journal': [(1,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+helper {'ok': True, 'recovered': False, 'idempotent_noop': True, 'ckpt_version': 2} {'db': '2', 'side': 2, 'journal': [(1,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+False equal_version_conflict {'db': '2', 'side': 2, 'journal': [(1,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+False equal_version_conflict {'db': '2', 'side': 2, 'journal': [(1,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+post-retry read None [3, 2, 0] [0, 1, 0]
+after_journal exit 73
+initial {'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+helper {'ok': True, 'recovered': False, 'idempotent_noop': True, 'ckpt_version': 2} {'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+False equal_version_conflict {'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+False equal_version_conflict {'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+post-retry read None [3, 2, 0] [0, 1, 0]
+before 1 62b04600d1bf [2, 0, 1] [1, 0, 0] None
+during 1 62b04600d1bf [2, 0, 1] [1, 0, 0] None
+after 2 7b47ed7bf290 [3, 2, 0] [1, 1, 0] None
+matches either serial response True
+synthetic interior gap [0.7 0.7] converted 0 actual [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] FP64 [0, 1, 3, 2, 4, 5, 6, 7, 8, 9] same set True
