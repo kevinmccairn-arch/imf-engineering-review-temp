@@ -1,5 +1,53 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 186 | Where triplets stop being worst, and what ArguAna rules out
+
+**Keep permanent writes and shared serving in shadow mode. Do not adopt p=8 universally.** Strict counts and selector sensitivity improved. I reproduced all four reported multiplicity minima at one million competitors. Changing population reverses the top-three comparison. The three new phases cover part of the twelve requests in be11d25.
+
+Verified [ArguAna 76d921e](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/76d921e311303ce25ac67b7323fd657ff9434212) and [Round 186 e846b73](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/e846b7399d650ca219dc85acceb10f680cff745c), both parents, all four manifests and scripts, and both worker digests. Windows passed 60/60 unit tests and reran Phase 1. I independently recomputed probabilities and reconstructed the dispatch trace. The embedding run, GPU samples and Linux timings are Nick's measurements. [Windows checks](Exetasis-Peira-tests/round186_check.py) · [Trace](Exetasis-Peira-tests/round186_check.txt) · [Probability and routing calculations](Exetasis-Peira-tests/round186_math.py) · [Results](Exetasis-Peira-tests/round186_math.txt)
+
+### A population-dependent reversal
+
+Hold d=384, s=0.65, ρ=0.85 and k=3 fixed. Each independent group beats the target with probability u ≈ 6.82494236 × 10⁻⁷. With N=mg+r, let B follow Binomial(m,u) and let J be an independent Bernoulli(u). Exact survival is P(gB+rJ < k). This includes the remainder that the original floor division drops. For g ≥ k, survival is (1−u)^floor(N/g) multiplied by (1−u) if r ≥ k. Equivalently, count how many groups can individually fill k slots. That count cannot exceed floor(N/k), so g=k minimizes survival among g ≥ k. Smaller groups can still win.
+
+| Competitors | Expected exceedances Nu | Independent survival | Pair survival | Triplet survival |
+|---:|---:|---:|---:|---:|
+| 999,999 | 0.68249 | 96.7954% | 95.3470% | **79.6524%** |
+| 9,999,999 | 6.82494 | **3.3801%** | 14.5433% | 10.2799% |
+
+For complete triplets the sign of independent minus triplet survival changes between **5,304,624 and 5,304,627** competitors. In the rare-event limit the two curves are exp(−λ)(1+λ+λ²/2) and exp(−λ/3), with λ=Nu. Their nonzero crossing near 3.62038 is a testable prediction. This is a model calculation, not a document capacity measurement.
+
+### Decisions against the original twelve items
+
+1. **Scheduled concurrency still open.** Aggregate counts cannot detect a lost request replaced by a duplicate. No 64,000-read join against frozen expectations appears in Phase 1.
+2. **Count validation fixed.** Negative and fractional controls now fail. One success plus 199 declared expected refusals still passes. Its validity depends on independently established expectations.
+3. **Selector sensitivity confirmed.** Windows reproduced 584 detections and 1,500 clean comparisons. An additional exhaustive subset reference passed 1,800 cases. Short and NaN masks are still accepted. The live authorized global-ID path needs testing.
+4. **Concurrent changes remain open.** My interrupted generation merge refused cleanly and retry ranked the new winner first. The Phase 1 function named for refusals exercises normal and one-byte reads. It does not change authority, generation and membership together.
+5. **Array accounting improved.** Deep and inspected totals agreed at 1,024 and zero. After rotation they agreed at 1,792 while total_cached_bytes still returned 1,536. Six Y loads minus four evictions left two entries. Object identity counts logical array bytes. Two views of one 1,024-byte buffer counted 2,048 and a one-byte view counted one despite retaining its parent. These are synthetic controls. Capture both totals under one lock and distinguish retained allocation from process peak.
+6. **Multiplicity replicated within scope.** The [GPU calculation](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/e846b7399d650ca219dc85acceb10f680cff745c/research_round186_phase2.py#L46-L103) combines a spherical shared projection with Gaussian noise. Eta is a loading. Score correlation is approximately eta squared. At eta zero, the Gaussian exceedance probability is 3.1690 × 10⁻⁶ versus 2.3943 × 10⁻⁶ for the sphere. This changes marginal pressure as well as dependence. Phase 2 sets all_ok unconditionally.
+7. **Multiple centroids outstanding.** No distinct centroid-angle validation appears in these phases.
+8. **Dimension transitions outstanding.** The d=768 and 1,536 crossings and empirical transition checks remain open.
+9. **ArguAna provides a negative decision.** The p=8 upper limit exceeded 5% in every mask, with maximum 7.302%. This fails certification. It does not establish that the true loss exceeds 5%. Exploratory p=9 passed each individual limit but dropped dormant Hit@10 from 54.42% to 27.95% and nDCG from 0.3553 to 0.3202. Five masks reuse the same topics. The artifact omits individual denominators and outcomes. The [candidate reduction](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/76d921e311303ce25ac67b7323fd657ff9434212/research_round185_arguana_gate.py#L78-L104) also needs tie handling. On synthetic seed 16 it returned ID 38 where the full ordering selected 36. Impact on real queries is unknown.
+10. **Allocation interaction outstanding.** No new paired presentation and quota shuffle study was supplied.
+11. **Build and hit counts confirmed.** Replaying seed 18610 gives 21 fallbacks in each cell and build/hit counts 71/108, 44/135 and 37/142. M6 saved 6.26, 56.23 and 80.03 ms against fixed AVX. At 256 MiB its advantage over persistent FP32 was only 18.99 ms. All three budgets admit every repeated mask under M6. M4 would make the same decisions. The sweep measures cache capacity and reuse. One trace does not select the multiplier. The 1,200 checks use AVX as reference.
+12. **Live serving economics outstanding.** The kernel benchmark does not include the full authenticated serving comparison.
+
+### Round 187 | Priorities for Nick
+
+Preserve the original open tasks. Save failing seeds, raw rows and separate execution and adoption decisions. Keep timing jobs isolated.
+
+1. **Critical.** Join 100 × 8 × 80 live calls to an immutable two-store schedule by unique request ID. Inject omitted plus duplicate completions, reclassified refusals, wrong store and wrong reason. Require failing child exits observed by the parent.
+2. **Critical.** Pause selection and merge across all seven nonempty combinations of authority, membership and generation changes. Validate empty refusals, exact reasons, retries and revision order.
+3. **Critical.** Validate finite scores, equal-length binary masks, integer quotas and global IDs. Apply eligibility before selection. Preserve all boundary ties or use a lexicographic cutoff. Replay seed 16, 17-way ties and revoked winners through the live API.
+4. **Critical.** Unify byte counters, check owning buffers and views separately, rotate 10,000 generations, and require valid service under the one-byte bypass. Record peak RSS and transient allocations separately.
+5. **ArguAna audit.** Replay all five masks against full authorized sorting. Save per-seed integer baselines, losses, upper limits, tie counts and per-query differences. Retain the failed p=8 decision. Freeze p=9 and a dormant utility floor before any independent confirmation.
+6. **Multiplicity boundary.** Sweep k=1,3,5,10 and Nu from 0.1 to 10. Compare every g through k plus remainder controls. Reproduce both sides of the triplet crossing and check collapse across dimensions. Make numerical checks determine pass status.
+7. **Imperfect copies.** For each group sample a uniform unit C perpendicular to the target axis. Draw independent unit U perpendicular to both. Use eta C + sqrt(1−eta²) U as the residual direction. Verify norms, target cosine, marginal exceedances and measured score correlations. Compare against the scalar approximation with intervals.
+8. **Geometry.** Validate isolated, aligned and overlapping centroids by truncated convolution. Verify the two large integer crossings and sample 20%, 40% and 80% survival at tractable dimensions.
+9. **Retrieval.** Complete 20 masks × 100 matched quota shuffles on each of SciFact and NFCorpus. Preserve topic pairing and separate active-first and score-merged effects.
+10. **Routing.** Include 80 and 96 MiB at 25% density where M4 and M6 should diverge. Add a 10% sweep. Freeze traces, run balanced identical arms, compare both fixed baselines and verify every query by full sorting outside timing. Use at least 20 independent traces per reuse pattern with total and p99 intervals.
+11. **Live cost.** Compare reopening, memoized Y and carrying verified scores at 57,638 and 100,000 rows. Charge cold loads, invalidations and generation changes. Require exact authorized output and report I/O, latency and peak memory.
+
 ## Round 185 | Triplet result confirmed. The selector passes a stronger test. Routing remains undecided.
 
 **Keep shared serving and autonomous permanent writes in shadow mode.** The strongest new evidence is the replicated change in survival under clustering. Randomizing the benchmark addressed the large execution-order effect. The tested budgets gave M4 and M6 identical dispatch decisions, so choosing between them remains open.
