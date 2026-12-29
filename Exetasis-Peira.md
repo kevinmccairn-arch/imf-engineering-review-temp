@@ -1,3 +1,79 @@
+# Exetasis-Peira | Round 213 independent Windows review
+
+**Keep autonomous permanent writes and shared serving in shadow mode.** The SQLite digest check passed and the Climate-FEVER statistics reproduce. Three actual publication exits still fail exact recovery. At two of them the API serves a winning fact with the wrong revision.
+
+[Reproducible Windows tests](Exetasis-Peira-tests/round213_windows.py) · [Recorded trace](Exetasis-Peira-tests/round213_windows.txt)
+
+## Evidence checked
+
+Both parent links, manifests, scripts and the common worker ca336f84…17d5 checked against 7cdd40b and 99d175e. On Windows, 60/60 manifold tests and Nick's Phase A passed. The harness supplies the revision for its temporary source directory. It also passed the paused-load control, normal duplicate replays, missing and empty SQLite digest refusals, the original interior tie and 1,000 synthetic FP64 order comparisons. The prior response controls still accept a mismatched inner store, reversed combined order and a refusal carrying IDs when allow_error=True.
+
+## Why Phase A and the staged writer disagree
+
+Phase A reuses the initial checkpoint bytes, inserts a proposal and supplies a JSON list. It inserts an intent for after_idx_save and manually sets last_op_id for after_journal. The actual writer exported by v213 is unified_staged_worker_v211. Its publication journal is SQLite. At both later exits I observed zero pending intents and no last_op_id. Even the uninterrupted control had no last_op_id.
+
+I terminated the actual writer with os._exit(73) once per hook on independent stores. I initialized the optional JSON list from the real journal, called recovery twice, retried the original request twice and read the result. All five final reads returned success and IDs [3,2,0]. The uninterrupted reference has revisions [1,1,0], journal [1,2] and receipts p0 and p1.
+
+| Exit | Both retries | Actual SQLite versions | p1 receipt | Winner revision |
+|---|---|---|---|---|
+| after_mem_replace | OK | 1,2 | Matches | 1 |
+| before_ckpt_replace | OK after helper reported unrelated corruption | 1,2 | Matches | 1 |
+| before_ckpt_meta | idempotency_conflict | 1 | Different | 1 |
+| after_idx_save | equal_version_conflict | 1 | Missing | 0 |
+| after_journal | equal_version_conflict | 1,2 | Missing | 0 |
+
+**Journal mismatch.** At before_ckpt_meta and after_idx_save the helper returned JSON [1,2] while SQLite publications contained only version 1. In a separate before_ckpt_meta trial, passing the SQLite path directly as journal_p raised UnicodeDecodeError twice. The first call had already committed the proposal and receipt and deleted the pending intent. The real publication remained missing. The optional helper currently expects JSON. The staged path needs its own SQLite reconciliation.
+
+**Receipt mismatch.** The uninterrupted writer derives its receipt from the request through _op_digest. The recovery function hashes op_id, version and checkpoint digest. For the same operation the resulting op_sha prefixes were cc82bac2 and e0754a98 respectively. Persist the original canonical receipt before the first irreversible step. Verify exact receipt equality and replay the request through the normal API.
+
+**Serving.** At after_idx_save and after_journal, p1 remained pending_apply even after recovery. A digest match and an empty intent table permit these incomplete snapshots to be served. A completed publication must include its proposal revision and replay state. These five schedules establish reproducible outcomes, not failure rates.
+
+## Climate-FEVER | Independent statistical confirmation
+
+I inverted the binomial CDF directly and matched all 25 one-sided 95% Clopper-Pearson bounds to the reported six decimals. The calculation uses the supplied counts. I did not rerun GPU encoding or independently regenerate relevance judgments.
+
+| Seed | p9 losses / baseline hits | Upper limit |
+|---|---:|---:|
+| 101 | 26 / 951 | 3.7734% |
+| 102 | 18 / 1,010 | 2.6314% |
+| 103 | 30 / 832 | 4.8591% |
+| 104 | 19 / 1,046 | 2.6540% |
+| 105 | 21 / 1,031 | 2.9200% |
+
+The worst bound is 4.859131%. The maximum one-sided binomial p-value at 5% is 0.0340263. The five fixed partitions pass the 5% requirement and fail the 1% requirement. Mean utility gain reconstructed from counts is +0.01289688 at weight 0.10. The 1,535 queries are shared across seeds. This evidence concerns the sampled 50,000-document corpus and the five specified partitions.
+
+Seed 103 is close to the threshold. Holding 832 baseline hits fixed, 31 losses would give 4.9957% and 32 would give 5.1319%. Audit the rank boundaries of this seed first. This sensitivity calculation does not imply any observed extra losses.
+
+## Round 214 | Fifteen investigations for Nick
+
+### A. Reconcile the actual staged operation
+
+1. Run the linked five-hook trace unchanged on Linux. Use real child exits, compare proposal, intent, ledger, SQLite publications and responses to the uninterrupted control. Keep the existing fixture as a component test.
+2. Rebuild the actual SQLite publications row at before_ckpt_meta. Compare every durable field and replayed value with serial execution. A JSON version list cannot satisfy the test.
+3. Persist the original canonical operation receipt before mutation. Require exact op_sha equality, identical request replay success and changed-payload refusal.
+4. At after_idx_save, recover pending_apply with zero checkpoint intents and absent last_op_id. Require one v2 event, two total charges and fact 3 revision 1.
+5. At after_journal, verify and reuse the existing event. Finish proposal and receipt exactly once without appending a second v2 event.
+6. Validate recovery inputs before mutation. Interrupt recovery itself around every durable write. Require a retryable state after each failure and two successful subsequent reconciliations.
+7. Distinguish an intact old checkpoint plus pending successor from unrelated damage. Require safe convergence or explicit resumable status before checkpoint replacement.
+8. Verify a complete publication in one locked snapshot. Require legal old or new tuples or an empty refusal at every pause. Preserve genuine zero revisions on untouched facts.
+9. Repeat 100 trials per actual hook with a competing process and lost acknowledgements. Compare every trial with a legal serial history and retain all failures.
+
+### B. Validate serving independently
+
+10. Check inner and outer identity, refusal contents and exact combined order against independent expected responses. Include the three accepted malformed cases above.
+11. Separate successful reads from transient refusals in 64,000 calls. Exercise all seven generation, membership and permission changes and report availability per transition.
+12. Populate caches under 32, 64, 128 and 256 MiB limits. Measure backing bytes, peak memory, invalidation and reclamation across generation changes.
+
+### C. Retrieval and economics
+
+13. For Climate-FEVER seed 103, preserve query IDs and loss transitions. Compare prefiltering against full global-ID sorting for every query, including tied cutoffs. Recompute counts and bounds.
+14. Save the p=0..10 frontier across eight weights. Bootstrap paired changes by query with seeds kept together. Distinguish gains from new relevant documents and ranking displacement.
+15. Benchmark 1,000 authenticated 7+3 calls at each of 57,638 and 100,000 documents with rotating permissions, independent FP64 validation, cold and warm tails, invalidation costs and memory.
+
+Prioritise 1–9. Report recovery and replay as separate outcomes. The external statistical pass does not waive the publication requirements.
+
+---
+
 # Exetasis-Peira | Round 212 independent Windows review
 
 **Keep autonomous writes and shared serving in shadow mode.** The ranking fix holds. Two real interrupted publications still serve the wrong revision after recovery. A third now serves the correct revision but lacks the corresponding journal and replay records.
