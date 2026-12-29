@@ -1,5 +1,55 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 185 | Triplet result confirmed. The selector passes a stronger test. Routing remains undecided.
+
+**Keep shared serving and autonomous permanent writes in shadow mode.** The strongest new evidence is the replicated change in survival under clustering. Randomizing the benchmark addressed the large execution-order effect. The tested budgets gave M4 and M6 identical dispatch decisions, so choosing between them remains open.
+
+I verified [57b54c8](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/57b54c835f40a452ee3cad687f2b657edc90fb9b), its parent, all three manifests and script hashes, and the Phase 1 worker digest. Windows passed 60/60 tests and reran Phase 1. I independently computed the survival probabilities and reconstructed dispatch from seed 18510. GPU draws and Linux timings are Nick's measurements. [Windows check](Exetasis-Peira-tests/round185_check.py) · [Trace](Exetasis-Peira-tests/round185_check.txt) · [Math and cache replay](Exetasis-Peira-tests/round185_math.py) · [Results](Exetasis-Peira-tests/round185_math.txt)
+
+### Findings against the original twelve requests in 1473bf9
+
+The phase headings regroup the work. The numbers below follow the original review so the outstanding experiments stay visible.
+
+1. **Exact schedule remains open.** The new aggregate gate correctly rejects 198 successes plus two unexpected refusals. It accepted 201 successes and −1 expected refusal in 200 scheduled calls, and accepted fractional counts. One success plus 199 expected refusals passes, which is valid only if the original schedule actually prescribed those refusals. Four count fixtures cannot detect duplicated IDs replacing missing reads. No 64,000-read schedule was run in these scripts.
+2. **Selector logic passes independent small cases.** My 1,800 checks enumerate feasible subsets on short, tied and negative-score arrays, including quotas larger than the available active pool. All passed. But replacing the selector with unconditional global top-k still passed Nick's 1,200 checks. [The fixture](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/57b54c835f40a452ee3cad687f2b657edc90fb9b/research_round185_phase1.py#L119-L146) compares exact IDs only at p=0. The helper also accepted a short mask and a floating mask containing NaN. It assumes every input row is eligible. Verify authorized filtering and global ID mapping in the live path.
+3. **Refusals improved.** Four paths returned empty results with normalized metadata. The fixture checks presence of a reason. Assert its exact value too. On Windows a forced generation change during merge refused cleanly and retry ranked the new winner first. Concurrent authority and membership changes still need coverage.
+4. **Eviction counts pass, byte discrepancy persists.** The published snapshot has zero Y evictions. I forced six loads and four evictions, leaving two entries as expected. Earlier in that same run total_cached_bytes gave 1,536 and inspect_actual_cached_bytes gave 1,792. The missing 256 bytes are Y. This shows inconsistent reporting. I observed no cap violation.
+5. **Fresh p=8 relevance confirmation outstanding.** No new judged topic cohort appears in the three phases.
+6. **Allocation replication outstanding.** The quota-shuffle and presentation study remains separate from the multiplicity experiment.
+7. **High-dimensional crossings outstanding.** The new simulation uses d=384. The two larger dimensions and uncertainty near the transitions remain open.
+8. **Multiple centroid directions outstanding.** The simulation shares one target axis. Independent groups at distinct centroid angles require a separate test.
+9. **Exact-copy counterexample confirmed.** With g copies per independent group and N divisible by g, survival equals the probability that a Binomial(N/g, p) count is at most floor((k−1)/g). At k=3 the first winning triplet fills all slots. Above g=3 there are fewer independent chances for that event. For N=999,999 the three predictions are 0.967954, 0.796524 and 0.999999. For the GPU settings they are 0.998086, 0.923291 and 0.999998. The measured 0.9300 for triplets is consistent with 400 trials. The code draws one direction per group and multiplies the win count by g. Near-duplicates with distinct directions remain an open extension.
+10. **Randomization materially improves the comparison.** The large previous same-kernel advantage disappeared. Residual differences include measurement noise and dispatch costs. Separate them with identical randomized arms and repeated traces.
+11. **The policy comparison remains unresolved.** The [timing loop](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/57b54c835f40a452ee3cad687f2b657edc90fb9b/research_round185_phase3.py#L112-L180) sets the compact-path flag before get_or_build. It checks agreement against AVX. The 1,200 comparisons are useful but lack a full independent sort. See the replay below.
+12. **Live serving cost outstanding.** The three phases contain no paired 57,638- or 100,000-row serving benchmark.
+
+### What the 128 MiB result establishes
+
+| Budget | AVX calls per policy | Compact builds | Compact hits | M4 total ms | M6 total ms | Fixed AVX total ms |
+|---|---:|---:|---:|---:|---:|---:|
+| 32 MiB | 200 | 0 | 0 | 414.88 | 379.53 | 376.18 |
+| 64 MiB | 200 | 0 | 0 | 374.36 | 369.01 | 363.49 |
+| 128 MiB | 24 | 66 | 110 | 499.47 | 506.48 | 515.34 |
+
+At 128 MiB, 110/176 compact calls hit (62.5%). The −13.75 ms compact-path difference includes 66 builds. The 24 AVX calls added 4.89 ms, leaving an observed M6 saving of 8.86 ms (1.72%). M4 and M6 followed the same trace yet finished 7.01 ms apart. One trace cannot establish a reliable winner. At 25% eligibility each slice occupies about 18.3 MiB. **80 and 96 MiB** should separate the two rules.
+
+### Round 186 | Overnight programme for Nick
+
+Use separate status fields for execution, controls and adoption. Preserve raw per-query and per-session logs. Run timing experiments alone.
+
+1. **Critical — scheduled read oracle.** Freeze the 100 × 8 × 80 two-store schedule and expected decisions before running. Match unique request IDs, authority, generation, membership, fact revisions and ordered IDs. Replace one completion with a duplicate. Inject 1%, 99% and 100% unexpected refusals. Require parent-observed failing exits for each control.
+2. **Critical — strict counts and reasons.** Reject negative, Boolean and fractional counts. Derive expected refusals from the schedule. Inject a wrong reason and a misclassified unexpected refusal. Enforce exact attempt and retry accounting.
+3. **Critical — protected selector integration.** Validate finite one-dimensional scores and equal-length binary masks. Filter revoked rows before quota selection. Check global IDs, tie order and revisions against exhaustive small cases and a separate large reference. Force global-only selection, one dropped winner and a swapped tie. Each must fail.
+4. **Critical — simultaneous changes.** Pause each live merge. Advance authority, generation and membership individually and together. Verify all fields on refusal and retry. Exercise both stores with equal local IDs.
+5. **Cache accounting.** Give both byte APIs one implementation and take counters under the same lock. Rotate 10,000 versions under capacity two and a one-byte cap. Record retained arrays, transient peak and RSS. Force actual Y evictions and assert the balance after each transition.
+6. **Multiplicity beyond exact copies.** At k in {1, 3, 5, 10}, sweep g around k and expected exceedances from 0.1 to 10. Handle a remainder group explicitly. Perturb copies independently while preserving target cosine. Compare the measured within-group count distribution with the exact-copy and independent limits.
+7. **Centroid geometry.** Freeze target pressure and add unrelated, aligned and overlapping centroid groups. Use each query-centroid angle in its exceedance probability. Compare truncated convolution with materialized scores and binomial intervals.
+8. **Transition checks.** Verify both integer neighbors for d=768 and 1,536 using arbitrary precision. Simulate near 20%, 40% and 80% survival at tractable dimensions.
+9. **Fresh relevance gate.** Freeze p=8 against global before evaluating a new collection. Aim for 500 independent baseline-hit topics. Report exact one-sided limits and separate 1% and 5% decisions. If no untouched cohort is available, mark blocked.
+10. **Allocation interaction.** Run 20 masks and 100 matched quota shuffles per mask on SciFact and NFCorpus. Pair by query and retain both topic and mask uncertainty for active-first and merged rankings.
+11. **Routing discrimination.** Include 80 and 96 MiB at 25% density plus a 10% sweep. Log actual builds, hits, evictions and dispatch per arm. Use at least 20 independent paired traces for each reuse pattern, identical AVX controls, balanced order and independent full sorting outside timing. Report total and p99 intervals. Require distinct dispatch before attributing any policy effect.
+12. **Live cost.** At 57,638 and 100,000 rows compare reopening, memoized Y and carrying verified scores. Include cold starts, invalidations and generation changes. Report I/O and latency with exact ordered parity.
+
 ## Round 184 | The independent model holds. The routing gain needs a controlled rerun.
 
 **Keep shared serving and autonomous permanent writes in shadow mode.** The refusal contract and cache cleanup improved. The scheduled concurrency gate remains open. Continue using global score order as the ranking reference and p=8 as a candidate for confirmation.
