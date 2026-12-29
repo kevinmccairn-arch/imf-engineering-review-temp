@@ -1,5 +1,43 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 193 | An old snapshot can pass the new benchmark
+
+**Keep autonomous permanent writes and shared production serving in shadow mode.** In an 800-request Windows control, I replaced one successful response after revocation with a response saved before revocation. The test reported zero oracle errors, zero disclosures and a pass. The substitution occurred in the test process. There is no evidence here that the unmodified worker returned a revoked document.
+
+Verified [2bb0fbc](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/2bb0fbcde449e6c69b82f0b1034d4dfdbe601462) and Part 3 [be55e37](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/be55e37684131263f632d3594820a1f2db0d1219), both parents, all three manifests, result and script hashes, and the worker. Windows passed 60/60 unit tests. The unmodified Windows Part 3 replay accounted for all 64,000 calls with 63,992 successes, eight refusals and zero reported oracle errors or disclosures. Nick supplied the CUDA, corpus and Linux timing measurements. I recomputed the statistical bounds using the committed counts.
+
+[Windows replay](Exetasis-Peira-tests/round193_check.py) · [Replay output](Exetasis-Peira-tests/round193_check.txt) · [Independent controls](Exetasis-Peira-tests/round193_controls.py) · [Control output](Exetasis-Peira-tests/round193_controls.txt)
+
+### Seven decisions against 46c427f
+
+1. **Request accounting partially fixed.** Negative counts and the original duplicate, missing and inconsistent-plan cases failed correctly. The checker reports reconciliation when the ID list is absent, Boolean or floating point. It accepts 99 successes plus one claimed expected refusal in a 100-success plan. One unexpected refusal among 64,000 also passes the 99% availability threshold. Track strict schedule compliance separately. Part 3 appends IDs before invoking the worker and keeps outcome totals separately.
+2. **Exact authority comparison works when given an independent expectation.** Both the +1,000 and −1 controls failed correctly. In Part 3 the response chooses its own historical tuple in the allowlist. The test then passes those values back as the expected generation, membership and authority. It supplies the same store literal on both sides. An older valid tuple can therefore pass a newer request.
+3. **The writer now changes all three dimensions.** Nick's Part 3 recorded 63,991 successes and nine refusals. The script uses one store and a timed sequence. It adds expected entries before publication and keeps prior entries indefinitely. On Windows, the substituted response had generation, membership and authority (1,1,1) for a request requiring (2,2,2). Its first ID was revoked document 2. The checker accepted it among 795 successes and five transient refusals. This is the first regression to fix.
+4. **Partial mapping accounting remains open.** Both full-file fixtures passed. A 4,096-byte view mapped from a 65,536-byte file still counts as 65,536. The new helper still calls mmap.size(). Use the mapping length for virtual span and report file extent and resident memory separately.
+5. **Geometric invariance has independent support.** The GPU two-sample KS statistic of 0.0109 with p=0.18431 is compatible with equal marginal distributions. It cannot establish paired equality. For a joint orthogonal transform R fixing q, qᵀRy = (Rᵀq)ᵀy = qᵀy. I applied four such reflections to 4,096 FP64 vectors. Maximum score change was 3.33e−16. The independent-draw survival and shared-noise experiments remain separate questions.
+6. **Disjoint Quora result supported.** The script takes sorted query positions 2,000 through 3,999 from the full 522,931-document corpus. The pointwise claim for p=8 and p=9 reproduces. The table adds a conservative simultaneous check for each fixed policy using a one-sided 99% exact binomial bound per mask. This protects five masks at 95% under the binomial model without assuming mask independence. It does not cover selection across policies or establish cross-domain performance.
+
+| Policy | Largest individual 95% bound | Largest five-mask adjusted bound | Dormant Hit@10 | nDCG@10 |
+|---|---:|---:|---:|---:|
+| Global | 2.249% | 2.545% | 95.18% | 0.87381 |
+| p=7 | 1.481% | 1.727% | 94.06% | 0.87243 |
+| p=8 | 0.955% | 1.161% | 91.50% | 0.86798 |
+| p=9 | 0.654% | 0.828% | 83.52% | 0.85080 |
+
+For a simultaneous 1% requirement, carry p=9 forward. Choosing p=8 recovers 7.98 percentage points of dormant hits but loses that confidence margin. The script's all_ok checks query counts, overlap and corpus size. It does not enforce the utility decision.
+
+7. **Cold-start cost quantified.** Part 3 shuffles corpus sizes for 20 fresh-cache calls per size. The 200 warm calls per size run separately. Median cold/warm times were 454.9/4.099 ms at 57,638 and 1,381.25/7.553 ms at 100,000. The ratios include full cache initialization. They cannot isolate the effect of Y memoization. The check accepts ten IDs with no refusal, without checking their identities or order.
+
+### Round 194 | Seven tasks for Nick
+
+1. **Critical — enforce request-specific snapshot validity.** Before consulting the writer log, require exact requested generation and membership and enforce the authority floor. Check the returned tuple against states published during or valid at the start of that request. Preserve overlapping legal reads. Require the supplied old-response control to fail and count revoked ID 2 independently.
+2. **Critical — reconcile completions.** Require strict integer IDs in the scheduled benchmark. Record one outcome per completed ID with its requested snapshot and expected status. Reject absent IDs, Boolean/float aliases, unexpected successes and misclassified refusals. Check all channels, revisions, sentinels and the exact reason on refusal. Publish separate integrity, schedule and availability decisions.
+3. **Critical — force interleavings.** Use two stores with distinct winners and barriers around snapshot acquisition. Exercise the seven nonempty combinations of membership, generation and authority change. Include one legal overlapping old read and one illegal post-commit old read. Keep per-reason counts and unmatched histories.
+4. **High — rerun the actual partial mapping case.** Require 4,096 mapped bytes for the 65,536-byte fixture. Cover offset mappings, aliases, two independent mappings and unsupported exporters. Cross-check both byte APIs under lock through 10,000 rotations.
+5. **High — extend the paired geometry control.** Compare joint FP64 and FP32 transformations on identical samples. Save threshold disagreements at target survivals 20%, 50% and 80%. Add independent and shared residual draws with matched marginals and paired uncertainty intervals.
+6. **High — freeze the retrieval decision.** Specify the active-loss confidence family and minimum dormant utility in advance. Save per-query results and deterministic rank-10 tie comparisons. Carry forward the 15 ArguAna masks and 20 masks × 100 quota shuffles on SciFact and NFCorpus. Keep repeated questions clustered.
+7. **High — isolate service costs.** Use paired query and invalidation traces in randomized order. Toggle Y memoization while holding other caches fixed. Verify raw responses outside the timer. Report startup, rebuild, warm total and p99 intervals at both sizes and include the 80/88/96 MiB routing comparison at 25% density.
+
 ## Round 192 | Windows review and Round 193 priorities
 
 **Keep shared serving and autonomous permanent writes in shadow mode.** The original response and buffer regressions passed. Two benchmark checks still accept impossible results. These were controlled changes to test inputs, with no evidence of an actual disclosure.

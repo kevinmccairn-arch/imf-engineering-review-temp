@@ -1,0 +1,19 @@
+global_p0 mean dormant 0.95177 mean nDCG 0.87381 max upper bound 0.022491681486124182
+five-mask Bonferroni maximum 0.025450208488780823
+p7_merged mean dormant 0.94061 mean nDCG 0.87243 max upper bound 0.014807198339576277
+five-mask Bonferroni maximum 0.017271968097086813
+p8_merged mean dormant 0.91503 mean nDCG 0.86798 max upper bound 0.009547822339567691
+five-mask Bonferroni maximum 0.011606706382873033
+p9_merged mean dormant 0.8352 mean nDCG 0.8508 max upper bound 0.006540190146935465
+five-mask Bonferroni maximum 0.008284235579871181
+(64000, 63999, 0, 1, 0, 0, 64000) {'total_scheduled': 64000, 'accounted': 64000, 'req_id_reconciled': True, 'served_ok': 63999, 'expected_refusals_ok': 0, 'unexpected_refusals': 1, 'oracle_errors': 0, 'disclosures': 0, 'integrity': 1.0, 'availability': 0.999984, 'refusal_accuracy': 1.0, 'passed': True}
+(100, 99, 1, 0, 0, 0, 100) {'total_scheduled': 100, 'accounted': 100, 'req_id_reconciled': True, 'served_ok': 99, 'expected_refusals_ok': 1, 'unexpected_refusals': 0, 'oracle_errors': 0, 'disclosures': 0, 'integrity': 1.0, 'availability': 0.99, 'refusal_accuracy': 1.0, 'passed': True}
+(100, 101, 0, -1, 0, 0, 100) {'passed': False, 'reason': 'invalid_negative_or_nonint_counts'}
+request IDs None {'total_scheduled': 2, 'accounted': 2, 'req_id_reconciled': True, 'served_ok': 2, 'expected_refusals_ok': 0, 'unexpected_refusals': 0, 'oracle_errors': 0, 'disclosures': 0, 'integrity': 1.0, 'availability': 1.0, 'refusal_accuracy': 1.0, 'passed': True}
+request IDs [False, True] {'total_scheduled': 2, 'accounted': 2, 'req_id_reconciled': True, 'served_ok': 2, 'expected_refusals_ok': 0, 'unexpected_refusals': 0, 'oracle_errors': 0, 'disclosures': 0, 'integrity': 1.0, 'availability': 1.0, 'refusal_accuracy': 1.0, 'passed': True}
+request IDs [0.0, 1.0] {'total_scheduled': 2, 'accounted': 2, 'req_id_reconciled': True, 'served_ok': 2, 'expected_refusals_ok': 0, 'unexpected_refusals': 0, 'oracle_errors': 0, 'disclosures': 0, 'integrity': 1.0, 'availability': 1.0, 'refusal_accuracy': 1.0, 'passed': True}
+mapped length 4096 file extent 65536 reported 65536
+alpha -0.9 FP64 max score difference 3.3306690738754696e-16
+alpha 0 FP64 max score difference 2.220446049250313e-16
+alpha 0.5 FP64 max score difference 2.220446049250313e-16
+alpha 0.95 FP64 max score difference 2.220446049250313e-16

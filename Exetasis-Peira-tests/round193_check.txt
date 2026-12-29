@@ -1,0 +1,22 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+931d334dad70a127397b9c6c1d6e408759c3a2a92c7e300659e4b5f9962f4261
+193 verified parent, manifest, script and result
+worker 6c79a243f3cb4439394df604af10df811178c830f597e4d201fc31c314cb379b script 4e37a2b6e4a70642d8361857f175fefca7730f2d0c04b863ee0740774d1f9aa9
+f7cfee926e5946cea673e063cbda708a7fa75c3d0b0c96bb74e981459ef11d1a
+193_part2 verified parent, manifest, script and result
+worker 6c79a243f3cb4439394df604af10df811178c830f597e4d201fc31c314cb379b script d83a0452f1823791b7868454d52f8a2cb30edf364b2cf54dace9f78b0d436a35
+3c574cd449f9eee09a22b4f3e4ae1ca0d8da3716e442ee433d8be56a19b492c5
+193_part3 verified parent, manifest, script and result
+worker 6c79a243f3cb4439394df604af10df811178c830f597e4d201fc31c314cb379b script a82181a2c48da25f2d6a2af960b1a9c8f3f24a1d88ae30cccb9c4570723b0caf
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.317s
+
+OK
+test_1_req_id_and_negatives {'neg_101_minus1_rejected': True, 'dup_req_id_rejected': True, 'missing_req_id_rejected': True, 'bad_plan_rejected': True, 'clean_accepted': True, 'ok': True}
+test_2_exact_auth_rev {'exact_ar_accepted': True, 'spoofed_ar_plus_1000_rejected': True, 'stale_ar_minus_1_rejected': True, 'ok': True}
+owners {'mmap_and_frombuffer_4096': 4096, 'np_memmap_views_2048': 2048, 'ok': True}
+one substituted old snapshot {'total_scheduled': 800, 'accounted': 800, 'req_id_reconciled': True, 'served_ok': 795, 'expected_refusals_ok': 0, 'unexpected_refusals': 5, 'oracle_errors': 0, 'disclosures': 0, 'integrity': 1.0, 'availability': 0.99375, 'refusal_accuracy': 1.0, 'passed': True, 'writer_done': True, 'writer_errors': [], 'mv2_ok': 775, 'post_rev_ok': 751, 'gen2_ok': 703, 'ok': True}
+requested gen, mv, min_ar 2 2 2
+substituted gen, mv, ar, combined 1 1 1 [  2   0   1   3   4   5   6 128 129 130]
+unmodified dynamic run {'total_scheduled': 64000, 'accounted': 64000, 'req_id_reconciled': True, 'served_ok': 63992, 'expected_refusals_ok': 0, 'unexpected_refusals': 8, 'oracle_errors': 0, 'disclosures': 0, 'integrity': 1.0, 'availability': 0.999875, 'refusal_accuracy': 1.0, 'passed': True, 'writer_done': True, 'writer_errors': [], 'mv2_ok': 63969, 'post_rev_ok': 63948, 'gen2_ok': 63904, 'ok': True}
