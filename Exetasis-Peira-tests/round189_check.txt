@@ -1,0 +1,38 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+12df8b54de0fab84ef374bbbef446d0adc5538faea177e8c32a9314b5b928cd8
+188_part5 verified parent, manifest, script and result
+worker b7b415150f20bab2796eaa72e2cb0088190911d29547488e24efa814e18ce681 script e17fc2377b532263c7d45177676b20497bee13c42ce1fb5d0e8bbb42a24017cf
+d78a89471b0f862e5c5166c8fee3ee98df3d5d7b858cca41fe6783a55fc0fe0d
+188_part6 verified parent, manifest, script and result
+worker b7b415150f20bab2796eaa72e2cb0088190911d29547488e24efa814e18ce681 script e8984adefa51492d41b9a164ebe56978e787522b44078c710c782b26ebe9de4a
+ef7b9a839aaec41c7b6856623860df75260c3de4a9069733a078df3465335e48
+189_phase1 verified parent, manifest, script and result
+worker 957b79d7c2285de68eaadac501c7d0cfb08cec8efa7b55e1040bd1e7f7958305 script 43630dd827cffa56128c0db22e87fa6eabafa36064089281fbb136e23ad96f6e
+119edc14ff21053f980761dd2b76a948d74378797c0054e6b8dfc8bb775423e1
+189_phase2 verified parent, manifest, script and result
+worker 957b79d7c2285de68eaadac501c7d0cfb08cec8efa7b55e1040bd1e7f7958305 script 43dfc7ad8672028f93b787ef848734f2b9968999d218dbc747be8206bedc8efc
+e8724d9bff2c46e99c4762f35f28c8cd16c2424f3e2d8186ed71854c378c7516
+189_part3 verified parent, manifest, script and result
+worker 957b79d7c2285de68eaadac501c7d0cfb08cec8efa7b55e1040bd1e7f7958305 script 290a22845f5939ca57db68983f7e808402b628a6692e30b1220151c488084a71
+3c9b9f5a455d10ce6932c4f6d6ecc115057866ce3a930c91c0591593946ebe21
+189_part4 verified parent, manifest, script and result
+worker 957b79d7c2285de68eaadac501c7d0cfb08cec8efa7b55e1040bd1e7f7958305 script 73eda39537634d5193e150cebb4a8190753393177870dc4bea5d872de8e1bafa
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.423s
+
+OK
+R189 #1 live_resp_val ok=True clean=800/800 corrupt_rej=800/800
+R189 #2 sparse_auth   ok=True rows=[{'n_eligible': 0, 'returned': 0, 'ineligible_returned': 0, 'ok': True}, {'n_eligible': 3, 'returned': 3, 'ineligible_returned': 0, 'ok': True}, {'n_eligible': 9, 'returned': 9, 'ineligible_returned': 0, 'ok': True}, {'n_eligible': 10, 'returned': 10, 'ineligible_returned': 0, 'ok': True}]
+expected [2,0,1] revs [1,0,0], supplied [2, 1, 0] [1, 0, 0] {'passed': True, 'errors': []}
+expected [2,0,1] revs [1,0,0], supplied [2, 0, 1] [99, 99, 99] {'passed': True, 'errors': []}
+expected [2,0,1] revs [1,0,0], supplied [2] [1] {'passed': True, 'errors': []}
+expected [2,0,1] revs [1,0,0], supplied [2, 0, 9999] [1, 0, 0] {'passed': True, 'errors': []}
+valid masked subset oracle 2000/2000
+mask [ True] selected [2, 1, 0]
+mask [ 0. nan  0.] selected [1]
+injected direct 4096 0
+plus shared 512, total 1024
+R189p4 #3  backing_ownership: max_b1=0B end=34816B map=4 slc=4
+R189p4 #11 live 10k: passed=10000/10000 p50=2.513ms p99=4.143ms y_hits=9999
+part 4 exit 0

@@ -1,5 +1,40 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 189 | Sparse selection fixed for valid masks. Response validation remains open.
+
+Verified four commits through [174ae84](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/174ae84a6ed82768ca8282cd6588b3809f216a3a), their parents, six manifests and scripts, and the recorded worker digest. Windows passed all 60 unit tests. Phase 1 reproduced the 800 clean and 800 rejected synthetic responses. Part 4 reproduced 10,000/10,000 accepted reads on its 256-fact fixture, with 9,999 Y-cache hits, p50 2.513 ms and p99 4.143 ms. GPU, corpus and Linux timings were reviewed from the committed artifacts. [Windows evidence](Exetasis-Peira-tests/round189_check.txt) · [Replay script](Exetasis-Peira-tests/round189_check.py)
+
+### Decisions on the reported gates
+
+| Investigation | Independent assessment |
+|---|---|
+| Complete response validation | **Open.** The validator accepted wrong revision values, reordered IDs after the winner, truncated results and an unexpected ID outside the fixture. It checks list length, uniqueness and the first winner. In Part 4 the supplied store ID is a constant. |
+| Sparse authorization | **Fixed for valid inputs in the selector.** All 2,000 independent subset comparisons passed. A length-one true mask was broadcast across all rows and NaN was coerced to true. Strict mask validation and authenticated entry-point coverage remain open. |
+| Memory ownership | **Partial.** Zero retained bytes under the one-byte cap reproduced. After five membership versions, retained arrays accounted for 34,816 B. The walker missed a direct 4,096-byte array and counted two views of one 512-byte exporter as 1,024 B. |
+| Imperfect duplicates | **Confirmed within the Gaussian model.** Standard normal marginals are fixed by construction. The reported survival loss applies at λ=1 under this common-factor model. The spherical fixed-cosine construction remains open. |
+| Distinct centroid geometry | **Construction confirmed.** The simulation uses distinct axes for γ below one. It changes both the query projections and the pairwise overlaps. The projection-specific model below explains the near-perfect survival. |
+| ArguAna p=9 limits | **Previously reproduced.** Ten masks on one topic cohort support the within-corpus result. Independent confirmation remains open. |
+| ArguAna full-sort parity | **One mask confirmed in the artifact.** The same selector was called on full and reduced candidates under seed 18930. The requested original five and subsequent ten masks have yet to be audited this way. |
+| Allocation versus presentation | **ArguAna follow-up complete.** Fixed 7+3 score merging led in all five masks. The original matched-shuffle experiment on SciFact and NFCorpus remains open. |
+| Cache admission economics | **Two point estimates.** 3.04 and 4.88 are useful estimates of the number of calls to amortize a build. The integer crossovers are four and five calls under those measured costs. Held-out calibration and uncertainty remain open. |
+| Causal routing under churn | **One trace.** Persistent FP32 won the 96 MiB trace by 32.66 ms over M6, which registered 18 builds and zero hits. Repeated traces, independent full-sort parity and tail intervals remain open. |
+| Large-scale authenticated serving | **Volume reproduced on the small fixture.** 10,000 calls over 256 facts exercise the API repeatedly. The 57,638- and 100,000-row matched benchmark remains open, as does deterministic concurrent migration. |
+
+### Projection-specific prediction for the geometry
+
+For γ below one the second and third centroid query projections are γs. Using those projections in the independent-group convolution gives survival **0.9999999998 at γ=0.95**, **0.997086 at γ=0.99**, **0.984786 at γ=0.995**, and **0.933800 at γ=1**. At γ=1 the prediction gives about 16.55 failures in 250 draws. The observed 12 failures are consistent with sampling variation. At γ=0.99, score thresholds near **0.544426, 0.554640 and 0.575732** bring survival to 20%, 40% and 80%, suitable for a discriminating test. [Calculation](Exetasis-Peira-tests/round189_math.py) · [Results](Exetasis-Peira-tests/round189_math.txt)
+
+### Round 190 | Remaining work
+
+1. Compare every ordered channel and combined result, revision, store, version and refusal with an independently derived legal snapshot. Add the four new failure controls. Run the original two-store schedule with unique request IDs and deterministic barriers. Require parent-observed failures when expected responses are corrupted.
+2. Validate one-dimensional binary masks before coercion or broadcasting. Require exact eligible global IDs and revision order on sparse results through the authenticated API.
+3. Count shared backing exporters and direct arrays exactly once. Reconcile both byte APIs under the same lock. Exercise the 512-byte shared exporter, the direct 4,096-byte control, successful one-byte bypass and 10,000 version rotations. Record retained and transient memory separately.
+4. At γ=0.99 run the three precomputed score thresholds with binomial intervals. Independently vary pairwise overlap while holding every query projection fixed. Complete the fixed-cosine imperfect-copy experiment.
+5. Audit ArguAna full-sort parity across all 15 earlier masks. Preserve per-query tie and loss counts. Complete the paired SciFact and NFCorpus allocation study. Evaluate frozen p=9 on a fresh cohort with a predeclared dormant utility floor.
+6. Repeat randomized routing over at least 20 independent traces per reuse pattern. Use independent full-sort parity, hold out traces for crossover predictions and report total and p99 uncertainty. Run same-worker serving comparisons with caching toggled and carried scores on 57,638 and 100,000 rows. Include build time, revocation, migration and I/O.
+
+Keep autonomous permanent writes and shared production serving in shadow mode pending closure of the response, eligibility and concurrency gates.
+
 ## Round 188 | Clean replay confirmed. Sparse eligibility and the live checker still block adoption.
 
 **Keep shared production serving and autonomous permanent writes in shadow mode.** The clean Windows run returned 64,000/64,000 successes in 72.041 seconds. A separate controlled run accepted 800/800 deliberately malformed responses. I also reproduced ineligible IDs in the standalone masking fixture. Neither experiment demonstrates an actual disclosure by the unmodified live service.
