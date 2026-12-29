@@ -1,0 +1,18 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5
+202_phaseA 086ede20d8e2704a0c91aba5a6c8b2f1dc3e06a1 1 verified a1419467fe1eb8bd4bea4fa6b0ec055cd2a91506721828e62f2ce422749c95d3
+202_phaseB 086ede20d8e2704a0c91aba5a6c8b2f1dc3e06a1 1 verified 4c5d626eca68adf90fb7d611969599022c8758f2f47cedeac85fe6f8bafeafca
+202_phaseC 086ede20d8e2704a0c91aba5a6c8b2f1dc3e06a1 1 verified 6c0ec1b9fd35b6af4c061773e0654b711e55e141d4a5668323b8c3623e664b2a
+202_part4 8be7a227343c2c9487ae3ea201cb086919d384d7 2 verified d6339c0563e41bb861b61ed92d68d4620496f276cbd942a0563a9f3ac5021414
+202_part5 5357a1bd4ebeacfc33f216124dc741dd52f59ff5 1 verified 1a34dee4e41f8302f90c9619738d0701cda2e52fc27aafdb3508d33c1b11b6ce
+{'rep': {'exact_unique_touched_bytes': 32, 'naive_nbytes_sum': 48}, 'ok': True} {'lifetimes': 10000, 'retained_lock_entries': 0, 'ok': True} {'tie_k3_k7_k10_ok': True, 'sparse_0_1_3_7_10_ok': True, 'ok': True}
+staged (led_p: 'str', stg_p: 'str', pub_p: 'str', ck_p: 'str', mem_p: 'str', session_id: 'str', prop_id: 'str', fact_id: 'int', target_rev: 'int', expected_base_rev: 'int', x_q: 'np.ndarray', delta: 'np.ndarray', X_all: 'np.ndarray', Y_all: 'np.ndarray', bids_all: 'np.ndarray', rep: 'int' = 2, stage_sizes: 'Tuple[int, ...]' = (8, 16, 32), stage_weights: 'Tuple[float, ...]' = (0.1111111111111111, 0.2222222222222222, 0.6666666666666666), hook=None, replaces_prop_id: 'Optional[str]' = None) -> 'Dict[str, Any]'
+recovery (stg_p: 'str', pub_p: 'str', ck_p: 'str', mem_p: 'str', session_id: 'str', fact_id: 'int', verified_origin: 'np.ndarray', proof_hash: 'str', hook=None) -> 'Dict[str, Any]'
+unknown {'transitions': {'g': {'total': 10, 'served_ok': 9, 'errors': 0, 'availability': 0.9, 'passed': True}}, 'passed': True}
+unlisted {'transitions': {'g': {'total': 1, 'served_ok': 1, 'errors': 0, 'availability': 1.0, 'passed': True}}, 'passed': True}
+metadata control {'served_ok': 64000, 'post_rev_ok': 62587, 'errors': 0, 'ok': True} modified 62587
+ranking parity {'empty': 150, 'fp64_sparse': 450, 'fp64_full': 240, 'fp32': 240, 'fp64_cand': 120}
+conversion trace ([998, 999, 997, 996, 995, 994, 993], 'fp64_cand') [(1000, 1), (8, 1)]
+missing on initialized store {'ok': True, 'skipped_stale': False, 'disk_version': 0, 'attempts': 1, 'mutated': True}
+strong registry prior 1
+after 100 helper paths strong 101 weak 0
+historical audit matches all rows

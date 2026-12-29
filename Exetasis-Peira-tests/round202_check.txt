@@ -1,0 +1,15 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5
+202_phaseA 086ede20d8e2704a0c91aba5a6c8b2f1dc3e06a1 1 verified a1419467fe1eb8bd4bea4fa6b0ec055cd2a91506721828e62f2ce422749c95d3
+202_phaseB 086ede20d8e2704a0c91aba5a6c8b2f1dc3e06a1 1 verified 4c5d626eca68adf90fb7d611969599022c8758f2f47cedeac85fe6f8bafeafca
+202_phaseC 086ede20d8e2704a0c91aba5a6c8b2f1dc3e06a1 1 verified 6c0ec1b9fd35b6af4c061773e0654b711e55e141d4a5668323b8c3623e664b2a
+202_part4 8be7a227343c2c9487ae3ea201cb086919d384d7 2 verified d6339c0563e41bb861b61ed92d68d4620496f276cbd942a0563a9f3ac5021414
+202_part5 5357a1bd4ebeacfc33f216124dc741dd52f59ff5 1 verified 1a34dee4e41f8302f90c9619738d0701cda2e52fc27aafdb3508d33c1b11b6ce
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.279s
+
+OK
+Windows lock True
+{'blocked_while_lock_held': True, 'wait_ms': 406.0, 'completed_after_release': True, 'final_ver': 1, 'stale_rollback_blocked': True, 'ok': True}
+{'item3_ok': True, 'item4_ok': True, 'item5_ok': True, 'item6_ok': True, 'ok': True}
+64k {'served_ok': 64000, 'post_rev_ok': 63983, 'errors': 0, 'ok': True}

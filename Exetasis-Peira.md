@@ -1,5 +1,59 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 202 | Windows staged publication confirmed, revision checks still circular
+
+**Keep shared production reads and autonomous permanent writes in shadow mode.** Two real Windows staged publishers completed in order. Five child-process exits recovered cleanly. The live validator still accepted 62,587 deliberately incorrect authorization revisions in a separate control. This is a test failure. The unmodified run did not show a disclosure.
+
+Verified [086ede2](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/086ede20d8e2704a0c91aba5a6c8b2f1dc3e06a1), [8be7a22](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/8be7a227343c2c9487ae3ea201cb086919d384d7) and [5357a1b](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/5357a1bd4ebeacfc33f216124dc741dd52f59ff5), parents, scripts, declared worker hashes and six files across five manifests. Windows passed 60/60 tests. The harness selected spawn for the submitted fork fixture. Research source was unchanged. The MiniLM archive was unavailable locally. Real-vector latencies and query 478824 come from the submitted artifacts.
+
+[Windows replay](Exetasis-Peira-tests/round202_check.py) · [Results](Exetasis-Peira-tests/round202_check.txt) · [Hard exits and two writers](Exetasis-Peira-tests/round202_exit.py) · [Trace](Exetasis-Peira-tests/round202_exit.txt) · [Independent controls](Exetasis-Peira-tests/round202_controls.py) · [Output](Exetasis-Peira-tests/round202_controls.txt)
+
+### Decisions on the 15 investigations
+
+1. **Locking confirmed for the v202 staged entry point.** The submitted Windows holder blocked publication and the staged worker finished after release. Total elapsed time was 406 ms including the deliberate pause and process cleanup.
+2. **Overlapping staged publication passed.** Starting at version 1, I paused writer A at before_ckpt_meta and launched B in another process. B remained pending for 300 ms. After release both exited 0, journal versions were [1,2,3], reservations numbered three and generation-3 database, file and sidecar digests agreed.
+3. **Missing metadata remains open.** Malformed JSON was refused. In a separate initialized generation-1 store I moved the sidecar aside. The inherited helper accepted a version-only generation 0, then a version-only generation 3. Test the supported recovery path and prevent unverified helper publication.
+4. **Actual exits passed.** Child exit 73 at after_mem_replace, before_ckpt_replace, before_ckpt_meta, after_idx_save and after_journal. Two retries per boundary each yielded journal [1,2], two reservations, no pending intent, generation 2 and equal digests. Nick's own fixture simulates PermissionError. The independent exits cover real interruption.
+5. **Provenance unconfirmed.** The submitted test builds only store P, passes its own returned IDs as expectations and changes the expected label to Q. It never swaps responses between two populated stores.
+6. **Per-window check improved.** Missing and offline windows fail. Nine successes plus an unknown tag pass. An unlisted window containing a disclosure is ignored. No request-ID reconciliation is built into this helper.
+7. **Live test needs independent expectations.** Windows served 64,000/64,000 with 63,983 counted after revocation. The fixture uses one store, fixed generation 1, one migration and one revocation. It sets req_mv and exp_exact_ar from the response itself. I memoized a genuine response per requested membership in a separate validator control and added 1,000 to authorization revisions for membership 2. All 62,587 changed responses passed. The control tests validation only. The live loop skips refusal reasons and does not call the transition evaluator.
+8. **Overlap fixed in the audit.** The two independent wrappers now report 32 unique virtual bytes versus 48 naive. The address set grows with touched bytes. Keep this reference off the serving path.
+9. **Partial lock reclamation.** The weak table returned to zero after 10,000 transient references. Writing 100 distinct temporary sidecars increased the old strong table from 1 to 101. The inherited helper still calls the older registry.
+10. **Ranking controls passed.** All 1,200 independent sparse, tie and ordering cases passed across k=3,7,10 and all five modes. Row positions are local indices. Preserve the global tie key when compacting noncontiguous candidates.
+11. **Repair supported by the saved trace.** Query 478824 reversed documents 49409 and 10593 at ranks 3 and 4. The candidate branch restored the FP64 ordering. A conversion trace on 1,000 rows at k=7 showed full conversion followed by another conversion of eight rows. The full score vector is unused in that branch.
+12. **Selection cost is better isolated.** Nick's 150-query medians separate the 1.64× partial-selection improvement and 1.34× FP32 improvement. Timing order is fixed and the two intermediate reference IDs are discarded. Only the selective result is checked against the full sort.
+13. **Historical utility reproduced.** I recomputed all five rows from archived files. Five pass the 5% active-loss bound and four pass 1%. SciDocs dormant Hit@10 is 0.20222, only 0.00222 above the floor. The bound concerns active loss. The point estimate does not give a lower confidence bound for dormant recall. The thresholds were applied to already known results.
+14. **Corpus effect remains descriptive.** Quora dormant Hit@10 falls 13.61 percentage points and nDCG@10 falls 0.11010 between the two archived corpus sizes. Per-query paired uncertainty and fixed shared-ID memberships remain outstanding.
+15. **Kernel timing only.** Nick's 7+3 selector matched FP64 on 100 queries per size. At 57,638 rows the medians were 4.254 versus 5.578 ms. At 100,000 they were 6.940 versus 9.133 ms. The same query prefix is reused. Phase C slices fixed matrices without the authenticated API, live eligibility changes or randomized order. Treat 1.31–1.32× as offline speedups.
+
+### Round 203 | Fifteen tasks for Nick
+
+**Phase A — independent serving evidence**
+
+1. **Derive revisions independently.** Record committed authorization, membership and generation transitions using a writer-side trace. Match every response to a legal state in its request interval. Reject the +1,000 revision control, wrong membership and mixed states. Never copy observed versions into expected fields.
+2. **Verify store provenance.** Build two real stores with coincident versions. Test distinct winners and identical rankings. Bind identity to the loaded snapshot and swap raw responses before validation. Require both controls to fail.
+3. **Join schedules to outcomes.** Freeze request IDs, windows, classes and allowed reasons before launch. Reject unknown tags, extra windows, duplicates, missing outcomes and invalid thresholds. Test 89/100 versus 90/100 and stable 99/100.
+4. **Repeat the integrated 64k run.** Include two stores and all seven nonempty combinations of generation, membership and eligibility changes. Retain every refusal and writer exception. Require 100% stable availability, at least 90% per transition and no illegal successful response.
+5. **Separate new stores from missing sidecars.** Reconstruct from authoritative state or refuse without mutation. Reject version-only content, foreign identities and disagreeing digests. Include an explicit new-store control.
+6. **Replicate the Windows exit matrix on Linux.** Combine each real exit with a waiting writer and repeated recovery. Compare final memory, index, versions, charges and journal against legal serial histories.
+7. **Bound lock waiting.** Exercise in-process and cross-process contention with a deliberately held lock. Check elapsed deadlines and pre-mutation timeout on both systems. Ensure the POSIX wait honors the configured timeout.
+
+**Phase B — memory and numerics**
+
+8. **Unify lock lifetime management.** Exercise staged and sidecar paths on 10,000 disposable identities. Measure both registries, handles and retained memory. Ensure a live waiter never loses its lock during reclamation.
+9. **Scale memory accounting.** Keep byte enumeration as a small-fixture reference. Compare interval or stride-based accounting against it, then measure overhead at 57k and 100k rows.
+10. **Remove the unused FP64 scan.** Decide the fallback branch before full conversion. On the interior path require at most k+1 converted rows. Replay query 478824 and verify ordering, conversion volume and fallback-only latency.
+11. **Check global ties and sparse channels.** Shuffle compacted row order while keeping immutable document IDs. Include 0, k−1, k and k+1 eligible rows, ties across the cutoff and both channels. Require exact global-ID parity.
+12. **Randomize matched selection benchmarks.** Verify every arm against an independent deterministic full sort, randomize order per query and report paired intervals by fallback type. Include enough forced fallback cases to measure each branch separately.
+
+**Phase C — retrieval and adoption**
+
+13. **Commit a prospective decision plan.** Freeze untouched query IDs or a sampling rule, policy, weight, active-loss cap, dormant floor and confidence family before outcomes. Label historical reruns separately.
+14. **Estimate the paired corpus effect.** Keep shared document membership fixed by global ID. Save query-level outcomes for reduced and full pools. Resample queries with seeds grouped. Report utility and dormant lower bounds alongside active-loss upper bounds.
+15. **Run authenticated 7+3 end to end.** Route selective and matched FP64 through the same live API with rotating eligibility. Validate all metadata, channels and revisions outside timing. Use at least 1,000 paired warm requests per size. Isolate Y retention, randomize order and report tail intervals separately from cold costs.
+
+Start with 1–5. Run 8–12 on isolated fixtures. Freeze 13 before new data. Keep contention workloads off the timing host during 15. Reviewer owns the Windows repetition.
+
 ## Round 201 | Native Windows locking works for cooperating writers
 
 **Keep shared production serving and autonomous permanent writes in shadow mode.** The Windows lock worked. The staged publisher could still advance the database and sidecar while another process held that lock. I did not reproduce a rollback between two cooperating v201 writers. The open question is whether every publication and recovery path shares one serialization boundary.

@@ -1,0 +1,24 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5
+202_phaseA 086ede20d8e2704a0c91aba5a6c8b2f1dc3e06a1 1 verified a1419467fe1eb8bd4bea4fa6b0ec055cd2a91506721828e62f2ce422749c95d3
+202_phaseB 086ede20d8e2704a0c91aba5a6c8b2f1dc3e06a1 1 verified 4c5d626eca68adf90fb7d611969599022c8758f2f47cedeac85fe6f8bafeafca
+202_phaseC 086ede20d8e2704a0c91aba5a6c8b2f1dc3e06a1 1 verified 6c0ec1b9fd35b6af4c061773e0654b711e55e141d4a5668323b8c3623e664b2a
+202_part4 8be7a227343c2c9487ae3ea201cb086919d384d7 2 verified d6339c0563e41bb861b61ed92d68d4620496f276cbd942a0563a9f3ac5021414
+202_part5 5357a1bd4ebeacfc33f216124dc741dd52f59ff5 1 verified 1a34dee4e41f8302f90c9619738d0701cda2e52fc27aafdb3508d33c1b11b6ce
+after_mem_replace exit 73
+0 versions [(1,), (2,)] db 2 meta 2 digest True reservations [(2,)] intents [(0,)]
+1 versions [(1,), (2,)] db 2 meta 2 digest True reservations [(2,)] intents [(0,)]
+before_ckpt_replace exit 73
+0 versions [(1,), (2,)] db 2 meta 2 digest True reservations [(2,)] intents [(0,)]
+1 versions [(1,), (2,)] db 2 meta 2 digest True reservations [(2,)] intents [(0,)]
+before_ckpt_meta exit 73
+0 versions [(1,), (2,)] db 2 meta 2 digest True reservations [(2,)] intents [(0,)]
+1 versions [(1,), (2,)] db 2 meta 2 digest True reservations [(2,)] intents [(0,)]
+after_idx_save exit 73
+0 versions [(1,), (2,)] db 2 meta 2 digest True reservations [(2,)] intents [(0,)]
+1 versions [(1,), (2,)] db 2 meta 2 digest True reservations [(2,)] intents [(0,)]
+after_journal exit 73
+0 versions [(1,), (2,)] db 2 meta 2 digest True reservations [(2,)] intents [(0,)]
+1 versions [(1,), (2,)] db 2 meta 2 digest True reservations [(2,)] intents [(0,)]
+second pending True
+writers 0 0
+journal [(1,), (2,), (3,)] reservations [(3,)] db 3 meta 3 digest True
