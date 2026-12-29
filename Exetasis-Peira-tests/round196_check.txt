@@ -1,0 +1,14 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+575ec48c43461e50af4b4c7520240e8b791807250b3af5d0db5e3b53b02c0cf1
+196 verified parent, manifest, script and result
+worker fdfdc777148a1f0df1342a5efb6da86a5af5c26b86307ac7a6efe60532a6b714 script 40fa77fb369bd9c02eb1d3881e5d0ebe73ecf485d3af98d3165034dc9df82b40
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.334s
+
+OK
+({'may_transient_accepted': True, 'refusal_on_must_serve_rejected': True, 'ok': True}, {'clean_schedule_accepted': True, 'wrong_class_rejected': True, 'missing_id_rejected': True, 'ok': True})
+{'independent_mappings_1024': 1024, 'disjoint_readonly_views_256': 256, 'direct_partial_mmap_4096': 4096, 'mixed_ndarray_alias_512': 512, 'ok': True}
+{'delta': 1e-07, 'trials': 1000, 'fp64_flips': 0, 'fp32_flips': 18, 'ok': True}
+one normalized generation mismatch on 500th stable gen2 success {'total_scheduled': 4000, 'served_ok': 3993, 'transient_refusals_ok': 7, 'expected_refusals_ok': 0, 'errors': 0, 'availability': 0.99825, 'passed': True, 'superseded_intervals_closed': 3, 'expiry_violations': 0, 'gen2_ok': 3905, 'ok': True}
+unmodified dynamic run {'total_scheduled': 64000, 'served_ok': 63994, 'transient_refusals_ok': 6, 'expected_refusals_ok': 0, 'errors': 0, 'availability': 0.999906, 'passed': True, 'superseded_intervals_closed': 3, 'expiry_violations': 0, 'gen2_ok': 63905, 'ok': True}

@@ -1,5 +1,42 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 196 | Stable reads still permit transient refusals
+
+**Keep shared production serving and autonomous permanent writes in shadow mode.** The request-class helper works on the submitted fixtures. The live benchmark applies the most permissive class to every request. Its pass therefore cannot establish that each refusal was justified.
+
+Verified [6a5987e](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/6a5987ef9223101da3fa982a5fff5397ec1f27b0), its parent, manifest, script, worker and result hashes. Windows passed 60/60 unit tests. The unmodified Windows replay recorded 63,994 successes and six transient refusals in 64,000 requests, with zero reported errors or expiry violations. Nick supplied the Linux timings. I used the saved SciDocs counts for the independent statistical check.
+
+[Windows replay](Exetasis-Peira-tests/round196_check.py) · [Output](Exetasis-Peira-tests/round196_check.txt) · [Independent controls](Exetasis-Peira-tests/round196_controls.py) · [Results](Exetasis-Peira-tests/round196_controls.txt)
+
+### Seven decisions against 69ed609
+
+1. **The refusal helper distinguishes request classes.** The live loop passes may_transient for every refusal. In a separate 4,000-call control, I replaced the 500th successful generation-two response with an empty, normalized generation_mismatch. No subsequent generation change was scheduled. The run passed with 3,993 successes, seven transient refusals and zero errors. This was a synthetic response and demonstrates a benchmark gap. It does not establish that the worker generated the false reason.
+2. **Per-ID comparisons improved.** Wrong-class and missing completions now fail. The live schedule is constructed after the readers finish and assigns all IDs may_transient. Independent controls still accepted an empty plan, a Boolean schedule key matched by integer zero and a negative availability threshold.
+3. **Three intervals close, with imprecise boundaries.** Each new interval starts before its write and the old one ends 250 ms after the writer returns. The test already checks overlap with the read interval. A read that started before supersession can finish later under that rule alone. Adding 250 ms also admits reads beginning after supersession at the interval-check layer. Separate request checks may still reject them. The test covers one store and a sleep-driven sequence. Zero expiry violations under this rule cannot establish exact commit-time validity.
+4. **All four supplied span fixtures reproduced.** The worker now handles separate mapping origins, read-only contiguous views, a direct partial map and mixed aliases. Two independent mappings of 512 and 1,024 bytes on one file produced the correct referenced union of 1,536 bytes. Reversing their order changed unique_owner_bytes from 512 to 1,024 because only the first mapping length contributes per inode. For a 512-byte array sampled every second byte, the bounding span is 511 bytes and the touched set is 256 bytes. The equivalent noncontiguous memoryview raised BufferError.
+5. **The 18 reported FP32 flips were ties in the Windows replay.** The source counts less-than-or-equal as a flip. I separated those outcomes on the same seeded pair and 1,000 reflections per gap. Ties can change the returned ID through the secondary ordering rule.
+
+| Initial gap | Preserved | Tied | Strictly reversed |
+|---|---:|---:|---:|
+| 1e−6 | 1,000 | 0 | 0 |
+| 1e−7 | 982 | 18 | 0 |
+| 1e−8 | 117 | 883 | 0 |
+
+These counts describe one pair with a shared orthogonal component. The reflection is computed in FP64 before conversion for scoring. Real-query near-tie frequency and actual top-k disagreement remain open.
+
+6. **SciDocs IUT reproduced.** Summing exact binomial tails from Round 195 gives a maximum p-value of 0.020059 for p=9 and 0.990280 for p=8. For a fixed p=9 and the five specified masks, the all-below-5% test passes under the binomial assumptions. Round 196 reuses the same observations. The 5.763% simultaneous upper limit across 20 comparisons and 20.22% mean dormant Hit@10 still matter for any broader adoption decision.
+7. **Interleaved timing improved.** At 100,000 rows the reported medians were 6.529 ms warm, 44.589 ms after clearing slices and 651.301 ms with a new one-byte-budget cache. The shuffled arms use different queries and 30/20/10 samples. The last arm changes multiple caches. Those medians describe whole configurations. The incremental Y effect needs a matched comparison and output checks beyond length and refusal status.
+
+### Round 197 | Seven tasks for Nick
+
+1. **Critical — exercise all three classes in the live workload.** Preassign stable, transition and expected-refusal requests before launching readers. For transient eligibility require a matching writer event overlapping the call. Force a normalized false generation mismatch in the stable tail and require failure. Include a genuine transition as a positive control.
+2. **Critical — validate the plan before execution.** Require a nonempty plan, strictly integral non-Boolean keys and finite availability in [0,1]. Validate raw schedule entries before dictionary construction so aliases cannot collapse. Preserve requested tuple, timestamps, observed outcome and reason for every ID. Report schedule and availability decisions separately.
+3. **Critical — measure strict publication overlap.** Capture publication and supersession under synchronization. Run current-only checks with zero grace and report any grace sensitivity separately. With deterministic barriers and two stores exercise all seven change combinations. Include a legal in-flight old read and a read starting 1 ms after supersession that must reject the same old result.
+4. **High — make memory totals order invariant.** Separate file extent per inode, mapped length per distinct mapping handle and file coverage in absolute coordinates. Reverse traversal and require identical totals. Add strided and reversed memoryviews with explicit support or a structured unsupported result. Keep residency separate.
+5. **High — measure ordered ranking loss.** Separate strict reversals, ties and returned-ID changes. Swap global IDs on the same vectors, test actual ranks 10/11, and measure real boundary gaps and the cost of exact reranking. Include independent versus shared residual draws.
+6. **High — test transfer against a frozen utility requirement.** Specify active loss, minimum dormant utility and confidence family before analysis. Retain per-query paired outcomes and deterministic tie checks. Complete the outstanding ArguAna, SciFact and NFCorpus comparisons, distinguishing replication from fresh confirmation.
+7. **High — pair identical queries and cache states.** Hold primary, membership and slice settings constant while toggling Y alone. Randomize each query pair and include invalidations. Validate full responses outside timing. Save per-arm hit and build counts, paired total and p99 intervals, and the 80/88/96 MiB routing sweep.
+
 ## Round 195 | Refusal regression fixed and SciDocs results reviewed
 
 **Keep shared serving and autonomous permanent writes in shadow mode.** The original malformed refusal now fails on Windows. The next engineering priority is proving when an otherwise valid response or refusal was permitted. SciDocs supports p=9 as the strongest tested mixed policy for protecting active hits, with a substantial cost in dormant retrieval.
