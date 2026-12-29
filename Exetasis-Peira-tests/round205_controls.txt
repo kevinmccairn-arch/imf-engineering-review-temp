@@ -1,0 +1,26 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5
+worker match True 3dfbe76f46c69bddde86d7dfae8b5b3f7feba35b75d574d9f8debf78e3c3c9ee declared 3dfbe76f46c69bddde86d7dfae8b5b3f7feba35b75d574d9f8debf78e3c3c9ee
+205_phaseA 2a80ceb0da4c98e48feeed30aa7156f910b3afe0 1 manifest and script verified ada4a6c2cbb4c148b19169c729d45358353e00a2e1be09d99349e03e0cb8dc47
+worker match True 3dfbe76f46c69bddde86d7dfae8b5b3f7feba35b75d574d9f8debf78e3c3c9ee declared 3dfbe76f46c69bddde86d7dfae8b5b3f7feba35b75d574d9f8debf78e3c3c9ee
+205_phaseB 5aedf274373f61a1c54c14a151dc4a242b5fb096 1 manifest and script verified b2e0febf43c63e987e33ed528ef681ac0071139fab8a798cf6a566a83f4626d6
+worker match True 3dfbe76f46c69bddde86d7dfae8b5b3f7feba35b75d574d9f8debf78e3c3c9ee declared 3dfbe76f46c69bddde86d7dfae8b5b3f7feba35b75d574d9f8debf78e3c3c9ee
+205_phaseC 5aedf274373f61a1c54c14a151dc4a242b5fb096 1 manifest and script verified 153f9bf39aeccd66589ad7d633e1490110ff9048c5118a93de35c6e8b2d1e494
+clean store-A 8 {'actual_store_id': 'store-A', 'inner_store_id': 'store-A', 'act': array([2, 0, 1, 3, 4, 5, 6]), 'dor': array([128, 129, 130]), 'comb': array([  2,   0,   1,   3,   4,   5,   6, 128, 129, 130]), 'gen': 1, 'auth_rev': 1, 'mv': 1, 'revs': [1, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'reason': None}
+clean store-B 8 {'actual_store_id': 'store-B', 'inner_store_id': 'store-B', 'act': array([2, 0, 1, 3, 4, 5, 6]), 'dor': array([128, 129, 130]), 'comb': array([  2,   0,   1,   3,   4,   5,   6, 128, 129, 130]), 'gen': 1, 'auth_rev': 1, 'mv': 1, 'revs': [1, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'reason': None}
+substitute store-B 8 {'actual_store_id': 'store-A', 'inner_store_id': 'store-A', 'act': array([2, 0, 1, 3, 4, 5, 6]), 'dor': array([128, 129, 130]), 'comb': array([  2,   0,   1,   3,   4,   5,   6, 128, 129, 130]), 'gen': 1, 'auth_rev': 1, 'mv': 1, 'revs': [1, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'reason': None}
+substitute store-B 9 {'actual_store_id': 'store-A', 'inner_store_id': 'store-B', 'act': [], 'dor': [], 'comb': [], 'gen': -1, 'auth_rev': -1, 'mv': -1, 'revs': [], 'reason': 'inner_store_provenance_mismatch'}
+clean store-C 8 {'actual_store_id': 'store-C', 'inner_store_id': 'store-C', 'act': array([6, 0, 1, 2, 3, 4, 5]), 'dor': array([128, 129, 130]), 'comb': array([  6,   0,   1,   2,   3,   4,   5, 128, 129, 130]), 'gen': 1, 'auth_rev': 1, 'mv': 1, 'revs': [1, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'reason': None}
+substitute store-C 8 {'actual_store_id': 'store-A', 'inner_store_id': 'store-A', 'act': array([6, 0, 1, 2, 3, 4, 5]), 'dor': array([128, 129, 130]), 'comb': array([  6,   0,   1,   2,   3,   4,   5, 128, 129, 130]), 'gen': 1, 'auth_rev': 1, 'mv': 1, 'revs': [1, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'reason': None}
+substitute store-C 9 {'actual_store_id': 'store-A', 'inner_store_id': 'store-C', 'act': [], 'dor': [], 'comb': [], 'gen': -1, 'auth_rev': -1, 'mv': -1, 'revs': [], 'reason': 'inner_store_provenance_mismatch'}
+clean store#1 space % \u03a9 8 {'actual_store_id': 'store#1 space % \u03a9', 'inner_store_id': 'store#1 space % \u03a9', 'act': array([2, 0, 1, 3, 4, 5, 6]), 'dor': array([128, 129, 130]), 'comb': array([  2,   0,   1,   3,   4,   5,   6, 128, 129, 130]), 'gen': 1, 'auth_rev': 1, 'mv': 1, 'revs': [1, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'reason': None}
+missing RO refused, exists False
+bool ID {'ok': True, 'by_phase': {'stable_gen1': {'scheduled': 1, 'served': 1, 'refused': 0}, 'transition_1_to_2': {'scheduled': 1, 'served': 1, 'refused': 0}, 'stable_gen2': {'scheduled': 1, 'served': 1, 'refused': 0}}, 'total': 3}
+extra phase {'ok': True, 'by_phase': {'stable_gen1': {'scheduled': 1, 'served': 1, 'refused': 0}, 'transition_1_to_2': {'scheduled': 1, 'served': 1, 'refused': 0}, 'stable_gen2': {'scheduled': 1, 'served': 1, 'refused': 0}, 'typo': {'scheduled': 1, 'served': 0, 'refused': 1}}, 'total': 4}
+NaN {'ok': True, 'by_phase': {'stable_gen1': {'scheduled': 1, 'served': 1, 'refused': 0}, 'transition_1_to_2': {'scheduled': 1, 'served': 0, 'refused': 1}, 'stable_gen2': {'scheduled': 1, 'served': 1, 'refused': 0}}, 'total': 3}
+seed {'ok': True, 'initialized': True, 'disk_version': 1, 'attempts': 1, 'mutated': True}
+50 ms, actual Windows file held 160ms 162.86 {'ok': True, 'skipped_stale': False, 'disk_version': 2, 'attempts': 14, 'mutated': True}
+incorrect digest {'ok': True, 'skipped_stale': False, 'disk_version': 3, 'attempts': 1, 'mutated': True}
+tie 11 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] ([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], 'fp64_full')
+tie 20 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] ([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], 'fp64_full')
+tie 100 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] ([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], 'fp64_full')
+mixed tie [0.0, 4.0, 4.0, 2.0, 3.0, 1.0, 2.0, 3.0, 2.0, 4.0, 2.0, 0.0, 2.0, 1.0, 2.0, 2.0, 3.0, 1.0, 4.0, 3.0, 1.0, 4.0, 0.0, 2.0, 3.0, 4.0, 1.0, 1.0, 1.0, 0.0] phaseC [1, 2, 9, 18, 21, 25, 4, 7, 19, 24] oracle [1, 2, 9, 18, 21, 25, 4, 7, 16, 19] worker ([1, 2, 9, 18, 21, 25, 4, 7, 16, 19], 'fp64_full')

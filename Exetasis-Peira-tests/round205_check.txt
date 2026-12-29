@@ -1,0 +1,23 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5
+worker match True 3dfbe76f46c69bddde86d7dfae8b5b3f7feba35b75d574d9f8debf78e3c3c9ee declared 3dfbe76f46c69bddde86d7dfae8b5b3f7feba35b75d574d9f8debf78e3c3c9ee
+205_phaseA 2a80ceb0da4c98e48feeed30aa7156f910b3afe0 1 manifest and script verified ada4a6c2cbb4c148b19169c729d45358353e00a2e1be09d99349e03e0cb8dc47
+worker match True 3dfbe76f46c69bddde86d7dfae8b5b3f7feba35b75d574d9f8debf78e3c3c9ee declared 3dfbe76f46c69bddde86d7dfae8b5b3f7feba35b75d574d9f8debf78e3c3c9ee
+205_phaseB 5aedf274373f61a1c54c14a151dc4a242b5fb096 1 manifest and script verified b2e0febf43c63e987e33ed528ef681ac0071139fab8a798cf6a566a83f4626d6
+worker match True 3dfbe76f46c69bddde86d7dfae8b5b3f7feba35b75d574d9f8debf78e3c3c9ee declared 3dfbe76f46c69bddde86d7dfae8b5b3f7feba35b75d574d9f8debf78e3c3c9ee
+205_phaseC 5aedf274373f61a1c54c14a151dc4a242b5fb096 1 manifest and script verified 153f9bf39aeccd66589ad7d633e1490110ff9048c5118a93de35c6e8b2d1e494
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.312s
+
+OK
+Native Windows msvcrt, spawn, os._exit(73), hold until contenders finish
+SYNTHETIC matrix for B/C parity only. Ignore timings and temporary harness hashes.
+R205A ok=True hash_path=True inner_prov=True local_dl=62.4ms empty_sched=True meta_schema=True sigkill=5/5
+Wrote [temporary fixture]/results.json sha256=1838d87012b55dab315a9b203cdbed4eab58160f586a5a64310f215ff40b5202 worker=3dfbe76f46c6
+{'sqlite_hash_path': {'got_store_id': 'store-A', 'ok': True}, 'inner_response_provenance': {'good_reason': 'ok', 'spoof_reason': 'inner_store_provenance_mismatch', 'ok': True}, 'local_mutex_deadline': {'timed_out': True, 'elapsed_ms': 62.4, 'timeout_ms': 50.0, 'ok': True}, 'empty_schedule_validation': {'empty_rejected': True, 'missing_phase_rejected': True, 'clean_ok': True, 'ok': True}, 'meta_schema_validation': {'incoming_ver_only_rej': True, 'empty_sha_rej': True, 'disk_ver_only_rej': True, 'ok': True}, 'sigkill_5_boundaries': {'boundaries': {'before_lock_acquire': {'exitcode': 73, 'post_crash_version': 1, 'final_version': 2, 'dup_idempotent': True, 'ok': True}, 'after_lock_before_tmp_write': {'exitcode': 73, 'post_crash_version': 1, 'final_version': 2, 'dup_idempotent': True, 'ok': True}, 'after_tmp_write_before_replace': {'exitcode': 73, 'post_crash_version': 1, 'final_version': 2, 'dup_idempotent': True, 'ok': True}, 'after_replace_before_unlock': {'exitcode': 73, 'post_crash_version': 2, 'final_version': 2, 'dup_idempotent': True, 'ok': True}, 'after_unlock_before_return': {'exitcode': 73, 'post_crash_version': 2, 'final_version': 2, 'dup_idempotent': True, 'ok': True}}, 'recovered_count': '5/5', 'ok': True}}
+R205B ok=True storm=12/12 [46.6,61.3]ms final_v=26 retained=0 mm=0 2.270vs38.396ms (16.92x)
+Wrote [temporary fixture]/results.json sha256=84ad71bd790a3372883db2bca33f1e1b589d248f9e986162f738ebfadc46544a worker=3dfbe76f46c6
+{'deadline_storm': {'timed_out': '12/12', 'min_ms': 46.63, 'max_ms': 61.28, 'ok': True}, 'concurrent_advance': {'final_version': 26, 'corrupt': 0, 'errors': 0, 'retained': 0, 'ok': True}, 'strict_elig_gids': {'clean_ids': [10, 20, 30], 'ok': True}, 'selective_fallback': {'clear_mode': 'fp32', 'near_mode': 'fp64_full', 'tie_mode': 'fp64_full', 'ok': True}, 'randomized_bench_57638': {'n_queries': 30, 'mismatches': 0, 'v203_ms': 2.27, 'ap64_ms': 38.396, 'speedup': 16.92, 'ok': True}}
+R205C ok=True prov=True 57k=2.393vs39.231ms(16.4x) 100k=3.935vs93.624ms(23.79x) acc64k=True
+Wrote [temporary fixture]/results.json sha256=add5eec3443b460e0002e86fe00ee41ca72ed1d277ed56b0643e5986e6d2a22a worker=3dfbe76f46c6
+{'uri_hash_provenance': {'good_reason': 'ok', 'spoof_reason': 'inner_store_provenance_mismatch', 'ok': True}, 'dual_channel_economics': {'57638': {'mismatches': 0, 'v203_ms': 2.393, 'ap64_ms': 39.231, 'speedup': 16.4, 'ok': True}, '100000': {'mismatches': 0, 'v203_ms': 3.935, 'ap64_ms': 93.624, 'speedup': 23.79, 'ok': True}}, 'schedule_64k_accounting': {'total': 64000, 'by_phase': {'stable_gen1': {'scheduled': 30000, 'served': 30000, 'refused': 0}, 'transition_1_to_2': {'scheduled': 4000, 'served': 3900, 'refused': 100}, 'stable_gen2': {'scheduled': 30000, 'served': 30000, 'refused': 0}}, 'empty_rej': True, 'missing_phase_rej': True, 'dup_rej': True, 'ok': True}}

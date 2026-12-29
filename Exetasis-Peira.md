@@ -1,5 +1,73 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 205 | Windows lock and path fixes pass, live provenance remains open
+
+**Keep shared serving and autonomous permanent writes in shadow mode.** The highest priority is the real eight-field return from the cache. The supplied nine-field test passes. With the actual return type, a controlled substitution still delivered the wrong winner.
+
+I verified [2a80ceb](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/2a80ceb0da4c98e48feeed30aa7156f910b3afe0) and [5aedf27](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/5aedf274373f61a1c54c14a151dc4a242b5fb096), their parent links, three result manifests, three script digests and the frozen worker SHA-256 3dfbe76f…c3c9ee at both commits. All 60 manifold tests passed on native Windows.
+
+[Windows replay](Exetasis-Peira-tests/round205_check.py) · [Results](Exetasis-Peira-tests/round205_check.txt) · [Independent controls](Exetasis-Peira-tests/round205_controls.py) · [Evidence](Exetasis-Peira-tests/round205_controls.txt)
+
+### What the Windows tests establish
+
+| Test | Observation | Decision |
+|---|---|---|
+| Local mutex | Timeout at 62.4 ms for 50 ms requested | Long wait fixed. Allow for measured scheduler variation. |
+| Native msvcrt.LK_NBLCK | 12/12 timed out in 46.63–61.28 ms. Eight processes × 25 writes ended at version 26, zero errors, corruption or retained locks | Pass for acquisition and this writer workload |
+| Live SQLite | A real store with #, space, %, and Unicode served correctly. Absent read-only database stayed absent | Pass |
+| Windows sharing contention | I held the sidecar open for 160 ms. A 50 ms lock budget was followed by 14 replacement attempts and a successful version 2 mutation at 162.86 ms | End-to-end publication deadline open |
+| Metadata | Version-only inputs rejected. An all-zero 64-character digest inconsistent with the fixture checkpoint was accepted at version 3 | Schema improved. Durable binding open |
+| Accounting | Empty and missing-phase controls rejected. Boolean True for ID 1, an extra unknown phase with every request refused, and a NaN floor with zero transition successes all passed | Partial |
+| Hard exits | All five Windows child exits recovered to version 2 and duplicate replay was idempotent | Sidecar simulation only |
+
+**Reproduction limits.** I ran extracted copies with the frozen worker unchanged. Both A and B request fork. I used spawn, held the process lock through contender completion and substituted os._exit(73) at the five Linux SIGKILL points. The child implements a separate temporary-file replacement sequence. These runs do not cover the staged journal and checkpoint transaction. Without the local MiniLM archive I used deterministic synthetic 384-dimensional matrices for B/C functional checks. Disregard local matrix timings. The submitted real-data timings remain Linux evidence.
+
+### Why the original control still matters
+
+Three independently populated stores returned eight fields from query_dual_channel_authoritative. A and B had identical rankings. C's winner was 6 and A's was 2. I used the supplied inner_fn seam to return each genuine tuple unchanged on an A request.
+
+| Input for A | Result |
+|---|---|
+| Genuine B, eight fields | Accepted, both labels A |
+| Genuine C, eight fields | Accepted, both labels A, winner 6 |
+| Same B or C with origin appended | Refused with inner_store_provenance_mismatch and empty IDs |
+
+The wrapper assigns db_store_id to a missing inner identity. The standalone verifier also defaults missing inner identity to the outer label. Both checks therefore agree by construction. This experiment demonstrates a detection gap under controlled substitution. No spontaneous cross-store disclosure was observed.
+
+### Coverage against cb82d7b
+
+The strongest improvements are path handling, bounded lock acquisition, rejection of incomplete metadata and matched ordered comparisons on ordinary scores. Phase C creates 64,000 status records directly, including 100 predetermined refusals. It does not issue 64,000 live requests. Its two timings measure 30 single-channel top-10 queries per size. The mocked 7+3 provenance calls are outside the timer. The reference sorts only the selected partition. In the saved mixed-tie control it included ID 24 instead of 16. The worker matched the independent full sort.
+
+The three scripts do not supply a new prospective holdout, seed-level Quora archive, GPU tie audit, natural corpus expansion, populated cache lifetime study or dynamic two-store trace. Keep these research requests open separately from passing the submitted phases.
+
+### Round 206 | Fifteen investigations for Nick
+
+**Phase A — required before shared serving**
+
+1. Return a mandatory origin from the component that selects the snapshot. Include store, session, generation, membership and authorization revision. Reject missing or extra fields in the strict path and remove both identity defaults. Test actual raw returns from A, B and C with equal and distinct winners.
+2. Exercise a real cache hit during a membership change and winning-fact revocation. Require the whole response to match one independently recorded state legal within the request interval.
+3. Freeze exact phase and request sets independently of outcomes. Reject Boolean and fractional IDs, unknown labels, nonfinite or out-of-range floors and unexpected refusal reasons. Keep the 89/90 transition and 99/100 stable controls.
+4. Run 64,000 real calls across two stores covering all seven nonempty combinations of generation, membership and authorization changes. Preserve writer times, request IDs, outcomes and per-window availability.
+5. Validate incoming and existing metadata against the intended checkpoint and store. Test wrong but well-formed digests, foreign identity and missing initialized sidecars. Require unchanged refusal or verified recovery.
+6. Pass an absolute deadline through mutex, OS lock and replacement retries. Check before each attempt and cap sleep to remaining time. Distinguish timeout before publication from an already completed replacement. Repeat the held-handle test on Windows.
+7. On Linux terminate the actual staged worker at memory replacement, before checkpoint replacement, before metadata, after index save and after journal append. Race a second writer. Replay twice and compare state, journal, reservations and pending intents with serial execution.
+
+**Phase B — measurement and ranking**
+
+8. Measure retained allocations and peak RSS through 10,000 populated cache lifetimes and distinct sidecar paths. Include shared views and compare small cases with exact touched-byte enumeration.
+9. Expand FP64 reference ties before truncating. Sort by descending score and ascending global ID. Reproduce the saved 30-row example and verify the worker and reference both select 16 over 24.
+10. Replay query 478824 alongside sparse, boundary and interior ties. Count converted rows per branch and report separate fallback latency distributions.
+11. Audit FP16 GPU channel cutoffs on both Quora sizes. Record cutoff ties and recompute outcomes with deterministic global-ID ordering. Separate numerical changes from corpus effects.
+
+**Phase C — research and deployment decisions**
+
+12. Commit an untouched sampling rule, thresholds and stopping rule before scoring. If no new holdout exists, record exhaustion and label existing analyses retrospective.
+13. Save paired query and seed outcomes. Resample whole queries for differences between p=9 and p=0 in utility and displacement, including dormant lower and active-loss upper bounds.
+14. Compare a positive-complete subset with a natural nested expansion that can add judged positives. Report new positives, displaced hits and gains separately.
+15. Benchmark real authenticated active-7 plus dormant-3 retrieval on both corpus sizes. Use 1,000 randomized paired warm calls per size, rotating permissions, independent ordered response checks and separate cold and invalidation tails.
+
+Start with 1, 3, 5 and 6. Run 9 independently. Keep the Linux crash experiment separate from timing and preserve the current worker for regression comparisons.
+
 ## Round 204 | Clean Windows replay, three publication and validation gaps
 
 **Keep shared serving and autonomous permanent writes in shadow mode.** Native Windows served 64,000/64,000 static requests with zero errors. The highest priority for Nick is to bind store identity to the snapshot that produced the ranking. A controlled substitution still passes inside the new wrapper. This is a test of detection. I observed no spontaneous cross-store disclosure.
