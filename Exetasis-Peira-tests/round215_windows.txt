@@ -1,0 +1,160 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5
+215_phaseA 9d568514287cb55871b0f6fa61c16de23d54da1d manifest/script/worker OK 07cc2a4a73d507c6725bd257eb7cc7a3dbc51145011749fe0e58cb18c4ad6f42 parent True all_ok True
+215_part2 2bf108e55e4df8311a02b95aa0c52e5c1d88d0fa manifest/script/worker OK 9207e15efe3d71aa20a4751c1fbdebfa98accb08236f584c6185817a14ab10f0 parent True all_ok True
+215_part3_qlevel_5seeds 199e8defd2191f46a7f9fc8d9ddf48ffbc8e9d39 manifest/script/worker OK cb5dd848179dd91572eb311f01eb6252d1dd40699cd13aa8d6c22e92cb18d18d parent True all_ok True
+215_part4_recover_stress 199e8defd2191f46a7f9fc8d9ddf48ffbc8e9d39 manifest/script/worker OK 450708b7a00e7d71fb5b074810d9f08e53ca91b2da623cd94b09fa2dc2c1f3e5 parent True all_ok True
+60 tests OK
+R215A ok=True parity=True am=True(j=[1]) ai=True(dup=duplicate_journal_version) worker=327e9541854a
+clean
+read None A 1 1 1 [2, 0, 1, 3, 4, 5, 6] [64, 65, 66] [1, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+foreign pinned
+read missing_or_mismatched_db_ckpt_sha256 A -1 -1 -1 [] [] []
+foreign default
+read missing_or_mismatched_db_ckpt_sha256 A -1 -1 -1 [] [] []
+fractional
+read invalid_expected_gen  -1 -1 -1 [] [] []
+boolean
+read invalid_expected_gen  -1 -1 -1 [] [] []
+migration requested 1 then 2
+read obsolete_membership_version A -1 -1 -1 [] [] []
+read None A 1 2 1 [0, 1, 3, 4, 5, 6, 7] [2, 64, 65] [1, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+revoked
+read None A 1 2 2 [0, 1, 3, 4, 5, 6, 7] [64, 65, 66] [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+validator origin {'ok': True} {'ok': True}
+validator refusal {'ok': False, 'reason': 'unexpected_reason_on_served'} {'ok': True}
+validator digest {'ok': False, 'reason': 'invalid_ckpt_sha256_format'} {'ok': False, 'reason': 'invalid_ckpt_sha256_format'}
+validator order {'ok': True} {'ok': True}
+identical retry 1 True None {'last_op': None, 'proposals': [('p0', 'committed')], 'ledger': ['p0'], 'db': '1', 'side': 1, 'journal': [(1,)], 'charges': 1, 'pending': 0, 'digest_match': True}
+identical retry None True None {'last_op': None, 'proposals': [('p0', 'committed')], 'ledger': ['p0'], 'db': '1', 'side': 1, 'journal': [(1,)], 'charges': 1, 'pending': 0, 'digest_match': True}
+identical retry 2 True None {'last_op': None, 'proposals': [('p0', 'committed')], 'ledger': ['p0'], 'db': '1', 'side': 1, 'journal': [(1,)], 'charges': 1, 'pending': 0, 'digest_match': True}
+uninterrupted {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'committed')], 'ledger': ['p0', 'p1'], 'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True} {'ckpt_sha256': '7b47ed7bf290db6a89d25ed1bc6900762f3fd0f7192f0737a64a4dacc12f7f35', 'ckpt_version': 2, 'op_sha': 'cc82bac2ee59bdd801d9179a1c54782094da73a982033c7386e2d2fda31e2be2'}
+row p0 SQL match True record differences []
+row p1 SQL match True record differences []
+replay [1, 2] [0.4 0.  0.  0. ]
+journal exact True checkpoint matches serial True
+after_mem_replace exit 73
+initial {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'pending_apply')], 'ledger': ['p0'], 'db': '1', 'side': 1, 'journal': [(1,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+journal type b'SQLite format 3\x00'
+read None 1 [2, 0, 1] [1, 0, 0]
+helper {'ok': False, 'reason': 'duplicate_journal_version', 'versions': [1, 1]} {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'pending_apply')], 'ledger': ['p0'], 'db': '1', 'side': 1, 'journal': [(1,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+helper {'ok': False, 'reason': 'duplicate_journal_version', 'versions': [1, 1]} {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'pending_apply')], 'ledger': ['p0'], 'db': '1', 'side': 1, 'journal': [(1,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+read None 1 [2, 0, 1] [1, 0, 0]
+retry True None 2 None {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'committed')], 'ledger': ['p0', 'p1'], 'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+retry True None 2 True {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'committed')], 'ledger': ['p0', 'p1'], 'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+p1 receipt cc82bac2ee59bdd801d9179a1c54782094da73a982033c7386e2d2fda31e2be2
+post-retry read None [3, 2, 0] [1, 1, 0]
+row p0 SQL match True record differences []
+row p1 SQL match True record differences []
+replay [1, 2] [0.4 0.  0.  0. ]
+journal exact True checkpoint matches serial True
+writer serialization matches serial hash True
+value digest matches float64 True JSON False
+memory matches serial True
+checkpoint Y[3] [0.4 0.  0.  0. ]
+before_ckpt_replace exit 73
+initial {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'pending_apply')], 'ledger': ['p0'], 'db': '1', 'side': 1, 'journal': [(1,)], 'charges': 2, 'pending': 1, 'digest_match': True}
+journal type b'SQLite format 3\x00'
+read incomplete_publication_pending_intent -1 [] []
+helper {'ok': False, 'reason': 'unrelated_checkpoint_corruption', 'mutated': False} {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'pending_apply')], 'ledger': ['p0'], 'db': '1', 'side': 1, 'journal': [(1,)], 'charges': 2, 'pending': 1, 'digest_match': True}
+helper {'ok': False, 'reason': 'unrelated_checkpoint_corruption', 'mutated': False} {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'pending_apply')], 'ledger': ['p0'], 'db': '1', 'side': 1, 'journal': [(1,)], 'charges': 2, 'pending': 1, 'digest_match': True}
+read incomplete_publication_pending_intent -1 [] []
+retry True None 2 None {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'committed')], 'ledger': ['p0', 'p1'], 'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+retry True None 2 True {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'committed')], 'ledger': ['p0', 'p1'], 'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+p1 receipt cc82bac2ee59bdd801d9179a1c54782094da73a982033c7386e2d2fda31e2be2
+post-retry read None [3, 2, 0] [1, 1, 0]
+row p0 SQL match True record differences []
+row p1 SQL match True record differences []
+replay [1, 2] [0.4 0.  0.  0. ]
+journal exact True checkpoint matches serial True
+writer serialization matches serial hash True
+value digest matches float64 True JSON False
+memory matches serial True
+checkpoint Y[3] [0.4 0.  0.  0. ]
+before_ckpt_meta exit 73
+initial {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'pending_apply')], 'ledger': ['p0'], 'db': '1', 'side': 1, 'journal': [(1,)], 'charges': 2, 'pending': 1, 'digest_match': False}
+journal type b'SQLite format 3\x00'
+read incomplete_publication_pending_intent -1 [] []
+helper {'ok': True, 'recovered': True, 'ckpt_version': 2, 'op_id': 'p1', 'journal': [1, 2]} {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'committed')], 'ledger': ['p0', 'p1'], 'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+helper {'ok': True, 'recovered': False, 'idempotent_noop': True, 'ckpt_version': 2} {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'committed')], 'ledger': ['p0', 'p1'], 'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+read None 2 [3, 2, 0] [1, 1, 0]
+retry True None 2 True {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'committed')], 'ledger': ['p0', 'p1'], 'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+retry True None 2 True {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'committed')], 'ledger': ['p0', 'p1'], 'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+p1 receipt cc82bac2ee59bdd801d9179a1c54782094da73a982033c7386e2d2fda31e2be2
+post-retry read None [3, 2, 0] [1, 1, 0]
+row p0 SQL match True record differences []
+row p1 SQL match True record differences ['event_hash']
+replay rejected ValueError Event v2: event_hash mismatch
+journal exact False checkpoint matches serial True
+writer serialization matches serial hash True
+value digest matches float64 True JSON False
+memory matches serial True
+checkpoint Y[3] [0.4 0.  0.  0. ]
+after_idx_save exit 73
+initial {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'pending_apply')], 'ledger': ['p0'], 'db': '2', 'side': 2, 'journal': [(1,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+journal type b'SQLite format 3\x00'
+read None 2 [3, 2, 0] [0, 1, 0]
+helper {'ok': True, 'recovered': True, 'idempotent_noop': False, 'ckpt_version': 2, 'journal': [1, 2]} {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'committed')], 'ledger': ['p0', 'p1'], 'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+helper {'ok': True, 'recovered': False, 'idempotent_noop': True, 'ckpt_version': 2} {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'committed')], 'ledger': ['p0', 'p1'], 'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+read None 2 [3, 2, 0] [1, 1, 0]
+retry True None 2 True {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'committed')], 'ledger': ['p0', 'p1'], 'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+retry True None 2 True {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'committed')], 'ledger': ['p0', 'p1'], 'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+p1 receipt cc82bac2ee59bdd801d9179a1c54782094da73a982033c7386e2d2fda31e2be2
+post-retry read None [3, 2, 0] [1, 1, 0]
+row p0 SQL match True record differences []
+row p1 SQL match True record differences ['event_hash']
+replay rejected ValueError Event v2: event_hash mismatch
+journal exact False checkpoint matches serial True
+writer serialization matches serial hash True
+value digest matches float64 True JSON False
+memory matches serial True
+checkpoint Y[3] [0.4 0.  0.  0. ]
+after_journal exit 73
+initial {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'pending_apply')], 'ledger': ['p0'], 'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+journal type b'SQLite format 3\x00'
+read None 2 [3, 2, 0] [0, 1, 0]
+helper {'ok': True, 'recovered': True, 'idempotent_noop': False, 'ckpt_version': 2, 'journal': [1, 2]} {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'committed')], 'ledger': ['p0', 'p1'], 'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+helper {'ok': True, 'recovered': False, 'idempotent_noop': True, 'ckpt_version': 2} {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'committed')], 'ledger': ['p0', 'p1'], 'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+read None 2 [3, 2, 0] [1, 1, 0]
+retry True None 2 True {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'committed')], 'ledger': ['p0', 'p1'], 'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+retry True None 2 True {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'committed')], 'ledger': ['p0', 'p1'], 'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+p1 receipt cc82bac2ee59bdd801d9179a1c54782094da73a982033c7386e2d2fda31e2be2
+post-retry read None [3, 2, 0] [1, 1, 0]
+row p0 SQL match True record differences []
+row p1 SQL match True record differences []
+replay [1, 2] [0.4 0.  0.  0. ]
+journal exact True checkpoint matches serial True
+writer serialization matches serial hash True
+value digest matches float64 True JSON False
+memory matches serial True
+checkpoint Y[3] [0.4 0.  0.  0. ]
+zero evidence {'ok': False, 'reason': 'staged_not_committed', 'db_version': 1, 'expected_version': 2, 'mutated': False} {'last_op': None, 'proposals': [('later', 'defer'), ('p0', 'committed')], 'ledger': ['p0'], 'db': '1', 'side': 1, 'journal': [(1,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+zero evidence recovery {'ok': True, 'recovered': False, 'idempotent_noop': True, 'ckpt_version': 1} {'last_op': None, 'proposals': [('later', 'defer'), ('p0', 'committed')], 'ledger': ['p0'], 'db': '1', 'side': 1, 'journal': [(1,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+zero evidence retry {'ok': False, 'reason': 'staged_not_committed', 'db_version': 1, 'expected_version': 2, 'mutated': False} {'last_op': None, 'proposals': [('later', 'defer'), ('p0', 'committed')], 'ledger': ['p0'], 'db': '1', 'side': 1, 'journal': [(1,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+checkpoint Y[2] [0.35 0.   0.   0.  ]
+before 1 62b04600d1bf [2, 0, 1] [1, 0, 0] None
+during 1 62b04600d1bf [2, 0, 1] [1, 0, 0] None
+after 2 7b47ed7bf290 [3, 2, 0] [1, 1, 0] None
+matches either serial response True
+sqlite digest missing
+read missing_or_mismatched_db_ckpt_sha256 A -1 -1 -1 [] [] []
+sqlite digest empty
+read missing_or_mismatched_db_ckpt_sha256 A -1 -1 -1 [] [] []
+interior pair ([0, 1, 3, 2, 4, 5, 6, 7, 8, 9], 'fp64_cand', 10)
+1000 synthetic ordered comparisons OK
+stress state before 1 side 1 db 1 Y2 [0.35 0.   0.   0.  ]
+stress state after 1 side 2 db 2 Y2 [0.35 0.   0.   0.  ]
+stress state before 2 side 2 db 2 Y2 [0.35 0.   0.   0.  ]
+stress state after 2 side 3 db 2 Y2 [0.35 0.   0.   0.  ]
+stress state before 3 side 1 db 1 Y2 [0.35 0.   0.   0.  ]
+stress state after 3 side 1 db 1 Y2 [0.35 0.   0.   0.  ]
+R215p4 ok=True rec=1/noop=7 dup=8/8 pred=8/8 worker=327e9541854a
+omitted journal {'ok': True, 'recovered': True, 'idempotent_noop': False, 'ckpt_version': 1, 'journal': None} {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'committed')], 'ledger': ['p0', 'p1'], 'db': '1', 'side': 1, 'journal': [(1,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+omitted retry {'ok': True, 'idempotent_replay': True, 'ckpt_version': 1, 'ckpt_sha256': '62b04600d1bf34cfeb2b12b68755c4875aeb5246383508b4b1d9aa0fd6ae825e', 'mutated': False} {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'committed')], 'ledger': ['p0', 'p1'], 'db': '1', 'side': 1, 'journal': [(1,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+actual race duplicate False before {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'pending_apply')], 'ledger': ['p0'], 'db': '1', 'side': 1, 'journal': [(1,)], 'charges': 2, 'pending': 1, 'digest_match': False}
+recovered/noop/duplicate refusal 1 7 0 after {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'committed')], 'ledger': ['p0', 'p1'], 'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+row p0 SQL match True record differences []
+row p1 SQL match True record differences ['event_hash']
+replay rejected ValueError Event v2: event_hash mismatch
+journal exact False checkpoint matches serial True
+actual race duplicate True before {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'pending_apply')], 'ledger': ['p0'], 'db': '1', 'side': 1, 'journal': [(1,), (1,)], 'charges': 2, 'pending': 1, 'digest_match': False}
+recovered/noop/duplicate refusal 0 0 8 after {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'pending_apply')], 'ledger': ['p0'], 'db': '1', 'side': 2, 'journal': [(1,), (1,)], 'charges': 2, 'pending': 1, 'digest_match': False}

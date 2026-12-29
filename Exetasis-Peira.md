@@ -1,3 +1,70 @@
+# Exetasis-Peira | Round 215 independent Windows review
+
+**Keep autonomous permanent writes and shared serving in shadow mode.** All five real crash schedules reached the correct checkpoint after retries with the SQLite journal supplied. Three of five histories passed strict terminal replay. Two reconstructed events still differ from the uninterrupted writer. A refused recovery can advance the sidecar. Omitting the journal can still produce a false acknowledgement.
+
+[Windows reproduction](Exetasis-Peira-tests/round215_windows.py) · [Observed trace](Exetasis-Peira-tests/round215_windows.txt)
+
+## What passed
+
+I verified all three parent links, four script hashes, four result manifests and the frozen worker 327e9541…6c0a across 9d56851, 2bf108e and 199e8de. Windows passed 60/60 manifold tests, Phase A and the supplied eight-process stress checks. The harness supplies the reviewed revision in the temporary directory, uses spawn for Windows and adds before/after observations to the stress script. Worker bytes are unchanged. The paused read, digest refusals and 1,000 synthetic ordered FP64 comparisons also passed.
+
+The float64 value digest fix is confirmed. Both previously failing reconstructed values match the serial writer. The normal duplicate controls and zero-evidence deferral remain intact.
+
+## Five real exits
+
+The v215 module exports the v214 writer and v213 reader. I exited a fresh writer at each real hook, read before repair, ran v215 recovery twice with pub.db, retried the original version 2 request twice and compared against an uninterrupted execution. Strict replay used verify_and_replay_events_v161 with the serial terminal event hash, version 2 and session S. Each row represents one schedule.
+
+| Exit | Recovery helper | Final checkpoint and read | Strict replay |
+|---|---|---|---|
+| after_mem_replace | duplicate_journal_version twice | Correct after retry | Pass |
+| before_ckpt_replace | unrelated_checkpoint_corruption twice | Correct after retry | Pass |
+| before_ckpt_meta | Recovered then no-op | Correct | event_hash mismatch |
+| after_idx_save | Recovered then no-op | Correct | event_hash mismatch |
+| after_journal | Recovered then no-op | Correct | Pass |
+
+**Event identity.** In the two failed histories every compared SQL field and decoded record field except event_hash matched. Recovery hashes the full record with compact JSON separators, including committed_value. The serial builder and verifier hash a defined body excluding committed_value, using sorted keys and default JSON separators. Recomputing with the serial representation reproduced the expected terminal hash in all five schedules. Share the writer's event builder and keep the independent verifier unchanged.
+
+**Versions.** A fact's target_rev and the store's checkpoint generation advance independently. At after_mem_replace the next update was fact 3 revision 1 at requested generation 2. Comparing 1 > 1 did not recognize an intact predecessor. With pub.db, the duplicate guard rejected a proposed collision and normal retry succeeded. The raw database still held one version 1 row. In a separate real exit I omitted the optional journal argument. Recovery marked p1 committed at generation 1 and retry returned successful idempotent replay at generation 1. No version 2 publication existed.
+
+**Visibility.** Before recovery, after_idx_save and after_journal still served fact 3 at revision 0 for generation 2. After recovery both reported revision 1. The previous malformed origin, reversed order and payload-bearing refusal controls remain accepted in the trace.
+
+## Eight-process stress
+
+The supplied script passed its counters. The added observations found that its first fixture kept checkpoint Y[2] at 0.35 while accepting a reconstructed publication for 0.55. Its duplicate fixture returned eight refusals yet moved the sidecar from 2 to 3 while SQLite stayed at 2.
+
+I then repeated the race after a real before_ckpt_meta exit. With a clean journal one worker recovered, seven reported no-op, and strict replay rejected the event hash. In a separate duplicate-row fixture all eight refused. SQLite remained at 1 and the sidecar advanced from 1 to 2. The sidecar is written before the duplicate check, outside SQLite rollback. Validate all preconditions before replacing it. Check both return values and durable effects.
+
+## Climate-FEVER
+
+The two committed audits report zero changes in baseline active-hit, protected p9 active-hit and active-loss indicators for seed 103 and across all 7,675 query–seed pairs. This addresses the concern that gains and losses cancelled in aggregate. These are 1,535 queries reused across five partitions. The comparison uses per-channel argpartition. It does not establish exact ordered IDs, dormant-hit agreement or nDCG parity. The five-seed all_ok field is constant. Use the calculated invariant for the decision. I checked code and artifacts without repeating GPU encoding.
+
+## Round 216 | Fifteen investigations for Nick
+
+### A. Correct publication and rejection semantics
+
+1. Reproduce the five linked child exits and compare full publication rows, memory, checkpoint, receipts and first reads to the uninterrupted control. Require five strict terminal replays.
+2. Generate the event body and bytes with the same routine on normal and recovered writes. Preserve existing journal compatibility. Test both reconstructed cases against known serial records.
+3. Check raw inserted event order, gap-free versions and terminal identity. Reject changed existing events, duplicated versions, reversed insertion and incomplete histories before reuse.
+4. Persist expected predecessor and successor generation alongside operation identity. Cross fact revisions 1, 2 and 5 with valid independent store generations including 10 and 100. Never infer publication from target_rev alone.
+5. Resolve the authoritative SQLite journal from stored identity or refuse before mutation. Cover omitted, missing and wrong-format journal arguments. Require no successful acknowledgement for an unpublished generation.
+6. Preflight duplicate conflicts before replacing the sidecar. Repeat both eight-process refusal schedules and require unchanged sidecar bytes, SQLite, proposal, receipt, intent and journal.
+7. Compare checkpoint values to the proposed committed delta. Include the supplied 0.35 versus 0.55 mismatch, a valid unchanged-score revision and a nonzero initial vector.
+8. Resume or classify the old checkpoint at before_ckpt_replace. Distinguish a valid predecessor with a pending successor from unrelated damage. Require truthful retry instructions.
+9. Prevent pre-recovery revision-zero responses for a newly committed fact. Test both late hooks, untouched revision-zero facts and two concurrent readers.
+10. Interrupt recovery around every durable write. Run 100 trials per original worker boundary with competing writers and lost acknowledgements. Retain raw outcomes and require zero false successes.
+
+### B. Serving and retrieval
+
+11. Validate inner identity, empty refusals and combined order against independent expected results. Include all three recurring negative controls.
+12. Run 64,000 reads across all seven combinations of generation, membership and authorization changes. Separate successful reads, legal refusals and unexpected errors by transition.
+13. Compare populated cache ownership at 32, 64, 128 and 256 MiB. Time 1,000 authenticated 7+3 calls at each large corpus size with permission changes and validated results.
+14. Preserve per-query outcomes across five seeds. Compare full global-ID FP64 ordering against the prefilter, including cutoff ties, dormant hits, changed top-ten sets and nDCG differences. Derive pass flags from measured checks.
+15. Report p=0..10 across eight utility weights. Resample paired queries with seeds kept together and show uncertainty around the best fixed allocation.
+
+Prioritise 1–6 and 9. A correct final read and a replayable history are separate acceptance criteria.
+
+---
+
 # Exetasis-Peira | Round 214 independent Windows review
 
 **Keep autonomous permanent writes and shared production serving in shadow mode.** The original operation digest is preserved and SQLite journals are readable. Three of five real exit schedules still fail serial replay. The most serious regression is a successful acknowledgement for generation 1 when generation 2 was requested and never published.
