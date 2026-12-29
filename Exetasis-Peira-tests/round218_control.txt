@@ -1,0 +1,5 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5
+218_phaseA 291c99edaf994d5e29e9bd056ceab8d834dccb09 manifest/script/worker OK 8ba8781fd70dee39538f42f225eaa853d22c71e0be819666c39150eac1985f7f parent True all_ok True
+218_part2_durability eb86c43f05b1d9a04bc86c90a49b1dce67d7b8dd manifest/script/worker OK 98f6cda44ee3be8d6a421a06441c83928d3c243a0d9650d1891fe56414546c17 parent True all_ok True
+218_part3_num_econ 6f9f0be5a2516929cfed45a0a9475f4e6fbf7083 manifest/script/worker OK c2f424b3289c5d4bd5c4328636b8958eab8fb20c0e7a4942a96a91c64a389b97 parent True all_ok True
+synthetic disclosure counter control [(2, 2, 2), (4, 4, 4)] {'scheduled': 64000, 'served': 63998, 'transient': 0, 'errors': 0, 'disclosures': 2, 'injected_caught': True, 'schedule_check': {'ok': False, 'reason': 'incomplete_read_accounting'}, 'observed': {'G': {'attempted': 1, 'succeeded': 1}, 'M': {'attempted': 1, 'succeeded': 1}, 'A': {'attempted': 1, 'succeeded': 1}, 'G+M': {'attempted': 1, 'succeeded': 1}, 'G+A': {'attempted': 1, 'succeeded': 1}, 'M+A': {'attempted': 1, 'succeeded': 1}, 'G+M+A': {'attempted': 1, 'succeeded': 1}}, 'ok': False}
