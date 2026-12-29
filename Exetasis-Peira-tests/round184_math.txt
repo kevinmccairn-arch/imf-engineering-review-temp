@@ -1,0 +1,15 @@
+first crossing 64 118
+first crossing 128 1109
+first crossing 384 4550044
+s,rho,N 0.65 0.85 999999 p, iid, triples, one cluster 6.824942360643123e-07 0.9679536724715874 0.7965240712380824 0.999999317505764
+s,rho,N 0.50 0.87 15000 p, iid, triples, one cluster 0.0013915053536935017 2.0400611908924764e-07 0.0009468480027478046 0.9986084946463065
+independent mixture .585 0.7661488375610398
+independent mixture .605 0.7330612192983145
+independent mixture .595 0.3850929981444122
+independent mixture .625 0.686098161737331
+M6 minimum threshold MiB 108.2900390625
+16 M6 compact sessions 0 of 160
+32 M6 compact sessions 0 of 160
+64 M6 compact sessions 0 of 160
+128 M6 compact sessions 137 of 160
+same-path timing gap 316.85 fraction 0.9014994167354253
