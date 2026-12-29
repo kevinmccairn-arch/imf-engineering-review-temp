@@ -1,0 +1,23 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5
+219_phaseA ed17f33e42b59cd2085925d30a8ff438a92d2d89 manifest/script/worker OK 791f58fe09159a444be5b1ed8f96c9a16c2b23c9bb6517d128252c488d12d062 parent True all_ok True
+219_part2_durability 436e8f8a9359a5d47b831b479142164fd2e61110 manifest/script/worker OK 26fccef4e8db18516efefd67cfbd79183f59a6e812401cd1a439f8e07e110c5c parent True all_ok True
+219_part3_final 1c517a3591928caf52eed0b6722c394438fea4fe manifest/script/worker OK 057dc120aadc31aa070721079da7df5d9da686685f76ee5cf02a420d4ff060ae parent True all_ok True
+60 tests OK
+R219A ok=True #1/2=True #3=True #4=True #5=True worker=72e752a64054
+lost tail 2 {'ok': True, 'recovered': True, 'idempotent_noop': False, 'ckpt_version': 2, 'journal': [1, 2], 'mutated': True} last operation p1 ledger owners ['mid2', 'p1']
+value check {'ok': False, 'reason': 'actual_checkpoint_value_mismatch', 'fact_id': 3, 'disk_value': [0.0, 0.0, 0.0, 0.0], 'proposal_value': [0.4, 0.0, 0.0, 0.0]}
+lost tail 5 {'ok': True, 'recovered': True, 'idempotent_noop': False, 'ckpt_version': 5, 'journal': [1, 2, 3, 4, 5], 'mutated': True} last operation p1 ledger owners ['mid5', 'p1']
+value check {'ok': False, 'reason': 'actual_checkpoint_value_mismatch', 'fact_id': 3, 'disk_value': [0.0, 0.0, 0.0, 0.0], 'proposal_value': [0.4, 0.0, 0.0, 0.0]}
+lost tail 20 {'ok': True, 'recovered': True, 'idempotent_noop': False, 'ckpt_version': 20, 'journal': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], 'mutated': True} last operation p1 ledger owners ['mid20', 'p1']
+value check {'ok': False, 'reason': 'actual_checkpoint_value_mismatch', 'fact_id': 3, 'disk_value': [0.0, 0.0, 0.0, 0.0], 'proposal_value': [0.4, 0.0, 0.0, 0.0]}
+predicate passed after_mem_replace exit 137 fid 3 expected 0.55 actual 0.55 memory 0.55 winner 3
+predicate passed after_mem_replace exit 137 fid 2 expected 0.8 actual 0.8 memory 0.8 winner 2
+predicate passed before_ckpt_replace exit 137 fid 3 expected 0.55 actual 0.55 memory 0.55 winner 3
+predicate passed before_ckpt_replace exit 137 fid 2 expected 0.8 actual 0.8 memory 0.8 winner 2
+predicate passed before_ckpt_meta exit 137 fid 3 expected 0.55 actual 0.55 memory 0.0 winner 3
+predicate passed before_ckpt_meta exit 137 fid 2 expected 0.8 actual 0.8 memory 0.35 winner 2
+predicate passed after_idx_save exit 137 fid 3 expected 0.55 actual 0.55 memory 0.0 winner 3
+predicate passed after_idx_save exit 137 fid 2 expected 0.8 actual 0.8 memory 0.35 winner 2
+predicate passed after_journal exit 137 fid 3 expected 0.55 actual 0.55 memory 0.0 winner 3
+predicate passed after_journal exit 137 fid 2 expected 0.8 actual 0.8 memory 0.35 winner 2
+fixture sample passes 10 of 10

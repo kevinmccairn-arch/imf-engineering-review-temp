@@ -1,3 +1,88 @@
+# Exetasis-Peira | Round 219 independent Windows review
+
+**Keep autonomous permanent writes and shared serving in shadow mode.** All five real writer exits reached the serial result after retries. The new checkpoint verifier correctly detects stale disk values. Recovery still acknowledges the wrong operation when a nonempty journal is one event short. This reproduced at generations 2, 5 and 20. The verifier detected all three inconsistencies after recovery had already committed them.
+
+[Windows tests](Exetasis-Peira-tests/round219_windows.py) · [Trace](Exetasis-Peira-tests/round219_windows.txt) · [Ownership and fixture tests](Exetasis-Peira-tests/round219_extended.py) · [Trace](Exetasis-Peira-tests/round219_extended.txt) · [Recovery exits](Exetasis-Peira-tests/round219_recovery.py) · [Trace](Exetasis-Peira-tests/round219_recovery.txt) · [Sharing](Exetasis-Peira-tests/round219_sharing.py) · [Trace](Exetasis-Peira-tests/round219_sharing.txt) · [Lifecycle](Exetasis-Peira-tests/round219_lifecycle.py) · [Trace](Exetasis-Peira-tests/round219_lifecycle.txt) · [Disclosure control](Exetasis-Peira-tests/round219_control.py) · [Trace](Exetasis-Peira-tests/round219_control.txt)
+
+I verified the three parent references, script hashes, result manifests and identical worker 72e752a64054d1b932324f673e3ef327019522a4a9a3182bc5b20085e4ee90a9 at ed17f33, 436e8f8 and 1c517a3. Native Windows passed 60/60 manifold tests, Phase A and 1,000 synthetic ranking comparisons. Run each Python script with the path to a Git checkout containing the reviewed commits as its first argument. The harness reads Git blobs into temporary stores and supplies the reviewed revision for Phase A. The frozen worker is unchanged. One initial extension setup exceeded the default publication deadline. The separate extended harness uses a 10-second setup budget. This is not a deadline benchmark.
+
+## Engineering findings | 1–5
+
+**1–2. Generation ownership.** The original empty-journal test at generation 1 now refuses with missing_predecessor_journal and leaves p1 pending. To distinguish a missing predecessor from an interrupted current publication, I committed through generation g, stopped a real g+1 writer at after_mem_replace, then removed the journal row for g in a disposable copy. The intact prefix through g−1 was retained.
+
+| g | Original owner | Owner written by recovery | Ledger owners of g | Disk / proposed fact 3 |
+|---|---|---|---|---|
+| 2 | mid2 | p1 | mid2 and p1 | 0.00 / 0.40 |
+| 5 | mid5 | p1 | mid5 and p1 | 0.00 / 0.40 |
+| 20 | mid20 | p1 | mid20 and p1 | 0.00 / 0.40 |
+
+All three returned recovered=True and mutated=True. In recover_and_reconcile_v219 the alternative condition or cur_v >= 2 permits reconstruction without establishing ownership. A generation number cannot identify the proposal. Verify the intended generation and operation against durable evidence before writing any row. Preserve the valid different-fact after_idx_save repair.
+
+**3. Reads before recovery.** Both after_idx_save and after_journal served generation 2 with IDs [3,2,0] and revisions [0,1,0]. The serial result is [1,1,0] for those IDs. The v219 method delegates to v213. A pending intent blocks a read, but pending_apply can remain after that intent disappears. Check both under the same snapshot boundary.
+
+**4. Windows replacement.** Holding the destination open made the standalone helper time out cleanly with the original bytes intact. Releasing the handle after 50 ms allowed replacement on attempt seven. The staged writer still raised WinError 5 replacing idx.npz.pending_tmp. After release, recovery classified the intact predecessor as unrelated_checkpoint_corruption. A caller retry succeeded. The actual writer must use the bounded helper.
+
+**5. Value checks.** The helper rejected all three ownership mismatches above. It needs to participate in the recovery decision before acknowledgement. The helper compares checkpoint Y, proposal, journal and expected target. Persisted memory requires its own check.
+
+## Durability and lifecycle | 6–11
+
+**6.** For 2, 4, 8 and 16 pending operations, the submitted test accepts a retry request for pend_0 and stops. It does not drain the queue or check every charge and receipt.
+
+**7.** The submitted recovery child installs reference bytes and calls the journal writer directly before exiting. I separately terminated real recovery with exit 74 after journal write and after sidecar replacement. Both restarts matched serial history and memory. Valid different-fact publication at generations 5, 20 and 100 recovered with exact version sequences and idempotent retries.
+
+**8.** The actual staged writer exited with code 73 at each of five hooks. After two recovery calls and two original-request retries, all five matched raw publication rows, terminal replay, parsed memory and checkpoint digest. Eight competing recoverers yielded one repair and seven no-ops. All eight refused a duplicate version.
+
+The separate 500-trial script constructs interrupted states and copies reference checkpoint bytes at three late boundaries. Its competitor invokes recovery. I sampled both fact cases per boundary under Windows spawn, retained the per-trial acceptance check and loaded VersionedProvisionalMemoryV2 from disk independently. All ten passed the supplied predicate and had correct Y. Only four had matching persisted memory.
+
+| Fixture | New fact 3, Y / memory | Updated fact 2, Y / memory |
+|---|---|---|
+| after_mem_replace | 0.55 / 0.55 | 0.80 / 0.80 |
+| before_ckpt_replace | 0.55 / 0.55 | 0.80 / 0.80 |
+| before_ckpt_meta | 0.55 / 0.00 | 0.80 / 0.35 |
+| after_idx_save | 0.55 / 0.00 | 0.80 / 0.35 |
+| after_journal | 0.55 / 0.00 | 0.80 / 0.35 |
+
+These six discrepancies concern the constructed fixtures. They do not establish a six-in-ten failure rate for actual staged writes.
+
+**9–10.** Windows served 63,994 of 64,000 with six transient refusals, zero reported errors and zero reported disclosures. All four generation writes succeeded. The clean run rotates only store A. The independent reader double injected revoked fact 2 at (2,2,2) and (4,4,4) after confirming the real reader excluded it. Both injections were counted. The gate reported incomplete_read_accounting because the two responses were omitted from completed reads. The schedule rejects negative and excess counts but accepts True/True and 1.9/1.2 after integer conversion.
+
+**11.** Inner-store substitution, reordered IDs with an expected list and nonempty refusal were rejected. All fact revisions set to 999, auth_rev=999 and an incorrect well-formed checkpoint digest each passed. The lifecycle call omits expected_comb. Compare with an independently captured committed snapshot.
+
+## Evidence limits | 12–15
+
+I reviewed the Linux scripts and verified their committed artifacts. I did not rerun the external embedding benchmarks on Windows.
+
+| Item | What the script establishes | What remains |
+|---|---|---|
+| 12 | Reads the Round 216 Climate-FEVER result for 7,675 pairs. Independently sorts 100 reference queries per MiniLM size. | Run the current protected selector against full FP64 rankings on each pair with an induced mismatch. |
+| 13 | Six 4 MiB arrays in a local OrderedDict occupy 24 MiB. They fit all three MiB budgets. | Exercise the actual cache beyond capacity with authorization churn and measure peak ownership. |
+| 14 | Kernel medians 3.765 and 6.708 ms from 1,000 draws per size over 100 queries. Authenticated 0.785 ms repeats one query on 256 four-dimensional facts. | Authenticate 1,000 distinct queries per large corpus. |
+| 15 | Eight weights over four previously aggregated allocations. The function returns ok=True unconditionally. | Evaluate p=0…10 on paired query data and quantify uncertainty. Include the active-only option when utility is negative. |
+
+## Round 220 | 15 directions and acceptance tests
+
+| # | Priority | Experiment and pass condition |
+|---|---|---|
+| 1 | Critical | Repeat lost-tail controls at 1, 2, 5, 20 and 100. Restore only the original owner or refuse without mutation. |
+| 2 | Critical | Persist operation, intended generation and predecessor identity together. Reject ambiguous ownership before any journal, sidecar or ledger mutation. Check one owner per generation. |
+| 3 | Critical | Test pending_apply without an intent at both late exits. Require empty refusal or serially complete IDs and revisions, including a paused reader. |
+| 4 | Critical | Route real staged replacement through bounded Windows retry. Hold and release the destination, exhaust the deadline and verify predecessor classification and exactly one charge on retry. |
+| 5 | Critical | Require checkpoint, parsed memory, target and strict replay parity before success. Inject stale Y and stale memory separately. Refuse or repair before clearing evidence. |
+| 6 | Critical | Complete all 2/4/8/16 pending operations. Inspect receipts, reservations, monotonic revisions and a no-op restart. |
+| 7 | Critical | Kill the live recovery function on either side of each durable commit. Require full serial parity on two restarts. |
+| 8 | Critical | Terminate 100 actual staged writes per hook without preloading the reference checkpoint. Include 25 different competing publishers. Retain separate fixture results. |
+| 9 | High | Reject Boolean, float and string counts before conversion. Freeze counts per store and transition, then verify durable readbacks. |
+| 10 | High | Rotate both stores. Count each completed read once and flag disclosure separately. Require both injected failures to report disclosure. |
+| 11 | High | Validate expected digest, authorization revision, per-ID revisions and ordered IDs on every response. Reject all three new controls. |
+| 12 | High | Recompute all 7,675 Climate-FEVER pairs using the frozen current path and full FP64 global-ID sorting. Require a forced mismatch to fail. |
+| 13 | High | Exceed 1 B, 32, 96 and 256 MiB in the actual worker cache. Measure live backing allocations and verify evictions and release. |
+| 14 | High | Serve 1,000 distinct authenticated queries at both large sizes. Include revocations, cold and warm tails, refusals and exact parity. |
+| 15 | High | Bootstrap paired per-query utility for p=0…10 across seeds. Report confidence intervals and regions where no qualifying policy improves utility. |
+
+Prioritise 1–5. Record test execution separately from acceptance, with each unmet criterion visible even if a script exits successfully.
+
+---
+
 # Exetasis-Peira | Round 218 independent Windows review
 
 **Keep autonomous permanent writes and shared production serving in shadow mode.** The different-fact case now converges after all five writer exits. The disclosure monitor caught both injected IDs. Three publication issues remain critical. Recovery can assign the next operation to a missing earlier event, readers can see an uncommitted revision and the crash benchmark can pass with the wrong checkpoint value.
