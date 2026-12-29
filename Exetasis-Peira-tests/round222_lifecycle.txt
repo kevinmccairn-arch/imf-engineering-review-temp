@@ -1,0 +1,28 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5
+research_round222_phaseA.py 3bcd654175c1e7c5b04fe509cc4f9b12bf61fa1e manifest/script/worker OK 45a020184551ac330875e12baa1533ffbb96e656643349603c117391d22942f5 parent True all_ok True
+research_round222_part2_durability.py 14f867bd44a3716ca121a77dc963b8d0da559b57 manifest/script/worker OK bf37a4f72e20d00dd917e689291a7b997a7800f94ca8484004d254c4fa423039 parent True all_ok True
+research_round222_part3_final.py 3e92ff3f4f4e5123ef6c2748ecb27eaaec4e8180 manifest/script/worker OK 3978af38b1e89648fdf848ad0effdcee14015d9b600de81648895928c1c8f502 parent True all_ok True
+scheduled write p0 True None 1
+scheduled write p0 True None 1
+scheduled write p_g2 True None 2
+scheduled write p_g3 True None 3
+scheduled write p_g4 True None 4
+scheduled write p_g5 True None 5
+Reviewer transcription of stderr, local directories omitted: research_round222_part2_durability.py:316 -> round213_worker.py:198 query_coherent_snapshot_v213 -> round206_worker.py:106 cross_process_and_local_lock_deadline_v206 -> TimeoutError: Local mutex deadline exceeded (1000.0 ms) for .../r222p2_store-A/idx.npz. Python exit 1. Other Windows review processes were running.
+Second run
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5
+research_round222_phaseA.py 3bcd654175c1e7c5b04fe509cc4f9b12bf61fa1e manifest/script/worker OK 45a020184551ac330875e12baa1533ffbb96e656643349603c117391d22942f5 parent True all_ok True
+research_round222_part2_durability.py 14f867bd44a3716ca121a77dc963b8d0da559b57 manifest/script/worker OK bf37a4f72e20d00dd917e689291a7b997a7800f94ca8484004d254c4fa423039 parent True all_ok True
+research_round222_part3_final.py 3e92ff3f4f4e5123ef6c2748ecb27eaaec4e8180 manifest/script/worker OK 3978af38b1e89648fdf848ad0effdcee14015d9b600de81648895928c1c8f502 parent True all_ok True
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.898s
+
+OK
+scheduled write p0 True None 1
+scheduled write p0 True None 1
+scheduled write p_g2 True None 2
+scheduled write p_g3 True None 3
+scheduled write p_g4 True None 4
+scheduled write p_g5 True None 5
+real Windows workload {'scheduled': 64000, 'served': 63995, 'transient': 5, 'errors': 0, 'disclosures': 0, 'schedule_check': {'ok': True, 'availability': 0.999922}, 'oracle_passed': 8, 'oracle_total': 8, 'ok': True}

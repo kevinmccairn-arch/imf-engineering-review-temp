@@ -1,0 +1,23 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5
+research_round222_phaseA.py 3bcd654175c1e7c5b04fe509cc4f9b12bf61fa1e manifest/script/worker OK 45a020184551ac330875e12baa1533ffbb96e656643349603c117391d22942f5 parent True all_ok True
+research_round222_part2_durability.py 14f867bd44a3716ca121a77dc963b8d0da559b57 manifest/script/worker OK bf37a4f72e20d00dd917e689291a7b997a7800f94ca8484004d254c4fa423039 parent True all_ok True
+research_round222_part3_final.py 3e92ff3f4f4e5123ef6c2748ecb27eaaec4e8180 manifest/script/worker OK 3978af38b1e89648fdf848ad0effdcee14015d9b600de81648895928c1c8f502 parent True all_ok True
+60 tests OK
+R222A ok=True #1=True(3/3) #2=True(4/4) #3/4=True #5=18/18 worker=5abe71efd023
+none before None {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'pending_apply')], 'ledger': ['p0'], 'db': '2', 'side': 2, 'journal': [(1,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+recovery {'ok': False, 'reason': 'missing_journal_generation_owner', 'ckpt_version': 2, 'pending_op_id': 'p1', 'mutated': False}
+after {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'pending_apply')], 'ledger': ['p0'], 'db': '2', 'side': 2, 'journal': [(1,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+clean before None {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'pending_apply')], 'ledger': ['p0'], 'db': '2', 'side': 2, 'journal': [(1,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+matching helper True
+recovery {'ok': True, 'recovered': True, 'idempotent_noop': False, 'ckpt_version': 2, 'journal': [1, 2], 'mutated': True}
+after {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'committed')], 'ledger': ['p0', 'p1'], 'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+changed_digest before None {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'pending_apply')], 'ledger': ['p0'], 'db': '2', 'side': 2, 'journal': [(1,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+matching helper True
+changed digest accepted True
+recovery {'ok': True, 'recovered': True, 'idempotent_noop': False, 'ckpt_version': 2, 'journal': [1, 2], 'mutated': True}
+after {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'committed')], 'ledger': ['p0', 'p1'], 'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+wrong_predecessor before None {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'pending_apply')], 'ledger': ['p0'], 'db': '2', 'side': 2, 'journal': [(1,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+matching helper True
+wrong predecessor accepted True
+recovery {'ok': True, 'recovered': True, 'idempotent_noop': False, 'ckpt_version': 2, 'journal': [1, 2], 'mutated': True}
+after {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'committed')], 'ledger': ['p0', 'p1'], 'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
