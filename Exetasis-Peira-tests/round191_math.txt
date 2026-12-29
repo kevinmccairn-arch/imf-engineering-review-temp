@@ -1,0 +1,5 @@
+survivors [1011, 959, 1060, 1011] pooled 0.505125 Pearson df=3 10.206572328005212 nominal p 0.016889395375553846
+global_p0 mean dormant 0.99199 mean nDCG 0.96553 max upper bound 0.008078441359826438
+p7_merged mean dormant 0.99067 mean nDCG 0.96449 max upper bound 0.005262499142763388
+p8_merged mean dormant 0.98489 mean nDCG 0.96059 max upper bound 0.00427369616242429
+p9_merged mean dormant 0.95643 mean nDCG 0.94287 max upper bound 0.0020455688582100015

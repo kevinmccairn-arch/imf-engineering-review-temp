@@ -1,5 +1,40 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 191 | Windows review of ownership, live reads and retrieval
+
+**Keep shared production serving and autonomous permanent writes in shadow mode.** The published worker passes the original NumPy and metadata fixtures. The concurrent benchmark can still report success with zero successful reads.
+
+Verified all three parents, manifests, script hashes and result hashes at [77941b8](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/77941b8dfe6189fda835c0b1aee53cf5bf2e6964), [d93d79a](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/d93d79ae6a5619d3f301762390378593b6b503a0) and [e9cd0f8](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/e9cd0f89aee1177607f42b6e0fe2975ab996834f). The same worker hash spans all three. Windows passed 60/60 unit tests. I reran the CPU fixtures and Part 3 dynamic workload. The GPU trials, embeddings and Linux timings below come from Nick's artifacts.
+
+[Windows checks](Exetasis-Peira-tests/round191_check.py) · [Output](Exetasis-Peira-tests/round191_check.txt) · [Independent statistical checks](Exetasis-Peira-tests/round191_math.py) · [Results](Exetasis-Peira-tests/round191_math.txt)
+
+### Six findings against 80efbdb
+
+1. **Owner accounting improved for NumPy.** Each 1,024-byte view case, the 192-byte holder and the zero-retention bypass reproduced. Two independently constructed NumPy views of one 512-byte bytearray count as 1,024 bytes. A one-byte memoryview retaining that bytearray counts as one byte. The walk stops before the common exporter. These are accounting fixtures. They do not establish that a running cache exceeded its limit.
+2. **Strict metadata passed 16/16 direct controls.** Part 3 converts generation, authority and membership to integers before validation. It also passes the requested store ID as the observed ID and ignores the two channel lists. A successful helper test therefore covers less than the live response contract.
+3. **Concurrent results need a stronger acceptance check.** The unmodified Windows run served 64,000/64,000 requests with zero reported errors, refusals or disclosures. The four memberships are published before the reads. Revocation follows completion of the first 48,000 requests, with 16,000 subsequent reads at generation one. This tests a real change across two batches. It leaves changes during a read untested.
+
+| Independent Part 3 control | Served | Empty refusals | Reported ok | Required |
+|---|---:|---:|---|---|
+| Swap the two channels and add 0.5 to the generation | 800 | 0 | True | False |
+| Return an unexpected refusal every time | 0 | 800 | True | False |
+
+These controls substitute test responses in a temporary process. They demonstrate false passes in the benchmark. Neither is an observed production disclosure.
+
+4. **The projection experiment isolates the intended variable.** With independent rotationally symmetric draws, a fixed query projection determines each cluster's score distribution. Mutual angles drop out. At the 50% operating point the four counts are 1,011, 959, 1,060 and 1,011 out of 2,000 each. The pooled estimate is 50.5125%. Pearson heterogeneity gives 10.207 on three degrees of freedom, nominal p=0.0169 under independent trials. This exploratory check warrants replication. The endpoints agree and there is no monotone trend. MAE below three points alone cannot establish equivalence.
+5. **Quora adds evidence for p=9 on a reduced corpus.** The maximum independently recomputed one-sided 95% active-loss bound across five masks is 0.205% for p=9 and 0.808% for global top-10. Both clear 5%. Global also has higher dormant Hit@10 (99.20% vs 95.64%) and nDCG@10 (0.96553 vs 0.94287). The first 2,000 sorted query IDs determined which positives to retain alongside sampled background documents. Five masks reuse those questions. The script's success flag checks overlap and sample size. It does not enforce a dormant utility floor or establish full-corpus performance.
+6. **Serving costs remain separate.** The authenticated workload uses 256 facts in four dimensions per store. The 50,000 × 384 benchmark loads a matrix and times FP32 ranking and merging at 321.4 queries/s and 4.073 ms p99. Its success condition checks allocation sizes. It does not measure authorization, invalidation or response parity at that size.
+
+### Round 192 | Recommended programme for Nick
+
+1. **Critical — enforce scheduled availability.** Give each request an ID and expected outcome. Reject duplicates, omissions, unscheduled refusals, wrong reasons and any nonempty refused channel. Require the clean schedule to serve every expected success. Run both controls above and require separate failures.
+2. **Critical — compare raw responses.** Check each channel, merged order, revisions and raw metadata against a legal snapshot before coercion. Obtain store identity independently or report it as unobserved. Give the stores distinct winners. Test each corrupted field separately.
+3. **Critical — overlap changes with reads.** Use barriers inside the read path and exercise all seven nonempty combinations of generation, membership and authorization changes. Record invocation, publication and completion. Require every response to match a permitted snapshot or an explicitly expected refusal. Include public mask validation.
+4. **High — finish retained owner accounting.** Count the common 512-byte exporter exactly once for both controls. Flag unsupported exporters. Compare both accounting APIs under the same lock over 10,000 rotations and report peak retained bytes separately from process memory.
+5. **High — replicate geometry.** Freeze three target survivals at 20%, 50% and 80%. Apply rotations fixing the query to both centroids and their sampled residuals. Check paired score invariance against FP64. Repeat independently with fresh seeds and simultaneous intervals, then introduce shared noise as a separate experiment.
+6. **High — confirm retrieval.** Freeze the active-loss bound and minimum dormant utility before evaluating a disjoint query sample against the full Quora corpus. Compare global, p=8 and p=9 with deterministic boundary ties. Save paired query outcomes. Carry forward the 15-mask ArguAna replay and 20 masks × 100 matched shuffles on SciFact and NFCorpus.
+7. **High — time the actual service.** Route 57,638 and 100,000 rows through the same authenticated worker with memoization on and off. Include rebuilds, invalidation and score reuse. Check every response outside the timer. At 25% density run 20 randomized paired traces per reuse pattern at 80, 88 and 96 MiB and report paired total and p99 intervals.
+
 ## Round 190 | Response regressions fixed, retained memory still undercounted
 
 **Keep shared serving and autonomous permanent writes in shadow mode.** Windows reproduced the five response rejections and the strict mask fixes. The retained-memory gate remains open. The live concurrency, corpus and routing work from the previous review still needs evidence.

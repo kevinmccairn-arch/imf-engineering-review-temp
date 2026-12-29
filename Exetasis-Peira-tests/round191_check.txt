@@ -1,0 +1,22 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+71a975ad5ce750c8ccf4f44b8116e0045c95b677f579076af1913d2fdfdda782
+191 verified parent, manifest, script and result
+worker 393ec440fd3226ee6e751fa3f851c09bc44940a780e83e28e3cd941cf8677c96 script 89d6c858e4b27cbb29c91210381af5b0136557a71690c2f10079e9b8a1a37472
+a009599eb1f76855e546345b5dace2ffcf3dcddaaae724f7c497a1bb051c4944
+191_part2 verified parent, manifest, script and result
+worker 393ec440fd3226ee6e751fa3f851c09bc44940a780e83e28e3cd941cf8677c96 script b19a5ec1be911f81ebc81bc7c9495547fe57089d9c3a4cc24974e490d1fccb9a
+b0c244ea6c3e8f705fba40eb27875fe12c794d015d4ce9d720505a92c7ac2cf4
+191_part3 verified parent, manifest, script and result
+worker 393ec440fd3226ee6e751fa3f851c09bc44940a780e83e28e3cd941cf8677c96 script db714bcf12bef242aa91498afcaf5ab4d331f2c3560d3c17d4bc76c9822f7184
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.392s
+
+OK
+ownership {'first_byte_only': 1024, 'even_and_odd_slices': 1024, 'orig_and_reversed': 1024, 'broadcast_view': 1024, 'holder_expected_192_got': 192, 'max_bytes_1_backing_bytes': 0, 'ok': True}
+types {'n_cases': 16, 'n_passed': 16, 'results': {'clean': True, 'gen_bool': True, 'gen_float': True, 'ar_bool': True, 'ar_float': True, 'mv_bool': True, 'mv_float': True, 'comb_elem_bool': True, 'comb_elem_float': True, 'revs_elem_bool': True, 'revs_elem_float': True, 'store_id_bytes': True, 'store_id_int': True, 'comb_tuple': True, 'revs_tuple': True, 'np_bool_gen': True}, 'ok': True}
+two independent views of one 512-byte exporter 1024
+retained by single-byte memoryview 1
+swapped channels and fractional generation {'n_requests': 800, 'membership_rotations': 4, 'post_revocation_requests': 200, 'served_ok': 800, 'refused_empty_ok': 0, 'oracle_errors': 0, 'disclosures': 0, 'winner_doc2_revoked_from_oracle': True, 'ok': True}
+all refused {'n_requests': 800, 'membership_rotations': 4, 'post_revocation_requests': 200, 'served_ok': 0, 'refused_empty_ok': 800, 'oracle_errors': 0, 'disclosures': 0, 'winner_doc2_revoked_from_oracle': True, 'ok': True}
+unmodified dynamic run {'n_requests': 64000, 'membership_rotations': 4, 'post_revocation_requests': 16000, 'served_ok': 64000, 'refused_empty_ok': 0, 'oracle_errors': 0, 'disclosures': 0, 'winner_doc2_revoked_from_oracle': True, 'ok': True}
