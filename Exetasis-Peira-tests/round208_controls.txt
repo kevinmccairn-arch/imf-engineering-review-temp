@@ -1,0 +1,35 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5
+worker match True bbb3fef8c5ef17ff991d8a6d3cc581edb671809cc02e2fd38250a4701c7010be declared bbb3fef8c5ef17ff991d8a6d3cc581edb671809cc02e2fd38250a4701c7010be
+208_phaseA 3ba66f9c06bd362c798fe220d97a627407197213 1 manifest and script verified 5ab1305be6e57d9ef8ec69b92f6a8c46a1d2f2ea19bc6b1e39108d6156b65ce8
+worker match True bbb3fef8c5ef17ff991d8a6d3cc581edb671809cc02e2fd38250a4701c7010be declared bbb3fef8c5ef17ff991d8a6d3cc581edb671809cc02e2fd38250a4701c7010be
+208_phaseB 3ba66f9c06bd362c798fe220d97a627407197213 1 manifest and script verified 5985782e212b58bbc28a7bb010ee862e6a4e7475db436679e5faf2b071c225b2
+worker match True bbb3fef8c5ef17ff991d8a6d3cc581edb671809cc02e2fd38250a4701c7010be declared bbb3fef8c5ef17ff991d8a6d3cc581edb671809cc02e2fd38250a4701c7010be
+208_phaseC 3ba66f9c06bd362c798fe220d97a627407197213 2 manifest and script verified 6691b83836c2f5a5e0b79abbb1256bbad72ca115e96d432132377715199a8c88
+worker match True bbb3fef8c5ef17ff991d8a6d3cc581edb671809cc02e2fd38250a4701c7010be declared bbb3fef8c5ef17ff991d8a6d3cc581edb671809cc02e2fd38250a4701c7010be
+208_part4 057f5be48c603a83c3a057a8b36b2c856c0a715f 1 manifest and script verified 0012ff65157851a52ece28432cf330f4eaa7fcb9c7e73735b8c343808091659f
+equal before {'db': '1', 'side': 1, 'journal': [(1,)], 'charges': [(1,)], 'sha': '62b04600d1', 'mem': '1ed7e6c2f6'}
+equal {'ok': False, 'skipped_stale': True, 'reason': 'stale_version_rollback_blocked', 'disk_version': 2} after {'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': [(2,)], 'sha': '96aa2fd7b5', 'mem': '6102644f80'}
+stale before {'db': '1', 'side': 1, 'journal': [(1,)], 'charges': [(1,)], 'sha': '62b04600d1', 'mem': '1ed7e6c2f6'}
+stale {'ok': False, 'skipped_stale': True, 'reason': 'stale_version_rollback_blocked', 'disk_version': 2} after {'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': [(2,)], 'sha': '96aa2fd7b5', 'mem': '6102644f80'}
+implicit before {'db': '1', 'side': 1, 'journal': [(1,)], 'charges': [(1,)], 'sha': '62b04600d1', 'mem': '1ed7e6c2f6'}
+implicit {'ok': True, 'ckpt_version': 3, 'ckpt_sha256': '96aa2fd7b5534c2955c2ad6880c702cc73f74a677a2ba3996d77cdbed6e8c2f3'} after {'db': '2', 'side': 3, 'journal': [(1,), (2,)], 'charges': [(2,)], 'sha': '96aa2fd7b5', 'mem': '6102644f80'}
+sidecar fields ['ckpt_sha256', 'ckpt_version', 'session_id', 'store_id']
+control before {'db': '1', 'side': 1, 'journal': [(1,)], 'charges': [(1,)], 'sha': '62b04600d1', 'mem': '1ed7e6c2f6'}
+control {'ok': False, 'reason': 'equal_version_conflict', 'disk_version': 2} after {'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': [(2,)], 'sha': '96aa2fd7b5', 'mem': '6102644f80'}
+clean {'actual_store_id': 'A', 'inner_store_id': 'A', 'ckpt_sha256': '62b04600d1bf34cfeb2b12b68755c4875aeb5246383508b4b1d9aa0fd6ae825e', 'act': [2, 0, 1, 3, 4, 5, 6], 'dor': [64, 65, 66], 'comb': [2, 0, 1, 3, 4, 5, 6, 64, 65, 66], 'gen': 1, 'auth_rev': 1, 'mv': 1, 'revs': [1, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'reason': None}
+foreign ckpt pinned {'actual_store_id': 'A', 'inner_store_id': 'A', 'ckpt_sha256': 'cf5411173b12526b5d2dfdd2b7a8071637b0360c7d04c14284c238afa9cc89d3', 'act': [], 'dor': [], 'comb': [], 'gen': -1, 'auth_rev': -1, 'mv': -1, 'revs': [], 'reason': 'ckpt_digest_mismatch'}
+foreign ckpt optional digest omitted {'actual_store_id': 'A', 'inner_store_id': 'A', 'ckpt_sha256': 'cf5411173b12526b5d2dfdd2b7a8071637b0360c7d04c14284c238afa9cc89d3', 'act': [6, 0, 1, 2, 3, 4, 5], 'dor': [64, 65, 66], 'comb': [6, 0, 1, 2, 3, 4, 5, 64, 65, 66], 'gen': 1, 'auth_rev': 1, 'mv': 1, 'revs': [0, 0, 0, 1, 0, 0, 0, 0, 0, 0], 'reason': None}
+future {'actual_store_id': 'A', 'inner_store_id': 'A', 'ckpt_sha256': '62b04600d1bf34cfeb2b12b68755c4875aeb5246383508b4b1d9aa0fd6ae825e', 'act': [2, 0, 1, 3, 4, 5, 6], 'dor': [64, 65, 66], 'comb': [2, 0, 1, 3, 4, 5, 6, 64, 65, 66], 'gen': 99, 'auth_rev': 66, 'mv': 77, 'revs': [1, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'reason': None}
+mismatched-origin {'ok': True}
+reversed {'ok': True}
+refusal with data {'ok': True}
+digest {'ok': True}
+migration stale set {'actual_store_id': 'A', 'inner_store_id': 'A', 'ckpt_sha256': '62b04600d1bf34cfeb2b12b68755c4875aeb5246383508b4b1d9aa0fd6ae825e', 'act': [2, 0, 1, 3, 4, 5, 6], 'dor': [64, 65, 66], 'comb': [2, 0, 1, 3, 4, 5, 6, 64, 65, 66], 'gen': 1, 'auth_rev': 1, 'mv': 2, 'revs': [1, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'reason': None}
+migration current set {'actual_store_id': 'A', 'inner_store_id': 'A', 'ckpt_sha256': '62b04600d1bf34cfeb2b12b68755c4875aeb5246383508b4b1d9aa0fd6ae825e', 'act': [0, 1, 3, 4, 5, 6, 7], 'dor': [2, 64, 65], 'comb': [2, 0, 1, 3, 4, 5, 6, 7, 64, 65], 'gen': 1, 'auth_rev': 1, 'mv': 2, 'revs': [1, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'reason': None}
+recorded revision 2
+stale eligibility {'actual_store_id': 'A', 'inner_store_id': 'A', 'ckpt_sha256': '62b04600d1bf34cfeb2b12b68755c4875aeb5246383508b4b1d9aa0fd6ae825e', 'act': [0, 1, 3, 4, 5, 6, 7], 'dor': [2, 64, 65], 'comb': [2, 0, 1, 3, 4, 5, 6, 7, 64, 65], 'gen': 1, 'auth_rev': 2, 'mv': 2, 'revs': [1, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'reason': None}
+updated eligibility {'actual_store_id': 'A', 'inner_store_id': 'A', 'ckpt_sha256': '62b04600d1bf34cfeb2b12b68755c4875aeb5246383508b4b1d9aa0fd6ae825e', 'act': [0, 1, 3, 4, 5, 6, 7], 'dor': [64, 65, 66], 'comb': [0, 1, 3, 4, 5, 6, 7, 64, 65, 66], 'gen': 1, 'auth_rev': 2, 'mv': 2, 'revs': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'reason': None}
+v207 comparison {'actual_store_id': 'A', 'inner_store_id': 'A', 'act': array([0, 1, 3, 4, 5, 6, 7]), 'dor': array([64, 65, 66]), 'comb': array([ 0,  1,  3,  4,  5,  6,  7, 64, 65, 66]), 'gen': 1, 'auth_rev': 2, 'mv': 2, 'revs': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'reason': None}
+fresh version 0
+fresh v208 False equal_version_conflict {'db': '1', 'side': 1, 'journal': [(1,)], 'charges': [(1,)], 'sha': '62b04600d1', 'mem': '1ed7e6c2f6'}
+historical utility matches True

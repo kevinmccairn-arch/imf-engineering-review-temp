@@ -1,0 +1,21 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5
+worker match True bbb3fef8c5ef17ff991d8a6d3cc581edb671809cc02e2fd38250a4701c7010be declared bbb3fef8c5ef17ff991d8a6d3cc581edb671809cc02e2fd38250a4701c7010be
+208_phaseA 3ba66f9c06bd362c798fe220d97a627407197213 1 manifest and script verified 5ab1305be6e57d9ef8ec69b92f6a8c46a1d2f2ea19bc6b1e39108d6156b65ce8
+worker match True bbb3fef8c5ef17ff991d8a6d3cc581edb671809cc02e2fd38250a4701c7010be declared bbb3fef8c5ef17ff991d8a6d3cc581edb671809cc02e2fd38250a4701c7010be
+208_phaseB 3ba66f9c06bd362c798fe220d97a627407197213 1 manifest and script verified 5985782e212b58bbc28a7bb010ee862e6a4e7475db436679e5faf2b071c225b2
+worker match True bbb3fef8c5ef17ff991d8a6d3cc581edb671809cc02e2fd38250a4701c7010be declared bbb3fef8c5ef17ff991d8a6d3cc581edb671809cc02e2fd38250a4701c7010be
+208_phaseC 3ba66f9c06bd362c798fe220d97a627407197213 2 manifest and script verified 6691b83836c2f5a5e0b79abbb1256bbad72ca115e96d432132377715199a8c88
+worker match True bbb3fef8c5ef17ff991d8a6d3cc581edb671809cc02e2fd38250a4701c7010be declared bbb3fef8c5ef17ff991d8a6d3cc581edb671809cc02e2fd38250a4701c7010be
+208_part4 057f5be48c603a83c3a057a8b36b2c856c0a715f 1 manifest and script verified 0012ff65157851a52ece28432cf330f4eaa7fcb9c7e73735b8c343808091659f
+v186 initial 1 2c614249526d869d1a64f1280a1a1ef74c3c38dd2937a6146b03adf942c3c06d
+v186 result None
+v186 staged completed while .meta.lock held 2 consistent True
+v186 sidecar result {'ok': True, 'skipped_stale': False, 'disk_version': 2, 'attempts': 1, 'mutated': True}
+v186 durable version 2
+v186 final 2 consistent False
+v208 initial 1 2c614249526d869d1a64f1280a1a1ef74c3c38dd2937a6146b03adf942c3c06d
+v208 pending after 1s True
+v208 sidecar result {'ok': True, 'skipped_stale': False, 'disk_version': 2, 'attempts': 1, 'mutated': True}
+v208 result True
+v208 durable version 2
+v208 final 3 consistent True

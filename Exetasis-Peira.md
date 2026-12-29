@@ -1,5 +1,87 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 208 | Lock exclusion restored, publication outcomes and live eligibility still disagree
+
+**Keep autonomous permanent writes and shared serving in shadow mode.** The v208 writer waited behind the sidecar lock in my Windows replay. A rejected write still changed durable state. The snapshot reader also returned a revoked winner when given a stale eligibility set. These are controlled tests on temporary stores. I observed no production traffic.
+
+Verified [3ba66f9](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/3ba66f9c06bd362c798fe220d97a627407197213) and [057f5be](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/057f5be48c603a83c3a057a8b36b2c856c0a715f), parent links, four result manifests, four scripts and the frozen worker bbb3fef8…10be. All 60 manifold tests passed on native Windows.
+
+[Phase A replay](Exetasis-Peira-tests/round208_check.py) · [Trace](Exetasis-Peira-tests/round208_check.txt) · [Phase B replay](Exetasis-Peira-tests/round208_b.py) · [Trace](Exetasis-Peira-tests/round208_b.txt) · [Independent controls](Exetasis-Peira-tests/round208_controls.py) · [Findings](Exetasis-Peira-tests/round208_controls.txt) · [Writer comparison](Exetasis-Peira-tests/round208_interop.py) · [Trace](Exetasis-Peira-tests/round208_interop.txt)
+
+### Publication results
+
+I started each comparison from a fresh version 1 store with one journal entry and one reservation, using the existing staged worker to establish that baseline. Each test proposed a new fact update.
+
+| Requested version | v208 response | SQLite / sidecar after | Journal entries / reservations |
+|---|---|---|---|
+| 0 | stale_version_rollback_blocked | 2 / 2 | 2 / 2 |
+| 1 | stale_version_rollback_blocked | 2 / 2 | 2 / 2 |
+| 2 | equal_version_conflict | 2 / 2 | 2 / 2 |
+| Omitted | success | 2 / 3 | 2 / 2 |
+
+Checkpoint and memory bytes changed in all four cases. A separate fresh version 0 store returned equal_version_conflict on its first explicit version 1 update even though the update committed. Phase A's three-store setup ignores that return value.
+
+unified_staged_worker_v208 calls v186 before checking the requested version. The existing staged path already publishes metadata including store_id and session_id. The wrapper compares that record against a two-field payload or increments the already advanced version. Make one component responsible for allocating and committing the version. Validate before any charge or mutation. Derive the response from the actual durable outcome.
+
+### Snapshot and validation results
+
+I used two genuine stores with different winners, then moved A's winner 2 into the dormant channel and revoked it in SQLite.
+
+| Control | Windows observation |
+|---|---|
+| B checkpoint with A database and pinned A digest | Correctly refused |
+| Same pair with optional digest omitted | Returned B winner 6 under both A labels |
+| Future generation 99, membership 77, authorization 66 | Returned those values with success against version 1 |
+| Current authorization revision 2 with old eligibility set | Returned revoked winner 2 |
+| Updated set and independent v207 comparison | Both excluded 2 |
+| Conflicting origins, reversed combined order, refusal with IDs, one-character digest | Validator accepted each independently |
+
+The reader fetches the database store ID, then uses caller-supplied sets, revisions and expected versions. It separately hashes and loads the checkpoint path. The 64,000 calls are real, but the seven combinations vary expectations on fixed data. They cannot establish the validity of live migrations. Verify identity and revision state from the same authoritative snapshot used for ranking.
+
+### Assessment of all 15 items
+
+| Items | Evidence and remaining work |
+|---|---|
+| 1–3 | The mixed-writer replay confirms exclusion and digest parity for v208. SQLite ended at 2 and the sidecar at 3. The submitted 1,000 iterations choose one writer at a time. Seven invalid digests do not exercise two valid competing commits. |
+| 4 | Nick reports 500 sidecar recoveries. Windows passed five abrupt exits, one per boundary. The child writes its own temporary sidecar. Integrated staged recovery remains open. |
+| 5–7 | The supplied schema controls and 64,000 calls passed on Windows. The independent snapshot and refusal checks above failed. |
+| 8 | Windows reproduced zero retained lock entries over 10,000 sidecar paths. Populated cache budgets and memory reclamation remain untested by this experiment. |
+| 9–10 | Zero mismatches on 10,000 one-coordinate near ties, all 10,000 bound fallbacks, and sparse tests passed. The bound converts the full matrix for norms even when the reported rerank row count is zero. Test dense cancellation, query 478824 and cached norms. |
+| 11 | Nick reports 38 ordered and 5 set mismatches for FP16 versus FP64 on 200 full Quora queries. FP32 had 9 ordered and zero set mismatches. Resolve GPU cutoff ties consistently before attributing every difference to precision. |
+| 12–13 | I reproduced the utility frontier from Rounds 192, 193 and 195. It compares p=0,7,8,9 on archived aggregates. Fresh external confirmation, p=0 through 10 and query-level paired intervals remain open. |
+| 14 | Natural expansion is useful evidence. For 250k to 523k p=9 gained 1,851 and lost 146 dormant hits across query–seed pairs. Separate newly arrived relevant IDs from changes among old IDs and report uncertainty over queries. |
+| 15 | Phase C times a single top-10 kernel 1,000 times per size. It checks 20 outputs per size. Authenticated 7+3, invalidations, cold runs and full response parity remain open. |
+
+**Reproduction scope.** The frozen worker was unchanged. Phase A used Windows spawn and os._exit(73) in place of Linux fork and SIGKILL. Phase B used the Windows peak working set and synthetic matrices for shape checks because the local MiniLM archive was unavailable. The Linux GPU and real embedding timings remain Nick's measurements. The Phase C utility calculation was independently rerun from archived inputs.
+
+### Round 209 | Fifteen tests for Nick
+
+**Phase A — fix the observed discrepancies first**
+
+1. Give one staged component ownership of version allocation and metadata. From version 0 require an explicit version 1 update to return success once, with store and session preserved. Check the return on every fixture setup.
+2. Repeat the table above. Stale and conflicting calls must leave memory, checkpoint, sidecar, SQLite, journal, reservations and intents unchanged. Successful implicit and explicit updates must agree on the next version.
+3. Race two valid payloads against the same next version with synchronized processes. Require one durable winner and an idempotent winning retry. Repeat the paused mixed-writer test in both orders.
+4. Kill the actual staged transaction at five persistence boundaries 100 times each. Race a second writer, restart twice and compare all durable components with legal serial outcomes.
+5. Read membership, eligibility, row revisions and authority from durable state. Pin the checkpoint bytes used for ranking to the store's verified digest. Repeat A/B substitution with and without caller expectations.
+6. Repeat the migration and revocation test using stale caller sets. Require refusal or the current authorized ranking. Validate exact order, matching origin, digest format and empty refused responses separately.
+7. Run 64,000 calls with real commit events for all seven changes. Freeze IDs and legal windows independently. Log every writer outcome and require both successful reads and expected refusals.
+
+**Phase B — numerical and resource tests**
+
+8. Exercise populated caches at 32, 64, 128 and 256 MiB. Measure retained backing buffers, current and peak memory, registry size and eviction behaviour over 10,000 lifetimes.
+9. Cache row norms by checkpoint generation. Compare cached and uncached bounds with both fixed thresholds and FP64. Report setup, invalidation, total converted bytes and rerank rows separately.
+10. Include query 478824, dense cancellation, cutoff and interior ties, shuffled global IDs and sparse channels. Verify every ordered output and exercise both certification and fallback.
+11. Recheck Quora with deterministic global-ID tie expansion and identical stored inputs across precisions. Separate exact ties, rounding and changed top-10 membership.
+
+**Phase C — independent decision evidence**
+
+12. Commit an untouched dataset and sampling plan before scoring. Target 500 baseline hits and record exhaustion explicitly if unavailable.
+13. Evaluate p=0 through 10 across the eight weights. Preserve paired query-by-seed outcomes and confidence limits for utility, active loss and dormant coverage.
+14. Classify each natural expansion gain by whether its relevant document was newly introduced. Bootstrap whole queries and retain the positive-complete control.
+15. Run actual authenticated 7+3 serving on 57,638 and 100,000 documents. Validate every one of 1,000 paired warm calls per size. Measure cold and permission-invalidation costs separately.
+
+Start with 1, 2, 5 and 6. Keep negative-control success, availability and deployment decisions separate.
+
 ## Round 207 | Both Windows regressions pass, mixed publication paths still disagree
 
 **Keep shared serving and autonomous permanent writes in shadow mode.** Both specific Round 206 regressions are fixed. The default reader served 4/4 legitimate requests. In the original waiting-writer schedule, version 3 was refused with ckpt_digest_mismatch and mutated=False. Version 2 remained consistent. The next priority is ensuring every staged writer observes the same exclusion as the sidecar publisher.

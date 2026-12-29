@@ -1,0 +1,108 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5
+worker match True bbb3fef8c5ef17ff991d8a6d3cc581edb671809cc02e2fd38250a4701c7010be declared bbb3fef8c5ef17ff991d8a6d3cc581edb671809cc02e2fd38250a4701c7010be
+208_phaseA 3ba66f9c06bd362c798fe220d97a627407197213 1 manifest and script verified 5ab1305be6e57d9ef8ec69b92f6a8c46a1d2f2ea19bc6b1e39108d6156b65ce8
+worker match True bbb3fef8c5ef17ff991d8a6d3cc581edb671809cc02e2fd38250a4701c7010be declared bbb3fef8c5ef17ff991d8a6d3cc581edb671809cc02e2fd38250a4701c7010be
+208_phaseB 3ba66f9c06bd362c798fe220d97a627407197213 1 manifest and script verified 5985782e212b58bbc28a7bb010ee862e6a4e7475db436679e5faf2b071c225b2
+worker match True bbb3fef8c5ef17ff991d8a6d3cc581edb671809cc02e2fd38250a4701c7010be declared bbb3fef8c5ef17ff991d8a6d3cc581edb671809cc02e2fd38250a4701c7010be
+208_phaseC 3ba66f9c06bd362c798fe220d97a627407197213 2 manifest and script verified 6691b83836c2f5a5e0b79abbb1256bbad72ca115e96d432132377715199a8c88
+worker match True bbb3fef8c5ef17ff991d8a6d3cc581edb671809cc02e2fd38250a4701c7010be declared bbb3fef8c5ef17ff991d8a6d3cc581edb671809cc02e2fd38250a4701c7010be
+208_part4 057f5be48c603a83c3a057a8b36b2c856c0a715f 1 manifest and script verified 0012ff65157851a52ece28432cf330f4eaa7fcb9c7e73735b8c343808091659f
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.332s
+
+OK
+Native Windows msvcrt, spawn, os._exit(73)
+SYNTHETIC matrix for B parity only. One exit per boundary. Ignore timings and temporary harness hashes.
+Native Windows peak working set in KiB. Synthetic input for shape parity only.
+R208B ok=True #8_ret=0 #9_mm=0 #10=True worker=bbb3fef8c5ef
+Wrote [temporary fixture]/results.json sha256=2b72a304a3488476f510103c822901b9ee7130edc8e00cb70a0f00aaca1e7ad0
+{
+  "round": "208_phaseB",
+  "commit": "Windows adapted fixture",
+  "review_commit": "717aa13",
+  "script_sha256": "e2475581e2df19f45c50d3699715595c63a53f007acd0102ec5f3ffcc23de385",
+  "worker_sha256": "bbb3fef8c5ef17ff991d8a6d3cc581edb671809cc02e2fd38250a4701c7010be",
+  "elapsed_s": 57.333,
+  "item8_memory_stability": {
+    "lifetimes": 10000,
+    "retained_lock_entries": 0,
+    "rss_start_kb": 53216,
+    "rss_end_kb": 53216,
+    "rss_delta_kb": 0,
+    "ok": true
+  },
+  "item9_precision_policies": {
+    "synthetic_10k_near_ties": {
+      "n_cases": 10000,
+      "mm_1e5": 0,
+      "mm_1e4": 0,
+      "mm_higham": 0,
+      "higham_fallback_count": 10000
+    },
+    "real_57638_policies": {
+      "fixed_1e-5": {
+        "mismatches": 0,
+        "median_ms": 2.631,
+        "mean_rows_converted": 0.0
+      },
+      "fixed_1e-4": {
+        "mismatches": 0,
+        "median_ms": 2.447,
+        "mean_rows_converted": 0.0
+      },
+      "higham_bound": {
+        "mismatches": 0,
+        "median_ms": 104.614,
+        "mean_rows_converted": 2.7
+      },
+      "fp64_ref": {
+        "mismatches": 0,
+        "median_ms": 41.516,
+        "mean_rows_converted": 57638.0
+      }
+    },
+    "ok": true
+  },
+  "item10_sparse_densities": {
+    "densities": {
+      "0.0": {
+        "eligible": 0,
+        "returned": 0,
+        "ok": true
+      },
+      "1e-05": {
+        "eligible": 0,
+        "returned": 0,
+        "ok": true
+      },
+      "0.0001": {
+        "eligible": 9,
+        "returned": 9,
+        "ok": true
+      },
+      "0.001": {
+        "eligible": 101,
+        "returned": 10,
+        "ok": true
+      },
+      "0.01": {
+        "eligible": 1015,
+        "returned": 10,
+        "ok": true
+      },
+      "0.1": {
+        "eligible": 10043,
+        "returned": 10,
+        "ok": true
+      },
+      "1.0": {
+        "eligible": 100000,
+        "returned": 10,
+        "ok": true
+      }
+    },
+    "ok": true
+  },
+  "all_ok": true
+}
