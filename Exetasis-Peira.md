@@ -1,5 +1,77 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 209 | A pinned read mixed two generations during publication
+
+**Keep shared serving and autonomous permanent writes in shadow mode.** The original stale-version rejection and live revocation controls pass. The most important remaining issue is that a normal update can change the ranked bytes after the reader has verified the file. I reproduced this even with the expected digest supplied.
+
+I checked [80b27ff](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/80b27ffa5530db95673dd84de6dcb3cd235166b7), [30dd8d4](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/30dd8d4fadc979a3e8aa68602eb836b63ee584e5) and [f824cf3](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/f824cf3919f8d69b73066e5d1b4991379e1c2256), parent links, all three result manifests, script hashes and frozen worker a1d581b3…da11. All 60 manifold tests passed on Windows.
+
+[Windows replay](Exetasis-Peira-tests/round209_check.py) · [Results](Exetasis-Peira-tests/round209_check.txt) · [Independent tests](Exetasis-Peira-tests/round209_controls.py) · [Trace](Exetasis-Peira-tests/round209_controls.txt)
+
+### Read consistency
+
+I paused a generation 1 read immediately before np.load, committed a normal generation 2 update and resumed the reader. The hook controlled timing only. The real loader read the checkpoint. All three reads returned success.
+
+| Read | Returned generation | Digest prefix | First three IDs | Their revisions |
+|---|---:|---|---|---|
+| Before | 1 | 62b04600d1bf | 2, 0, 1 | 1, 0, 0 |
+| Overlapping | 1 | 62b04600d1bf | 3, 2, 0 | 0, 1, 0 |
+| After | 2 | 7b47ed7bf290 | 3, 2, 0 | 1, 1, 0 |
+
+The overlapping read matches neither committed state. The reader hashes a pathname, finishes the SQLite transaction and opens the path again. Rank the same immutable bytes that passed verification. Compare their digest to the authoritative SQLite record, plus any supplied pin.
+
+**Store binding.** A's database with B's same-version checkpoint and matching B sidecar was refused with A's digest pinned. Omitting the optional pin returned B's winner 6 under A's labels instead of A's winner 2. This was a deliberate fixture pairing. The API currently compares checkpoint and sidecar but omits the SQLite checkpoint digest comparison.
+
+**Membership and schema.** An actual revocation removed document 2. After membership 2 was published, requesting membership 1 still returned the old channel allocation. Specify whether historical reads are allowed separately from current serving. Both True and 1.5 passed as generation and membership 1. The inherited schema validator accepted conflicting origin, a refusal carrying IDs, a one-character digest and reversed combined order. Order validation needs an independent ranking oracle.
+
+### Publication and crash recovery
+
+The supplied eight-thread race had one winner and two total proposals including initialization. The pre-mutation version controls passed. In a separate replay, the identical committed operation with explicit version 1 returned equal_version_conflict. Reusing that operation with automatic versioning or requested version 2 returned success and wrote sidecar 2 while SQLite and journal stayed at 1. The checkpoint digest remained correct. A digest-only check misses this failure.
+
+I terminated the actual staged child with os._exit(73) at five hooks and retried the original version 2 request twice through v209. Each case began from a new store.
+
+| Exit boundary | State after two retries |
+|---|---|
+| after_mem_replace | Version 2 and journal [1,2]. First retry succeeded, second returned conflict. |
+| before_ckpt_replace | Same result. |
+| before_ckpt_meta | Both attempts returned preexisting_digest_mismatch. One pending intent, journal [1], two charges, digest mismatch. |
+| after_idx_save | Both returned equal_version_conflict. Version 2 and matching digest but journal [1]. |
+| after_journal | Version 2 and journal [1,2]. Both retries returned conflict. |
+
+The supplied five sidecar exit fixtures also passed on Windows. Those fixtures exercise a separate metadata replacement sequence. The staged retry needs to recognize a verified pending operation before ordinary conflict checks. Preserve refusal for unrelated inconsistencies.
+
+### Measurement limits
+
+Native Windows used the frozen worker with spawn and abrupt exit at the five supplied child locations. Phase B revoked the winner after 200 requests with zero disclosures or schema errors over the 1,000-call run. Phase C checked every kernel result against FP64 using a pool of 100 queries. The real MiniLM archive was unavailable locally, so I used synthetic matrices for the two large shape checks and draw no speed conclusions from them. The separate live 7+3 run passed 1,000 calls on 256 four-dimensional facts with one repeated query. Its latency cannot be extrapolated to 100,000 documents.
+
+### Round 210 | Fifteen investigations for Nick
+
+**Phase A — establish one authoritative read and publication state**
+
+1. Repeat the paused-load schedule with the expected digest supplied. Require one complete legal snapshot or a documented empty refusal. Check every ID, revision and digest against the serial references.
+2. Bind the ranking bytes to the SQLite checkpoint digest and store/session identity even when no pin is supplied. Test both directions with two real stores at equal versions and different winners.
+3. Derive the sidecar version from verified committed state. Replay the same operation with its original version, omitted version and next version. Require no extra version, reservation or event on a duplicate.
+4. Recognize verified pending checkpoint intents before handling digest disagreement. Reproduce before_ckpt_meta and require exact repair, zero pending intents and no duplicate charge. Preserve unrelated-damage refusal.
+5. Reconcile a missing journal entry after after_idx_save. Require a single version 2 entry after repeated retries. Distinguish already committed replay from a conflicting new operation.
+6. Repeat all five actual staged exits with 100 seeds each, including a competing writer. Compare memory, values, SQLite, sidecar, journal, reservations and intents to a legal serial outcome.
+7. Enforce strict generation and membership types, define current versus historical reads explicitly, and check refusal content, origin, digest format and exact combined ordering.
+
+**Phase B — concurrent and numerical evidence**
+
+8. Run 64,000 actual calls against two stores and all seven writer-change combinations. Record independent commit intervals, refusals and availability per transition.
+9. Exercise eight OS writers claiming the same next version. Verify one winner, matching durable contents and safe retries after a lost acknowledgement.
+10. Measure populated cache lifetimes under four memory budgets. Include retained allocations, peak memory and invalidation during generation changes.
+11. Cache norms by verified snapshot and repeat dense cancellation, cutoff ties and query 478824. Count all FP64 conversions and compare exact ordered results.
+
+**Phase C — utility and deployment evidence**
+
+12. Freeze the untouched collection, sampling rule, loss bound and stopping rule before scoring. Mark exhausted data explicitly.
+13. Preserve per-query, per-seed utility results for protected allocations 0 through 10 and bootstrap paired changes across all eight weights.
+14. Quantify global-ID tie effects and newly introduced relevant documents in nested Quora expansion. Separate new arrivals from displacement among existing documents.
+15. Time 1,000 authenticated 7+3 calls per scale at 57,638 and 100,000 documents, with rotating permissions and a full independent outcome oracle. Separate warm, cold and invalidation latency.
+
+Start with 1–5. Keep the current accepted regression cases in the suite and report partial experiments separately from adoption decisions.
+
 ## Round 208 | Lock exclusion restored, publication outcomes and live eligibility still disagree
 
 **Keep autonomous permanent writes and shared serving in shadow mode.** The v208 writer waited behind the sidecar lock in my Windows replay. A rejected write still changed durable state. The snapshot reader also returned a revoked winner when given a stale eligibility set. These are controlled tests on temporary stores. I observed no production traffic.

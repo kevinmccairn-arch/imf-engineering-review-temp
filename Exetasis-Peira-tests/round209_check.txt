@@ -1,0 +1,23 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5
+worker match True a1d581b3e7e09e7be06aea10c4dbe13d5e85015d282b98d9819e01650c22da11 declared a1d581b3e7e09e7be06aea10c4dbe13d5e85015d282b98d9819e01650c22da11
+209_phaseA 80b27ffa5530db95673dd84de6dcb3cd235166b7 1 manifest and script verified 5f8340ed9fd403b7e3ef67be8d828f8d0fc0e9c160c93083811448244a10d5d9
+worker match True a1d581b3e7e09e7be06aea10c4dbe13d5e85015d282b98d9819e01650c22da11 declared a1d581b3e7e09e7be06aea10c4dbe13d5e85015d282b98d9819e01650c22da11
+209_phaseB 30dd8d4fadc979a3e8aa68602eb836b63ee584e5 1 manifest and script verified e1904af044226a48ea787bb42eff23db9ed0d047d921703ed6bfad6946739cce
+worker match True a1d581b3e7e09e7be06aea10c4dbe13d5e85015d282b98d9819e01650c22da11 declared a1d581b3e7e09e7be06aea10c4dbe13d5e85015d282b98d9819e01650c22da11
+209_phaseC f824cf3919f8d69b73066e5d1b4991379e1c2256 1 manifest and script verified fe3ec39ffa633c88722c4e8317e42bb9b87ccc0831cebdb8f92bddd23da807f8
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.896s
+
+OK
+Native Windows msvcrt, spawn, os._exit(73)
+SYNTHETIC matrix for C parity only. One exit per boundary. Ignore timings and temporary harness hashes.
+R209A ok=True immut=True auth=True (doc2: True->False) worker=a1d581b3e7e0
+Wrote [temporary fixture]/results.json sha256=7d60977e4c9979b9ba410a7eafc19caaf24d4ea9ac37166d0577c7dc7041075d
+{'rejected_write_immutability': {'v0_reason': 'stale_version_rollback_blocked', 'v0_unchanged': True, 'v1_reason': 'equal_version_conflict', 'v1_unchanged': True, 'gap_reason': 'non_monotonic_version_gap', 'gap_unchanged': True, 'bool_reason': 'invalid_ckpt_version', 'bool_unchanged': True, 'auto_ver': 2, 'auto_meta_ver': 2, 'v2_conflict_reason': 'equal_version_conflict', 'v2_unchanged': True, 'ok': True}, 'authoritative_live_revocation': {'doc2_present_before': True, 'doc2_present_after': False, 'schema_ok_after': True, 'bad_gen_reason': 'generation_mismatch', 'bad_mv_reason': 'membership_version_mismatch', 'bad_store_reason': 'ranking_store_provenance_mismatch', 'bad_ckpt_reason': 'ckpt_digest_mismatch', 'ok': True}}
+R209B ok=True race_wins=1 props=2 rev_disc=0 sigkill=5/5 worker=a1d581b3e7e0
+Wrote [temporary fixture]/results.json sha256=bbdd4b9087318176d0d55a497b30e97882db7ce6586be10f566863c405d6d0b9
+{'competing_version_2_race': {'winners': 1, 'db_ver': 2, 'meta_ver': 2, 'proposals_total': 2, 'ok': True}, 'live_mid_run_revocation_1000': {'disclosures': 0, 'schema_errors': 0, 'ok': True}, 'sigkill_5_boundaries': {'recovered': '5/5', 'ok': True}}
+R209C ok=True 57k=2.146ms(mm=0) 100k=4.75ms(mm=0) e2e=2.358ms(err=0) worker=a1d581b3e7e0
+Wrote [temporary fixture]/results.json sha256=d968aab9fcd160fea2162773a4c943c3803a57564f3a3e1037995a1f1cc1e5de
+{'kernel_1000_fully_validated': {'57638': {'requests': 1000, 'validated': 1000, 'mismatches': 0, 'p50_ms': 2.146, 'p95_ms': 2.7, 'p99_ms': 3.365, 'ok': True}, '100000': {'requests': 1000, 'validated': 1000, 'mismatches': 0, 'p50_ms': 4.75, 'p95_ms': 5.667, 'p99_ms': 6.826, 'ok': True}}, 'e2e_snapshot_1000': {'requests': 1000, 'errors': 0, 'p50_ms': 2.358, 'p95_ms': 3.241, 'p99_ms': 3.709, 'ok': True}}
