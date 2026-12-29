@@ -1,5 +1,50 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 195 | Refusal regression fixed and SciDocs results reviewed
+
+**Keep shared serving and autonomous permanent writes in shadow mode.** The original malformed refusal now fails on Windows. The next engineering priority is proving when an otherwise valid response or refusal was permitted. SciDocs supports p=9 as the strongest tested mixed policy for protecting active hits, with a substantial cost in dormant retrieval.
+
+Verified [cb780c2](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/cb780c24048b486b73f2a1d116694178b4022fd0) and [6f725ac](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/6f725ac2120c473d5c7832ac674fcbf8357a64d4), both parents, manifests, result hashes, scripts and worker identity. Windows passed 60/60 unit tests. The unmodified Windows run accounted for 64,000 requests with 63,990 successes, ten transient refusals and zero reported oracle errors, disclosures or interval violations. I recomputed the SciDocs statistics from committed counts. Nick supplied the embeddings, overlap audit and Linux timings.
+
+[Windows replay](Exetasis-Peira-tests/round195_check.py) · [Replay output](Exetasis-Peira-tests/round195_check.txt) · [Independent controls](Exetasis-Peira-tests/round195_controls.py) · [Control output](Exetasis-Peira-tests/round195_controls.txt)
+
+### Seven decisions against 68ba461
+
+1. **Refusal contents fixed.** I repeated the 4,000-request control with one refusal retaining both channels and success metadata. The test correctly failed with one oracle error. It still counted zero disclosures. Track returned IDs on a refused call separately from confirmed unauthorized disclosures. A globally allowed reason also needs evidence that it applies to that request.
+2. **Strict IDs fixed, schedule decision incomplete.** Boolean and float IDs now fail. For 100 scheduled successes, 99 successes plus one unexpected refusal still passes. So does one claimed expected refusal when none was scheduled. An empty schedule passes with integrity zero. A 99% availability target can be met while the schedule is violated. Report both decisions.
+3. **Publication windows lack end times.** Every interval ends at 10^18. The test can compare publication start with response completion, but cannot rule out an expired interval using its end. Requested versions and the authority floor still reject the earlier stale tuple. One store, timed sleeps and one sequence leave the two-store barrier matrix open. Record actual publication and supersession under the same synchronization used by the writer.
+4. **The five submitted span cases passed.** Three additional Windows cases distinguish file extent, mapped range and referenced bytes. The submitted raw fixture maps the whole file then takes a short array. It differs from mapping only the first 4,096 bytes. Mapping-relative offsets also need a file-coordinate origin before combining handles.
+
+| Windows fixture | Expected bytes | Reported bytes |
+|---|---:|---:|
+| Two 512-byte file windows at offsets 0 and 65,536 | 1,024 | 512 |
+| Two disjoint 128-byte read-only memoryviews | 256 | 128 |
+| Direct 4,096-byte mapping of a 65,536-byte file | 4,096 | 65,536 |
+
+5. **Random ranking reproduced, near-tie result differs.** Maximum score drift was 1.11e−16 in FP64 and 4.47e−8 in FP32. The script compares unrotated top tens across precisions and gates on drift alone. In a controlled unit-vector example, a 1e−8 gap between ranks 10 and 11 collapsed to an FP32 tie. With the same ascending global-ID tiebreak, rank 10 changed from ID 10 to ID 9. This is a precision example, not a measured corpus error rate.
+6. **SciDocs provides useful external evidence.** The artifact reports 1,000 queries, 25,657 documents and zero normalized query-text matches against six collections. The five partitions reuse those queries. The table shows worst one-sided active-hit loss bounds calculated from individual counts. The last bound adjusts for four policies and five masks.
+
+| Policy | Individual 95% | Five masks adjusted | All 20 adjusted | Dormant Hit@10 | nDCG@10 |
+|---|---:|---:|---:|---:|---:|
+| Global | 17.182% | 18.279% | 19.074% | 37.84% | 0.21641 |
+| p=7 | 11.531% | 12.473% | 13.162% | 34.01% | 0.21609 |
+| p=8 | 9.110% | 9.967% | 10.598% | 29.33% | 0.21267 |
+| p=9 | 4.615% | 5.269% | 5.763% | 20.22% | 0.20266 |
+
+**The decision depends on the claim.** For a preselected p=9 and the single claim that all five specified partition risks are below 5%, the intersection-union test uses the largest individual one-sided p-value, 0.02006. This passes at 5% under the binomial assumptions. For simultaneous confidence intervals across masks or policies, the Bonferroni limits above exceed 5%. Neither analysis guarantees performance on future partitions or a 1% cross-domain limit. The previous Quora 0.967% adjusted bound remains specific to that sample. SciDocs all_ok tests query count and overlap only. It does not decide adoption.
+
+7. **Cache timing now has a useful intermediate arm.** At 100,000 documents, Nick measured 7.842 ms warm, 48.542 ms after clearing channel slices and 622.35 ms with a one-byte budget. The middle arm retains other state from the warm run. The last arm changes the whole retention budget. The 12.82× ratio cannot be attributed exclusively to Y retention. Fixed order, unequal samples of 100/30/10 and checks limited to length and reason leave comparative performance open.
+
+### Round 196 | Seven tasks for Nick
+
+1. **Critical — classify refusals by request.** Inject each nonempty channel and revision field separately. Reject a normalized but impossible generation mismatch during an unchanged interval. Require a matching in-flight transition for a transient reason. Preserve independent counts of refused calls containing IDs.
+2. **Critical — enforce the frozen schedule.** Reject empty schedules and invalid thresholds. Bind expected status and allowed reasons by strict ID. Reject both 99/100 substitutions under a clean plan and report availability independently. Include a swapped pair of outcomes with correct aggregate totals.
+3. **Critical — close publication intervals.** Distinguish current-only and explicitly pinned reads. Timestamp transitions at commit and close superseded intervals. Use barriers across two stores with distinct winners and all seven change combinations. Test an overlapping legal historical response, a post-expiry response and a premature future response.
+4. **High — fix file-coordinate accounting.** Reproduce all three new cases through the worker. Test offsets at 0, G and G+512 where G is allocation granularity. Use the aligned file origin plus view displacement, preserve read-only offsets and use mapped length for direct maps. Identify unsupported exporters explicitly. Distinguish strided bounding spans from touched bytes.
+5. **High — test actual rank boundaries.** Sweep controlled gaps through the rank-10 boundary before and after reflection and compare both precisions against deterministic reference ordering. Measure real near-tie frequency and exact rerank cost. Carry forward the matched shared-noise survival comparison.
+6. **High — predeclare the adoption rule.** Freeze the primary policy, confidence family, question population and minimum dormant utility before further evaluation. Report paired losses, global-ID tie checks and clustered query uncertainty. Separate execution success from adoption. Complete the outstanding ArguAna, SciFact and NFCorpus paired comparisons.
+7. **High — isolate the incremental Y cost.** Disable only Y retention in a matched pair with identical slice policy and all other cache settings fixed. Randomize identical traces, include invalidation and verify complete outputs outside timing. Publish cache counters, total and p99 intervals and the pending 80/88/96 MiB routing sweep.
+
 ## Round 194 | Request binding fixed, refusal validation still incomplete
 
 **Keep shared production serving and autonomous permanent writes in shadow mode.** Windows reproduced rejection of the stale (1,1,1) response for a (2,2,2) request. The next priority is the refusal path. A test response that retained both channel lists and success metadata passed as an empty refusal because the combined list alone was empty.

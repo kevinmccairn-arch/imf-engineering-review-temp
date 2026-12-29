@@ -1,0 +1,17 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+851a40173edd1b93e7130a6735f3146f873b68935ce64064ce3992898a83f01e
+195 verified parent, manifest, script and result
+worker b671a581dc362b6ed8615c9979ba849411d6c5d1ba4fe4b41eb4feb65a1e3445 script adde0e53164c7d27ada9ff7b574c23134fa201ef22dcb29b1df4112a254b1bc2
+aab085a35fbe239f2a18450aecebfa51a8d3010b5bdc124dab5c0a9d84dc94e2
+195_part2 verified parent, manifest, script and result
+worker b671a581dc362b6ed8615c9979ba849411d6c5d1ba4fe4b41eb4feb65a1e3445 script b850f65218a54bba28550930882223414f0601e1101d4688e031b76ae2da90e5
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.320s
+
+OK
+({'clean_refusal_accepted': True, 'nonempty_act_dor_rejected': True, 'non_minus1_gen_rejected': True, 'unknown_reason_rejected': True, 'ok': True}, {'clean_bound_accepted': True, 'dup_id_rejected': True, 'all_refused_rejected': True, 'ok': True})
+{'three_overlapping_1024': 1024, 'fourth_disjoint_1536': 1536, 'two_disjoint_slices_256': 256, 'mixed_ndarray_alias_512': 512, 'partial_raw_mapping_4096': 4096, 'ok': True}
+{'fp64_max_diff': 1.1102230246251565e-16, 'fp32_max_diff': 4.470348358154297e-08, 'top10_exact_match_fp64_vs_fp32': True, 'ok': True}
+one refusal retaining both channels and metadata {'total_scheduled': 4000, 'accounted': 4000, 'req_id_reconciled': True, 'served_ok': 3993, 'transient_refusals_ok': 6, 'expected_refusals_ok': 0, 'unexpected_refusals': 0, 'oracle_errors': 1, 'disclosures': 0, 'integrity': 0.99975, 'availability': 0.99825, 'refusal_accuracy': 1.0, 'passed': False, 'interval_violations': 0, 'gen2_ok': 3922, 'ok': False}
+unmodified dynamic run {'total_scheduled': 64000, 'accounted': 64000, 'req_id_reconciled': True, 'served_ok': 63990, 'transient_refusals_ok': 10, 'expected_refusals_ok': 0, 'unexpected_refusals': 0, 'oracle_errors': 0, 'disclosures': 0, 'integrity': 1.0, 'availability': 0.999844, 'refusal_accuracy': 1.0, 'passed': True, 'interval_violations': 0, 'gen2_ok': 63892, 'ok': True}

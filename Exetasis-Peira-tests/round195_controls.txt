@@ -1,0 +1,31 @@
+global_p0 mean dormant 0.37838 mean nDCG 0.21641 max upper bound 0.1718236890888129
+five-mask Bonferroni maximum 0.1827936096865918
+20 comparison maximum 0.19073702604527595
+p7_merged mean dormant 0.34005 mean nDCG 0.21609 max upper bound 0.1153056400071278
+five-mask Bonferroni maximum 0.12472565229992412
+20 comparison maximum 0.1316180289917916
+p8_merged mean dormant 0.29328 mean nDCG 0.21267 max upper bound 0.09110295435077316
+five-mask Bonferroni maximum 0.09966828022240899
+20 comparison maximum 0.10597729419391773
+p9_merged mean dormant 0.20222 mean nDCG 0.20266 max upper bound 0.04614847588804544
+five-mask Bonferroni maximum 0.05269311103649915
+20 comparison maximum 0.05762803983883053
+seed, losses, baseline, upper 301 17 568 0.04456
+seed, losses, baseline, upper 302 18 574 0.04615
+seed, losses, baseline, upper 303 18 590 0.04491
+seed, losses, baseline, upper 304 12 573 0.03371
+seed, losses, baseline, upper 305 17 555 0.04559
+expected_refusal_ok {'total_scheduled': 100, 'accounted': 100, 'req_id_reconciled': True, 'served_ok': 99, 'transient_refusals_ok': 0, 'expected_refusals_ok': 1, 'unexpected_refusals': 0, 'oracle_errors': 0, 'disclosures': 0, 'integrity': 1.0, 'availability': 0.99, 'refusal_accuracy': 1.0, 'passed': True}
+unexpected_refusal {'total_scheduled': 100, 'accounted': 100, 'req_id_reconciled': True, 'served_ok': 99, 'transient_refusals_ok': 0, 'expected_refusals_ok': 0, 'unexpected_refusals': 1, 'oracle_errors': 0, 'disclosures': 0, 'integrity': 1.0, 'availability': 0.99, 'refusal_accuracy': 1.0, 'passed': True}
+transient_refusal_ok {'total_scheduled': 100, 'accounted': 100, 'req_id_reconciled': True, 'served_ok': 99, 'transient_refusals_ok': 1, 'expected_refusals_ok': 0, 'unexpected_refusals': 0, 'oracle_errors': 0, 'disclosures': 0, 'integrity': 1.0, 'availability': 0.99, 'refusal_accuracy': 1.0, 'passed': True}
+empty schedule {'total_scheduled': 0, 'accounted': 0, 'req_id_reconciled': True, 'served_ok': 0, 'transient_refusals_ok': 0, 'expected_refusals_ok': 0, 'unexpected_refusals': 0, 'oracle_errors': 0, 'disclosures': 0, 'integrity': 0.0, 'availability': 1.0, 'refusal_accuracy': 1.0, 'passed': True}
+[False, True] {'passed': False, 'reason': 'invalid_or_duplicate_outcome_record'}
+[0.0, 1.0] {'passed': False, 'reason': 'invalid_or_duplicate_outcome_record'}
+[0, 1] {'total_scheduled': 2, 'accounted': 2, 'req_id_reconciled': True, 'served_ok': 2, 'transient_refusals_ok': 0, 'expected_refusals_ok': 0, 'unexpected_refusals': 0, 'oracle_errors': 0, 'disclosures': 0, 'integrity': 1.0, 'availability': 1.0, 'refusal_accuracy': 1.0, 'passed': True}
+two disjoint mappings, granularity 65536 expected 1024 {'unique_owner_bytes': 135168, 'unique_memmap_span_bytes': 512}
+read-only views expected 256 {'unique_owner_bytes': 135168, 'unique_memmap_span_bytes': 128}
+raw mapping expected 4096 extent 65536 {'unique_owner_bytes': 65536, 'unique_memmap_span_bytes': 65536}
+<class 'numpy.float64'> boundary gap 1.0000000050247593e-08 rank 10 ID 10
+<class 'numpy.float32'> boundary gap 0.0 rank 10 ID 9
+p9_merged fixed-policy intersection-union p at 5% 0.02005914428230495
+p8_merged fixed-policy intersection-union p at 5% 0.9902796540111792
