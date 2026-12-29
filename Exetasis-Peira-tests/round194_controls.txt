@@ -1,0 +1,25 @@
+global_p0 mean dormant 0.95177 mean nDCG 0.87381 max upper bound 0.022491681486124182
+five-mask Bonferroni maximum 0.025450208488780823
+20 comparison maximum 0.027676300534549225
+p7_merged mean dormant 0.94061 mean nDCG 0.87243 max upper bound 0.014807198339576277
+five-mask Bonferroni maximum 0.017271968097086813
+20 comparison maximum 0.01915552650818181
+p8_merged mean dormant 0.91503 mean nDCG 0.86798 max upper bound 0.009547822339567691
+five-mask Bonferroni maximum 0.011606706382873033
+20 comparison maximum 0.013212163097398422
+p9_merged mean dormant 0.8352 mean nDCG 0.8508 max upper bound 0.006540190146935465
+five-mask Bonferroni maximum 0.008284235579871181
+20 comparison maximum 0.009670576608386383
+IDs None False
+IDs [False, True] True
+IDs [0.0, 1.0] True
+IDs [0, 1] True
+(100, 99, 0, 1, 0, 0, 0, 100) {'total_scheduled': 100, 'accounted': 100, 'req_id_reconciled': True, 'served_ok': 99, 'transient_refusals_ok': 0, 'expected_refusals_ok': 1, 'unexpected_refusals': 0, 'oracle_errors': 0, 'disclosures': 0, 'integrity': 1.0, 'availability': 0.99, 'refusal_accuracy': 1.0, 'passed': True}
+(100, 99, 0, 0, 1, 0, 0, 100) {'total_scheduled': 100, 'accounted': 100, 'req_id_reconciled': True, 'served_ok': 99, 'transient_refusals_ok': 0, 'expected_refusals_ok': 0, 'unexpected_refusals': 1, 'oracle_errors': 0, 'disclosures': 0, 'integrity': 1.0, 'availability': 0.99, 'refusal_accuracy': 1.0, 'passed': True}
+3 worker {'unique_owner_bytes': 12288, 'unique_memmap_span_bytes': 1536} followup {'unique_owner_bytes': 4096, 'unique_memmap_span_bytes': 1024}
+4 worker {'unique_owner_bytes': 16384, 'unique_memmap_span_bytes': 2048} followup {'unique_owner_bytes': 4096, 'unique_memmap_span_bytes': 1536}
+disjoint slices {'unique_owner_bytes': 4096, 'unique_memmap_span_bytes': 128}
+same data, mixed views {'unique_owner_bytes': 8192, 'unique_memmap_span_bytes': 1024}
+mapping 4096 file 65536 {'unique_owner_bytes': 65536, 'unique_memmap_span_bytes': 65536}
+<class 'numpy.float64'> max error 1.5265566588595902e-16 top ten threshold flips 0
+<class 'numpy.float32'> max error 4.8428774e-08 top ten threshold flips 0

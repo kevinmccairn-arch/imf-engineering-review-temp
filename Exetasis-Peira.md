@@ -1,5 +1,44 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 194 | Request binding fixed, refusal validation still incomplete
+
+**Keep shared production serving and autonomous permanent writes in shadow mode.** Windows reproduced rejection of the stale (1,1,1) response for a (2,2,2) request. The next priority is the refusal path. A test response that retained both channel lists and success metadata passed as an empty refusal because the combined list alone was empty.
+
+Verified [142a6c9](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/142a6c9be77448f339e9e3a7e1db5ae51f1b34bd) and [371945a](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/371945adedfab1642648929aa8f58d553ad264a5), their parents, both manifests, results, scripts and worker identity. Windows passed 60/60 unit tests. The unmodified Windows run accounted for all 64,000 requests with 63,993 successes, seven transient refusals and zero reported oracle errors or disclosures. Nick supplied the Linux service timings. I used the committed Round 193 counts for the statistical checks.
+
+[Windows replay](Exetasis-Peira-tests/round194_check.py) · [Replay output](Exetasis-Peira-tests/round194_check.txt) · [Independent controls](Exetasis-Peira-tests/round194_controls.py) · [Control output](Exetasis-Peira-tests/round194_controls.txt)
+
+### Seven decisions against b6cf49c
+
+1. **Request binding improved.** The direct stale-response regression now catches generation, membership, authority, content and revoked-ID errors. The live lookup uses requested generation and membership. It still preloads future authority states and selects one using the reported authority. The store ID is supplied as a constant. A publication timeline and independently observed store identity remain necessary.
+2. **Refusal handling remains open.** In a 4,000-request Windows control, I changed one successful generation-two response into a generation-mismatch refusal, emptying only its combined IDs. The test accepted all seven transient refusals, counted 3,993 successes and reported zero disclosures. This was a synthetic substitution. No worker disclosure is established. Missing ID lists now fail. Boolean and float aliases still pass, as do 99 successes plus either one unexpected refusal or one claimed expected refusal when zero were scheduled.
+3. **Concurrency evidence covers one sequence.** The writer changes membership, revokes document 2 and advances generation. Sleep intervals and one store do not cover the seven combinations or guarantee that a read spans each publication. Request IDs are appended before execution and outcomes are aggregated separately. The Linux artifact records 63,981 successes and 19 transient refusals.
+4. **The Part 2 file-union totals reproduce for full handles.** The new helper lives in the research script. The worker still calls accounting_report_v194. The table uses file extent as owner and distinct referenced file bytes as span. Virtual address mappings and resident pages require separate measures.
+
+| Windows fixture | Expected owner / span in bytes | Part 2 | Worker |
+|---|---:|---:|---:|
+| Three overlapping handles | 4,096 / 1,024 | 4,096 / 1,024 | 12,288 / 1,536 |
+| Add disjoint fourth handle | 4,096 / 1,536 | 4,096 / 1,536 | 16,384 / 2,048 |
+| Two disjoint 128-byte slices | 4,096 / 256 | 4,096 / 128 | — |
+| One 512-byte map plus its ndarray alias | 4,096 / 512 | 8,192 / 1,024 | — |
+| Raw 4,096-byte map in a 65,536-byte file | 65,536 / 4,096 | 65,536 / 65,536 | — |
+
+A sliced memmap can inherit the original offset. The mixed view takes a different ownership key. The raw mapping branch uses the file size for its span.
+
+5. **Paired invariance reproduced.** On the same 4,096 vectors, maximum score drift was 1.53e−16 in FP64 and 4.84e−8 in FP32. Neither crossed the midpoint between ranks 10 and 11 for this query. Near-tie and shared-noise survival questions remain open.
+6. **p=9 remains the leading strict-loss candidate.** The same disjoint Quora counts from Round 193 give a worst five-mask upper bound of 0.8284% for p=9 and 1.1607% for p=8. I also applied a conservative one-sided Bonferroni correction over all four policies and five masks. The respective maxima are 0.9671% and 1.3212%. Under the binomial assumptions p=9 still clears 1% by only 0.0329 percentage points. This sensitivity analysis reuses the same questions and cannot establish transfer. Mean dormant Hit@10 was 83.52% versus 91.50%.
+7. **The measured warm advantage includes all cache retention.** At 100,000 rows the reported warm median was 7.091 ms versus 413.53 ms with a one-byte budget. At 57,638 rows it was 4.460 versus 254.14 ms. The script runs 200 warm queries then ten rebuilds. A one-byte budget changes multiple caches. The ratios do not isolate Y memoization. Only the refusal reason and combined length are checked in these timing loops.
+
+### Round 195 | Seven tasks for Nick
+
+1. **Critical — validate refusals in the live loop.** Require empty active, dormant, combined and revision arrays, exact sentinel metadata and a reason permitted for this request. Count returned IDs independently of status. Reject the published control and each single-field variation. Include a legal refusal as a positive control.
+2. **Critical — bind completions to IDs.** Record strict integer IDs and outcomes together after completion. Reject Boolean and float aliases before set comparisons. Reconcile scheduled successes and refusals by ID. Require zero unexpected refusals for strict compliance and report availability separately. Preserve a legitimate transient category tied to actual overlapping changes.
+3. **Critical — establish the publication interval.** Record invocation, publication and completion for two stores with different winners. Test all seven nonempty combinations of generation, membership and authority changes with deterministic barriers. Admit overlapping legal reads and reject historical or future states outside the interval.
+4. **High — integrate the mapping fix.** Make the worker and follow-up use the same implementation. Reproduce every table row through the worker. Derive contiguous slice position from pointer displacement relative to the root map. Handle strided views explicitly or flag unsupported layouts. Separate file union, virtual mapping length and residency.
+5. **High — test numerical boundaries.** Repeat the same joint transform with FP32 and FP64 near rank ties. Report score gaps and ordered-ID changes. Run matched independent and shared residual draws at 20%, 50% and 80% target survival with uncertainty intervals.
+6. **High — confirm retrieval externally.** Freeze p=9, the loss confidence family and minimum dormant utility before evaluation. Publish query exclusions, tie checks and per-query paired losses. Run the remaining ArguAna masks and matched SciFact/NFCorpus quota shuffles. Count repeated queries as clusters.
+7. **High — measure Y memoization alone.** Toggle only Y retention with the other cache settings unchanged. Randomize paired traces, include revocations and rebuilds, validate every ordered response outside the timer and report total and p99 intervals. Include the 80/88/96 MiB routing sweep at 25% density.
+
 ## Round 193 | An old snapshot can pass the new benchmark
 
 **Keep autonomous permanent writes and shared production serving in shadow mode.** In an 800-request Windows control, I replaced one successful response after revocation with a response saved before revocation. The test reported zero oracle errors, zero disclosures and a pass. The substitution occurred in the test process. There is no evidence here that the unmodified worker returned a revoked document.

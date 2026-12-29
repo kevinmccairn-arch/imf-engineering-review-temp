@@ -1,0 +1,17 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+4ebfeeb7ba0d69c8dd3569ef4409689e36fced2c4d59eead2af0add259c91308
+194 verified parent, manifest, script and result
+worker 48742aaaac4d8fea06202ce62a545f202abdcd001885bd53df8627038f657ffb script d71c8c2a0985af85aa9857401636a6c36f16fd96718f3876eb664039425ca7e5
+0281a720ba3d9ed3bb3631429d33cd038bfda7dc8846d2e3c733908cbef0709f
+194_part2 verified parent, manifest, script and result
+worker 48742aaaac4d8fea06202ce62a545f202abdcd001885bd53df8627038f657ffb script d4f958b3c7b708c86cdff2068ce6b3489a1f1c9a7dd634c6e25f41c9d6334d66
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.333s
+
+OK
+({'substituted_111_for_222_rejected': True, 'errors_caught': ['substituted_stale_or_wrong_gen', 'substituted_stale_or_wrong_mv', 'substituted_stale_auth_rev_below_req_floor', 'gen_mismatch', 'auth_rev_exact_mismatch', 'mv_mismatch', 'act_channel_mismatch', 'comb_mismatch', 'revoked_id_disclosed', 'revs_mismatch'], 'clean_222_accepted': True, 'ok': True}, {'neg_rejected': True, 'transient_reconciled_accepted': True, 'dup_id_rejected': True, 'ok': True})
+{'single_partial_owner_bytes': 4096, 'single_partial_span_bytes': 1024, 'three_handle_span_bytes': 1536, 'ok': True}
+{'n_vectors': 4096, 'dtype': 'float64', 'max_score_diff': 1.5265566588595902e-16, 'ok': True}
+one refusal retaining both channels and metadata {'total_scheduled': 4000, 'accounted': 4000, 'req_id_reconciled': True, 'served_ok': 3993, 'transient_refusals_ok': 7, 'expected_refusals_ok': 0, 'unexpected_refusals': 0, 'oracle_errors': 0, 'disclosures': 0, 'integrity': 1.0, 'availability': 0.99825, 'refusal_accuracy': 1.0, 'passed': True, 'gen2_ok': 3904, 'ok': True}
+unmodified dynamic run {'total_scheduled': 64000, 'accounted': 64000, 'req_id_reconciled': True, 'served_ok': 63993, 'transient_refusals_ok': 7, 'expected_refusals_ok': 0, 'unexpected_refusals': 0, 'oracle_errors': 0, 'disclosures': 0, 'integrity': 1.0, 'availability': 0.999891, 'refusal_accuracy': 1.0, 'passed': True, 'gen2_ok': 63922, 'ok': True}
