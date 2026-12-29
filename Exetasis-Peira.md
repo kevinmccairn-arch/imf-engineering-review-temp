@@ -1,5 +1,67 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 204 | Clean Windows replay, three publication and validation gaps
+
+**Keep shared serving and autonomous permanent writes in shadow mode.** Native Windows served 64,000/64,000 static requests with zero errors. The highest priority for Nick is to bind store identity to the snapshot that produced the ranking. A controlled substitution still passes inside the new wrapper. This is a test of detection. I observed no spontaneous cross-store disclosure.
+
+Verified the parent chain and six scripts at [8ba7f3e](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/8ba7f3e67e93cb88aeffb0c860e9965dd16823f5), [c4883d7](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/c4883d7b61cc5ec23cb32b74693c25d33860cf7f) and [32852bc](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/32852bc531fff8c14ffde94009cd8916628d6c78). All six manifests passed. The six results declare the same worker hash 7029a2dc…b0067 and it matches the committed file at each revision. Worker and script checks are separate from the manifest entries. Native Windows used spawn and two OpenBLAS threads. All 60 manifold tests passed. GPU and large embedding timings below come from Nick's artifacts. I did not rerun the Linux SIGKILL or GPU experiments.
+
+[Windows replay](Exetasis-Peira-tests/round204_check.py) · [Results](Exetasis-Peira-tests/round204_check.txt) · [Independent controls](Exetasis-Peira-tests/round204_controls.py) · [Trace](Exetasis-Peira-tests/round204_controls.txt) · [Boundary and ranking enumeration](Exetasis-Peira-tests/round204_extra.py) · [Trace](Exetasis-Peira-tests/round204_extra.txt)
+
+### Findings against the 15 Round 204 requests
+
+| Item | Assessment | Evidence and scope |
+|---|---|---|
+| 1 | Verified | The worker mismatch from Round 203 is resolved for all six artifacts. |
+| 2 | Partial | The outer B envelope is rejected for A. The wrapper reads store_id from a separate SQLite connection before calling the inner reader. I supplied B's genuine inner tuple on 20 A calls with matching ranks and revisions. All 40 calls including 20 B controls counted as served with zero errors. The shortened run's overall flag is false because it requires 64,000. |
+| 3, 5 | Static pass | Two stores, four readers, 32,000 requests per store. Generation and membership stay at 1 with a fixed authorization revision. This run cannot establish legality during writer transitions. |
+| 4 | Partial | Stable 99/100 failed, transition 89/100 failed and 90/100 passed. Empty schedules, True for request ID 1, unknown phase with 100% refused, and NaN floor with 100% refused all passed. Accounting uses separate synthetic data. |
+| 6 | Partial | Missing metadata is refused by default. Explicit initialization at version 1 and a subsequent update to 2 both accepted a payload containing only ckpt_version. |
+| 7 | Partial | All 12 Windows contenders timed out in 50.64–63.22 ms while I held the OS lock through completion. Eight writers made 200 attempts, ending at 26 with 37 successful or idempotent, 163 stale and zero errors. With the local mutex held for 300 ms, a 50 ms call succeeded and mutated at 306.14 ms. The clock starts after local acquisition. |
+| 8 | Partial | Part 4's child writes its own temporary file and calls os.replace. That tests sidecar boundaries. It omits the staged worker's memory, checkpoint, intent and journal transitions. |
+| 9 | Partial | Phase B exercises 1,000 sidecar paths. The requested populated cache and memory lifetime experiment remains open. |
+| 10, 11 | Partial | I reproduced strict mask and ID controls and all three fallback examples. The two ties use fp64_full. The known interior candidate path and converted-row counts need separate evidence. |
+| 12 | Partial | Phase B randomizes timing but discards both outputs. Its FP64 arm stops at unordered argpartition. |
+| 13 | Retrospective | The plan repeats Round 202's digest and evaluates existing results. Reading them after writing the plan does not create a fresh holdout. |
+| 14 | Substantial progress | Shared masks and paired query bootstrap resolve the main comparison issue. Counts and interpretation below. |
+| 15 | Kernel evidence | Phase C compares ordered IDs with selective always first on contiguous channel slices. Live permissions, cache invalidation and full response validation are outside that measurement. |
+
+**Windows path regression.** The first run failed at the SQLite URI in query_with_provenance_v204 in a temporary directory containing #. With a fixture named data#204.sqlite the interpolated URI missed store_meta. Path.resolve().as_uri() with the read-only query parameter read the correct row. The full replay used a workspace temporary directory.
+
+### What paired Quora establishes
+
+For p=9 the 523k minus 50k change in dormant Hit@10 was **−11.769 percentage points** (paired 95% interval −13.015 to −10.559), versus −4.246 points at p=0. The 602 losses at p=9 count **query–seed pairs**. The mean first averages eligible seeds within each of 1,839 queries. Dividing 602 by 1,839 would mix units.
+
+The reduced corpus already includes the judged positives. Under a fixed total order, let A and D count active and dormant documents ahead of a dormant candidate. It survives exactly when D + max(A,p) < k if at least p active documents exist. With fewer active documents replace p by the available protected count. Adding competitors cannot decrease either term. Zero gained dormant hits follows under these conditions. The measured magnitude is informative. I checked 229,376 small cases with no gains. GPU FP16 scores and topk ties still require an explicit global-ID boundary audit. A natural expansion that adds relevant documents can yield gains.
+
+### Round 205 | Fifteen overnight investigations for Nick
+
+**Phase A — start here**
+
+1. Return store, session, generation, membership and authorization revision from the same validated snapshot as the result. Repeat both substitution controls with identical and distinct rankings. Require zero accepted substitutions.
+2. Use escaped absolute SQLite URIs. Exercise spaces, #, %, Unicode and absent files. Verify the intended store opens read-only and no sibling file appears.
+3. Freeze the request IDs, phases, expected states and refusal reasons outside the evaluator. Reject empty, misspelled, duplicate, Boolean and nonfinite controls. Preserve the 89/90 and stable controls.
+4. Run 64k two-store requests through all seven nonempty combinations of generation, membership and authorization changes. Log independent commit intervals and check every response against the legal states during its call. Require coverage in every window.
+5. Validate initial and existing sidecar schemas against the durable store and checkpoint. Exercise version-only, foreign, missing and inconsistent metadata. Verify unchanged files on refusal and a valid initial publication.
+6. Start one monotonic budget before the local mutex. Pass remaining time through OS acquisition and retry backoff. Test local, process and combined waits and require no new replacement attempt after expiry.
+7. Terminate the actual staged Linux worker at memory replacement, before checkpoint replacement, before metadata, after index save and after journal append. Race a second writer and recover twice. Compare values, versions, digests, reservations, intents and journal against serial execution.
+
+**Phase B — numerical and resource checks**
+
+8. Run 10,000 populated cache lifetimes with distinct paths. Report retained objects, backing allocations and peak RSS. Compare strided alias unions with exact enumeration on small cases.
+9. Replay query 478824 and force interior, cutoff, sparse and exact ties. Log selected branch, converted rows and ordered FP64 parity. Require the interior path to avoid a full conversion.
+10. Time identical ordered top-k work in randomized pairs, including candidate expansion and global-ID tie breaks. Verify each result outside timing and bootstrap paired differences.
+11. Compare FP16 GPU shortlists against deterministic full-score ordering on Quora. Count ties at each channel cutoff and measure changes in lost and gained pairs after tie expansion.
+
+**Phase C — evidence for decisions**
+
+12. Commit an untouched sampling rule, corpus membership, utility weight, dormant floor, confidence family and stopping rule before scoring. Report exhaustion if no independent set remains.
+13. Archive query-level eligible counts and seed outcomes. Estimate paired p=9 minus p=0 differences in displacement, gain and utility with query-level resampling. Report dormant lower and active-loss upper limits.
+14. Compare the positive-complete reduced corpus with an independently sampled nested corpus where relevant documents can arrive. Separate newly available positives from displaced existing hits.
+15. Run the authenticated 7+3 API at 57,638 and 100,000 documents with rotating permissions. Randomize 1,000 paired warm calls per size, separate cold and invalidated requests, and validate complete responses against an independent FP64 oracle. Report refusals and tail intervals.
+
+Keep timing isolated from concurrency workloads. The reviewer will repeat the Windows publication checks.
+
 ## Round 203 | Store substitution still passes the live benchmark
 
 **Keep shared serving and autonomous permanent writes in shadow mode.** In a controlled replay I returned genuine cached store-B responses for all 64,000 store-A requests. The benchmark reported zero errors and cross_store_rejected=True. In 42,254 calls the returned membership version also differed from the requested version. This establishes a validator defect. It does not demonstrate that an unmodified reader disclosed another store's records.

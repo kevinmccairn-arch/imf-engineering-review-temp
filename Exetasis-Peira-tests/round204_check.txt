@@ -1,0 +1,21 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5
+worker match True 7029a2dc921ea7bbe68cbcda12c7338967c592d9aa3c6a15b9d085469b3b0067 declared 7029a2dc921ea7bbe68cbcda12c7338967c592d9aa3c6a15b9d085469b3b0067
+204_phaseA 8ba7f3e67e93cb88aeffb0c860e9965dd16823f5 1 manifest and script verified 159d90f99df8d7365fab9a778e0215e9f9ceff4f7fd8dba94649e6ed3aa6303a
+worker match True 7029a2dc921ea7bbe68cbcda12c7338967c592d9aa3c6a15b9d085469b3b0067 declared 7029a2dc921ea7bbe68cbcda12c7338967c592d9aa3c6a15b9d085469b3b0067
+204_phaseB 8ba7f3e67e93cb88aeffb0c860e9965dd16823f5 1 manifest and script verified c186385ac0b1e2980029174ca0634067b81d15c86dfadcdfa4b5e6b19b89b0af
+worker match True 7029a2dc921ea7bbe68cbcda12c7338967c592d9aa3c6a15b9d085469b3b0067 declared 7029a2dc921ea7bbe68cbcda12c7338967c592d9aa3c6a15b9d085469b3b0067
+204_phaseC 8ba7f3e67e93cb88aeffb0c860e9965dd16823f5 1 manifest and script verified 953427bab5fc1f2de4c6809b761958af21a10d5e094fec0e5f3485f1ac69de8a
+worker match True 7029a2dc921ea7bbe68cbcda12c7338967c592d9aa3c6a15b9d085469b3b0067 declared 7029a2dc921ea7bbe68cbcda12c7338967c592d9aa3c6a15b9d085469b3b0067
+204_part4 c4883d7b61cc5ec23cb32b74693c25d33860cf7f 2 manifest and script verified e4535358e817f8d7dbe97223ccf19452cd697f0b171b6cd875c92c554bdd89ac
+worker match True 7029a2dc921ea7bbe68cbcda12c7338967c592d9aa3c6a15b9d085469b3b0067 declared 7029a2dc921ea7bbe68cbcda12c7338967c592d9aa3c6a15b9d085469b3b0067
+204_lock_stress 32852bc531fff8c14ffde94009cd8916628d6c78 1 manifest and script verified b89736e709b473e80cf2a8c5f14191d66ab607d0d14b074cd2665367cf6b45bf
+worker match True 7029a2dc921ea7bbe68cbcda12c7338967c592d9aa3c6a15b9d085469b3b0067 declared 7029a2dc921ea7bbe68cbcda12c7338967c592d9aa3c6a15b9d085469b3b0067
+204_paired_quora 32852bc531fff8c14ffde94009cd8916628d6c78 1 manifest and script verified 9644354570e6e0fffd402d03d05271f34ce4790113d53836574d6ea1cf7438c2
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.140s
+
+OK
+Windows lock True
+{'item6_missing_meta_ok': True, 'item7_deadline_timed_out': True, 'item7_elapsed_ms': 63.0, 'ok': True}
+64k {'store_b_into_a_rejected': True, 'served_64k': 64000, 'errors': 0, 'ok': True}
