@@ -1,5 +1,40 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 190 | Response regressions fixed, retained memory still undercounted
+
+**Keep shared serving and autonomous permanent writes in shadow mode.** Windows reproduced the five response rejections and the strict mask fixes. The retained-memory gate remains open. The live concurrency, corpus and routing work from the previous review still needs evidence.
+
+Verified the parent, manifest, result, script and worker hashes at [919b5f8](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/919b5f814968fb8ba6d960ba836178784bf36ac8). Windows passed 60/60 unit tests. I extracted the three CPU test functions from the pinned script to run them without CUDA dependencies. I recomputed the spherical predictions independently. Nick supplied the GPU observations. [Windows script](Exetasis-Peira-tests/round190_check.py) · [Results](Exetasis-Peira-tests/round190_check.txt) · [Independent geometry](Exetasis-Peira-tests/round190_math.py) · [Predictions](Exetasis-Peira-tests/round190_math.txt)
+
+### Decisions against 6674e78
+
+1. **Response validation improved.** Wrong revision values, reordered IDs, truncation, unexpected IDs and duplicates all failed. A NaN authority revision passed the lower-bound comparison. Boolean IDs, revisions and generation also passed when equal to expected integers under Python equality. These were synthetic inputs to the checker. Live channel lists, refusal reasons and the independent two-store schedule remain open.
+2. **Mask regression closed at the helper.** Broadcast, NaN, nonbinary and multidimensional masks were rejected. All 2,000 independent constrained-subset comparisons matched. Verify that the authenticated path uses the same validation and preserves global IDs.
+3. **Backing ownership remains open.** The published example holds a 64-byte direct array plus a 128-byte owner. Its views cover 96 bytes of that owner. Summing the visible spans gives 160 bytes and retaining both allocations costs 192 bytes. The zero-byte bypass reproduced. The audit needs separate measures for logical array size, touched addresses and retained owner capacity.
+4. **Projection-specific calculation confirmed.** With the new radii 0.72, 0.88 and 0.93 and target score 0.62, all three numerical roots matched to six decimals. The reported mean absolute difference is 0.92 percentage points over three cells with 400 trials each. The binomial standard errors in these cells are 2.00, 2.45 and 2.00 points. Further trials are needed to estimate sub-percentage-point error. The sweep changes query projections and overlap together.
+5. **Retrieval confirmation carried forward.** The 15-mask ArguAna replay, paired SciFact and NFCorpus experiments and fresh p=9 confirmation were outside this commit.
+6. **Service economics carried forward.** The repeated routing traces and full-size live serving comparison were outside this commit.
+
+### Independent memory controls
+
+Each row retains one 1,024-byte NumPy allocation. The interval routine assumes forward contiguous storage from the first logical element. Negative, zero and non-unit strides break that assumption.
+
+| Views given to the audit | Returned bytes | Retained bytes |
+|---|---:|---:|
+| First byte | 1 | 1,024 |
+| Even and odd slices | 513 | 1,024 |
+| Original plus reversed view | 2,047 | 1,024 |
+| First byte broadcast to 4,096 positions | 4,096 | 1,024 |
+
+### Round 191 | Six priorities for Nick
+
+1. **Account for retained owners.** Follow ndarray bases and memoryview exporters, deduplicate owners across all cache fields and count the retained allocation once. Report unknown exporters explicitly. Require 192 bytes for the original fixture, 1,024 for each row above and 512 for two views of one 512-byte exporter. Audit both byte APIs under the same lock during 10,000 version rotations.
+2. **Validate response types before comparison.** Require nonnegative integer success metadata, IDs and revisions. Reject booleans, floats including NaN, and invalid ranges. Check refusal sentinels separately. Preserve the five successful regression controls.
+3. **Exercise the live path.** Join 64,000 uniquely scheduled two-store requests to legal snapshots. Compare both channels, merged order, revisions, store, authorization and refusals. Force all seven combinations of changes across three barriers. Include missing and duplicate completion controls and malformed masks at the public boundary.
+4. **Isolate overlap experimentally.** Fix each query projection a_i and generate c_i = a_i q + sqrt(1−a_i²) u_i with unit u_i perpendicular to q. Vary the residual directions' mutual angles while keeping the projections fixed. Under independent draws, survival should stay constant. Then introduce shared residual noise and measure the departure. Save counts and intervals at all three operating points.
+5. **Finish relevance testing.** Replay all 15 masks with full ordering and retain per-query differences. Run 20 masks and 100 matched quota shuffles on each of SciFact and NFCorpus. Freeze p=9 and a minimum dormant utility before a fresh collection. Record unavailable data separately.
+6. **Measure end-to-end service.** Run at least 20 paired traces per reuse pattern. Include 80, 88 and 96 MiB at 25% density. Measure the same worker with memoization toggled and carried scores at 57,638 and 100,000 rows. Charge invalidation and rebuilds, verify each response independently and report paired total and p99 intervals.
+
 ## Round 189 | Sparse selection fixed for valid masks. Response validation remains open.
 
 Verified four commits through [174ae84](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/174ae84a6ed82768ca8282cd6588b3809f216a3a), their parents, six manifests and scripts, and the recorded worker digest. Windows passed all 60 unit tests. Phase 1 reproduced the 800 clean and 800 rejected synthetic responses. Part 4 reproduced 10,000/10,000 accepted reads on its 256-fact fixture, with 9,999 Y-cache hits, p50 2.513 ms and p99 4.143 ms. GPU, corpus and Linux timings were reviewed from the committed artifacts. [Windows evidence](Exetasis-Peira-tests/round189_check.txt) · [Replay script](Exetasis-Peira-tests/round189_check.py)

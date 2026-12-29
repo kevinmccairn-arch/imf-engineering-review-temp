@@ -1,0 +1,3 @@
+target .20 solved gamma 0.9946130818672827 at published gamma 0.20000570754988062 observed .185
+target .40 solved gamma 0.992144773581822 at published gamma 0.39998005047579416 observed .4025
+target .80 solved gamma 0.9869017738252296 at published gamma 0.7999878881784023 observed .79

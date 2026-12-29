@@ -1,0 +1,20 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+7459df3b0d5fefa5b7228d462b554e7db24ac1c98f89442cd3cb51b8b1c21033
+190 verified parent, manifest, script and result
+worker 01f558c70a219a452b48770c9b633c1439512a0416efa55e3f7a0fbb700f082e script 398bb3e8e463b9279a8e8b95e0082868c3cc9137476897973bf7f51f91122ec8
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.380s
+
+OK
+test_1_full_oracle {'clean_passed': True, 'wrong_rev_rejected': True, 'reordered_rejected': True, 'truncated_rejected': True, 'unexpected_id_rejected': True, 'duplicate_id_rejected': True, 'ok': True}
+test_2_strict_masks {'one_elem_broadcast_rejected': True, 'nan_mask_rejected': True, 'non_1d_rejected': True, 'non_binary_int_rejected': True, 'sparse_0_3_9_10_ok': True, 'ok': True}
+test_3_interval_memory_audit {'holder_expected_160_got': 160, 'max_bytes_1_backing_bytes': 0, 'ok': True}
+boolean metadata and values {'passed': True, 'errors': []}
+nonfinite authority {'passed': True, 'errors': []}
+one byte retained 1024 interval count 1
+even and odd retained 1024 interval count 513
+reverse and original retained 1024 interval count 2047
+broadcast retained 1024 interval count 4096
+published fixture 160 retained 192
+valid masked subset oracle 2000/2000
