@@ -1,0 +1,23 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5
+worker match True cf111cf30e462fe57611b7d269bcb52824ecfd5471da83566f4e5ed924ba4dca declared cf111cf30e462fe57611b7d269bcb52824ecfd5471da83566f4e5ed924ba4dca
+207_phaseA 0eaf49d5d7e744b496e1c19c7182d038e7ee02a7 1 manifest and script verified d8b7c3a8de2e6596daa9e02b2ae0168e3de3579801e5f8d15c7be787cb906277
+worker match True cf111cf30e462fe57611b7d269bcb52824ecfd5471da83566f4e5ed924ba4dca declared cf111cf30e462fe57611b7d269bcb52824ecfd5471da83566f4e5ed924ba4dca
+207_phaseB 1f183af52683533953e10d7f0617197b4220188b 1 manifest and script verified de76174af477805c41fe08853c8985edf0d2bab60cea5b9393f4fd8cb2df8276
+worker match True cf111cf30e462fe57611b7d269bcb52824ecfd5471da83566f4e5ed924ba4dca declared cf111cf30e462fe57611b7d269bcb52824ecfd5471da83566f4e5ed924ba4dca
+207_phaseC 1f183af52683533953e10d7f0617197b4220188b 1 manifest and script verified 419067584d1b7aa3d6b7da9f3242c9fb37ec6a5427532079a4790556687bb620
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 2.058s
+
+OK
+Native Windows msvcrt, spawn, os._exit(73)
+SYNTHETIC matrix for C parity only. Ignore timings and temporary harness hashes.
+R207A ok=True default9=4/4 toctou=True retry=60.4ms worker=cf111cf30e46
+Wrote [temporary fixture]/results.json sha256=d51b1e49bf23a5cdea2bc66e0919beaf1a87b9cbb27260f56128977651922f31
+{'default_9tuple_stores': {'served_ok': '4/4', 'stores': {'store-0': {'reason': None, 'inner_store_id': 'store-0', 'oracle_passed': True, 'ok': True}, 'store-1': {'reason': None, 'inner_store_id': 'store-1', 'oracle_passed': True, 'ok': True}, 'store-2': {'reason': None, 'inner_store_id': 'store-2', 'oracle_passed': True, 'ok': True}, 'store-3': {'reason': None, 'inner_store_id': 'store-3', 'oracle_passed': True, 'ok': True}}, 'spoof_reason': 'inner_store_provenance_mismatch', 'eight_tuple_reason': 'missing_inner_store_provenance', 'ok': True}, 'toctou_digest_race': {'writer_b_result': {'ok': False, 'reason': 'ckpt_digest_mismatch', 'mutated': False}, 'final_version': 2, 'ok': True}, 'retry_deadline': {'timed_out': True, 'elapsed_ms': 60.4, 'timeout_ms': 50.0, 'ok': True}}
+R207B ok=True live64k=64000/0 final_v=26 retained=0 sigkill=5/5 worker=cf111cf30e46
+Wrote [temporary fixture]/results.json sha256=d226db02466adb5b95c9f6e2b3e0fd68d96e6775fd917ce270a22d44c0f17a3d
+{'live_64k_default_9tuple': {'served': 64000, 'errors': 0, 'ok': True}, 'concurrent_advance_inlock_sha': {'final_version': 26, 'corrupt': 0, 'errors': 0, 'retained': 0, 'ok': True}, 'sigkill_5_boundaries': {'boundaries': {'before_lock_acquire': {'exitcode': 73, 'post_crash_version': 1, 'final_version': 2, 'dup_idempotent': True, 'ok': True}, 'after_lock_before_tmp_write': {'exitcode': 73, 'post_crash_version': 1, 'final_version': 2, 'dup_idempotent': True, 'ok': True}, 'after_tmp_write_before_replace': {'exitcode': 73, 'post_crash_version': 1, 'final_version': 2, 'dup_idempotent': True, 'ok': True}, 'after_replace_before_unlock': {'exitcode': 73, 'post_crash_version': 2, 'final_version': 2, 'dup_idempotent': True, 'ok': True}, 'after_unlock_before_return': {'exitcode': 73, 'post_crash_version': 2, 'final_version': 2, 'dup_idempotent': True, 'ok': True}}, 'recovered_count': '5/5', 'ok': True}}
+R207C ok=True 57k=2.799vs41.811ms(14.94x) 100k=4.252vs70.122ms(16.49x) worker=cf111cf30e46
+Wrote [temporary fixture]/results.json sha256=33085a0d6b53bfe67617cd071f3a0f4b6ecd1f882d47fd870db4a92a2fdee0af
+{'tiesafe_economics': {'57638': {'mismatches': 0, 'v203_ms': 2.799, 'ts64_ms': 41.811, 'speedup': 14.94, 'ok': True}, '100000': {'mismatches': 0, 'v203_ms': 4.252, 'ts64_ms': 70.122, 'speedup': 16.49, 'ok': True}}}

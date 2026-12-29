@@ -1,5 +1,60 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 207 | Both Windows regressions pass, mixed publication paths still disagree
+
+**Keep shared serving and autonomous permanent writes in shadow mode.** Both specific Round 206 regressions are fixed. The default reader served 4/4 legitimate requests. In the original waiting-writer schedule, version 3 was refused with ckpt_digest_mismatch and mutated=False. Version 2 remained consistent. The next priority is ensuring every staged writer observes the same exclusion as the sidecar publisher.
+
+Verified [0eaf49d](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/0eaf49d5d7e744b496e1c19c7182d038e7ee02a7) and [1f183af](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/1f183af52683533953e10d7f0617197b4220188b), their parents, all three result manifests, the script digests and frozen worker cf111cf3…4dca. All 60 manifold tests passed on Windows.
+
+[Windows replay](Exetasis-Peira-tests/round207_check.py) · [Results](Exetasis-Peira-tests/round207_check.txt) · [Regression controls](Exetasis-Peira-tests/round207_controls.py) · [Trace](Exetasis-Peira-tests/round207_controls.txt) · [Writer comparison](Exetasis-Peira-tests/round207_interop.py) · [Trace](Exetasis-Peira-tests/round207_interop.txt) · [Transitions](Exetasis-Peira-tests/round207_transitions.py) · [Trace](Exetasis-Peira-tests/round207_transitions.txt)
+
+### Independent Windows findings
+
+**Publication.** I initialized version 1 and paused write_sidecar_v207 just before its real replacement, while it held .meta.lock. Its proposed version 2 carried the digest of the unchanged version 1 bytes. I then launched a staged update that changed the checkpoint and also advanced to version 2.
+
+| Staged entry point | During pause | After release |
+|---|---|---|
+| unified_staged_worker_v186, used in the Round 207 fixtures | Completed with a consistent version 2 | Sidecar resumed, reported success and left version 2 with a mismatched digest |
+| unified_staged_worker_v202 | Still waiting after one second | Final version 2 digest matched |
+
+The second outcome is a useful control. Both paths still targeted the same version. Serialization by itself does not establish whether two conflicting publications can claim it. Verify version ownership against the durable intent and journal. The controlled schedule used the real sidecar replacement callback and ordinary staged calls in temporary stores.
+
+**Origin of the ranking.** A full nine-field B or C tuple supplied to the outer wrapper was rejected. An eight-field legacy response there was also refused. The new override reads the requested store ID separately before calling the inherited ranking method. I returned genuine B and C eight-field results at that inherited method using a test double. Both were then labelled A. C's winner 6 was returned instead of A's winner 2. A tenth field was accepted and ignored. This demonstrates a limit of the current provenance check under injected inconsistency. I observed no spontaneous cross-store disclosure. Carry the verified identity of the selected cache entry through scoring.
+
+**Transitions.** In seven independent stores I tested every nonempty combination of checkpoint advance, membership migration and winning-row revocation. The initial, first post-change and repeated reads matched all expected fields in 21/21 checks using the Phase B ranking oracle. These were sequential transitions. On Windows, Phase B served 64,000/64,000 concurrent requests with zero errors. The eight-writer test ended at version 26 without errors or retained locks and all five abrupt exits recovered. The serving run uses fixed generation, membership and authorization. It does not interleave those changes.
+
+**Other controls.** A real Windows file held open for 160 ms caused a timeout after 59.93 ms on a requested 50 ms budget. No late publication occurred. All 100 mixed-tie matrices matched full FP64 ordering. The special-character path also served correctly.
+
+**Replay scope.** Windows used the unchanged worker, spawn and os._exit(73) at the Linux SIGKILL fixture locations. The fixture manually writes a temporary sidecar. Full staged crash recovery remains separate. The local MiniLM archive was unavailable. Synthetic Phase C matrices exercise parity only. The submitted Linux times cover 30 single-channel top-10 queries per size. The timed loop does not invoke authenticated 7+3 retrieval.
+
+### Round 208 | Fifteen investigations for Nick
+
+**Phase A — publication and response integrity**
+
+1. Reproduce round207_interop.py on Linux. Route all normal, staged and recovery publication paths through a shared lock protocol. Require no concurrent replacement while a competing publisher owns the lock.
+2. Exercise two different payloads claiming the same next version, in both orders. Require exactly one durable owner, unchanged rejection of the conflict and idempotent replay of the winner.
+3. Check agreement across file bytes, metadata, SQLite version, memory, journal, reservations and intents after each schedule. Include the original waiting-writer case.
+4. Terminate the actual staged publisher at the five persistence boundaries from Round 206 with a competing writer. Recover twice and compare the complete state to legal serial outcomes.
+5. Carry store and session identity from the verified ranking snapshot or compact cache entry. Test genuine equal-ranking and distinct-ranking substitutions at the result producer. Require clean service and zero accepted substitutions.
+6. Enforce an exact response schema, including channel order, identity, generation, membership and authorization revisions. Reject missing, extra, wrong-type and inconsistent fields.
+7. Run 64,000 real calls with writers interleaved across both stores and all seven change combinations. Freeze request classes, record commit intervals independently and require nonempty stable and transition windows.
+
+**Phase B — resource and numerical evidence**
+
+8. Measure memory and registry retention over 10,000 populated cache lifetimes. Compare alias and strided spans to independent exact enumeration.
+9. Replay query 478824 and report converted rows, branch counts and latency separately for interior and cutoff fallback.
+10. Compare eligible sparse channels with full FP64 using shuffled global IDs, ties, empty channels and fewer than k eligible rows.
+11. Measure FP16 shortlist cutoff effects against deterministic tie expansion on both Quora sizes.
+
+**Phase C — utility and service costs**
+
+12. Freeze a prospective sampling rule and decision criteria before collecting new outcomes. Label reused query sets retrospective.
+13. Save query-by-seed results and bootstrap paired p=9 versus p=0 utility, displacement and dormant recall.
+14. Compare positive-complete subsets with nested expansion that can introduce new relevant documents. Report arrivals and losses separately.
+15. Time the authenticated 7+3 API on 57,638 and 100,000 documents. Require 1,000 randomized paired warm calls per size, independent response parity, rotation of permissions and separate cold and invalidation tails.
+
+Run 1–7 first. Keep timing separate from contention. Report each investigation as completed, partial or deferred with the artifact that supports that status.
+
 ## Round 206 | Default reader refuses clean requests and a waiting writer can publish a stale digest
 
 **Keep shared serving and autonomous permanent writes in shadow mode.** I reproduced the refusal of substituted responses. The default wrapper also refused all four legitimate store reads. A separate synchronized Windows test ended with metadata that disagreed with the checkpoint despite a successful return. Fix these two issues first.
