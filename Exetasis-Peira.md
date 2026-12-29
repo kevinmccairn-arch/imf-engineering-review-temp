@@ -1,3 +1,71 @@
+# Exetasis-Peira | Round 216 independent Windows review
+
+**Keep autonomous permanent writes and shared serving in shadow mode.** After the original request was retried, all five real Windows exits matched uninterrupted execution, up from three strict replay matches in Round 215. Before recovery, two exit points still served a stale revision. Recovery also committed two inconsistent journals, and the lifecycle test accepted zero availability.
+
+[Windows tests](Exetasis-Peira-tests/round216_windows.py) · [Observed trace](Exetasis-Peira-tests/round216_windows.txt) · [Lifecycle test](Exetasis-Peira-tests/round216_lifecycle.py) · [Lifecycle trace](Exetasis-Peira-tests/round216_lifecycle.txt)
+
+## What I verified
+
+All six parent references, scripts and result manifests checked out at ca5bb94, a30f6fc, 28f914c, 56b8ef7, 2871686 and 30d70dd. The same worker SHA-256 23cf91aba447c6301f3d07f394041df5288927dc7fc02036d8fd8b4abdcd5869 appears throughout. Native Windows passed 60/60 manifold tests, Phase A, the supplied recovery matrix, nine schema controls and 1,000 synthetic FP64 comparisons. The harness loads Git blobs into a temporary directory and supplies the reviewed revision to the research scripts. The worker is unchanged.
+
+## Recovery and reads | items 1–10
+
+I terminated a staged writer with os._exit(73) once per hook, inspected the live read, ran recovery twice with the real SQLite pub.db and repeated the original request twice. The reference was a separate uninterrupted run. All five final histories matched the raw publication rows, checkpoint digest, parsed memory, strict replay bound to the reference terminal hash and final IDs [3,2,0] with revisions [1,1,0].
+
+| Exit | Recovery without caller retry | Finding |
+|---|---|---|
+| after_mem_replace | duplicate_journal_version twice | Reported [1,1] while the database held [1] |
+| before_ckpt_replace | unrelated_checkpoint_corruption twice | The preceding checkpoint was still valid |
+| before_ckpt_meta | Recovered then no-op | Serial replay matched |
+| after_idx_save | Recovered then no-op | Before repair the reader returned generation 2, winner 3, revision 0 instead of 1 |
+| after_journal | Recovered then no-op | Same stale revision before repair |
+
+Eight simultaneous recoverers produced one recovery and seven no-ops. With a duplicate version all eight refused and both SQLite and sidecar stayed at 1. Omitting the authoritative journal now refuses without mutation. These changes resolve the previous sidecar and missing-journal findings.
+
+**Two separate journal controls still produced false success.** After the index save I removed publication 1. Recovery committed [2] and cleared pending state. Strict replay required version 1 first. After journal append I changed the SQL fid for version 2 to 7 while leaving record_json unchanged. Recovery again committed and cleared pending state. Strict replay rejected SQL/JSON disagreement. A correct final checkpoint alone missed both errors.
+
+Part 4's 500 trials construct SQLite states. The seed changes the directory, and late fixtures reuse generation 1 checkpoint bytes for the proposed generation 2. This tests repeatability of constructed states. The independent process-exit sample here is five, one per hook.
+
+## Validation and lifecycle | items 11–12
+
+The supplied controls pass, but the inherited validator also accepted a different inner store, reversed combined order, and a refusal carrying IDs with allow_error enabled. Enforce these in the complete response check even if individual checks are split across functions.
+
+The submitted Linux result was 63,996 served and four transient refusals. Replacing only the reader with a normalized transient refusal gave **0 served, 64,000 refused, ok=True**. All four generation writes returned staged_not_committed while all seven transition labels were recorded. The initial write targets fact 2, then the scheduled write assumes revision 1 on fact 3. Only store A changes. The disclosure counter checks only idx > 10,500, although the scheduled authorization changes start at 4,500 and the fourth toggle restores eligibility. This leaves the reported zero insufficient to establish coverage. No actual unauthorized disclosure was established here.
+
+**Native Windows with the real reader** served 63,997 requests with three transient refusals and zero reported errors. The writer observer recorded four failed p_g2 attempts and no successful generation advance. The benchmark still returned ok=True. This verifies high availability at the initial generation and leaves generation changes untested.
+
+## Serving, precision and utility | items 13–15
+
+I checked the committed artifacts and code for these Linux and GPU experiments. I did not rerun the external embeddings on Windows.
+
+* **13.** The two kernel medians were 3.681 and 7.292 ms for 57,638 and 100,000 documents. The 1,000 timed calls sample 100 reference queries. The authenticated run repeated one query on 256 four-dimensional facts at 0.790 ms median. Lock lifetime checks leave the populated cache budget question open.
+* **14.** Climate-FEVER recorded zero ordered-ID, set or dormant-hit differences and zero maximum nDCG change across 1,535 queries × five seeds. This is strong paired agreement. Both arms preselect channel candidates with argpartition. An independent full sort is still needed at tied cutoffs. Derive all_ok from differences instead of a literal true.
+* **15.** The eight weights reuse prior aggregates for p in {0,7,8,9}. This supports sensitivity analysis. A complete allocation comparison still needs paired query-level uncertainty.
+
+## Round 217 | 15 directions and acceptance tests for Nick
+
+| # | Priority | Experiment and acceptance test |
+|---|---|---|
+| 1 | Critical | Pause at both late exits. Require an empty refusal or a complete committed snapshot on every read. Verify winner 3 at revision 1 after recovery. |
+| 2 | Critical | Remove a first or middle journal row, reorder rows and insert gaps. Validate the entire contiguous prefix before mutation. Preserve pending evidence and compare every durable component on refusal. |
+| 3 | Critical | Cross-check every SQL column against JSON and independently replay to the authoritative terminal event. Reproduce the version 2 fid control and reject before acknowledging. |
+| 4 | Critical | Distinguish prior checkpoint, intended checkpoint and unrelated state. Vary fact revisions independently of global version. Recover or explicitly request retry at both early exits without false corruption reports. |
+| 5 | Critical | Stage two pending operations on the same and different facts. Bind each proposal, intent and ledger entry to its original operation. Require one charge and publication per accepted operation. |
+| 6 | Critical | Terminate the recovery process itself around each durable write. Restart twice and compare full raw rows, replay, metadata and responses to a serial run. |
+| 7 | Critical | Run 100 real child exits per hook with varied values and a competing writer. Record exit codes, replay hashes and legal serial order for all 500. |
+| 8 | Critical | Freeze request classes and availability floors per transition. Reject all-refused, missing, duplicate and locally starved schedules even when totals balance. |
+| 9 | Critical | Read each target fact revision before writing. Require success and independent generation readback before counting a transition. Force a rejected write and require the experiment to fail. |
+| 10 | Critical | Check every read against committed authorization intervals on both stores from request zero. Inject a known revoked result during each interval and require detection. |
+| 11 | High | Apply the complete oracle to every live response. Reject inner-store mismatch, reordered IDs, wrong revisions and every nonempty refusal. |
+| 12 | High | Compare both precision paths to full FP64 lexicographic sorting by score and global ID, including ties across the cutoff. Make one induced mismatch fail the run. |
+| 13 | High | Exercise populated caches at 1 byte, 32, 96 and 256 MiB under membership churn. Report peak retained backing bytes, evictions and post-release memory separately. |
+| 14 | High | Run 1,000 distinct authenticated queries at each real corpus size with revocations. Report cold, retained and warm p50/p95/p99, refusals and independent ordered parity. |
+| 15 | High | Evaluate protected p from 0 through 10 on the same queries. Bootstrap paired utility by query across seeds and report active-loss bounds, dormant hits and the range of weights supporting each choice. |
+
+Start with items 1–4 and 8–10. A successful retry can hide an inconsistent earlier read, and a transition count can hide a failed write.
+
+---
+
 # Exetasis-Peira | Round 215 independent Windows review
 
 **Keep autonomous permanent writes and shared serving in shadow mode.** All five real crash schedules reached the correct checkpoint after retries with the SQLite journal supplied. Three of five histories passed strict terminal replay. Two reconstructed events still differ from the uninterrupted writer. A refused recovery can advance the sidecar. Omitting the journal can still produce a false acknowledgement.
