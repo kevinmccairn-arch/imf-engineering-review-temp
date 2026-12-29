@@ -1,0 +1,12 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+a2763d276a9adf6580a1456c3a0fc96f841518c7f45de8ff30d59387c3985d6e
+198 verified parent, manifest, script and result
+worker 5e3d19d6e1e116a599d590d1d0d28ddfd625975c544f1634ecf46bda5eb635e3 script 66c3800a5589411172ca9d68319e7c7352246fefa2c0f32caa0406cd97128b97
+boundary tie-key i {'1e-06': {'ties': 0, 'reversals': 0, 'order_flips': 0, 'set_changes': 0}, '1e-07': {'ties': 52, 'reversals': 0, 'order_flips': 0, 'set_changes': 0}, '1e-08': {'ties': 874, 'reversals': 4, 'order_flips': 4, 'set_changes': 4}}
+boundary tie-key -i {'1e-06': {'ties': 0, 'reversals': 0, 'order_flips': 0, 'set_changes': 0}, '1e-07': {'ties': 52, 'reversals': 0, 'order_flips': 52, 'set_changes': 52}, '1e-08': {'ties': 874, 'reversals': 4, 'order_flips': 878, 'set_changes': 878}}
+extent 131072 handle lengths 512 1024
+ab {'unique_owner_bytes': 1024, 'unique_memmap_span_bytes': 1536}
+ba {'unique_owner_bytes': 1024, 'unique_memmap_span_bytes': 1536}
+even {'unique_owner_bytes': 512, 'unique_memmap_span_bytes': 511}
+even memoryview BufferError memoryview: underlying buffer is not C-contiguous
+synthetic all-refusal timing control {'decomposition': {'57638': {'disk_load_and_sha_ms': 13.0, 'slice_build_ms': 11.08, 'warm_query_ms': 1.282, 'ok': True}, '100000': {'disk_load_and_sha_ms': 12.96, 'slice_build_ms': 10.82, 'warm_query_ms': 1.502, 'ok': True}}, 'ok': True}
