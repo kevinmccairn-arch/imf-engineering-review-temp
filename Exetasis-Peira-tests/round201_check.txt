@@ -1,0 +1,17 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5
+201_phase1 066adfaa3cd8407294a418d3bdce962023dfa8c8 1 verified 7015bcc153b36b4ac0124a4a61837e0e69b44593ec05153c9793f3fe7486a260
+201_phase2 066adfaa3cd8407294a418d3bdce962023dfa8c8 1 verified d1c47397f7cbfe25deeb4061fbd38f8a275df7148ef034f0d8f532c7c26925bb
+201_phase3 066adfaa3cd8407294a418d3bdce962023dfa8c8 2 verified d24f2ccf38aea0b7f0866d2fccd3e01c2d189d1ae3c0dfabff22c4b7293a8ff4
+201_part4 d12fe671be535f66e09a8667a267979cd772d366 1 verified 1279a818fbeb6a84609b08532673b386963a69e7ba906a39a4ce0f9eb1459b76
+201_part5 b3c2789b02041aeaf90a1b00389e168535f216c7 1 verified 0f1fc1d5d436f20571b9731fcbfa228dedd57efeac99b1f0f38f313e49bd5ca6
+201_part6 6f3e51f5009dcadace09e61ac149a3e2335d6d8e 1 verified 6a44a51d8f862c5458eb84f52a21b523c30b8382f61842452d82705ffd9bc758
+201_part7 530626077c34ae4a24d8688c6eec8d23031202d5 1 verified 83c7cb88993c42cf1d692bbe42753a55200a386350b2091685ed58e34b3a86d1
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.322s
+
+OK
+Windows lock True
+{'item1_xproc_no_rollback': {'ok': True, 'final_ver': 3, 'res_a': {'ok': False, 'skipped_stale': True, 'reason': 'stale_version_rollback_blocked', 'disk_version': 3, 'attempted_version': 2, 'mutated': False}, 'res_b': {'ok': True, 'skipped_stale': False, 'disk_version': 3, 'attempts': 1, 'mutated': True}}, 'item2_unreadable_no_mutate': {'ok': True, 'res': {'ok': False, 'reason': 'unreadable_existing_meta', 'mutated': False}}, 'item3_equal_ver_and_invalid': {'ok': True}, 'item4_interrupted_recovery': {'ok': True}, 'ok': True}
+{'clean_ok': True, 'cross_store_rejected': True, 'ok': True} {'empty_rejected': True, 'incomplete_rejected': True, 'good_accepted': True, 'ok': True}
+64k {'total_scheduled': 64000, 'must_serve_availability': 1.0, 'transition_availability': 1.0, 'must_refuse_accuracy': 1.0, 'errors': 0, 'passed': True, 'ok': True}

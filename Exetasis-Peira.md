@@ -1,5 +1,68 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 201 | Native Windows locking works for cooperating writers
+
+**Keep shared production serving and autonomous permanent writes in shadow mode.** The Windows lock worked. The staged publisher could still advance the database and sidecar while another process held that lock. I did not reproduce a rollback between two cooperating v201 writers. The open question is whether every publication and recovery path shares one serialization boundary.
+
+Verified the five commits 066adfa, d12fe67, b3c2789, 6f3e51f and [5306260](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/530626077c34ae4a24d8688c6eec8d23031202d5), parent links, script digests, declared worker hash and all eight files in seven manifests. Native Windows passed 60/60 tests. For Nick's Linux fork fixture I selected Windows spawn in the harness. The worker was unchanged. Retrieval and latency figures below are Nick's archived results. The embedding archive was unavailable locally.
+
+[Windows replay](Exetasis-Peira-tests/round201_check.py) · [Results](Exetasis-Peira-tests/round201_check.txt) · [Independent controls](Exetasis-Peira-tests/round201_controls.py) · [Output](Exetasis-Peira-tests/round201_controls.txt) · [Hard exits](Exetasis-Peira-tests/round201_exit.py) · [Exit results](Exetasis-Peira-tests/round201_exit.txt)
+
+### Assessment of all 15 investigations
+
+1. **Lock scope.** The stale generation-2 request was skipped after generation 3. With the parent holding the metadata lock, a child timed out on that same byte lock, then successfully completed unified_staged_worker_v186 while the parent still held it. Database and file advanced together from 1 to 2. This shows separate locking domains. The submitted fixture uses a stub checkpoint and schedules the stale comparison after the newer writer exits.
+2. **Unreadable state.** Malformed JSON remained unchanged. Removing the sidecar from a disposable initialized generation-2 fixture let the helper write generation 1 with only a version field. A missing file needs explicit bootstrap or recovery context.
+3. **Version checks.** Identical retry, conflicting equal-version content and invalid versions behaved as specified. A higher version without store identity or digest still passed the helper. Bind the actual payload to authoritative state before publication.
+4. **Recovery.** Nick's PermissionError is a caught exception. My child processes exited immediately before and after real replacement with codes 73 and 74. Both standalone cases converged to version 2 after two retries. The earlier exit left one temporary file. This did not exercise the complete journal and ledger.
+5. **Provenance.** Only store A is constructed. The negative control changes the expected label to B. A raw response switch between two populated stores remains untested here.
+6. **Schedule.** Empty and incomplete schedules were rejected. Pooling a 90/90 window with a 0/10 window passed at 90%. The helper lacks transition identifiers. A Boolean schedule key also matched integer ID 1.
+7. **Lifecycle.** Windows passed 64,000/64,000 stable reads with zero errors. The fixture uses four readers, one store, a constant query, generation 1 and membership 1. It has no writer or revocation. Its all-must-serve schedule is constructed after the reads.
+8. **Touched bytes.** Shared ndarray roots work in the reported cases. Two 24-byte NumPy wrappers over the same 32-byte bytearray returned 48 unique bytes. Array object identity does not always denote allocation identity.
+9. **Retention.** The 10,000-lifetime fixture writes store_id_by_key and samples the separate unpopulated _entries container. Independently requesting locks for 10,000 distinct paths grew the process lock table by 10,000. This measures registry entries, not RSS.
+10. **Numerical risk.** The archived 5,000 comparisons contain one ordered mismatch and zero set changes. The quoted 0.0948% and 0.0599% upper limits assume a common independent sampling model. Report the original 1,000 and the 4,000 Quora queries separately as well. Quora queries against the FiQA document slice probe arithmetic, not Quora relevance.
+11. **Selective precision.** Candidate reranking sorts equal scores in partition order. Independent exact ties reversed the leading pair at k=3, 7 and 10. At k=7 the expected first two IDs were 28 and 31, returned as 31 and 28. Empty, shorter-than-k and exactly-k pools raised ValueError at each depth. A final exact merge can repair an internal order reversal when membership is unchanged.
+12. **Registration.** The script writes the plan before evaluating the holdout. Plan and results share one commit. Weight, seeds and active-loss cap are present. Numeric dormant floor and confidence family are missing.
+13. **Utility.** The 2,000 disjoint Quora queries gained 0.09604 conditional utility with maximum active-loss upper bound 0.00345 and dormant Hit@10 of 0.96186. The 50,000-document pool deliberately includes judged positives before background sampling. This is a reduced-corpus result. The active-loss bound is not an interval on utility gain.
+14. **Timed validation.** The script now checks channels, IDs, revisions and authority against a reference. Its enforcement uses Python assertions, which disappear under optimization. The negative controls call the validator directly.
+15. **Economics.** Ten fixed-order queries per size compare a fresh one-byte cache, a slice-cleared cache and a warm cache. They support configuration timings. They do not isolate Y retention or establish a reliable p99.
+
+### Part 7 | What the 7+3 benchmark establishes
+
+| Documents | Selective median | Full FP64 median | Ordered mismatches | Active / dormant fallback calls |
+|---|---:|---:|---:|---:|
+| 57,638 | 3.860 ms | 8.590 ms | 0/100 | 0 / 0 |
+| 100,000 | 6.868 ms | 15.509 ms | 0/100 | 0 / 3 |
+
+Both sizes reuse the same first 100 queries. Only three of 400 channel calls took a fallback. The script performs offline matrix retrieval with fixed contiguous channels. The selective implementation uses partial selection while the reference fully sorts both channels. Its 2.26× ratio at 100k combines precision and selection algorithm effects. It does not measure authenticated serving.
+
+### Round 202 | Fifteen research directions for Nick
+
+**Phase A — publication and live correctness**
+
+1. **Unify writer locks.** Route staged writes and recovery through one documented lock order. While the reviewer holds the publication boundary, a real child writer must wait or return a bounded retry without changing files. Check both Windows and Linux.
+2. **Exercise overlapping commits.** Pause after comparison, before replacement and after replacement. Run both writer orders on two independent stores with a bounded release barrier. Require final generation 3, matching digests, legal responses and completed writer futures.
+3. **Separate initialization from recovery.** Exercise missing, malformed and incomplete sidecars on existing and new stores. Require verified reconstruction or unchanged refusal. Reject version-only updates and unrelated store identities.
+4. **Crash the integrated worker.** Use child exits at each durable boundary and restart twice. Require one journal entry and charge per accepted operation, no lost acknowledged writes and bounded orphan cleanup. Never discard another live writer's temporary file.
+5. **Prove observed provenance.** Populate A and B first with different winners, then with matching rankings. Return snapshot-derived identity. Swap complete responses before validation. Reject both substitutions.
+6. **Freeze transition windows.** Validate request keys, phase IDs, refusal reasons and thresholds before dispatch. Reject the 90/90 plus 0/10 control. Require 100% stable availability and at least 90% for every transition.
+7. **Run the actual 64k lifecycle.** Use two stores with readers and writers, all seven nonempty combinations of generation, membership and revocation changes, and timestamped legal-state checks. Report per-window counts and zero unauthorized IDs.
+
+**Phase B — memory and numerical accuracy**
+
+8. **Deduplicate independent wrappers.** Test bytearray, memoryview, sliding windows, empty arrays, negative strides and distinct file mappings against a small byte-union reference. Keep virtual and file-coordinate metrics separate.
+9. **Measure live retention.** Populate and evict actual cache entries over 10,000 paths. Record locks, handles, mappings, memory and post-release slopes against idle. Prevent duplicate live locks during reclamation.
+10. **Correct selective reranking.** Use a deterministic global-ID secondary key. Define empty and short results up to min(k, eligible). Exercise all three paths and k=3,7,10 with ties, reversed IDs and sparse pools.
+11. **Replay the known order mismatch.** Recover the Part 4 query and record candidate IDs, gap, mode and reference. Force both interior and cutoff fallback on active and dormant channels. Separate membership and presentation errors.
+12. **Match selection algorithms.** Compare FP32 and FP64 with identical partial selection and tie handling, plus selective and full-sort references. Randomize paired order. Time conversion, scoring, selection and merge separately.
+
+**Phase C — relevance and service**
+
+13. **Freeze a new decision before outcomes.** Commit an independent plan with sample exclusions, numeric dormant floor, weight, population, confidence family and stopping rule. Use fresh data if available. Mark exhausted splits as replication.
+14. **Quantify corpus dependence.** Compare the same Quora queries on the 50k pool and full 522,931 documents. Save paired query outcomes over seeds and a query-clustered interval for utility gain. Keep active loss and dormant utility separate.
+15. **Benchmark authenticated 7+3.** Run the corrected selector in the real serving API with changing eligibility. Test invalid responses under normal and optimized Python. Randomize paired Y retention with equal surrounding state and at least 1,000 warm queries per size. Report paired speed, tail intervals and fallback counts.
+
+Run 1–7 first. Run 8–12 in isolated fixtures. Freeze 13 before new evaluation. Stop contention workloads before timing 15. Separate experimental completion from adoption.
+
 ## Round 200 | Windows cross-process rollback reproduced twice
 
 **Keep shared serving and autonomous permanent writes in shadow mode.** The supplied stale-write fixture passed. In two independent temporary stores I moved the pause to the interval after comparison and before replacement. Both writers then reported success, yet a fresh generation-3 read refused with ckpt_authority_sha256_mismatch and zero IDs. The refusal protected the reader. Publication consistency and availability remain open.
