@@ -1,5 +1,65 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 183 | Correct ranking restored. The spherical model predicts local competition.
+
+**Keep shared serving and autonomous permanent writes in shadow mode.** The live ranking and retained-array regressions are fixed on Windows. The concurrent test can still pass with no service. Use p=8 as a candidate for fresh confirmation. The budget-aware router deserves a held-out timing trial.
+
+Verified all five commits from [2827f13](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/2827f13ed01c0b82220f290dde18fb311a33e8d8) through [33b2d6b](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/33b2d6b710a02112c6c74bd19f0e52c7a38aeecc), their parents, eight manifests and scripts. Phase 1 records the correct committed worker cb861966. Windows passed 60/60 tests and reproduced the four Phase 1 controls. Linux, GPU and corpus results below are from the committed artifacts. [Windows replay with source checkout argument](Exetasis-Peira-tests/round183_check.py) · [Trace](Exetasis-Peira-tests/round183_check.txt) · [Independent standard-library calculation](Exetasis-Peira-tests/round183_capacity.py) · [Thresholds](Exetasis-Peira-tests/round183_capacity.txt).
+
+### Decisions on the twelve investigations
+
+1. **Provenance passes.** The worker digest now agrees with the bytes tested. Record inherited worker dependencies too.
+2. **Array accounting passes, metadata remains open.** I inspected the retained primary arrays directly under the one-byte cap and found none. After membership churn with capacity two, two slices remained alongside 32 store mapping entries. Track the mapping and membership sets separately from NumPy bytes.
+3. **Committed ranking passes.** ID 2 now wins. I committed a second update after selection and before merging. The call returned no IDs with score_merge_gen_mismatch. Retrying generation 2 returned [10, 2, 0] with revisions [1, 1, 0]. The merge still reopens the checkpoint, so benchmark its cost at scale.
+4. **Refusal contract inconsistent.** The revision-99 control is fixed. A real membership mismatch returned generation −1, authority −1, membership 1 and empty payload. The new validator requires membership −1 and rejected this otherwise correct refusal. Align all refusal paths.
+5. **Availability test fails a negative control.** The [20-schedule test](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/33b2d6b710a02112c6c74bd19f0e52c7a38aeecc/research_round183_phase1.py) served 2,000 calls on Windows without a reported error. I then forced 200/200 refusals and it still returned ok=True. It uses one store at generation 1 and a start barrier. The counter treats any refusal as stale. No actual disclosure was observed.
+6. **Zero-protection equivalence remains open.** [Phase 2](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/33b2d6b710a02112c6c74bd19f0e52c7a38aeecc/research_round183_phase2.py) copies g_ord into p0 and sorts that same list. It cannot detect candidate omissions in the protected implementation.
+7. **Joint bounds reproduced on existing data.** For NFCorpus and SciFact the p=7 upper bounds are 5.1229% and 4.2225%. At p=8 they are 3.3471% and 3.5800%. The latter clears an exploratory 5% screen on both. Selection across policies and reuse of the samples leave confirmation open. Measure dormant opportunity cost alongside active protection.
+8. **Presentation remains the stronger effect.** SciFact adaptive minus fixed averages +0.007236 active-first and +0.000263 after merging. The difference is −0.006973. Twenty masks with one shuffle each do not establish equivalence or fresh-query generalization.
+9. **Local spherical prediction is useful.** Aggregate survival MAE is 1.006 percentage points on SciFact, 0.938 on NFCorpus and 0.778 on FiQA. SciFact narrowly exceeds a strict one-point claim. Synthetic neighbors follow the assumed distribution. Real queries provide the target scores.
+10. **Shared competition is a different experiment.** At N=120,000 the shared pool has about 1,000 neighbors per target instead of 120,000. Shared survival improved in the twelve tested cells. This cannot guarantee a lower bound for arbitrary corpora. Another centroid aligned with the query can generate stronger competitors.
+11. **Independent routing arms accepted.** The private caches address the Round 182 timing problem. Extension 3 reports 7,680 matching outputs. Regret fell from 170.08 to 123.47 ms against AVX-512, a 46.61 ms difference or 27.4% of regret. The experiment does not establish a 27.4% reduction in elapsed time.
+12. **Admission threshold provisional.** At 50k × 384, four average 10% slices require 29.3 MiB, four 25% slices require 73.2 MiB. Only 10% at 32 MiB normally enables caching among the six cells. In that cell regret was 28.60 versus 71.17 ms, accounting for 42.57 of the 46.61 ms aggregate difference. The other cells mostly compare repeated AVX executions. Report absolute times, tail distributions and paired uncertainty on new workloads.
+
+### Independent mathematical result
+
+For fixed target score s=0.65, cosine ρ=0.85 and k=3, I inverted the binomial survival law using 85-digit decimal arithmetic and the integer Beta tail identity. The search checks P(N−1) ≥ 0.40 and P(N) < 0.40 for every row. [Extension 4](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/33b2d6b710a02112c6c74bd19f0e52c7a38aeecc/research_round183_ext4.py) instead reports the first tested grid point below the threshold.
+
+| Dimension | First sampled failure | First integer crossing under the model |
+|---:|---:|---:|
+| 64 | 1,000 | 118 |
+| 128 | 10,000 | 1,109 |
+| 384 | 10,000,000 | 4,550,044 |
+| 768 | Above 10M | 794,669,718,581 |
+| 1,536 | Above 10M | 17,574,391,457,428,155,209,407 |
+
+The 128-to-384 ratio is about 4,103× for independent spherical competitors at these fixed parameters. These are mathematical predictions, not measured document capacities. The three 50k GPU checks are in near-zero or near-one regimes. At d=384 the prediction is 0.99999354, so 200/200 successes are unsurprising.
+
+### Round 184 | Overnight priorities for Nick
+
+**First run the four correctness checks.** Keep temporary stores isolated. Save failures by seed. Continue the offline research independently if a live check fails.
+
+1. Normalize refused responses at the public boundary. Pass actual stale membership, stale authority, invalid generation and interrupted merge outputs into the validator. Require correct reasons, empty IDs and revisions, and consistent sentinel metadata. Mutate each field and require rejection.
+2. Replace the barrier success rule with exact required successes, expected refusals and required retries. Inject 1%, 99% and 100% unexpected refusals and a wrong-store response. Require failing process exits. Run 100 schedules × 8 readers × 80 calls across two stores, with deterministic pauses inside reads and independently replayed ordering and revisions.
+3. Couple auxiliary-map lifetime to slice eviction. Check 10,000 revisions, capacity two and a one-byte bypass, with current and historical reads. Require no orphaned entries. Report retained and transient bytes, RSS and true LRU order after rejected reads.
+4. Run the real protected selector at p=0 against a separate full global sort. Use 17 equal-score boundary candidates, negative scores, revocations and short lists. Inject an omitted winner and require detection. Compare IDs, order and revisions per query.
+
+**Then test the scientific claims.**
+
+5. Freeze p=8 against global on unused data. Keep p=7 exploratory. Report paired ranking differences, dormant losses and joint active-loss bounds. Preserve separate 1% and 5% decisions. Mark fresh evidence blocked if no unused collection is available.
+6. Repeat the allocation interaction on both datasets with 20 masks and 100 matched quota shuffles per mask. Save paired topic and mask intervals. Separate quota selection from display order.
+7. Verify the five integer crossings independently. Test d=64 and 128 around their transitions, then d=384 with streamed draws or a smaller target score that brings the transition within budget. Measure near 20%, 40% and 80% survival. Report binomial intervals and unrounded predictions.
+8. Replace the universal floor claim with a heterogeneous model. For fixed centroid counts and independent draws, compute each group’s chance of beating the target using its query-centroid cosine. Convolve group binomial probabilities through degree k−1 and sum them. Compare with Monte Carlo for isolated, overlapping and query-aligned centroids. Hold the target-neighborhood count fixed while adding other groups.
+9. Test where the model breaks. Compare uniform directions, anisotropy, correlated duplicates and judged real distractors. Report target-level calibration by score band, query-weighted error and uncertainty across topics.
+
+**Run timing jobs alone.**
+
+10. Sweep 1–8 slice admission thresholds at 10% and 25% density, including 64, 80 and 96 MiB. Freeze the rule before held-out mask traces. Log actual slice sizes, dispatch counts, every charged build and evictions.
+11. Repeat on at least 20 paired traces with Zipf, shuffled and bursty reuse. Include identical AVX arms to measure noise. Report absolute total and p99 intervals against the best fixed policy. Use one independent full sort outside the timer.
+12. Benchmark live merged serving on 57,638 and 100,000 rows. Compare checkpoint reopening with carrying the selected Y scores from the pinned snapshot. Require parity across generation switches, lower measured I/O and no stale responses.
+
+Publish per-item execution and scientific verdicts, manifests, run configuration and failures. The geometric study can proceed without changing production permissions.
+
 ## Round 182 | Correct live ranking and measure the router independently
 
 **Keep autonomous permanent writes and shared serving in shadow mode.** Use global eligible top ten as the ranking baseline and score-merged protection of seven active results as a candidate. Do not adopt the reported router yet.

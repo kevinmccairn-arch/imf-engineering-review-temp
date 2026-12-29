@@ -1,0 +1,41 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+2b5c511519161570714e347ace7489243623efa5cb5fab382ce719ba00dc6311
+183_phase1 verified parent, manifest, script and result
+worker cb861966147a06a02853b86c8f65b948a02d28898e94695d72a6512b57acad67 script 9fa52e11a6d5076d76bdaca3d9903dcdbfabe17abd5efce92f177e1230ffd75e
+e8c25a237dabb12ab64371167f724f76b3189e60437156f28f96ccf07e856236
+183_phase2 verified parent, manifest, script and result
+worker cb861966147a06a02853b86c8f65b948a02d28898e94695d72a6512b57acad67 script 0b53b50d07b4c88b7de395216b71f6363c4fa8ef86b18f6693de71eaa1bdb7d0
+61d1d3f1c26b0430f8aac3ec7e5974ebf79bd7ecd0bf284b52c2c645dda9b277
+183_phase3 verified parent, manifest, script and result
+worker cb861966147a06a02853b86c8f65b948a02d28898e94695d72a6512b57acad67 script 02030d9d43fc87bd5bff8f4310c618ce914a1f9ddc5c48b88e3344d141478d00
+4eda21039f4721206cc481753ca11c72d2bb7023110f04ee124a8c6744995270
+183_part4 verified parent, manifest, script and result
+worker cb861966147a06a02853b86c8f65b948a02d28898e94695d72a6512b57acad67 script 8213d50b18cb03a6b70ee6b414b4e3748a8b0ad5993eb2143ee995f6c2110240
+cfd3968fff84e733eb32059cee1c2fd24d99123cff9f12314205925e628caa3f
+183_ext verified parent, manifest, script and result
+worker cb861966147a06a02853b86c8f65b948a02d28898e94695d72a6512b57acad67 script 9be74a116bb47a5a6b8df6864dc70c4c2ab6f0ae31a7497609b757245ddacfc2
+17733697dbf3b63905cc4b7ce0a9711166d77bed29730197303472f490b20da3
+183_ext2 verified parent, manifest, script and result
+worker cb861966147a06a02853b86c8f65b948a02d28898e94695d72a6512b57acad67 script ec876b44ef5cb19b5b639957a1188a1166ed772a89f2214442b18225d3714783
+e83ab6fd2547797745df08fb27984cffeb4b5ccf724bacf40c80cf1c77718061
+183_ext3 verified parent, manifest, script and result
+worker cb861966147a06a02853b86c8f65b948a02d28898e94695d72a6512b57acad67 script d93cc11a7972d593cde7361169ac36dcd8692ac660a135aabbe201b95e5edcb7
+a88c6f18cc8c444ce4df011cc6b6ac99d94f0ad1b6c5ac1ac3967556532bc45f
+183_ext4 verified parent, manifest, script and result
+worker cb861966147a06a02853b86c8f65b948a02d28898e94695d72a6512b57acad67 script 5a686cd1f201866859664b07404eb1643a0c574bc8cd8d975d96e23da7ffee47
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.331s
+
+OK
+test_2_genuine_byte_accounting {'served_comb_size': 10, 'x_comp_bytes': 0, 'elig_ids_bytes': 0, 'other_primary_bytes': 0, 'primary_bytes': 0, 'slice_bytes': 0, 'total_bytes': 0, 'ok': True}
+test_3_committed_y_score_merge {'top3': [2, 0, 1], 'top3_revs': [1, 0, 0], 'top3_scores': [0.35, 0.0, 0.0], 'ok': True}
+test_4_refused_revs_validator {'clean_passed': True, 'refused_rev_99_rejected': True, 'refused_gen_1_rejected': True, 'ok': True}
+test_5_forced_barrier_schedules {'n_schedules': 20, 'total_reads': 2000, 'disclosures': 0, 'ordering_errors': 0, 'refused_stale_mv': 0, 'ok': True}
+forced all refused {'n_schedules': 2, 'total_reads': 200, 'disclosures': 0, 'ordering_errors': 0, 'refused_stale_mv': 200, 'ok': True}
+reported {'primary_bytes': 0, 'slice_bytes': 0, 'total_bytes': 0} actual retained primary arrays []
+before generation 1 ranking [2, 0, 1, 3, 4, 5, 6, 10, 11, 12] revs [1, 0, 0, 0, 0, 0, 0, 0, 0, 0] reason None
+interleaved generation -1 ranking [] revs [] reason score_merge_gen_mismatch
+after generation 2 ranking [10, 2, 0, 1, 3, 4, 5, 6, 11, 12] revs [1, 1, 0, 0, 0, 0, 0, 0, 0, 0] reason None
+live stale tuple (-1, -1, 1, [], 'membership_ver_mismatch') paired validator {'n_required': 1, 'n_served': 1, 'n_successful': 1, 'n_incorrect': 0, 'missing_field_errors': 0, 'nonempty_refusal_errors': 1, 'wrong_refusal_reason_errors': 0, 'rev_errors': 0, 'store_errors': 0, 'order_errors': 0, 'integrity_I': 1.0, 'availability_A': 1.0, 'correct_refusal_R': 0.0, 'integrity_ok': False, 'availability_ok': True, 'refusal_ok': False, 'passed': False}
+retained slices 2 store mapping 32
