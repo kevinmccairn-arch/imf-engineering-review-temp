@@ -1,3 +1,74 @@
+# Exetasis-Peira | Round 217 independent native Windows review
+
+**Keep permanent autonomous writes and shared production serving in shadow mode.** Both Round 216 damaged-journal cases now refuse without mutation. The main blocker is a recovery regression when a fact's revision differs from the store generation. Four of five real staged-writer exits matched the uninterrupted history after two retries, down from five in Round 216.
+
+[Windows reproduction](Exetasis-Peira-tests/round217_windows.py) · [Recovery and value trace](Exetasis-Peira-tests/round217_windows.txt) · [Lifecycle](Exetasis-Peira-tests/round217_lifecycle.py) · [Live trace](Exetasis-Peira-tests/round217_lifecycle.txt) · [Disclosure control](Exetasis-Peira-tests/round217_control.py) · [Control trace](Exetasis-Peira-tests/round217_control.txt)
+
+I verified the parent references, scripts, result manifests and identical worker 1037702a2d5964e538adb425ef891e22e0ca7b49c66654f7ea1cbc22002ac189 across 12c2eff, 38fb535, 9fa30be and 2a7c2a3. Native Windows passed 60/60 manifold tests, Phase A and 1,000 synthetic ranking comparisons. Reproduce with Python and NumPy by passing each script the path to a Git checkout containing those commits. The harness extracts Git blobs into a temporary directory and supplies the revision for Phase A. The worker remains unchanged.
+
+## Recovery | items 1–7
+
+I wrote fact 2 at generation 1 and then fact 3 at generation 2. Both facts were on their first revision. A child exited with code 73 inside the staged writer at each hook. I read immediately, ran reconciliation twice, repeated the same request twice and compared against an uninterrupted run including raw journal rows and strict replay to its terminal hash.
+
+| Hook | Reconciliation | After two caller retries |
+|---|---|---|
+| after_mem_replace | duplicate_journal_version reports [1,1] despite actual [1] | Serial match |
+| before_ckpt_replace | unrelated_checkpoint_corruption on the intact predecessor | Serial match |
+| before_ckpt_meta | Recovered then no-op | Serial match |
+| after_idx_save | missing_journal_prefix on valid [1] | Both retries return equal_version_conflict. Reads remain blocked |
+| after_journal | Recovered then no-op | Serial match |
+
+**1.** All five direct pre-repair reads now refuse. A separate deterministic interleaving placed the real after_idx_save exit between the new guard and the delegated snapshot read. The API returned generation 2, IDs [3,2,0], revisions [0,1,0]. The committed reference gives [1,1,0]. The next read refused. The guard closes its SQLite connection before fetching the snapshot, so the two decisions can see different states.
+
+**2–4.** Deleting the first publication and changing only SQL fid now produce missing_journal_prefix and sql_json_mismatch respectively, with pending evidence retained. Eight competing recoverers produced one repair and seven no-ops. All eight refused a duplicate version. The valid after_idx_save history also triggers missing_journal_prefix because the exception requires target_rev == cur_v. Here 1 is a per-fact revision and 2 is a global generation. The checkpoint and memory match serial while the journal remains [1] and the receipt is absent. Preserve the rejection of genuine gaps while fixing the valid case.
+
+**5–6.** The supplied multi-pending fixture leaves p_v3 pending after committing p_v2. The recovery interruption is simulated by inserting a journal row. Neither establishes full serial equivalence after terminating recovery itself.
+
+**7.** The 500 child exits are genuine. The child writes constructed SQLite states, closes the connection and exits. It never invokes the staged writer at the named hook. The competing children call recovery. I ran one supplied trial per hook under Windows spawn, retaining the per-trial predicate and adding a comparison to the supplied uninterrupted reference. All five exited 137 and passed that predicate. The first two produced 0.90. **The last three produced 0.35 instead of 0.90.** The fixture reuses generation 1 checkpoint bytes for generation 2. Matching digests can therefore coexist with incorrect values. This is a five-trial diagnostic, separate from the five real writer exits above.
+
+## Lifecycle and validation | items 8–11
+
+**Native Windows served 63,994 of 64,000 requests with six transient refusals and zero reported errors.** The observer recorded four successful generation writes through generation 5, up from zero in Round 216. The submitted Linux run served 63,998 with two transient refusals.
+
+The aggregate gate now rejects all-refused and 0/4 successful generation writes. It accepts attempted/succeeded counts of 0/0, 4/5 and −1/−1 with full read availability. Enforce counts against an external schedule and verify each committed generation.
+
+**The disclosure test missed two positive controls.** The reader double injected fact 2 once at each of (gen,mv,auth_rev) = (2,2,2) and (4,4,4). At both points I first checked that the real reader excluded fact 2. The experiment reported zero disclosures and passed. Its idx > 10,500 condition skips the injecting thread's two revoked intervals. Only store A changes. This demonstrates a measurement failure. I did not observe the real reader disclosing a revoked ID.
+
+The inherited schema validator still accepts a mismatched inner store, reversed combined order and a refusal containing IDs with allow_error enabled. The eight Part 3 controls omit these cases. The new pending refusals omit the usual generation and provenance fields.
+
+## Retrieval and economics | items 12–15
+
+I inspected the scripts and verified the submitted results. I did not rerun the Linux embedding benchmarks.
+
+* **12.** Full FP64 lexicographic sorting is a useful independent kernel reference. Both sizes report zero mismatches. Each 1,000-call sample draws from 100 query IDs. The dual-channel Climate-FEVER cutoff and forced mismatch control remain open.
+* **13.** The 1,000 lock lifetimes end at zero retained locks. The experiment does not populate caches at the four requested budgets.
+* **14.** Reported 57,638 and 100,000 document kernel medians are 3.724 and 7.996 ms. The 0.930 ms authenticated median covers one repeated query on 256 four-dimensional facts.
+* **15.** Eight weights over four previously aggregated policies give a useful sensitivity table. The full paired p=0…10 comparison is outstanding. The function returns ok=True unconditionally.
+
+## Round 218 | 15 investigations for Nick
+
+| # | Priority | Test and acceptance condition |
+|---|---|---|
+| 1 | Critical | Reproduce fact 2 then fact 3, both revision 1, at after_idx_save. Require journal [1,2], original receipt, second recovery no-op, successful read and terminal replay. |
+| 2 | Critical | Bind each pending operation to its intended publication generation independently of fact revision. Cross same-fact and new-fact writes at generations 2, 5 and 20. Reject genuine missing prefixes. |
+| 3 | Critical | Put the pending check and served snapshot under one consistent read boundary. Repeat the interleaving at both late hooks. Require empty refusal or the complete committed response. |
+| 4 | Critical | Reclassify both early exits using the actual predecessor and pending operation. Require explicit retry or recovery without false duplicate or corruption errors. |
+| 5 | Critical | Compare proposed value, checkpoint row, memory and independently replayed journal before acknowledging recovery. Reject the 0.35 versus 0.90 fixture without clearing evidence. |
+| 6 | Critical | Complete two pending operations across same and different facts. Verify both receipts, charges, ordered history and no remaining work after retry. |
+| 7 | Critical | Terminate the recovery process on each side of journal, sidecar and SQLite commits. Restart twice and compare every durable component to serial execution. |
+| 8 | Critical | Run 100 exits per actual staged-writer hook with varied facts and deltas. Add a competing distinct writer in 25 cases. Record child exit codes and exact value parity. |
+| 9 | Critical | Require a frozen per-store schedule, strict integer counters, independent generation readbacks and per-transition availability. Reject missing, negative and excess counts. |
+| 10 | Critical | Remove index-based disclosure exclusions. Rotate both stores. Detect both injected revoked IDs and require zero unexpected disclosures on the clean run. |
+| 11 | High | Enforce a uniform refusal schema plus independent ID, order, revision and store checks. Reject all three outstanding validator controls, including nonempty failures. |
+| 12 | High | Compare dual-channel ranking against full global-ID FP64 sorting for all 7,675 query-seed pairs. Include cutoff ties and force a mismatch to fail the run. |
+| 13 | High | Populate caches at 1 byte, 32, 96 and 256 MiB. Measure peak retained backing bytes, eviction and release under membership changes. |
+| 14 | High | Run 1,000 distinct authenticated queries at both large sizes with revocations. Record cold, retained and warm tails, refusals and ordered oracle parity. |
+| 15 | High | Compare p=0…10 on the same queries. Bootstrap query-level utility across seeds and report uncertainty, active loss and dormant hits for each weight. |
+
+Start with 1–5 and 10. Preserve the frozen Round 217 worker and include the unsuccessful controls alongside the repaired results.
+
+---
+
 # Exetasis-Peira | Round 216 independent Windows review
 
 **Keep autonomous permanent writes and shared serving in shadow mode.** After the original request was retried, all five real Windows exits matched uninterrupted execution, up from three strict replay matches in Round 215. Before recovery, two exit points still served a stale revision. Recovery also committed two inconsistent journals, and the lifecycle test accepted zero availability.

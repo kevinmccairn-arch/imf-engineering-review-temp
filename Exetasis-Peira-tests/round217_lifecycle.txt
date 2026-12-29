@@ -1,0 +1,12 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5
+217_phaseA 12c2effcbd06562da13d35c395c95d429117284c manifest/script/worker OK 5f7c5893d62b86a2630f36a518b92ba5a41682380951b579d456a5eb57af2711 parent True all_ok True
+217_part2_lifecycle 38fb535edcf505c0bb750a47f3b3a355645bf462 manifest/script/worker OK 0de7a6f7ea04a485130d57bbf8bb0c207add435fcf7212eda89189d31e267d3b parent True all_ok True
+217_part3_econ_oracle 9fa30bedf601a45035d0793701a862ca40d9d593 manifest/script/worker OK 5469364a09377ac0c43285cfd9765122e432800cd8cce7eaa7cfdcfad8f15cc1 parent True all_ok True
+217_part4_500_exits 2a7c2a3afcad8e626046dfa88ae9fa7a3f9d0204 manifest/script/worker OK 63a46087125a034da80a2564dd496f263e2950aaab41d3aad17822fdc367057e parent True all_ok True
+scheduled write p0 True None 1
+scheduled write p0 True None 1
+scheduled write p_g2 True None 2
+scheduled write p_g3 True None 3
+scheduled write p_g4 True None 4
+scheduled write p_g5 True None 5
+real Windows workload {'scheduled': 64000, 'served': 63994, 'transient_refusals': 6, 'errors': 0, 'disclosures': 0, 'gen_attempted': 4, 'gen_succeeded': 4, 'gen_failures': [], 'error_reasons': [], 'availability_check': {'ok': True, 'availability': 0.999906}, 'ok': True}
