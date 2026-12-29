@@ -1,0 +1,32 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+3103bd0e62c1f19bef62415dcfd22fd2c12e344a416091aefa692fa27e4dadae
+200 verified parent, manifest, script and result
+worker 7afb275000997dc42f6eccda3f14188c0d8425dd46f5a1e059296c7f5670efbc script 7368f2fdd0bb7b8189ad4c35fd64870b0fe8e14b6cf1e2ca2e67c8818c8e4610
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.106s
+
+OK
+submitted {'writer_b_res': {'ok': True, 'skipped_stale': False, 'disk_version': 3, 'attempts': 1}, 'writer_a_res': {'ok': False, 'skipped_stale': True, 'disk_version': 3, 'attempted_version': 2}, 'final_meta_version': 3, 'post_race_retrieval_ok': True, 'ok': True}
+{'clean_both_stores_ok': True, 'cross_store_sub_rejected': True, 'ok': True}
+{'dead_gen2_rejected': True, 'healthy_all_gens_accepted': True, 'ok': True} {'stride2': {'hull_span_bytes': 1023, 'touched_bytes': 512}, 'broadcast': {'hull_span_bytes': 256, 'touched_bytes': 256}, 'ok': True}
+{'frozen_w_adopt': 0.1, 'datasets': {'quora_0_2000': {'delta_u': 0.07915, 'max_ub95': 0.00918, 'pass': True}, 'quora_2000_4000': {'delta_u': 0.08211, 'max_ub95': 0.00654, 'pass': True}, 'scidocs': {'delta_u': 0.00375, 'max_ub95': 0.04615, 'pass': True}}, 'ok': True}
+A compared (2, 2, True)
+B separate process {'ok': True, 'skipped_stale': False, 'disk_version': 3, 'attempts': 1} (3, 3, True)
+A resumes {'ok': True, 'skipped_stale': False, 'disk_version': 2, 'attempts': 1} (3, 2, False)
+expected gen3 read -1 ckpt_authority_sha256_mismatch 0
+A compared (2, 2, True)
+B separate process {'ok': True, 'skipped_stale': False, 'disk_version': 3, 'attempts': 1} (3, 3, True)
+A resumes {'ok': True, 'skipped_stale': False, 'disk_version': 2, 'attempts': 1} (3, 2, False)
+expected gen3 read -1 ckpt_authority_sha256_mismatch 0
+equal conflict {'ok': True, 'skipped_stale': False, 'disk_version': 3, 'attempts': 1} {"ckpt_version": 3, "store_id": "changed"}
+read error {'ok': True, 'skipped_stale': False, 'disk_version': 2, 'attempts': 1} {"ckpt_version": 2, "store_id": "changed"}
+fractional {'ok': True, 'skipped_stale': False, 'disk_version': 3, 'attempts': 1} {"ckpt_version": 3.5, "store_id": "changed"}
+A output served for B {'clean_both_stores_ok': True, 'cross_store_sub_rejected': True, 'ok': True}
+transition {'per_gen': {}, 'passed': True}
+transition {'per_gen': {'1': {'total': 1, 'served_ok': 1, 'errors': 0, 'availability': 1.0, 'passed': True}, '3': {'total': 1, 'served_ok': 1, 'errors': 0, 'availability': 1.0, 'passed': True}}, 'passed': True}
+transition {'per_gen': {'1': {'total': 10, 'served_ok': 9, 'errors': 0, 'availability': 0.9, 'passed': True}}, 'passed': True}
+transition {'per_gen': {'2': {'total': 10, 'served_ok': 8, 'errors': 0, 'availability': 0.8, 'passed': True}}, 'passed': True}
+overlap (6, 3) (1, 1) {'hull_span_bytes': 8, 'touched_bytes': 18} actual 8
+timing, IDs correct? True wrong metadata passed? True
+timing, IDs correct? False rejected by assertion

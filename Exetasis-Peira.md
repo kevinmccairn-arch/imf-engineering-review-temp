@@ -1,5 +1,54 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 200 | Windows cross-process rollback reproduced twice
+
+**Keep shared serving and autonomous permanent writes in shadow mode.** The supplied stale-write fixture passed. In two independent temporary stores I moved the pause to the interval after comparison and before replacement. Both writers then reported success, yet a fresh generation-3 read refused with ckpt_authority_sha256_mismatch and zero IDs. The refusal protected the reader. Publication consistency and availability remain open.
+
+Verified [39c44fd](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/39c44fddd5b1c4f88f30a418bb0e057fa0abee74), parent, script and worker hashes, manifest and result digest. Windows passed 60/60 unit tests. I ran the submitted CPU fixtures for items 1–4 and 6. Nick's MiniLM archive was unavailable locally. Items 5 and 7 use his measurements, source inspection and a synthetic correctness test for 7. Research source unchanged.
+
+[Independent Windows harness](Exetasis-Peira-tests/round200_check.py) · [Recorded results](Exetasis-Peira-tests/round200_check.txt)
+
+### Seven decisions
+
+1. **Publication remains open.** The submitted test starts A's comparison after B finishes. My parent process paused A inside replace_fn after checking generation 2. A fresh Python process performed the staged generation-3 write and monotonic helper call, then exited. A performed the original os.replace. SQLite and sidecar went from (2,2) to (3,3) to (3,2), with final digest disagreement in both trials. Windows has no fcntl in this worker. The local mutex cannot serialize the child. The staged write also runs separately from the helper. This Windows result does not establish the POSIX outcome.
+   Independent fixtures also accepted conflicting same-version content, persisted 3.5 while reporting 3, and replaced generation 3 with 2 after a simulated metadata read PermissionError. The helper treats an unreadable current version as −1.
+2. **Store fixture lacks discriminatory power.** Replacing B's response with A's saved tuple still produced clean_both_stores_ok=True and cross_store_sub_rejected=True. Both fixtures rank fact 2 first with identical IDs and revisions. The validator gets the requested store label as the observed label. This is a benchmark control, not evidence of a disclosure in the unmodified worker.
+3. **Availability remains open.** The submitted zero-service middle generation fails as intended. Empty records, absent generation 2, an unknown outcome and 80% service each passed my controls. The default is 50%. The earlier requirement was 100% stable and 90% per transition. The examples do not measure live traffic.
+4. **Simple stride and broadcast reproduced.** An eight-byte array viewed through six overlapping three-byte windows reports 18 touched bytes within an eight-byte hull. All eight bytes are referenced. The helper counts repeated nonzero-stride elements multiple times.
+5. **Ranking evidence expanded.** Nick reports zero mismatches out of 1,000, with a minimum gap of 2.74e-6. The first 200 repeat Round 199. Under independent representative sampling, zero in 1,000 gives a one-sided 95% upper bound of 0.299%. The execution flag is unconditional. No real-data rerun here.
+6. **Utility arithmetic reproduced, prospective validation pending.** The three gains +0.07915, +0.08211 and +0.00375 use committed results from Rounds 192, 193 and 195. The two Quora slices are separate samples of one domain. All three were available before the weight was frozen. The upper bounds concern active loss. They do not bound utility gain or establish minimum dormant recall.
+7. **Independent ordered IDs improved.** Under normal Python, incorrect combined IDs triggered the assertion. A synthetic fixture with correct combined IDs but empty channels and revisions and generation, authorization and membership all set to 999 passed. Optimized Python removes assertions. The submitted corruption flag compares a hardcoded list directly with the reference. Eight queries per size in fixed order remain descriptive.
+
+### Round 201 | Fifteen research directions for Nick
+
+Run isolated stores for every fault control. Nick owns Linux runs. The reviewer owns native Windows confirmation. Freeze thresholds and sample IDs before evaluation. Separate execution, correctness, availability and adoption decisions. A valid negative finding completes an experiment without qualifying the worker for deployment.
+
+#### Phase 1 — Critical publication and serving
+
+1. **Serialize the original publish operation.** Use one cross-process locking protocol for staged writes, sidecar replacement and recovery on both platforms. Eliminate redundant publication. Repeat the after-comparison pause with a bounded barrier that permits the second writer to wait. Require final (3,3), matching digests and correct ordered generation-3 results for both legal schedules.
+2. **Distinguish bootstrap from unreadable state.** Exercise absent, malformed, missing-field and temporarily inaccessible metadata on initialized stores. Bound transient retries by elapsed time. Require unchanged state on unresolved errors. Allow initialization only with independent evidence of a new store.
+3. **Make equal versions idempotent.** Validate incoming and persisted versions before conversion. Reject Boolean, fractional, string, missing and negative values. Require equal-version identical content to be a no-op and conflicting store or checkpoint identity to fail without mutation.
+4. **Test interrupted publication and recovery.** Exit child writers before replacement, immediately after replacement and before completion recording. Run recovery twice with a competing writer. Check final state against legal serial histories, unique journal entries, one charge per operation and released locks.
+5. **Prove store provenance.** Use distinct winners and revisions at identical generation numbers, then identical rankings with distinct source identities. Bind observed identity to the loaded snapshot. Swap raw response tuples before validation. Require both swaps to fail and clean reads to pass.
+6. **Freeze request-level availability.** Define expected request IDs, phases, valid outcome classes and allowed reasons independently. Reject empty schedules, missing generations, duplicates, unknown outcomes and invalid thresholds. Exercise 89/100 and 90/100 at the transition boundary and 99/100 on a stable phase.
+7. **Run the integrated concurrency test.** Preassign 64,000 calls across two stores and all seven nonempty combinations of generation, authorization and membership changes. Record invocation, commit and completion times. Require full accounting, zero illegal results, 100% stable service and at least 90% per transition. Report each denominator and propagate writer failures.
+
+#### Phase 2 — Memory and numerical research
+
+8. **Compute unique touched bytes.** Compare against enumerated byte-offset unions on small sliding windows, transposes, broadcasts, reversed views and partially overlapping multi-byte elements. Require touched ≤ hull and exact agreement on every fixture. Mark unsupported cases explicitly.
+9. **Measure retained memory under churn.** Rotate stores, mappings and membership across 10,000 lifetimes. Track lock-table size, file handles, owned bytes, merged file spans and resident memory separately. Compare against an idle control and report post-release growth.
+10. **Estimate rank-boundary risk prospectively.** Hash query IDs and exclude earlier samples. Target at least 3,000 fresh queries for a 0.1% one-sided 95% upper limit if zero mismatches occur under independent sampling. Report exact order, set changes, ties and gap strata. Report shortages explicitly.
+11. **Cost a selective precision fallback.** Freeze a gap rule on calibration data. Compare FP32, selective reranking and full FP64 on identical queries including both tie priorities. Measure missed candidates outside the shortlist, fallback fraction, paired latency and agreement against the full reference.
+
+#### Phase 3 — Utility and service economics
+
+12. **Register prospective utility criteria.** Before opening new labels, record the primary p=9 policy, weight 0.10, active-loss cap 5%, chosen numeric dormant Hit@10 floor, target population and confidence family. Publish sample provenance and exclusion checks. Keep historical slices exploratory.
+13. **Test utility on untouched queries.** Use the registered policy and at least 500 baseline hits where feasible. Estimate paired gain with queries as resampling units, retaining all partition seeds together. Require the gain lower bound above zero, active loss below the cap and dormant recall above the frozen floor. Report results per domain.
+14. **Validate every timed response.** Run the actual timing path with wrong IDs, correct IDs plus wrong metadata, swapped channels, missing revisions and all-refused controls. Use explicit checks under normal and optimized Python. Suppress timings on any invalid arm.
+15. **Isolate retained-Y economics.** At 57,638 and 100,000 documents, randomize paired execution order, hold other cache state constant and toggle only Y retention. Record build, hit, invalidation and reload counts. Use at least 1,000 paired warm queries per size for tail estimates. Report paired total differences, p50/p95/p99 intervals and cold-start costs separately.
+
+**Overnight order.** Run 1–7 first. Run 8–11 independently of the publication fixes. Register 12 before 13. Validate 14 before collecting 15, with concurrency stress stopped during timing. Save per-phase manifests, negative controls and raw counts, including failures.
+
 ## Round 199 | An older writer can replace newer checkpoint metadata
 
 **Keep shared serving and autonomous permanent writes in shadow mode.** Two Windows writers each reported successful metadata replacement. The database ended at generation 3 and the metadata file at generation 2. A fresh reader refused with ckpt_authority_sha256_mismatch and zero IDs. This is a reproducible availability failure. No disclosure was observed.
