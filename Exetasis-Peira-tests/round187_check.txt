@@ -1,0 +1,23 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+e422a188728c290649404c4b12b6bf8b615199c14649f2ed6d9592b8d6fb1c86
+187_phase1 verified parent, manifest, script and result
+worker b7b415150f20bab2796eaa72e2cb0088190911d29547488e24efa814e18ce681 script f80b8a36e62c47eebacfcfe103b07511cadeb1069cdf4dc4fb3436c34d279da6
+e055625c7a293f533fb875b83905e063144bea48e5e789f34caa8f18450d6b86
+187_phase2 verified parent, manifest, script and result
+worker b7b415150f20bab2796eaa72e2cb0088190911d29547488e24efa814e18ce681 script 333001d61e09c9a1208b84241467cde4cbebfce5e72400414163ca98138c0070
+6aafbb87295ef27ab85a7e038ded0397889f76dd606f894420ce9a6f86f80ec5
+187_phase3 verified parent, manifest, script and result
+worker b7b415150f20bab2796eaa72e2cb0088190911d29547488e24efa814e18ce681 script ad9a6a5731ee5a2ebf655fcc600baeebb9a4b9adc1e49bdbb762b0f8d7372f77
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.991s
+
+OK
+R187 #1 scheduled_conc passed=True ok=400/400 disc=0
+R187 #2 ext_byte_audit ok=True norm=1280/1280 max_b1=0/0
+injected duplicate last ID, wrong generation, missing revisions
+R187 #1 scheduled_conc passed=True ok=400/400 disc=0
+R187 #2 ext_byte_audit ok=True norm=1280/1280 max_b1=0/0
+harness exit 0
+direct attributes injected 12288 walk sees 0
+plus one-byte slice of first allocation, walk sees 1

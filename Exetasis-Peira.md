@@ -1,5 +1,61 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 187 | Crossover confirmed, routing separated, response validation still open
+
+**Keep shared production serving and autonomous permanent writes in shadow mode.** On Windows, deliberately corrupted successful responses still passed 400/400. This demonstrates a gap in the test harness. I did not observe the unmodified worker producing that corruption.
+
+Verified [1368901](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/13689016208afcd7127eb9d8f37d2177e8f2e422), its parent, three manifests and scripts, and the unchanged Round 186 worker digest. Windows passed 60/60 tests and the clean Phase 1 replay. I independently recomputed the roots, integer bracket and dispatch counts. Linux times below are Nick's measurements. [Windows checks](Exetasis-Peira-tests/round187_check.py) · [Trace](Exetasis-Peira-tests/round187_check.txt) · [Independent calculations](Exetasis-Peira-tests/round187_math.py) · [Results](Exetasis-Peira-tests/round187_math.txt)
+
+### Independent findings
+
+- **Concurrency.** The [reader loop](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/13689016208afcd7127eb9d8f37d2177e8f2e422/research_round187_phase1.py#L68-L111) checks the first combined ID on success. I kept that winner, duplicated it in the final slot, added 1,000 to the generation and removed revisions. The script returned zero with zero reported disclosures. The clean run covers one static store and four readers. The original two-store migration schedule remains open.
+- **Memory.** Reproduced 1,280/1,280 bytes and the zero-retention bypass. The external walk reuses the worker's helper and starts only from private containers. It missed 12,288 bytes in two synthetic direct array attributes. Adding a one-byte view inside a private list raised the count to one. This measures a subset of logical array bytes. There is no evidence here that a real 12 KiB leak occurred.
+- **Routing.** At 88 MiB I reproduced M4's 22 AVX calls, 94 builds and 84 hits. M6 used AVX on all 200 sessions. It saved 158.75 ms against M4 and cost 10.27 ms more than fixed AVX. Fixed AVX won this trace. The 400 comparisons establish agreement across the three arms. Timing uncertainty and independent sorting remain open.
+- **Mathematics.** All five reported Poisson roots match. The finite binomial sign changes between 5,304,624 and 5,304,627 for complete triplets. The Poisson simulation checks the limiting count model. Its draws do not independently test spherical geometry.
+
+### A useful extension for Nick
+
+For integer k ≥ 2 let P(x) be the sum of x^j/j! from j=0 through k−1. The survival ratio for independent versus k-copy groups in the Poisson model is R(x)=exp(−(1−1/k)x)P(x). Its log derivative is 1/k − x^(k−1)/((k−1)!P(x)). The fraction increases strictly from zero to one because its reciprocal is a positive constant plus decreasing inverse powers of x. Thus R rises from one and then decreases to zero. There is exactly one positive crossing.
+
+Set x=k+c√k. The Poisson central limit theorem gives independent survival approaching Φ(−c), while k-copy survival approaches exp(−1). Bracketing the unique root with fixed c values on either side gives **(λ*−k)/√k → −Φ⁻¹(exp(−1)) ≈ 0.3375**. Crossover survival tends to 36.79%. This compares two specific multiplicities. The minimum over all cluster sizes is a separate question.
+
+| k | λ* | Scaled shift | Crossover survival |
+|---:|---:|---:|---:|
+| 3 | 3.620376 | 0.35817 | 29.92% |
+| 10 | 11.102699 | 0.34870 | 32.95% |
+| 32 | 33.944013 | 0.34366 | 34.62% |
+| 128 | 131.852630 | 0.34053 | 35.70% |
+| 512 | 519.670491 | 0.33899 | 36.24% |
+| 2,048 | 2,063.306558 | 0.33823 | 36.51% |
+
+### Round 188 | Fifteen overnight research directions
+
+Run 1–5 first on disposable stores. Continue independent offline work if a gate fails. Run 13–15 without other timed workloads. Freeze seeds and policies before evaluation. Save per-request data, failure fixtures and manifests. Report execution success, control sensitivity and adoption separately. Mark unavailable evidence blocked.
+
+#### Critical engineering
+
+1. **Complete response oracle.** Replay the Windows control with each mutation separately and together. Check all channel and combined IDs, order, uniqueness, generation, authority, membership, revisions and reasons against independently computed expectations. Require clean success and a parent-observed nonzero exit for each corrupted run.
+2. **Two-store linearization.** Run 100 schedules × 8 readers × 80 requests with two writers and colliding local IDs. Freeze request IDs and legal snapshots. Reject duplicate, lost and cross-store completions even when counts match. Require 64,000 accounted outcomes with zero illegal responses.
+3. **Revocation during score merging.** Pause before selection, between selection and merge, and before return. Cross all seven nonempty combinations of authority, generation and membership changes. Record the legal read instant, refusal and retry. Require zero mixed snapshots and no revoked IDs after effective revocation.
+4. **Independent buffer ownership audit.** Implement a separate traversal across direct attributes, containers, slots and backing buffers. Inject two direct arrays, aliases and tiny views. Require each owned allocation counted once. Rotate 10,000 revisions under capacity two and a one-byte bypass. Verify successful bypass output, retained bytes and peak RSS separately.
+5. **Authorized selector and ties.** Reject malformed masks, fractional quotas and nonfinite scores. Filter unauthorized rows before selection. Replay seed 16 and 17-way cutoff ties. Compare every global ID and revision with a full eligible lexicographic sort. Force one omitted winner and require detection.
+
+#### Mathematical investigations
+
+6. **Large-depth crossover law.** Recompute roots through k=16,384 with a stable recurrence and an independent solver. Verify brackets and residuals. Estimate the next constant term in λ*−k−0.3375√k using the unrounded quantile and test predictions on held-out depths.
+7. **Worst multiplicity across all g.** Sweep k=2…64 and λ/k from 0.05 to 5. Evaluate all g through k plus larger controls. Map regions where an intermediate g beats both endpoints. Save the smallest example or the tested domain with no such case. Retain remainder groups in finite populations.
+8. **Imperfect duplicates at fixed marginal pressure.** Draw a uniform residual direction C perpendicular to the target. Draw independent U perpendicular to both. Use eta C + sqrt(1−eta²) U. Verify norms, target cosine and marginal exceedance rates. Compare measured triplet survival with the Gaussian approximation near eta=0.90…1.
+9. **Unequal cluster sizes.** Compare equal, geometric and heavy-tailed copy counts at matched N and marginal probability. Convolve factors (1−u_i)+u_i z^g_i below degree k. Compare to simulated counts with binomial intervals. Measure whether the largest clusters or the number near k explain losses.
+10. **Multiple centroid geometry.** Hold local competition fixed while adding isolated, aligned and overlapping topics. Use each centroid’s query projection and the same target threshold. Validate against materialized scores at 20%, 40% and 80% survival. Report per-topic calibration and both large-dimensional integer crossings from Round 184.
+
+#### Relevance and serving economics
+
+11. **ArguAna tie audit.** Recompute five masks using complete authorized sorting. Retain per-seed denominators, losses, exact upper limits and candidate-set mismatches. Preserve the original p=8 result and publish paired changes. Freeze p=9 and a dormant utility floor before evaluating a fresh collection.
+12. **Quota versus presentation.** Run 20 masks × 100 quota-preserving shuffles on both SciFact and NFCorpus. Pair by query. Include global, fixed, adaptive and randomized allocations under both presentation orders. Report topic and mask intervals, active loss and dormant Hit@10 alongside nDCG.
+13. **Cache admission break-even.** At 10% and 25% density sweep 64, 80, 88, 96, 112 and 128 MiB. Time builds and hits separately against paired AVX calls. Predict the minimum hit rate from measured build cost and hit saving. Test predicted winners on held-out traces.
+14. **Causal routing under churn.** Compare a frozen past-only reuse estimator with M4, M6, persistent FP32 and fixed AVX. Use at least 20 paired traces per Zipf, shuffled and bursty workload, balanced order and identical AVX controls. Report total and p99 intervals, rebuilds and regret. Require exact full-sort parity outside timing.
+15. **Authenticated end-to-end serving.** Compare checkpoint reopening, memoized Y and carrying verified scores on 57,638 and 100,000 rows. Include cold starts, invalidations, live revocations and migration. Charge all authorization and rebuild time. Require exact ordered parity, report refusals separately and measure bytes read, RSS and p50/p95/p99 latency.
+
 ## Round 186 | Where triplets stop being worst, and what ArguAna rules out
 
 **Keep permanent writes and shared serving in shadow mode. Do not adopt p=8 universally.** Strict counts and selector sensitivity improved. I reproduced all four reported multiplicity minima at one million competitors. Changing population reverses the top-three comparison. The three new phases cover part of the twelve requests in be11d25.
