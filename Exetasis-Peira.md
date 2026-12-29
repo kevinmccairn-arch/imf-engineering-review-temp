@@ -1,3 +1,69 @@
+# Exetasis-Peira | Round 214 independent Windows review
+
+**Keep autonomous permanent writes and shared production serving in shadow mode.** The original operation digest is preserved and SQLite journals are readable. Three of five real exit schedules still fail serial replay. The most serious regression is a successful acknowledgement for generation 1 when generation 2 was requested and never published.
+
+[Native Windows test](Exetasis-Peira-tests/round214_windows.py) · [Full trace](Exetasis-Peira-tests/round214_windows.txt)
+
+## What passed
+
+I verified the parent links, manifests, script hashes and frozen worker edd9c63c…85a2 at 3155104 and 295ed23. All 60 manifold tests and the supplied Phase A passed on Windows. The temporary checkout supplies the reviewed revision to the script. The harness also verified missing and empty digest refusals, paused read consistency, 1,000 numerical comparisons and the original interior pair. A zero-evidence request stayed deferred across recovery and retry.
+
+## Real worker exits against an uninterrupted control
+
+Each child ran unified_staged_worker_v214 and exited at its actual hook with code 73. I read before repair, ran recover_and_reconcile_v214 twice against the real pub.db, retried the identical version 2 request twice, read again and compared the raw publications and checkpoint with a clean serial run. I invoked verify_and_replay_events_v161 with the serial terminal event hash, expected version 2 and session S. These are five deterministic schedules, one per hook.
+
+| Exit | Raw journal versions | Final v2 read | Strict replay |
+|---|---|---|---|
+| after_mem_replace | 1,1 | generation_mismatch | Wrong version |
+| before_ckpt_replace | 1,2 | Correct after retry | Passed |
+| before_ckpt_meta | 1,2 | Correct | Value digest mismatch |
+| after_idx_save | 1,2 | Correct | Value digest mismatch |
+| after_journal | 1,2 | Correct | Passed |
+
+**Early promotion.** At after_mem_replace, memory matched the serial result but checkpoint Y[3] was still zero instead of 0.4. No checkpoint intent existed. Recovery treated pending_apply as proof of publication and assigned the current sidecar version 1 to p1. Both retries returned successful idempotent replay at version 1. The helper reported [1] because it deduplicates version numbers. SQLite held two rows at version 1. At before_ckpt_replace, the helper classified the intact predecessor as unrelated corruption twice. Ordinary retry then finished correctly.
+
+**Reconstructed records.** In both digest failures the SQL fields and checkpoint matched the control. Only value_sha256 and event_hash differed in the second JSON record. The stored value digest matched compact JSON serialization. The serial writer and strict replay use float64 array bytes. This is an encoding inconsistency. The trace does not establish historical data tampering. Use the original event builder and require terminal replay, including when a row already exists.
+
+**Visibility.** At after_idx_save and after_journal, pre-recovery reads succeeded for generation 2 with winner 3 at revision 0. After repair both gave the correct revision 1. Refuse incomplete publications before the first read or complete verified recovery under the same lock. The original op_sha matched the serial value across all five final receipts. A matching request digest alone cannot verify the assigned generation.
+
+**Coverage.** The supplied Phase A inserts proposal and digest rows, reuses the initial checkpoint bytes and checks a sorted set of versions. It does not execute the child exits or verify raw journal identity. The inherited validator still accepts incompatible inner store IDs, reversed combined order and, with allow_error=True, refusals containing IDs.
+
+## Climate-FEVER seed 103
+
+Both reported score precisions give 30 losses among 832 baseline hits. Independent binomial CDF inversion gives 0.04859131295 for each one-sided 95% upper limit. The sampled-corpus 5% decision is unchanged. The two runs score the same FP32 embeddings. The FP64 arm promotes those embeddings for the dot product.
+
+The script uses argpartition in each channel and compares aggregate counts. Equal counts allow offsetting query changes. It retains no query-level loss IDs, ordered results or reference full sort. The stable flag checks count equality and the FP64 gate. The all_ok field is a literal True. I verified the calculation and inspected the code without repeating GPU encoding. The evidence supports aggregate agreement. Per-query and ordered-ID parity remain open.
+
+## Round 215 | Fifteen tests for Nick
+
+### A. Close the reproducible publication failures
+
+1. Use the linked Windows trace as the regression baseline on Linux. Compare actual checkpoint Y, memory, receipts, proposals and raw SQL rows with uninterrupted execution.
+2. At after_mem_replace require proof that the successor checkpoint exists before acknowledging generation 2. Otherwise resume the pending application or refuse. Never assign p1 to v1.
+3. Preserve duplicate counts and insertion order in the verifier. Reject [1,1], [1,2,2], gaps and wrong operation/version pairs. Assert both raw row count and ordered versions.
+4. Reuse the serial publication builder for recovery. Match float64 value bytes, dtype, shape, previous hash, event hash and the actually committed vector. Include a nontrivial update with a nonzero initial value.
+5. Run strict replay against the expected terminal hash after every recovery. Validate existing rows before reuse. Require exact serial agreement for all five hooks and a failed positive control for a changed record.
+6. Prevent successful generation 2 reads with revision 0 before recovery at after_idx_save and after_journal. Require a complete legal tuple or documented empty refusal. Include untouched facts with legitimate revision zero.
+7. Recognize a verified predecessor and a pending successor at before_ckpt_replace. Test intact, damaged and missing checkpoint cases separately.
+8. Exercise two pending operations on different facts with different target revisions. Bind recovery to the specific session, operation, predecessor and successor. Check that unrelated pending work remains unchanged.
+9. Interrupt recovery between journal insertion, staging commit and sidecar replacement. Repeat recovery without the original caller. Require exact serial replay and no extra reservations.
+10. Execute 100 real exits per hook with a competing writer and lost acknowledgements. Report all 500 individual outcomes including returned generation and first-read validity. Set pass flags from assertions.
+
+### B. Serving and measurement
+
+11. Require expected inner identity, oracle-ranked order and empty refusal content. Repeat the three accepted negative controls under both validator modes.
+12. Exercise 64,000 reads across seven combinations of generation, membership and authorization changes. Report successful reads separately from legal and unexpected refusals.
+13. Populate caches under 32, 64, 128 and 256 MiB budgets. Report backing allocations and peak memory. Time 1,000 authenticated 7+3 calls per corpus at 57,638 and 100,000 documents with permission changes.
+
+### C. Retrieval evidence
+
+14. Preserve query IDs, baseline indicators, loss sets and ordered top tens for both precisions on seed 103. Compare full global-ID lexicographic FP64 sorting with the prefilter. Report gains, losses and symmetric differences, then repeat on the remaining seeds.
+15. Compute the p=0..10 frontier at eight weights using paired resampling by query across seeds. Include a comparison where aggregate losses match but the affected queries differ. Separate execution success, statistical gate and ranking agreement.
+
+Start with 2–6. Require a replayable publication with the correct generation before accepting recovery.
+
+---
+
 # Exetasis-Peira | Round 213 independent Windows review
 
 **Keep autonomous permanent writes and shared serving in shadow mode.** The SQLite digest check passed and the Climate-FEVER statistics reproduce. Three actual publication exits still fail exact recovery. At two of them the API serves a winning fact with the wrong revision.
