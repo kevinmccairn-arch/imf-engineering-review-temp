@@ -1,0 +1,12 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5
+220_phaseA 9fd67e08de6b82c5bacf4537763b9307d8731bf0 manifest/script/worker OK 0eee57b11fe60c503d15f8fb8aa06190d2f51e5bda3e67ad523a1b94ad891311 parent True all_ok True
+220_part2_durability bd5eb6351682d138e1516eadf47966c212ccb23a manifest/script/worker OK eee4da9a6361d3abbd6ec784d2db6a466bb2c5cab6cf8c7f33bec9daeb53b30e parent True all_ok True
+220_part3_final 48f1160c495c0a00a878c47b46f739539be587dc manifest/script/worker OK 862a13dcbfd8a3e21decd213b183dd5d44fec5e3a3ec58e7ee1243d9538ec44c parent True all_ok True
+60 tests OK
+R220A ok=True #1/2=True(4/4) #3=True #4=True #5=True worker=e54e318cf1d2
+held WinError 5 idx.npz.pending_tmp idx.npz {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'pending_apply')], 'ledger': ['p0'], 'db': '1', 'side': 1, 'journal': [(1,)], 'charges': 2, 'pending': 1, 'digest_match': True}
+after release {'ok': False, 'reason': 'unrelated_checkpoint_corruption', 'mutated': False}
+caller retry True {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'committed')], 'ledger': ['p0', 'p1'], 'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+generation 100 exit 73 recovered None versions exact False retry None
+helper held checkpoint_replace_permission_timeout 9 b'old'
+helper released {'ok': True, 'attempts': 7} b'new'

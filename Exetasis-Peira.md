@@ -1,3 +1,76 @@
+# Exetasis-Peira | Round 220 independent Windows review
+
+**Keep autonomous permanent writes and shared production serving in shadow mode.** The four damaged-journal controls now refuse safely. The same ownership check blocks a valid interrupted publication at after_idx_save. Four of five real writer exits converged after recovery and retries, down from five in Round 219. The priority is to preserve ownership evidence through that window while keeping all four refusals.
+
+[Windows trace](Exetasis-Peira-tests/round220_windows.txt) · [Ownership and fixtures](Exetasis-Peira-tests/round220_extended.txt) · [Recovery exits](Exetasis-Peira-tests/round220_recovery.txt) · [Parity control](Exetasis-Peira-tests/round220_parity.txt) · [Sharing](Exetasis-Peira-tests/round220_sharing.txt) · [Live workload](Exetasis-Peira-tests/round220_lifecycle.txt) · [Disclosure control](Exetasis-Peira-tests/round220_control.txt)
+
+I verified all three parent references, scripts, result manifests and worker e54e318cf1d27a6ecf67f772b5bdb73bf34988a7ee96845387c642a5a95bd3d6 at 9fd67e0, bd5eb63 and 48f1160. Native Windows passed 60/60 manifold tests, Phase A and 1,000 synthetic ranking comparisons. Each trace has an adjacent Python script of the same name. Pass it a Git checkout containing the reviewed commits. The harness extracts Git blobs into temporary directories, supplies the revision for Phase A and allows 10 seconds for selected setup writes. The worker is unchanged.
+
+## Findings 1–5 | The writer and recovery need the same ownership record
+
+**1–2.** In disposable stores I removed the last committed journal event at generations 1, 2, 5 and 20 while the next write was pending. All four now refused without assigning the wrong owner. On the valid path I let the writer publish the checkpoint for fact 3 at generation 2 after fact 2 at generation 1. Both facts were on revision 1. I interrupted the staged writer with exit code 73, inspected the live response, ran recovery twice and repeated the original request twice.
+
+| Writer exit | Recovery | Final serial comparison |
+|---|---|---|
+| after_mem_replace | Requests caller retry | Match |
+| before_ckpt_replace | Calls the intact predecessor unrelated corruption | Caller retry restored parity |
+| before_ckpt_meta | Recovered then no-op | Match |
+| after_idx_save | missing_journal_generation_owner twice | Both retries failed with equal_version_conflict. Journal [1] instead of [1,2] |
+| after_journal | Recovered then no-op | Match |
+
+At after_idx_save, checkpoint, memory and sidecar matched the intended update. The journal, receipt and response revisions did not. The same-fact case also refused. I repeated the valid after_idx_save interruption at generations 5, 20 and 100. The journal stopped at 4, 19 and 99 respectively. Every recovery reported missing_journal_generation_owner and each original retry returned equal_version_conflict.
+
+The writer in round181_worker.py records the checkpoint and clears the intent before the after_idx_save hook. It appends the publication later. The outer v214 writer has not yet stored the final receipt. The v220 missing-row branch requires that receipt. Persist a separate durable ownership record before the checkpoint changes and retain it until journal and receipt are complete. Keep the refusal when ownership cannot be established.
+
+**3.** Both late exits initially served generation 2 with IDs [3,2,0] and revisions [0,1,0] instead of [1,1,0]. The after_idx_save response remained stale after both retries. The v220 entry point delegates to v213. Phase A tests a pending intent, while this case has pending_apply with no remaining intent. Test that state inside the snapshot boundary.
+
+**4.** On Windows the standalone helper timed out with the old file intact and succeeded on attempt seven when released. Holding the actual index open still raised WinError 5 in the staged writer at the direct os.replace call. Recovery after release reported unrelated_checkpoint_corruption. Caller retry succeeded.
+
+**5.** All ten sampled fixtures now matched both Y and parsed memory, up from four matching memory values last round. I also restored the preceding memory file after a real before_ckpt_meta exit while leaving the new checkpoint intact. Recovery returned recovered=True, committed p1 and cleared its intent. The standalone verifier immediately reported persisted_memory_value_mismatch, memory 0.00 versus checkpoint 0.40. The clean control passed. Enforce the comparison before acknowledgement and preserve evidence on failure.
+
+## Findings 6–11 | Durable work and live validation
+
+* **6.** The 2/4/8/16 tests establish retry classification for the first pending operation. They stop before completion of the full queues.
+* **7.** I terminated live recovery separately after canonical journal write and sidecar replacement with exit 74. Both restarted to serial parity. Eight competing recoverers yielded one repair and seven no-ops. All eight refused the duplicate fixture.
+* **8.** I sampled two fact cases at all five supplied boundaries under Windows spawn. The 10/10 fixture result is real. The supplied 500-exit child copies reference memory and checkpoint bytes at late boundaries and constructs SQLite state. Its after_idx_save fixture inserts an intent that the actual writer has just cleared. Its competitor runs recovery. Keep these tests, but report them separately from actual writer exits.
+* **9–10.** Native Windows served 63,995 of 64,000 with five transient refusals, zero reported errors and zero reported disclosures. All four generation writes succeeded. Linux reported 63,997 served. Only store A changes. Both injected revoked IDs were detected after the real reader excluded them. The failure reason was incomplete_read_accounting because the two flagged responses were excluded from completed reads. The scheduler continues to accept True/True and 1.9/1.2 as attempted/succeeded counts.
+* **11.** The oracle rejected inner-store substitution, reversed order with expected IDs supplied and a nonempty refusal. It accepted revisions all set to 999, auth_rev=999 and a different valid-format digest. The eight submitted controls check digest syntax but do not establish those three equalities.
+
+## Findings 12–15 | Evidence limits
+
+I verified the committed artifacts and read the scripts. I did not rerun the Linux MiniLM benchmarks or the external embeddings on Windows.
+
+| Item | Submitted evidence | Remaining acceptance criterion |
+|---|---|---|
+| 12 | Part 3 reads the 7,675-pair Climate-FEVER summary from Round 216. | Recompute with the current protected path and independent full FP64 sorting. |
+| 13 | A standalone OrderedDict holds six 4 MiB arrays. All three MiB budgets fit the 24 MiB set. | Exceed the budgets in the actual worker and observe eviction and release. |
+| 14 | Kernel medians of 3.728 and 6.436 ms use 1,000 draws from 100 queries per size. The 0.799 ms authenticated median repeats one query on 256 facts. | Authenticate distinct queries at the two large corpus sizes. |
+| 15 | Four aggregate policies at eight weights with an unconditional success flag. | Compare all eleven allocations with paired uncertainty and the active-only alternative. |
+
+## Round 221 | 15 directions and acceptance tests
+
+| # | Priority | Test and acceptance criterion |
+|---|---|---|
+| 1 | Critical | Pair a genuine missing predecessor with a valid after_idx_save interruption at each generation. Require refusal for damaged histories and exact serial completion for valid ones. |
+| 2 | Critical | Bind operation, generation, predecessor, target digest and store before replacement. Keep ownership evidence until publication and final receipt agree. Reject duplicate owners. |
+| 3 | Critical | Test pending_apply without an intent at both late hooks. Require a complete committed response or empty refusal including after retries. |
+| 4 | Critical | Integrate bounded replacement into the real writer. Exercise held, released and exhausted Windows handles. Require a classified retry and one charge. |
+| 5 | Critical | Check checkpoint and persisted memory against the accepted target before acknowledgement. Restore either preceding file independently. Repair or refuse before clearing evidence. |
+| 6 | Critical | Drain all 2/4/8/16 queues. Compare every operation, value, revision, journal row and charge with a serial run. Require a no-op restart. |
+| 7 | Critical | Terminate recovery on both sides of each durable commit. Restart twice and compare full state, including pending ownership records. |
+| 8 | Critical | Invoke actual staged-writer hooks for 500 exits. Use 25 competing distinct publishers. Keep reference bytes in the oracle only. |
+| 9 | High | Reject noninteger counters before conversion. Enforce independently declared per-store transitions and durable readbacks. |
+| 10 | High | Rotate both stores. Count each completed read exactly once. Require two injected disclosures to fail with a disclosure-specific reason. |
+| 11 | High | Pass expected digest, fact revisions, authorization revision, store and ordered IDs into every live comparison. Reject all three altered controls. |
+| 12 | High | Run the current protected selector for all 7,675 query-seed pairs. Verify lexicographic FP64 parity and force one mismatch through the comparator. |
+| 13 | High | Overfill 1 byte, 32, 96 and 256 MiB in the real cache. Report peak retained backing bytes, eviction counts and post-release memory. |
+| 14 | High | Serve 1,000 distinct authenticated queries at 57,638 and 100,000 documents. Include revocations, tail latencies, errors and independent parity. |
+| 15 | High | Compare p=0…10 on identical queries. Bootstrap by query across seeds and report confidence intervals, negative utility regions and active-only outcomes. |
+
+Start with 1–5. Preserve the damaged-journal regression tests while repairing the genuine publication path.
+
+---
+
 # Exetasis-Peira | Round 219 independent Windows review
 
 **Keep autonomous permanent writes and shared serving in shadow mode.** All five real writer exits reached the serial result after retries. The new checkpoint verifier correctly detects stale disk values. Recovery still acknowledges the wrong operation when a nonempty journal is one event short. This reproduced at generations 2, 5 and 20. The verifier detected all three inconsistencies after recovery had already committed them.
