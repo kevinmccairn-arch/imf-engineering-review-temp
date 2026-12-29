@@ -1,3 +1,74 @@
+# Exetasis-Peira | Round 212 independent Windows review
+
+**Keep autonomous writes and shared serving in shadow mode.** The ranking fix holds. Two real interrupted publications still serve the wrong revision after recovery. A third now serves the correct revision but lacks the corresponding journal and replay records.
+
+[Windows replay](Exetasis-Peira-tests/round212_windows.py) · [Trace](Exetasis-Peira-tests/round212_windows.txt)
+
+## What passed
+
+I checked 3aa4b40, fe54c5a and e8991d0, parent links, all three manifests, scripts, the registration file and worker 885aafe5…5e12. Native Windows passed 60/60 manifold tests and the supplied Phase A experiment. The replay supplies the reviewed revision to Phase A for its temporary directory. It extracts the frozen dependencies from Git. Run the linked Python script with the source checkout as its sole argument.
+
+The paused read stayed entirely at generation 1 across a generation 2 update. Cross-store substitution with and without a pin was refused. Correctly completed operations replayed without additional charges. The previous interior tie returned [0,1,3,2,4,5,6,7,8,9] after ten FP64 conversions. Another 1,000 synthetic tie-heavy comparisons at k=3,7,10 matched an independent full FP64 lexicographic sort.
+
+## What happens after an actual staged exit
+
+The supplied Phase A fixture adds an intent for p0 after p0 is already committed at version 1. It exercises the pending check but does not require a missing journal event or unfinished proposal to be recovered.
+
+I started a new store at each boundary, exited the real child at its hook with code 73, read before repair, called recover_and_reconcile_v212 twice, retried p1 with explicit version 2 twice and read again. The v212 module uses the v211 staged writer. A clean v2 returns IDs [3,2,0] and revisions [1,1,0]. Every final read succeeded and returned those IDs.
+
+| Exit | Helper result | Both retries | Journal versions | p1 ledger | Winner revision |
+|---|---|---|---|---|---|
+| after_mem_replace | No-op | OK | 1,2 | Present | 1 |
+| before_ckpt_replace | Unrelated corruption | OK | 1,2 | Present | 1 |
+| before_ckpt_meta | Recovered then no-op | Conflict | 1 | Missing | 1 |
+| after_idx_save | No-op | Conflict | 1 | Missing | **0** |
+| after_journal | No-op | Conflict | 1,2 | Missing | **0** |
+
+The two pending intents correctly blocked pre-repair reads. At before_ckpt_meta the helper marked p1 committed without rebuilding the publication or ledger. At the two later exits p1 stayed pending_apply and the checkpoint intent was already gone. The no-intent helper checks sidecar and file digest, while the reader derives revisions from committed proposals. The original request then hits equal_version_conflict. Matching digests and two total reservations occurred in all five cases. This is one deterministic schedule per boundary.
+
+## Other findings
+
+- Missing and empty SQLite checkpoint digests each allowed a successful unpinned read. Both reader layers condition the equality check on a nonempty value. They also acquire the lock separately. A single capture should bind completion evidence and ranking bytes.
+- Default validation now rejects a short digest and a reason on a successful payload. It still accepts a conflicting inner store and a reversed combined list. With allow_error=True it also accepts a refusal carrying all the original IDs. Full ordering needs independent expected scores or IDs.
+- Phase B changes membership and revokes a winner. Its 64,000 count combines served and obsolete-membership refusals. Generation stays at 1. There is no per-transition availability breakdown. The memory test measures 1,000 lock lifetimes. The 4.773 ms benchmark uses 30 queries at 57,638 documents.
+- I reviewed Phase B and Part 3 code and artifacts. I did not rerun their Linux workload or GPU encoding. The submitted files do not contain a 500-case staged crash matrix, four populated cache budgets, full utility frontier or authenticated large-scale timing.
+
+## Climate-FEVER | Conditional 5% pass
+
+The artifact reports 1,535 queries, zero normalized matches across eight earlier datasets and 974 mean baseline hits. The 50,000-document subset includes judged positives plus sampled background. Part 3 uses the v190 selector on per-channel candidate lists. This is an offline policy result.
+
+For p9 the reported worst upper bound is 4.859%, just 0.141 percentage points below 5%. The 1% gate fails. Active Hit@10 fell from 68.498% to 66.878%, dormant Hit@10 reached 29.102% and nDCG@10 rose from 0.27402 to 0.33255. Recalculation gives 0.66878 + 0.10 × 0.29102 − 0.68498 = +0.012902. Break-even weight is approximately 0.0557. This arithmetic uses the reported conditional denominators.
+
+The aggregate file omits each seed's paired loss count and denominator. The maximum loss count and mean denominator cannot reproduce the maximum upper bound independently. Registration and results enter Git together, so Git alone cannot verify the pre-download timing. Preserve the result and label these evidence limits.
+
+## Round 213 | Fifteen tests for Nick
+
+### A. Complete the real publication path first
+
+1. Add the linked native five-boundary scenario to the Linux suite. Compare every durable component and full responses to an uninterrupted serial run, before and after recovery.
+2. At before_ckpt_meta, reconstruct the exact journal event and replay receipt before reporting completion. Require one v2 event and one p1 receipt after two retries.
+3. At after_idx_save, resolve pending_apply even with zero intents. Require the original p1 event, revision 1 for fact 3 and two total charges.
+4. At after_journal, reuse the verified event and finish the proposal and receipt exactly once. Reject a different operation at the same version.
+5. At before_ckpt_replace, distinguish an intact predecessor with a pending successor from unrelated damage. Exercise both with the recovery entry point alone.
+6. Bind the serving decision and immutable bytes to one verified publication. Pause between the two existing reader calls and advance the writer. Accept only an entire legal snapshot or empty refusal.
+7. Run 100 actual child exits at each of five hooks with a competing writer and lost acknowledgements. Save all 500 trial outcomes. Require zero illegal reads and zero duplicated charges.
+
+### B. Independent serving evidence
+
+8. Require a nonempty authoritative digest and store/session identity on initialized stores. Test missing, empty and inconsistent records, with and without a request pin.
+9. Split structural validation from oracle comparison. Reject mismatched origin, payload-bearing refusals in both modes and incorrect score order. Retain valid empty refusals and clean reads.
+10. Exercise all seven combinations of generation, membership and permission changes across two stores and 64,000 calls. Separate served, expected refusals, unexpected refusals and errors by transition.
+11. Populate 32, 64, 128 and 256 MiB caches. Measure owned bytes, peak memory, invalidation and teardown separately from weak lock lifetime.
+12. Extend the successful FP64 fix to query 478824, sparse eligibility and global-ID cutoff ties. Publish ordered parity, rows converted and latency against a matched FP64 reference.
+
+### C. Utility and deployment measurements
+
+13. Export the five Climate-FEVER numerator/denominator pairs and per-query outcomes. Recompute exact one-sided bounds independently. Verify full-sort ties and persist the query and corpus IDs.
+14. Evaluate p=0..10 at eight weights using paired query resampling across seeds. Separate new relevant arrivals, displacement and global-ID tie effects. Commit future protocols separately before scoring.
+15. Run 1,000 authenticated 7+3 calls at each of 57,638 and 100,000 documents with rotating permissions. Validate every response independently. Report cold, warm and invalidation tails, throughput and peak memory.
+
+---
+
 # Exetasis-Peira | Independent Windows review of Rounds 210 and 211
 
 **Keep shared serving and autonomous permanent writes in shadow mode.** The paused read is fixed. The highest priority is now a successful generation 2 response that reports the wrong revision after an interrupted write.
