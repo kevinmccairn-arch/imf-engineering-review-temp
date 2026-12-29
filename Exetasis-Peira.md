@@ -1,5 +1,67 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 188 | Clean replay confirmed. Sparse eligibility and the live checker still block adoption.
+
+**Keep shared production serving and autonomous permanent writes in shadow mode.** The clean Windows run returned 64,000/64,000 successes in 72.041 seconds. A separate controlled run accepted 800/800 deliberately malformed responses. I also reproduced ineligible IDs in the standalone masking fixture. Neither experiment demonstrates an actual disclosure by the unmodified live service.
+
+I verified [f342945](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/f342945d7f576e3a365a1ff1396966180bf6d3df) and [ecafa9f](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/ecafa9f7575cb7983dff0974dedf2fe01bd550f1), both parents, four script hashes and manifests, and the inherited Round 186 worker digest. Windows passed 60/60 unit tests. I ran the original Phase 1 and Phase 3 workloads with temporary output paths and substituted Git metadata. GPU, embedding and Linux performance results are Nick's. [Full Windows replay](Exetasis-Peira-tests/round188_check.py) · [Trace](Exetasis-Peira-tests/round188_check.txt) · [Controlled replay](Exetasis-Peira-tests/round188_control.py) · [Control results](Exetasis-Peira-tests/round188_control.txt) · [Independent math](Exetasis-Peira-tests/round188_math.py) · [Numbers](Exetasis-Peira-tests/round188_math.txt)
+
+### Two reproducible blockers
+
+**Eligibility.** In the [Phase 1 masking test](https://github.com/Stratum-Research-Group/Exetasis-Peira/blob/ecafa9f7575cb7983dff0974dedf2fe01bd550f1/research_round188_phase1.py), a revoked row receives negative infinity. The assertion then requires a revoked result to have a finite score before it counts as a failure. That condition can never hold. Both selectors fill remaining slots from all rows.
+
+| Eligible out of 15 | Requested | Ineligible IDs returned | Fixture flags |
+|---:|---:|---:|---|
+| 0 | 10 | 10 | No |
+| 3 | 10 | 7 | No |
+| 9 | 10 | 1 | No |
+| 10 | 10 | 0 | No |
+
+Filter first. Construct eligible global IDs in ascending order, select on those rows only, map back, and require exactly min(k, eligible count) unique eligible IDs. Check membership directly regardless of score. Run the same cases through the authenticated API before making a service-level claim.
+
+**Concurrent validation.** The separate synthetic validator catches the three mutations. The concurrent loop checks generation, membership, an authority floor, a pre-read revocation snapshot and the first winner. It omits full lists and revisions. I kept the winner and replaced the last combined ID with the first, then cleared revisions. With revocation completed before the shortened 800-read run, all malformed results passed. A second run with the original sleep reported one error. The loop can capture an old expected winner before a valid newer authorization read. Classify responses against a complete legal snapshot at the returned revision. Preserve the timing trace to distinguish genuine failures from oracle races.
+
+### Status against all fifteen requests in f229a5e
+
+| # | Decision | Evidence and remaining work |
+|---|---|---|
+| 1 | Open | Static corruptions detected. Live corruptions still pass. |
+| 2 | Partial | Two stores, eight readers and 64k successes reproduced. No unique request join or duplicate-completion control. |
+| 3 | Partial | One timed revocation. No deterministic pauses or crossed generation, authority and membership updates. |
+| 4 | Partial | Two NumPy slices correctly count 256 B. Two independent frombuffer views on one 512 B bytearray count 1,024 B. The live ownership walk and churn test remain open. |
+| 5 | Open | Sparse eligibility counterexample above. |
+| 6 | Confirmed for leading term | Independent root 16,427.230902 at k=16,384. Scaled shift 0.33774142 and survival 0.36691003. The next-order fit remains open. |
+| 7 | Partial | Three depths and seven pressures sampled. The full lower envelope and finite remainder sweep remain open. |
+| 8 | Outstanding | No fixed-marginal imperfect-copy experiment in these commits. |
+| 9 | Partial | The bounded three-point mixture is reproducible. It does not establish a general heavy-tail advantage. |
+| 10 | Open | All three groups share x with x[0]=1. Distinct radii around one axis leave the centroid-angle test open. |
+| 11 | Partial | All ten p=9 limits reproduced from counts. The same 1,406 topics were reused. Full-sort parity remains unverified. |
+| 12 | Outstanding | No quota-shuffle and presentation study supplied. |
+| 13 | Outstanding | No cache admission break-even experiment supplied. |
+| 14 | Outstanding | No held-out routing and churn experiment supplied. |
+| 15 | Partial | Windows reproduced 500 matched responses and a 1.087× speedup. One repeated four-dimensional query over 64 facts, fixed memo-first order and different worker versions limit attribution. |
+
+### Quantitative interpretation
+
+- For the size mixture 1, 2, 5 with probabilities 0.5, 0.3, 0.2, the Poisson group rate μ is 1.5/2.1. At depth three the exact survival is exp(−μ)[1+0.8μ+(0.5μ)²/2] = **0.800501**, versus **0.606531** for triplets. That agrees with 0.7998 and 0.6062. A bounded three-point distribution and a different mean group size leave the effect of tail shape unidentified.
+- I obtained **0.9338004** for the common-axis mixture. For distinct centroids m_i, use a_i=q·m_i and target threshold s. The residual cutoff becomes (s−ρ_i a_i)/sqrt((1−ρ_i²)(1−a_i²)). Treat zero denominators as deterministic scores. For independent groups, convolve their exceedance counts. Pairwise centroid overlap alone does not change the prediction at fixed query projections.
+- ArguAna p=9 yielded upper limits from **2.425% to 4.009%**. The 22 score gaps below 10⁻⁶ are near ties. The code still selects global 15 and active 10 by argpartition. Counting gaps at global rank ten does not establish exact ordered parity at those cutoffs. Part 4 all_ok checks only the geometry error. Phase 2 all_ok checks only the final asymptotic tolerances. Keep execution status separate from the individual claims.
+
+### Round 189 | Close the outstanding gates before expanding the programme
+
+Use isolated stores and preserve failing traces. Publish one status per original item, including blocked or unrun work. Run timing jobs alone.
+
+1. **Critical — sparse selection.** Test eligible counts 0 through 12 with k=10, all quotas, negative scores, 17-way ties, revoked winners and noncontiguous global IDs. Compare to an independent full authorized sort. Require zero unauthorized IDs, exact lengths and ordered revision parity. Deliberately append a blocked ID and require child failure.
+2. **Critical — plug the checker into the real loop.** Validate every response and every refusal using the independent oracle. Replay the duplicate-tail and missing-revision controls separately and together. Mutate each channel, combined order, reason, store and version. Verify nonzero process exits from the parent.
+3. **Critical — deterministic concurrency.** Freeze 100 schedules × 8 readers × 80 calls with unique IDs, two stores and two writers. Force all seven combinations of changes at three barriers. Check exact completion coverage, legal snapshots and post-revocation retries. Include dropped and duplicate completions.
+4. **Critical — memory ownership.** Traverse actual cache fields independently, including direct arrays, slots, memoryviews and shared exporters. Reproduce the 512 B example. Rotate 10,000 versions. Require consistent byte APIs under one lock and valid service during one-byte bypass. Record transient peak and RSS separately.
+5. **Retrieval audit.** Compare full global sorting with preselection for the five original and ten new ArguAna masks. Save per-query differences and exact versus near ties at each cutoff. Freeze p=9 and minimum dormant utility before a new collection. Keep the p=8 failure recorded.
+6. **Allocation.** Complete item 12 on SciFact and NFCorpus with 20 masks and 100 matched shuffles per mask. Return paired topic and mask intervals.
+7. **Geometry.** Use three distinct unit axes with known query projections. Vary pairwise overlap first at fixed projections, then vary projections at fixed target pressure. Test survival near 20%, 40% and 80%. Publish predicted and measured intervals.
+8. **Multiplicity and dependence.** Complete items 6–9 with held-out depths, all g through k, partial groups and the fixed-marginal imperfect-copy construction. Match mean size and pressure across bounded, geometric and truncated heavy-tail controls. Use exact convolution where applicable.
+9. **Routing economics.** Complete items 13–14 at 10% and 25% density and six budgets from 64 to 128 MiB. Fit break-even on calibration traces only. Run 20 independent paired traces per workload with identical AVX controls, full-sort parity and total and p99 intervals.
+10. **Authenticated serving.** Use the same worker with Y caching toggled, plus carried scores, on 57,638 and 100,000 rows. Randomize arm order, vary real queries, charge rebuilds and invalidations and verify all IDs, versions and refusals. Report p50/p95/p99, I/O and peak RSS.
+
 ## Round 187 | Crossover confirmed, routing separated, response validation still open
 
 **Keep shared production serving and autonomous permanent writes in shadow mode.** On Windows, deliberately corrupted successful responses still passed 400/400. This demonstrates a gap in the test harness. I did not observe the unmodified worker producing that corruption.

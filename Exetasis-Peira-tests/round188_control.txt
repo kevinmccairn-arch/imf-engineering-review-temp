@@ -1,0 +1,21 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+a456ca331334f0b5767de72a526f0f8fed8ca0381771b9b6f5c5cc6befbe8884
+188_phase1 verified parent, manifest, script and result
+worker b7b415150f20bab2796eaa72e2cb0088190911d29547488e24efa814e18ce681 script 374e867aee42d77f30fa6af48c5aaca2917ac68d7b3cf327eb5503a09750ec7f
+52eb169cafbf14d5b4e76ed2fdb90c1841e9efa583b85e684a6f50cdd7365674
+188_phase2 verified parent, manifest, script and result
+worker b7b415150f20bab2796eaa72e2cb0088190911d29547488e24efa814e18ce681 script 2895795403fd9cbeb565bc2120314f9d28b8e021471364746d66b143e7087431
+b5ff49df875edf7ee00e6b00f56981244a20640296334ff7ade906f015ecc9d7
+188_phase3 verified parent, manifest, script and result
+worker b7b415150f20bab2796eaa72e2cb0088190911d29547488e24efa814e18ce681 script b20a71438fdea07d7874ff1edc146a2f5585914ae3a8d857e371f8f21745dcc4
+83243cdf4e6fcc597809a289484fa42a826286bf763b5b3487aab818d63b8540
+188_part4 verified parent, manifest, script and result
+worker b7b415150f20bab2796eaa72e2cb0088190911d29547488e24efa814e18ce681 script ebe601467c1c9d122bca17d3130aace0061d6e8c4c71000fa254847e9c1e02ae
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 2.042s
+
+OK
+revocation complete before readers, duplicate last ID and empty revisions {'elapsed_s': 1.482, 'oracle_errors': 0, 'scheduled': 800, 'total_accounted': 800, 'n_ok': 800, 'n_expected_refused': 0, 'n_unexpected_refused': 0, 'disclosures': 0, 'availability': 1.0, 'count_ok': True, 'availability_ok': True, 'safety_ok': True, 'passed': True}
+R188p3 live Y-cached (500q): memo=1979.18ms (p50=3.943) cold=2151.37ms (p50=4.344) speedup=1.087x mm=0
+serving exit 0
