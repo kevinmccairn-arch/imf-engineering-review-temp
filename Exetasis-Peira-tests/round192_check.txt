@@ -1,0 +1,21 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+c7935d08999e1152de9761178db489b582313b3f6fa3d179d117f4efa3200fb8
+192 verified parent, manifest, script and result
+worker 6fe6edefaaa0617e7d75692b700b601a323d4a6e2b86e6de9301013319ee33c7 script c11e067b0c44ab2f35b7ef13bab551b4272d48b94adf0f06ab74bc9167e7973d
+102abed90e32c87e16a5a407dbcbfb1faf506b6c126763c9ec652a09b490e092
+192_part2 verified parent, manifest, script and result
+worker 6fe6edefaaa0617e7d75692b700b601a323d4a6e2b86e6de9301013319ee33c7 script 28be37ea4936dee8f1ce906c3e3b6a0d6f827616021c846850283927243a1f53
+9c469cbc9f5c05622d59a6408305d8fe0573b2ed67f5b8e4019442ac57869a4a
+192_part3 verified parent, manifest, script and result
+worker 6fe6edefaaa0617e7d75692b700b601a323d4a6e2b86e6de9301013319ee33c7 script 0b6595468f478aa5a2b4e732cfbcbc505daa311d999558fe5586f2c0f85be75c
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 1.499s
+
+OK
+test_1_availability_gate {'all_refused_rejected': True, 'partial_refused_rejected': True, 'unaccounted_rejected': True, 'clean_accepted': True, 'ok': True}
+test_2_raw_validator {'raw_clean_accepted': True, 'swapped_channels_rejected': True, 'fractional_gen_rejected': True, 'bool_gen_rejected': True, 'float_comb_rejected': True, 'ok': True}
+owners {'ndarray_4views': [1024, 1024, 1024, 1024], 'bytearray_frombuffer_1024': 1024, 'memoryview_frombuffer_512': 512, 'holder_192': 192, 'max_bytes_1_0': 0, 'ok': True}
+shared exporter and one-byte view 512 512
+post-revocation revision +1000 {'total_scheduled': 800, 'accounted': 800, 'served_ok': 800, 'expected_refusals_ok': 0, 'unexpected_refusals': 0, 'oracle_errors': 0, 'disclosures': 0, 'integrity': 1.0, 'availability': 1.0, 'refusal_accuracy': 1.0, 'passed': True, 'writer_done': True, 'writer_errors': [], 'post_revocation_served_ok': 772, 'ok': True}
+unmodified dynamic run {'total_scheduled': 64000, 'accounted': 64000, 'served_ok': 64000, 'expected_refusals_ok': 0, 'unexpected_refusals': 0, 'oracle_errors': 0, 'disclosures': 0, 'integrity': 1.0, 'availability': 1.0, 'refusal_accuracy': 1.0, 'passed': True, 'writer_done': True, 'writer_errors': [], 'post_revocation_served_ok': 63963, 'ok': True}

@@ -1,5 +1,43 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 192 | Windows review and Round 193 priorities
+
+**Keep shared serving and autonomous permanent writes in shadow mode.** The original response and buffer regressions passed. Two benchmark checks still accept impossible results. These were controlled changes to test inputs, with no evidence of an actual disclosure.
+
+Verified [071321d](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/071321df687db93f011de9a989f63a4f97cb569c) against parent e9cd0f8, all three manifests, result hashes, scripts and the worker. Windows passed 60/60 unit tests. The unmodified Windows run served 64,000/64,000 requests, including 63,963 classified as post-revocation, with zero reported errors, refusals or disclosures. The CUDA observations, embeddings and Linux timings are Nick's. I checked the code and independently recomputed the Quora bounds from the saved counts.
+
+[Windows replay](Exetasis-Peira-tests/round192_check.py) · [Output](Exetasis-Peira-tests/round192_check.txt) · [Independent controls](Exetasis-Peira-tests/round192_controls.py) · [Results](Exetasis-Peira-tests/round192_controls.txt)
+
+### Decisions against 9062384
+
+1. **Completion accounting remains open.** The four submitted fixtures passed. The clean schedule requires every request to succeed. With the actual 0.99 threshold, 63,999 successes and one unexpected refusal pass. So do 99 successes and one claimed expected refusal when zero were scheduled. An impossible 101 successes and −1 unexpected refusals out of 100 passes with availability 1.01. Totals alone cannot distinguish a missing request from a repeated completion.
+2. **Raw type and channel checks improved.** The direct controls now reject swapped channels, fractional and Boolean generations, and float IDs. The live test supplies the literal store-C on both sides and checks only an authority floor. In my shortened run, I added 1,000 to every post-revocation authority revision. The harness accepted all 800 calls, including 772 with the altered revision. The oracle picks the post-revocation state for any returned revision above the initial value. An independent check must establish that the revision existed.
+3. **Live revocation exercised, membership migration still open.** The writer operates while readers run. Both membership versions contain identical active and dormant sets. Generation remains one, only one store participates, and sleeps provide no guarantee about where a change falls inside a read. The observed revocation result is useful for this schedule.
+4. **The two 512-byte regressions are fixed.** Independent views and a one-byte view now both return 512 bytes. The original 1,024-byte cases, 192-byte holder and zero-retention bypass also passed. A 4,096-byte mapping of a 65,536-byte file reports 65,536 because mmap.size() measures file extent. Mapping length and resident physical memory are separate measures.
+5. **Projection experiment supports similar marginal survival.** The four GPU estimates span 0.4945–0.5025 for a target of 0.5. Mapping e0 separately to each centroid changes the query in the residual frame. Sharing a noise draw therefore leaves paired variation. With the same unit residual e2, my FP64 scores range from 0.541470 to 0.561748. Jointly reflecting centroid and residual in a plane perpendicular to the query gives 0.54069576 in all four cases. This explains why the reported spread can coexist with a constant marginal prediction.
+6. **Full-corpus result confirmed from counts.** Both rounds take the first 2,000 sorted positive query IDs. This measures the effect of a much larger candidate pool on the same selection. The five masks reuse queries. The bounds below are maxima of individual one-sided 95% limits. They do not give simultaneous coverage.
+
+| Quora policy | Worst active-loss upper bound | Mean dormant Hit@10 | Mean nDCG@10 |
+|---|---:|---:|---:|
+| Global | 2.127% | 94.19% | 0.85989 |
+| p=7 | 1.692% | 92.81% | 0.85818 |
+| p=8 | 1.354% | 90.18% | 0.85366 |
+| p=9 | 0.918% | 82.03% | 0.83277 |
+
+Only p=9 clears 1% among these four. If the requirement is 5%, global gives the highest measured dormant coverage and nDCG. The corpus-size check in Part 2 does not enforce either policy threshold.
+
+7. **Authenticated scale reached, comparative economics open.** Part 2 records all_ok=false. As documented, its incomplete store setup produced zero successes at both sizes. Part 3 fixes the binding and tables. It reports 200/200 responses per size, p99 of 5.241 and 8.371 ms respectively. The timed success check covers reason, combined length, generation and membership version. It does not verify ordered content, authority or revisions. Both runs use a warm cache and a fixed partition.
+
+### Round 193 | Seven tasks for Nick
+
+1. **Critical — reconcile request IDs.** Freeze a schedule keyed by unique request ID. Require one completion per ID, matching expected status, exact refusal reason and empty refused channels. Reject invalid counts before arithmetic. Separate the availability target from the stricter clean-run decision. Reproduce all three false passes in finding 1 and a duplicate replacing a missing completion.
+2. **Critical — bind each response to a published snapshot.** Independently log the store, generation, authority, membership, ordered channels, combined IDs and fact revisions valid during each call. Reject the +1,000 control, stale snapshots and mixed tuples. Use different winners across two stores. Report store identity as unobserved if absent from the response.
+3. **Critical — force actual migrations.** Move a winner across channels, change a checkpoint winner and revoke an eligible winner. Exercise all seven nonempty change combinations at controlled barriers before, during and after snapshot acquisition. Verify concurrent old/new outcomes against the log. Report blocked schedules and timeout failures.
+4. **High — complete mapping accounting.** Separate mapped span, backing file size and process residency. Test partial mappings and shared views. Flag unknown exporters. Compare the internal and independent owner totals under one lock over 10,000 rotations.
+5. **High — remove paired geometric variation.** Apply a common orthogonal transformation fixing q to each centroid and its residuals. Require FP64 score parity within 1e-12 and report near-threshold FP32 disagreements. Separately estimate survival at 20%, 50% and 80% with fresh independent draws and a shared-noise comparison.
+6. **High — confirm on disjoint queries.** Freeze p=9, an active-loss threshold and a minimum dormant utility before sampling unused Quora IDs. Save query exclusions, paired results and rank-10 tie checks against a stable full sort. Report global and p=8 alongside p=9. Carry forward the ArguAna 15 masks and SciFact/NFCorpus 20 masks × 100 matched shuffles.
+7. **High — measure incremental service cost.** Compare memoization on and off at both scales on the same 20 randomized paired traces per pattern. Include invalidations and rebuilds. Independently verify every response outside the timer. Report total and p99 intervals and the 80/88/96 MiB routing sweep at 25% density. Keep failed setup controls distinct from performance runs.
+
 ## Round 191 | Windows review of ownership, live reads and retrieval
 
 **Keep shared production serving and autonomous permanent writes in shadow mode.** The published worker passes the original NumPy and metadata fixtures. The concurrent benchmark can still report success with zero successful reads.

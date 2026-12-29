@@ -1,0 +1,12 @@
+global_p0 mean dormant 0.94193 mean nDCG 0.85989 max upper bound 0.021271500528096066
+p7_merged mean dormant 0.92805 mean nDCG 0.85818 max upper bound 0.016920881519990664
+p8_merged mean dormant 0.90182 mean nDCG 0.85366 max upper bound 0.013541924314317612
+p9_merged mean dormant 0.82033 mean nDCG 0.83277 max upper bound 0.00918113316858088
+(64000, 63999, 0, 1, 0, 0, 64000) {'total_scheduled': 64000, 'accounted': 64000, 'served_ok': 63999, 'expected_refusals_ok': 0, 'unexpected_refusals': 1, 'oracle_errors': 0, 'disclosures': 0, 'integrity': 1.0, 'availability': 0.999984, 'refusal_accuracy': 1.0, 'passed': True}
+(100, 99, 1, 0, 0, 0, 100) {'total_scheduled': 100, 'accounted': 100, 'served_ok': 99, 'expected_refusals_ok': 1, 'unexpected_refusals': 0, 'oracle_errors': 0, 'disclosures': 0, 'integrity': 1.0, 'availability': 0.99, 'refusal_accuracy': 1.0, 'passed': True}
+(100, 101, 0, -1, 0, 0, 100) {'total_scheduled': 100, 'accounted': 100, 'served_ok': 101, 'expected_refusals_ok': 0, 'unexpected_refusals': -1, 'oracle_errors': 0, 'disclosures': 0, 'integrity': 1.0, 'availability': 1.01, 'refusal_accuracy': 1.0, 'passed': True}
+mapped length 4096 file extent 65536 reported 65536
+-0.9 canonical score 0.5414697283865136 query-fixed score 0.54069576
+0 canonical score 0.544069345225269 query-fixed score 0.54069576
+0.5 canonical score 0.5465387442405067 query-fixed score 0.5406957599999999
+0.95 canonical score 0.5617475845325671 query-fixed score 0.54069576
