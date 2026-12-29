@@ -1,0 +1,28 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5
+worker match False b8f0deefba5783d7864fbbae37e23aa615cbc04fb01ad46ea2121cf3d129bf0f declared b6e4ff43fd15c1e9d970a089eb4b94b118abbd9a960c35dc019cae268d4ba5ad
+203_phaseA 520cb7d7e270d422c79873f7c6a7061a2e41ee3d 1 manifest and script verified 4b2dac64d20d4b1899576583f25d8073f772fe71c83d6ebd47d199cd85739d4c
+worker match True b8f0deefba5783d7864fbbae37e23aa615cbc04fb01ad46ea2121cf3d129bf0f declared b8f0deefba5783d7864fbbae37e23aa615cbc04fb01ad46ea2121cf3d129bf0f
+203_phaseB 520cb7d7e270d422c79873f7c6a7061a2e41ee3d 1 manifest and script verified 524c631e6b027f05caff2acc05e88dc46a9dc74fb5856b1e1dd44e19873182b7
+worker match True b8f0deefba5783d7864fbbae37e23aa615cbc04fb01ad46ea2121cf3d129bf0f declared b8f0deefba5783d7864fbbae37e23aa615cbc04fb01ad46ea2121cf3d129bf0f
+203_phaseC 520cb7d7e270d422c79873f7c6a7061a2e41ee3d 1 manifest and script verified b0a6a6ef100679007df98997f211f4fc8a49bc43617259720541e5755e6df982
+worker match True b8f0deefba5783d7864fbbae37e23aa615cbc04fb01ad46ea2121cf3d129bf0f declared b8f0deefba5783d7864fbbae37e23aa615cbc04fb01ad46ea2121cf3d129bf0f
+203_part4 2cc95a87584c4bcf265888ec21dbd6aa6cfe3878 1 manifest and script verified 72c082b281d77c160a8fcd0ce3c50de5393e019588c61249b3ae526d5e103a74
+after_mem_replace exit 73
+0 versions [(1,), (2,)] db 2 meta 2 digest True reservations [(2,)] intents [(0,)]
+1 versions [(1,), (2,)] db 2 meta 2 digest True reservations [(2,)] intents [(0,)]
+before_ckpt_replace exit 73
+0 versions [(1,), (2,)] db 2 meta 2 digest True reservations [(2,)] intents [(0,)]
+1 versions [(1,), (2,)] db 2 meta 2 digest True reservations [(2,)] intents [(0,)]
+before_ckpt_meta exit 73
+0 versions [(1,), (2,)] db 2 meta 2 digest True reservations [(2,)] intents [(0,)]
+1 versions [(1,), (2,)] db 2 meta 2 digest True reservations [(2,)] intents [(0,)]
+after_idx_save exit 73
+0 versions [(1,), (2,)] db 2 meta 2 digest True reservations [(2,)] intents [(0,)]
+1 versions [(1,), (2,)] db 2 meta 2 digest True reservations [(2,)] intents [(0,)]
+after_journal exit 73
+0 versions [(1,), (2,)] db 2 meta 2 digest True reservations [(2,)] intents [(0,)]
+1 versions [(1,), (2,)] db 2 meta 2 digest True reservations [(2,)] intents [(0,)]
+second pending True
+writers 0 0
+journal [(1,), (2,), (3,)] reservations [(3,)] db 3 meta 3 digest True
+synthetic interior {'v202_interior_ms': 75.291, 'v203_interior_ms': 2.792, 'speedup_v203_vs_v202': 26.97, 'ok': True}

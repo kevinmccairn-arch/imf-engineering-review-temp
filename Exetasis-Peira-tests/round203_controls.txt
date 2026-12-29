@@ -1,0 +1,24 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5
+worker match False b8f0deefba5783d7864fbbae37e23aa615cbc04fb01ad46ea2121cf3d129bf0f declared b6e4ff43fd15c1e9d970a089eb4b94b118abbd9a960c35dc019cae268d4ba5ad
+203_phaseA 520cb7d7e270d422c79873f7c6a7061a2e41ee3d 1 manifest and script verified 4b2dac64d20d4b1899576583f25d8073f772fe71c83d6ebd47d199cd85739d4c
+worker match True b8f0deefba5783d7864fbbae37e23aa615cbc04fb01ad46ea2121cf3d129bf0f declared b8f0deefba5783d7864fbbae37e23aa615cbc04fb01ad46ea2121cf3d129bf0f
+203_phaseB 520cb7d7e270d422c79873f7c6a7061a2e41ee3d 1 manifest and script verified 524c631e6b027f05caff2acc05e88dc46a9dc74fb5856b1e1dd44e19873182b7
+worker match True b8f0deefba5783d7864fbbae37e23aa615cbc04fb01ad46ea2121cf3d129bf0f declared b8f0deefba5783d7864fbbae37e23aa615cbc04fb01ad46ea2121cf3d129bf0f
+203_phaseC 520cb7d7e270d422c79873f7c6a7061a2e41ee3d 1 manifest and script verified b0a6a6ef100679007df98997f211f4fc8a49bc43617259720541e5755e6df982
+worker match True b8f0deefba5783d7864fbbae37e23aa615cbc04fb01ad46ea2121cf3d129bf0f declared b8f0deefba5783d7864fbbae37e23aa615cbc04fb01ad46ea2121cf3d129bf0f
+203_part4 2cc95a87584c4bcf265888ec21dbd6aa6cfe3878 1 manifest and script verified 72c082b281d77c160a8fcd0ce3c50de5393e019588c61249b3ae526d5e103a74
+validator control with real cached B tuples {'spoof_plus_1000_rejected': True, 'cross_store_rejected': True, 'served_64k': 64000, 'post_rev': 40690, 'errors': 0, 'ok': True}
+B for A 64000 including wrong requested membership 42254
+transition {'transitions': {'t': {'total': 10, 'served_ok': 9, 'errors': 0, 'availability': 0.9, 'passed': True}}, 'passed': True}
+transition {'transitions': {'t': {'total': 1, 'served_ok': 1, 'errors': 0, 'availability': 1.0, 'passed': True}}, 'passed': True}
+before removing temporary fixture metadata 1
+missing initialized sidecar {'ok': True, 'skipped_stale': False, 'disk_version': 0, 'attempts': 1, 'mutated': True}
+50ms deadline, local lock held 250ms 0.265 {'ok': True, 'skipped_stale': False, 'disk_version': 1, 'attempts': 1, 'mutated': True}
+{'sidecar_writes': 1000, 'retained_lock_entries': 0, 'ok': True}
+{'got_global_ids': [10, 20, 30], 'expected': [10, 20, 30], 'ok': True}
+conversion trace ([998, 999, 997, 996, 995, 994, 993], 'fp64_cand') [(8, 1)]
+eligibility [0, 1] ([20], 'fp64_sparse')
+eligibility [0, 2] ([20], 'fp64_sparse')
+eligibility [0, -1] ([20], 'fp64_sparse')
+eligibility [0, nan] ([20], 'fp64_sparse')
+identical IDs ([10, 10], 'fp64_sparse')

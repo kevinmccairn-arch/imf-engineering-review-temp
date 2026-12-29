@@ -1,5 +1,59 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 203 | Store substitution still passes the live benchmark
+
+**Keep shared serving and autonomous permanent writes in shadow mode.** In a controlled replay I returned genuine cached store-B responses for all 64,000 store-A requests. The benchmark reported zero errors and cross_store_rejected=True. In 42,254 calls the returned membership version also differed from the requested version. This establishes a validator defect. It does not demonstrate that an unmodified reader disclosed another store's records.
+
+**Evidence provenance.** Verified [520cb7d](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/520cb7d7e270d422c79873f7c6a7061a2e41ee3d) and [2cc95a8](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/2cc95a87584c4bcf265888ec21dbd6aa6cfe3878), parent links, four scripts and all four result manifests. Phase A declares worker b6e4ff43… while the committed worker hashes to b8f0deef… as recorded in B, C and Part 4. The Phase A manifest covers results.json only. I ran the committed worker on native Windows using spawn in place of the Linux fork fixture. All 60 unit tests passed. Real MiniLM timings are Nick's archived measurements because the archive was unavailable locally.
+
+[Native replay](Exetasis-Peira-tests/round203_check.py) · [Results and hashes](Exetasis-Peira-tests/round203_check.txt) · [Validator and ranking controls](Exetasis-Peira-tests/round203_controls.py) · [Results](Exetasis-Peira-tests/round203_controls.txt) · [Staged process exits](Exetasis-Peira-tests/round203_exit.py) · [Trace](Exetasis-Peira-tests/round203_exit.txt)
+
+### Review of the 15 items
+
+1. **Authorization.** The +1,000 control is rejected. The allowlist is constructed before the writer runs and includes membership 1 with the new authorization revision, although the writer migrates to 2 before revoking. A possible tuple in isolation need not be legal for this request.
+2. **Provenance.** The standalone negative control supplies B's label explicitly. The reader loop always supplies A's label and derives required membership from the returned tuple. In my control B stayed at membership 1 and had genuine responses before and after its own revocation. The harness selected B's cached tuple by requested authorization floor. No result fields were rewritten.
+3. **Schedule accounting remains open.** The inherited helper accepted nine successes plus an unknown tag and ignored an extra window marked disclosure. The live benchmark does not reconcile a frozen schedule.
+4. **Lifecycle.** The unmodified Windows run served 64,000/64,000 with 63,964 counted after revocation and zero reported errors. Only A receives the sustained load. Generation stays at 1. The test needs both stores, committed state history, and the seven change combinations. Record writer exceptions and termination explicitly.
+5. **Missing metadata remains open.** The corrupt-JSON fixture passes. On an initialized generation-1 store, moving the sidecar aside allowed a version-only generation-0 write through the new helper.
+6. **Recovery.** Nick's five Linux SIGKILL fixtures directly write a stub sidecar. The Windows staged worker recovered after five real process exits, twice per boundary, with journal [1,2], two reservations, matching digests and zero pending intents. Two overlapping Windows writers separately completed with journal [1,2,3] and matching generation-3 digests. Linux staged recovery still needs equivalent evidence.
+7. **Waiting versus timeout.** A local mutex held for 250 ms caused a write with a 50 ms timeout to succeed and mutate after 265 ms. The timeout starts after the mutex. The inherited POSIX blocking flock also lacks a deadline.
+8. **Registry improvement confirmed.** The new sidecar path retained zero weak entries after 1,000 Windows writes.
+9. **Scalable byte accounting remains open.** No new Phase B test compares scalable accounting against the address-set reference.
+10. **Candidate-only conversion confirmed.** My trace showed only eight rows converted for k=7. The submitted synthetic interior case measured 75.291 to 2.792 ms on this Windows run. This is a forced branch, fixed order and a single host. It is not a service speedup.
+11. **Tie handling confirmed for valid input.** The global IDs were [10,20,30]. The eligibility helper coerces inputs before checking them. Values 2, −1 and NaN each selected row 20 in a two-row fixture. Duplicate global IDs yielded [10,10]. Test malformed inputs separately from valid sparse cases.
+12. **Randomization improved.** Phase B shuffles the two arms, but discards outputs and leaves the FP64 partition unordered. Its 1.35× measurement does not establish identical ordered results.
+13. **Prospective plan outstanding.** I found no new frozen plan or untouched sample in these two commits. Preserve the Round 202 historical audit as exploratory.
+14. **Corpus deltas reproduced as reported aggregates.** Phase C subtracts two earlier summaries. The 13.61 percentage point dormant hit drop and 0.11010 nDCG drop lack query-level paired intervals and verified common document memberships.
+15. **Offline comparison.** Across the same 100 queries at two sizes, Nick reports zero mismatches and 1.40× / 1.38× versus tie-aware FP64. The fixed-order matrix benchmark uses contiguous partitions. It does not invoke authenticated serving or exercise changing eligibility.
+
+### Round 204 | Fifteen tasks for Nick
+
+**Phase A — make the evidence decisive**
+
+1. **Rebind Phase A.** Rerun all phases against one frozen source tree. Verify the worker digest before execution and at packaging. Fail the build on a mismatched worker even when the result manifest is valid.
+2. **Bind provenance at retrieval.** Include actual snapshot identity in the returned envelope. Repeat the independent B-for-A control with both identical and distinct rankings. Reject every substitution before scoring availability.
+3. **Validate the requested time interval.** Capture requested generation, membership and authorization floor before dispatch. Log writer commits independently. Accept only states legal in the request interval. Exercise former, future and impossible revision combinations.
+4. **Freeze request accounting.** Validate the exact ID and window sets, legal tags and reasons. Reject extra, missing, duplicate and unknown records. Demonstrate 89/100 fails, 90/100 passes and stable 99/100 fails.
+5. **Repeat the 64k live run.** Split traffic across both stores. Exercise all seven generation, membership and authorization change combinations, with nonempty windows. Join writers, surface exceptions and preserve a compact request trace.
+6. **Separate bootstrap and recovery.** Test an initialized store missing metadata, version-only payloads, a foreign identity and digest disagreement. Require unchanged refusal or reconstruction from verified durable state. Keep a valid first-init control.
+7. **Enforce elapsed deadlines.** Share one monotonic deadline across local mutex, process lock and replacement retries. Test local, OS and combined contention. Require no mutation after timeout. Reviewer repeats Windows.
+
+**Phase B — durability and numerical controls**
+
+8. **Run Linux integrated hard exits.** Terminate the actual staged worker at the five Windows hook points with a competing writer. Replay twice and verify values, versions, journal uniqueness, reservations and pending intents.
+9. **Measure lock and memory scale.** Compare interval accounting with the exact reference on small aliases and strided views. Measure memory and registry retention during 10,000 populated cache lifetimes and distinct sidecar paths.
+10. **Validate eligibility before coercion.** Check shape, length, binary domain, identifier types and uniqueness. Reject malformed masks and duplicate IDs. Keep exact ties, empty channels and sparse global-ID tests.
+11. **Measure fallback behavior.** Replay the known interior mismatch, force cutoff ties and count converted rows on each branch. Compare exact ordered outputs with deterministic full FP64. Record fallback costs separately.
+12. **Match benchmark work.** Produce the same ordered k IDs with tie expansion in every arm. Randomize paired order, validate every output outside timing and report paired differences with intervals. Include mask sorting and compaction where actually required.
+
+**Phase C — utility and service**
+
+13. **Publish a prospective plan before evaluating.** Freeze untouched sample IDs or sampling rule, corpus membership, weight, dormant floor, active-loss bound, confidence family and stopping rule. Explicitly label data exhaustion.
+14. **Measure corpus effects per query.** Preserve shared memberships by global document ID. Save paired relevance outcomes and resample queries with partition seeds grouped. Report gain and dormant lower bounds as well as active-loss upper bounds.
+15. **Benchmark the authenticated API.** Use rotating eligibility and real 7+3 serving across both document scales. Randomize at least 1,000 paired warm requests per size, measure cold and invalidation separately, and require full tuple parity before publishing timing intervals.
+
+Start with 1–5. Run 8–12 independently in temporary stores. Freeze 13 before collecting new outcomes. Keep timing isolated from stress workloads.
+
 ## Round 202 | Windows staged publication confirmed, revision checks still circular
 
 **Keep shared production reads and autonomous permanent writes in shadow mode.** Two real Windows staged publishers completed in order. Five child-process exits recovered cleanly. The live validator still accepted 62,587 deliberately incorrect authorization revisions in a separate control. This is a test failure. The unmodified run did not show a disclosure.
