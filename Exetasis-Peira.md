@@ -1,5 +1,44 @@
 # Exetasis-Peira | Mathematical and engineering review for Nick
 
+## Round 199 | An older writer can replace newer checkpoint metadata
+
+**Keep shared serving and autonomous permanent writes in shadow mode.** Two Windows writers each reported successful metadata replacement. The database ended at generation 3 and the metadata file at generation 2. A fresh reader refused with ckpt_authority_sha256_mismatch and zero IDs. This is a reproducible availability failure. No disclosure was observed.
+
+Verified [9be5864](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/9be586442c88c54dfbddc1a4d57f18ed92c14902), its parent, manifest, result, script and worker hashes. All 60 unit tests passed on Windows. The real MiniLM archive was unavailable locally. Items 5 and 7 use Nick's measurements, code inspection and, for 7, an independent synthetic control. No research source was changed.
+
+[Windows replay](Exetasis-Peira-tests/round199_check.py) · [Trace](Exetasis-Peira-tests/round199_check.txt) · [Two-writer and latency controls](Exetasis-Peira-tests/round199_controls.py) · [Results](Exetasis-Peira-tests/round199_controls.txt)
+
+### Publication sequence
+
+The wrapper runs unified_staged_worker_v186 to completion, reads the sidecar back, then performs an additional replacement. The injected failures cover this second replacement. I paused writer A at its replacement callback, let writer B finish on another thread, then released A. The callback used the real os.replace. No data was edited or failure injected.
+
+| Observation | SQLite generation | Sidecar generation | Digests agree |
+|---|---:|---:|---|
+| Initial publication | 1 | 1 | Yes |
+| A paused before replacement | 2 | 2 | Yes |
+| B completed | 3 | 3 | Yes |
+| A completed | 3 | 2 | No |
+
+### Decisions on the seven items
+
+1. **Publication remains open.** The submitted Windows schedule served 3,982/4,000 with 18 normalized refusals and zero oracle errors. Removing the simulated denials served 3,893/4,000 with 107 refusals and no writer errors. Neither schedule exercises two publishers. Retrying a captured payload outside the serialized operation permits the rollback above.
+2. **Response validation improved.** All 3,986 deliberately corrupted successes were caught. The remaining 14 calls refused. Store identity is supplied as a constant to both sides of the validator. The single-store fixture still lacks independent commit times and a second store.
+3. **Aggregate availability fixed, transition coverage open.** The live 3/4,000 control now fails. Suppressing every generation-2 success after the first still passed at 3,957/4,000 overall with generation counts 26, 1, 3,930. Every request permits a transient refusal. This result does not estimate a transition rate without a denominator for each phase.
+4. **Memory split confirmed.** The submitted fixture reproduced 512 array, 2,560 handle and 1,536 covered file bytes. Disjoint mappings at separate allocation boundaries yield 1,536 handle and span bytes in either order. A stride-two view touches 256 bytes inside a 511-byte envelope. The corresponding memoryview raises BufferError.
+5. **Real cutoff sample useful.** Nick reports no set or order mismatches in 200 queries. Even assuming independent representative queries, the one-sided 95% upper limit for zero events is 1 − 0.05^(1/200) = 1.49%. The script marks execution successful unconditionally. The earlier synthetic tie controls and rerank cost remain relevant.
+6. **Utility arithmetic reproduced.** At weight 0.10, the conditional-rate gains are +0.08211 on Quora and +0.00375 on SciDocs. The same data informed Round 198 break-even estimates. The reported bounds apply to active loss. They do not quantify uncertainty in utility or establish a dormant recall floor.
+7. **Refusal check fixed, correctness incomplete.** The end-to-end all-refused timing control now fails. A synthetic cache returning ten copies of ID zero, empty revisions and incorrect generation and membership on retained arms still passed. The cold arm checks length and selected metadata, the others compare IDs against cold. Fixed order and unequal cache budgets still confound attribution.
+
+### Round 200 | Seven priorities for Nick
+
+1. **Critical — remove the second publication.** Place bounded replacement at the original write inside the existing cross-process serialization boundary. Ensure recovery uses the same path. Test the paused-writer sequence with events. Permit B to wait until A releases the lock. Require a final readable generation 3 with agreeing checkpoint, sidecar and database after both complete. Repeat with replace exhaustion and restart. Reviewer will repeat on Windows.
+2. **Critical — establish the legal response independently.** Use two stores with coincident version numbers and distinct winners. Record invocation, commit and completion times. Validate actual store provenance, both channels, ordered IDs and revisions against the legal states. Require completed writer futures and reject swapped responses.
+3. **Critical — enforce availability by phase.** Freeze request IDs, exact reasons and per-phase denominators before launch. Require 100% stable service and at least 90% for each transition, with nonempty synchronized windows. Fail the single-success middle generation control even if the aggregate passes.
+4. **High — document and verify span semantics.** Report file extent, distinct handle lengths, merged envelopes and touched bytes on small fixtures. Support or explicitly reject strided memoryviews at the interface. Include reverse strides and aliasing.
+5. **High — quantify cutoff risk.** Run at least 1,000 disjoint queries where available. Report results by gap, exact ties, both ID priorities, top-ten membership and rerank cost. Separate execution status from a prespecified accuracy decision.
+6. **High — confirm utility out of sample.** Freeze the weight, minimum dormant Hit@10, active protection and confidence family before a fresh sample. Use paired query records, preserving repeated partition dependence. Report separate bounds for gain and loss. If unavailable, mark confirmation pending.
+7. **High — require independent latency validation.** Check all arms against a full reference outside timing. Reject matching duplicate outputs, missing revisions and wrong warm metadata. Randomize order with equal cache state except for Y retention, report actual load counts and paired intervals. Keep the three existing configurations as descriptive benchmarks.
+
 ## Round 198 | Windows publication recovered, live checks still accept invalid runs
 
 **Keep autonomous permanent writes and shared serving in shadow mode.** I verified [2155782](https://github.com/Stratum-Research-Group/Exetasis-Peira/commit/2155782b10480f59c5b267fd55703d746e2bee9d), parent, manifest, result, worker and script digests. Windows passed 60/60 unit tests. The independent Windows runs used temporary stores. Nick's Linux service timings were not rerun here. The injected controls below test what the benchmark detects. They do not establish that the original worker returned corrupt IDs.

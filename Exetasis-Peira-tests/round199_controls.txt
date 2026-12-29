@@ -1,0 +1,15 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5 2
+7991ef88ab840f761d1164ae8bb02349f76f987963a691f4901c1f532e1031f1
+199 verified parent, manifest, script and result
+worker d6072b4f8942c132dfa1c20aa2c3f3e5b625ff6f2dddbc51a757ba8ed5be5484 script e74b88717c6ef8667b519938cdd33ff57660f057843a0c7247f0d5aa8d9150b9
+tuple is (database, sidecar, digest agreement) (1, 1, True)
+before outer replace (2, 2, True)
+newer writer {'ok': True, 'attempts': 1} (3, 3, True)
+older writer resumes {'ok': True, 'attempts': 1} (3, 2, False)
+expected gen3 read -1 ckpt_authority_sha256_mismatch 0
+{'unique_ndarray_bytes': 0, 'unique_mmap_handle_bytes': 1536, 'unique_file_span_bytes': 1536}
+{'unique_ndarray_bytes': 0, 'unique_mmap_handle_bytes': 1536, 'unique_file_span_bytes': 1536}
+{'unique_ndarray_bytes': 0, 'unique_mmap_handle_bytes': 512, 'unique_file_span_bytes': 511}
+BufferError memoryview: underlying buffer is not C-contiguous
+timing control refuse False
+timing control duplicate with wrong warm metadata True
