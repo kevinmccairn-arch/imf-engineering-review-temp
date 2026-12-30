@@ -1,0 +1,21 @@
+win32 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)] 2.3.5
+74dad83c2429314cf1fb80a1c4f05b9ec33dc489 research_round223_phaseA.py True aa4e4144873b13987105a53e7ac1b0a06932342920e0cf7a9277b25aceb76918 35b4fc61bbe2c442c8c0ca7e798b03fbdd1ad30ad204b6622882c495b530ceca True
+aafdac8ac8f9d5a47491065aa08fc82580afe990 research_round223_part2_durability.py True aa4e4144873b13987105a53e7ac1b0a06932342920e0cf7a9277b25aceb76918 8d30daee2c4f84bb603c691a0f29ea9aa883ad1ab7240987998529605f3751d0 False
+5739738a4c47c10831206a0ed78f7800233e17e4 research_round223_part3_nq_consol.py True aa4e4144873b13987105a53e7ac1b0a06932342920e0cf7a9277b25aceb76918 644bf8f7d6c41a51df77a0b81bec0866024c4f3ff977283eb9d7a6e6420501f5 True
+ca3afb999f08421935f0668ff6c095e5e886a401 research_round223_part4_scale_predict.py True aa4e4144873b13987105a53e7ac1b0a06932342920e0cf7a9277b25aceb76918 bb83baa77681dff6fe982d3ec0b9098a1f5b7cca45585118eea8f4082cc68778 True
+f294f2d9f6ee8a54f834e08d96ec0546ba5f8618 research_round224_phaseA.py True 33e50cc3275ba648254d3f4e9c135ec0957d770a96425183d236571656a64f73 4143075774d865bef4c49d14fd3baf4649acc1ee400c9e8f411379fd17229e3e True
+clean
+read None A 1 1 1 [2, 0, 1, 3, 4, 5, 6] [64, 65, 66] [1, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+wrong_store {'ok': True, 'predecessor_intact': True, 'requires_retry': True, 'ckpt_version': 1, 'pending_op_id': 'p1', 'mutated': False}
+wrong_session {'ok': True, 'predecessor_intact': True, 'requires_retry': True, 'ckpt_version': 1, 'pending_op_id': 'p1', 'mutated': False}
+wrong_version {'ok': False, 'reason': 'unrelated_checkpoint_corruption', 'mutated': False}
+missing_tail {'ok': False, 'reason': 'unrelated_checkpoint_corruption', 'mutated': False}
+bad_file {'ok': False, 'reason': 'unrelated_checkpoint_corruption', 'mutated': False}
+intact {'ok': True, 'predecessor_intact': True, 'requires_retry': True, 'ckpt_version': 1, 'pending_op_id': 'p1', 'mutated': False}
+B done before A released False
+publication True None True
+B elapsed with 150ms budget 0.75
+publication False lock_timeout False
+process os.replace restored False
+B state {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'committed')], 'ledger': ['p0', 'p1'], 'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}
+B retry True {'last_op': None, 'proposals': [('p0', 'committed'), ('p1', 'committed')], 'ledger': ['p0', 'p1'], 'db': '2', 'side': 2, 'journal': [(1,), (2,)], 'charges': 2, 'pending': 0, 'digest_match': True}

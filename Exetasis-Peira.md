@@ -1,3 +1,56 @@
+# Exetasis-Peira | Rounds 223 and 224 Phase A independent Windows review
+
+**Keep permanent autonomous writes and shared production serving in shadow mode.** Round 224 fixes the reported intact-predecessor case. Five real writer exits reached serial parity on Windows. Under contention one caller received lock_timeout and mutated=False after its write had committed. Two interrupted writes also exposed stale revisions when publication began between the two reader locks.
+
+[Windows recovery and reader trace](Exetasis-Peira-tests/round224_windows.txt) · [Two-store and predecessor controls](Exetasis-Peira-tests/round224_controls.txt) · [Aggregate calculations](Exetasis-Peira-tests/round224_stats.txt)
+
+All five manifests, script and worker digests and parent references checked at 74dad83, aafdac8, 5739738, ca3afb9 and f294f2d. Round 223 Part 2 correctly reports all_ok=false. Native Windows passed 60/60 unit tests and all six Round 223 Phase A groups. Each trace has a Python script beside it. Pass the source checkout containing these commits as argument one. The harness reads raw Git blobs into a temporary directory, supplies the revision to Phase A and uses longer setup deadlines. It runs v223 publication with v224 recovery. The 500-trial totals, external retrieval and GPU timings below come from source and artifact review. I did not rerun those Linux workloads.
+
+## Recovery and concurrency
+
+**1–2. Binding and recovery.** The real writer now persists ownership. For the identical before_ckpt_replace state, v223 reported unrelated_checkpoint_corruption and v224 returned predecessor_intact and requires_retry without mutation. After caller retries, all five exits matched uninterrupted journal records, checkpoint bytes and parsed memory. Strict replay gave generations [1,2]. The Linux matrix improved from 400/500 to 500/500. The new predecessor branch correctly refused changed version, missing journal tail and damaged bytes. Changing only sidecar store_id or session_id still returned predecessor_intact=True. This establishes a classification error. It does not show any foreign record was served.
+
+**3. Reader consistency.** Reads initiated after the interruption correctly refused. I then used a scheduling hook at the call to the underlying v213 reader. The hook ran a real writer to exit 73 after index save or journal append, then called the original reader unchanged. On both schedules, generation 2 served IDs [3,2,0] with revisions [0,1,0]. Immediate repeat refused. Recovery returned the same IDs and digest with revisions [1,1,0]. The v223 pending check releases the lock before v213 acquires it. Move both checks into the same snapshot as the result.
+
+**4–5. Windows sharing and write outcomes.** Releasing the held file allowed the integrated writer to finish. A persistent hold timed out at the configured 10 seconds with intact generation 1. Despite mutated=False, reservations increased from one to two and one intent plus a pending proposal remained. After release, v224 classified the predecessor correctly and retry completed.
+
+In a different test I held store A at before_ckpt_replace for 600 ms while store B attempted publication with a 150 ms budget. B took 750 ms, returned lock_timeout and mutated=False, and had a committed proposal, ledger entry, matching generation 2 checkpoint and journal [1,2]. A retry returned idempotent replay with no extra charge. The process-wide os.replace function remained wrapped after both calls. The harness restored it in its own process. The writer saves the prior function before acquiring the global hook lock and waits for that lock without a deadline. Use a local replacement callback and explicitly distinguish committed, pending and unchanged outcomes.
+
+**6. Response validation.** On a real successful response, independently changing revisions to 999, auth_rev to 999, the digest to a different 64-hex value, or reversing comb passed all four times. The oracle needs independent expected values. Successful reads use comb/revs and early refusals use ids/revisions. The separate soak disclosure counter reads ids, while the delegated v218 validator checks comb. Normalize the contract and verify both counters.
+
+**7–10. Coverage.** The 2/4/8/16 queue checks still stop at retry classification. The genuine writer exits are an improvement over constructed fixtures. The write-heavy run contains 2,000 operations, 307 writes and five child checks launched with the parent's expected state. The outstanding million-operation replay, nested recovery exits, isolated volume exhaustion, interrupted restore and 12–24 hour simulation require separate evidence. ENOSPC was injected at replacement.
+
+## Retrieval and scientific findings
+
+* **11 and 15.** 500k GPU p50 was 5.0753 ms using 100k real plus 400k synthetic rows. The test reuses one query for 15 timings. It measures resident scoring and top-k. The summary reuses prior efficiency data. Full-scale authenticated service, cache pressure, matched index baselines and incremental energy remain open.
+* **12.** The 64-cluster medoid failure replicated at 0.38814. At 128 it reached 0.43926. This is the first passing tested size. The 15.62 ratio counts vectors. Include assignments, provenance and reconstruction bytes before claiming storage savings.
+* **13.** The rounded five-slice data reproduce Pearson r = -0.88406. Removing one slice gives -0.93516 to -0.80074. Nine of 120 permutations have absolute correlation at least as large. This is descriptive because neighbouring comparisons reuse slices. The five contiguous 10k blocks do not establish independent domain generalization.
+* **14.** On the same 50k Natural Questions sample, unrestricted eligible top-10 achieved 0.88417 nDCG, protected p9 achieved 0.84087 and active-only achieved 0.46624. Relative to unrestricted, p9 gives up 0.04330 nDCG and 7.09 percentage points of dormant hits for about 0.925 percentage points lower mean active loss. The worst upper bound drops from 1.7371% to 0.5662%. Prefer p9 on this sample when the 1% constraint applies. Unrestricted has the highest measured relevance. A paired uncertainty analysis and fresh confirmation are still needed.
+
+## Round 225 programme | 15 acceptance tests
+
+Prioritize 1–6 on the next frozen worker. Round 224 Phase A is the recovery baseline.
+
+| # | Priority | Test and acceptance |
+|---|---|---|
+| 1 | Critical | Use one lock and snapshot for pending checks and retrieval. Replay both interleavings. Allow only complete revisions or normalized empty refusal. |
+| 2 | Critical | Remove process-wide os.replace substitution. Pause A while B publishes. Assert original function identity throughout and independent store progress. |
+| 3 | Critical | Apply one deadline to every blocking stage. Repeat 150 ms versus 600 ms contention and verify the actual durable outcome on every return. |
+| 4 | Critical | Distinguish unchanged, pending, committed and indeterminate writes. Check reservations, intent, ledger, sidecar, journal and exact retry after timeout. |
+| 5 | Critical | Match predecessor store and session against independent state before retry. Refuse wrong identities, broken tails, changed versions and unrelated bytes without mutation. |
+| 6 | Critical | Unify success and refusal fields. Reject all four oracle substitutions. Inject revoked IDs into comb and require exact disclosure and completion counts. |
+| 7 | High | Fully drain queues of 2/4/8/16 pending operations and match serial charges, values, revisions and receipts. |
+| 8 | High | Keep 500 real writer exits. Add nested recovery terminations to depth 16. Check actual memory and strict terminal replay at each restart. |
+| 9 | High | Rotate both stores during three 64k contention runs. Report deadline overruns, unavailable intervals and per-transition completion. |
+| 10 | High | Exercise quota exhaustion at each persistence stage and interrupted backup restore. Require consistent rollback or completion and current revocations. |
+| 11 | High | Run a write-heavy million-operation test with fresh processes every 10k and independent replay. After critical gates pass, run the isolated 12–24 hour simulation. |
+| 12 | Research | Repeat clustering at 64, 80, 96, 112 and 128 across seeds. Measure judged recall, reconstruction, provenance and total bytes. |
+| 13 | Research | Freeze a dimensionality predictor and test on unseen labelled corpora. Include disjoint queries, interference controls and comparison with nominal dimension. |
+| 14 | Research | Compare active-only, unrestricted, fixed 7+3 and p9 with paired query intervals, full FP64 ordering, exact loss counts and independent holdout. |
+| 15 | Research | Run 1,000 distinct authenticated queries per scale through 1M rows under real cache pressure. Match index baselines, transfer costs and idle-controlled power. |
+
+---
+
 # Exetasis-Peira | Round 222 independent Windows review
 
 **Keep autonomous permanent writes and shared production serving in shadow mode.** The small-delta controls now refuse safely. A genuine interrupted write at after_idx_save still needs the writer itself to persist the new binding. Four of five real writer exits reached serial parity after retries, down from five last round.
